@@ -1,0 +1,1228 @@
+{
+ "_read_me": "Region alane of the PLACEHOLDER random continent (seed 1300): its places, roads (a road belongs to the region of its first end), markets, towns, sites, lairs and dungeons.",
+ "places": [
+  {
+   "id": "sevania",
+   "kind": "town",
+   "region": "alane",
+   "at": [
+    435.0,
+    975.0
+   ]
+  },
+  {
+   "id": "aley",
+   "kind": "town",
+   "region": "alane",
+   "at": [
+    365.0,
+    1015.0
+   ]
+  },
+  {
+   "id": "hedilen",
+   "kind": "town",
+   "region": "alane",
+   "at": [
+    525.0,
+    1125.0
+   ]
+  },
+  {
+   "id": "caelevar",
+   "kind": "town",
+   "region": "alane",
+   "at": [
+    365.0,
+    865.0
+   ]
+  },
+  {
+   "id": "orburg",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    465.0,
+    935.0
+   ]
+  },
+  {
+   "id": "isholm",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    575.0,
+    1125.0
+   ]
+  },
+  {
+   "id": "belton",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    475.0,
+    1115.0
+   ]
+  },
+  {
+   "id": "belance",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    365.0,
+    815.0
+   ]
+  },
+  {
+   "id": "brais",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    485.0,
+    1035.0
+   ]
+  },
+  {
+   "id": "aunford",
+   "kind": "town",
+   "region": "alane",
+   "at": [
+    405.0,
+    905.0
+   ]
+  },
+  {
+   "id": "moren",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    335.0,
+    975.0
+   ]
+  },
+  {
+   "id": "marby",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    365.0,
+    935.0
+   ]
+  },
+  {
+   "id": "venance",
+   "kind": "town",
+   "region": "alane",
+   "at": [
+    375.0,
+    1095.0
+   ]
+  },
+  {
+   "id": "aunen",
+   "kind": "village",
+   "region": "alane",
+   "at": [
+    595.0,
+    1045.0
+   ]
+  },
+  {
+   "id": "dorweald",
+   "kind": "wild",
+   "region": "alane",
+   "at": [
+    505.0,
+    975.0
+   ]
+  },
+  {
+   "id": "halweald",
+   "kind": "wild",
+   "region": "alane",
+   "at": [
+    455.0,
+    825.0
+   ]
+  },
+  {
+   "id": "relic_beltomb",
+   "kind": "relic",
+   "region": "alane",
+   "at": [
+    515.0,
+    855.0
+   ]
+  },
+  {
+   "id": "aunen_saltworks",
+   "kind": "site",
+   "region": "alane",
+   "at": [
+    565.0,
+    1005.0
+   ]
+  },
+  {
+   "id": "orburg_caves",
+   "kind": "cave",
+   "region": "alane",
+   "at": [
+    545.0,
+    965.0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "sevania",
+   "b": "orburg",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "sevania",
+   "b": "dorweald",
+   "by": "road",
+   "days": 0.46
+  },
+  {
+   "a": "sevania",
+   "b": "aunford",
+   "by": "road",
+   "days": 0.5
+  },
+  {
+   "a": "sevania",
+   "b": "brais",
+   "by": "road",
+   "days": 0.51
+  },
+  {
+   "a": "aley",
+   "b": "marby",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "aley",
+   "b": "sevania",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "aley",
+   "b": "venance",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "hedilen",
+   "b": "isholm",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "hedilen",
+   "b": "brais",
+   "by": "road",
+   "days": 0.65
+  },
+  {
+   "a": "caelevar",
+   "b": "belance",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "caelevar",
+   "b": "aunford",
+   "by": "road",
+   "days": 0.37
+  },
+  {
+   "a": "caelevar",
+   "b": "marby",
+   "by": "road",
+   "days": 0.46
+  },
+  {
+   "a": "caelevar",
+   "b": "halweald",
+   "by": "road",
+   "days": 0.65
+  },
+  {
+   "a": "orburg",
+   "b": "dorweald",
+   "by": "mountain",
+   "days": 0.61
+  },
+  {
+   "a": "orburg",
+   "b": "aunford",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "orburg",
+   "b": "orburg_caves",
+   "by": "mountain",
+   "days": 0.93
+  },
+  {
+   "a": "isholm",
+   "b": "aunen",
+   "by": "road",
+   "days": 0.54
+  },
+  {
+   "a": "belton",
+   "b": "brais",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "belance",
+   "b": "halweald",
+   "by": "road",
+   "days": 0.6
+  },
+  {
+   "a": "belance",
+   "b": "aunford",
+   "by": "road",
+   "days": 0.65
+  },
+  {
+   "a": "brais",
+   "b": "dorweald",
+   "by": "mountain",
+   "days": 0.69
+  },
+  {
+   "a": "brais",
+   "b": "aunen_saltworks",
+   "by": "mountain",
+   "days": 0.93
+  },
+  {
+   "a": "aunford",
+   "b": "marby",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "moren",
+   "b": "marby",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "moren",
+   "b": "aunford",
+   "by": "road",
+   "days": 0.65
+  },
+  {
+   "a": "aunen",
+   "b": "relic_brewell",
+   "by": "road",
+   "days": 0.29
+  },
+  {
+   "a": "aunen",
+   "b": "aunen_saltworks",
+   "by": "mountain",
+   "days": 0.54
+  },
+  {
+   "a": "aunen",
+   "b": "queniwick_caves",
+   "by": "mountain",
+   "days": 0.61
+  },
+  {
+   "a": "dorweald",
+   "b": "orburg_caves",
+   "by": "mountain",
+   "days": 0.45
+  },
+  {
+   "a": "dorweald",
+   "b": "aunen_saltworks",
+   "by": "mountain",
+   "days": 0.73
+  },
+  {
+   "a": "halweald",
+   "b": "relic_beltomb",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "halweald",
+   "b": "aunford",
+   "by": "road",
+   "days": 0.62
+  },
+  {
+   "a": "relic_beltomb",
+   "b": "quenoholm_caves",
+   "by": "mountain",
+   "days": 0.88
+  },
+  {
+   "a": "relic_beltomb",
+   "b": "quenoholm_burners",
+   "by": "mountain",
+   "days": 0.98
+  },
+  {
+   "a": "aunen_saltworks",
+   "b": "orburg_caves",
+   "by": "mountain",
+   "days": 0.49
+  },
+  {
+   "a": "aunen_saltworks",
+   "b": "queniwick_caves",
+   "by": "mountain",
+   "days": 0.76
+  },
+  {
+   "a": "orburg_caves",
+   "b": "brais",
+   "by": "mountain",
+   "days": 1.0
+  },
+  {
+   "a": "aley",
+   "b": "moren",
+   "by": "sea",
+   "days": 0.11
+  },
+  {
+   "a": "hedilen",
+   "b": "belton",
+   "by": "sea",
+   "days": 0.11
+  },
+  {
+   "a": "moren",
+   "b": "caelevar",
+   "by": "sea",
+   "days": 0.24
+  },
+  {
+   "a": "venance",
+   "b": "belton",
+   "by": "sea",
+   "days": 0.22
+  }
+ ],
+ "markets": {
+  "sevania": {
+   "produce": {
+    "grain": 22.7,
+    "wine": 0.54,
+    "wool": 5.08
+   },
+   "consume": {
+    "grain": 13.6,
+    "salt": 1.02,
+    "tools": 0.176,
+    "fish": 2.0,
+    "ale": 2.636,
+    "timber": 1.36,
+    "cloth": 0.55,
+    "wool": 0.34
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 4.5
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.31
+    },
+    {
+     "in": {
+      "wool": 2
+     },
+     "out": {
+      "cloth": 1
+     },
+     "per_day": 2.3
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "aley": {
+   "produce": {
+    "grain": 33.4,
+    "fish": 5.91,
+    "salt": 3.8,
+    "wine": 0.79
+   },
+   "consume": {
+    "grain": 20.0,
+    "salt": 1.5,
+    "tools": 0.26,
+    "fish": 3.0,
+    "ale": 3.876,
+    "timber": 2.0,
+    "cloth": 0.808,
+    "wool": 0.5,
+    "weapons": 0.141,
+    "armor": 0.118,
+    "wine": 0.62,
+    "spices": 0.15,
+    "herbs": 0.25,
+    "horses": 0.12,
+    "wyrm_scales": 0.07
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 6.7
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.45
+    },
+    {
+     "in": {
+      "iron": 3,
+      "charcoal": 1
+     },
+     "out": {
+      "armor": 1
+     },
+     "per_day": 0.23
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "hedilen": {
+   "produce": {
+    "grain": 20.0,
+    "fish": 3.55,
+    "salt": 2.2,
+    "wine": 0.47
+   },
+   "consume": {
+    "grain": 12.0,
+    "salt": 0.9,
+    "tools": 0.159,
+    "fish": 1.8,
+    "ale": 2.325,
+    "timber": 1.2,
+    "cloth": 0.485,
+    "wool": 0.3
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 4.0
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.27
+    },
+    {
+     "in": {
+      "wool": 2
+     },
+     "out": {
+      "cloth": 1
+     },
+     "per_day": 2.0
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "caelevar": {
+   "produce": {
+    "grain": 36.1,
+    "fish": 6.38,
+    "salt": 4.1,
+    "wine": 0.85
+   },
+   "consume": {
+    "grain": 21.6,
+    "salt": 1.62,
+    "tools": 0.285,
+    "fish": 3.2,
+    "ale": 4.186,
+    "timber": 2.16,
+    "cloth": 0.873,
+    "wool": 0.54,
+    "weapons": 0.155,
+    "armor": 0.138,
+    "wine": 0.68,
+    "spices": 0.16,
+    "herbs": 0.27,
+    "horses": 0.14,
+    "wyrm_scales": 0.08
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 7.2
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.49
+    },
+    {
+     "in": {
+      "wool": 2
+     },
+     "out": {
+      "cloth": 1
+     },
+     "per_day": 3.6
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "orburg": {
+   "produce": {
+    "grain": 12.0,
+    "wool": 2.69
+   },
+   "consume": {
+    "grain": 7.2,
+    "salt": 0.54,
+    "tools": 0.096,
+    "fish": 1.1,
+    "ale": 1.395,
+    "timber": 0.72,
+    "cloth": 0.291,
+    "wool": 0.18
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "isholm": {
+   "produce": {
+    "grain": 10.7,
+    "fish": 1.89,
+    "salt": 1.2,
+    "wine": 0.25
+   },
+   "consume": {
+    "grain": 6.4,
+    "salt": 0.48,
+    "tools": 0.084,
+    "fish": 1.0,
+    "ale": 1.24,
+    "timber": 0.64,
+    "cloth": 0.259,
+    "wool": 0.16
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "belton": {
+   "produce": {
+    "grain": 9.4,
+    "fish": 1.65,
+    "salt": 1.0,
+    "wine": 0.22
+   },
+   "consume": {
+    "grain": 5.6,
+    "salt": 0.42,
+    "tools": 0.071,
+    "fish": 0.8,
+    "ale": 1.085,
+    "timber": 0.56,
+    "cloth": 0.226,
+    "wool": 0.14
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "belance": {
+   "produce": {
+    "grain": 8.0,
+    "fish": 1.42,
+    "salt": 0.9,
+    "wine": 0.19
+   },
+   "consume": {
+    "grain": 4.8,
+    "salt": 0.36,
+    "tools": 0.063,
+    "fish": 0.7,
+    "ale": 0.93,
+    "timber": 0.48,
+    "cloth": 0.194,
+    "wool": 0.12
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "brais": {
+   "produce": {
+    "grain": 9.4,
+    "wine": 0.22,
+    "wool": 2.09
+   },
+   "consume": {
+    "grain": 5.6,
+    "salt": 0.42,
+    "tools": 0.071,
+    "fish": 0.8,
+    "ale": 1.085,
+    "timber": 0.56,
+    "cloth": 0.226,
+    "wool": 0.14
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "aunford": {
+   "produce": {
+    "grain": 13.4,
+    "wine": 0.31,
+    "wool": 2.99
+   },
+   "consume": {
+    "grain": 8.0,
+    "salt": 0.6,
+    "tools": 0.105,
+    "fish": 1.2,
+    "ale": 1.55,
+    "timber": 0.8,
+    "cloth": 0.323,
+    "wool": 0.2
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "moren": {
+   "produce": {
+    "grain": 12.0,
+    "fish": 2.13,
+    "salt": 1.4,
+    "wine": 0.28
+   },
+   "consume": {
+    "grain": 7.2,
+    "salt": 0.54,
+    "tools": 0.096,
+    "fish": 1.1,
+    "ale": 1.395,
+    "timber": 0.72,
+    "cloth": 0.291,
+    "wool": 0.18
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "marby": {
+   "produce": {
+    "grain": 9.4,
+    "wine": 0.22,
+    "wool": 2.09
+   },
+   "consume": {
+    "grain": 5.6,
+    "salt": 0.42,
+    "tools": 0.071,
+    "fish": 0.8,
+    "ale": 1.085,
+    "timber": 0.56,
+    "cloth": 0.226,
+    "wool": 0.14
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "venance": {
+   "produce": {
+    "grain": 13.4,
+    "fish": 2.36,
+    "salt": 1.5,
+    "wine": 0.31
+   },
+   "consume": {
+    "grain": 8.0,
+    "salt": 0.6,
+    "tools": 0.105,
+    "fish": 1.2,
+    "ale": 1.55,
+    "timber": 0.8,
+    "cloth": 0.323,
+    "wool": 0.2
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "aunen": {
+   "produce": {
+    "grain": 10.7,
+    "wool": 2.39
+   },
+   "consume": {
+    "grain": 6.4,
+    "salt": 0.48,
+    "tools": 0.084,
+    "fish": 1.0,
+    "ale": 1.24,
+    "timber": 0.64,
+    "cloth": 0.259,
+    "wool": 0.16
+   },
+   "workshops": [],
+   "trades": []
+  }
+ },
+ "settlements": {
+  "sevania": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.52,
+   "guards": 26.4,
+   "guard_cap": 35.2,
+   "guard_growth": 0.25,
+   "fort": 1.3,
+   "tax": 6.8,
+   "size": 1.7,
+   "treasury": 525,
+   "rebuild_days": 240,
+   "founded": 687,
+   "leader": "nerga_saliey",
+   "history": [
+    "687: sevania is founded",
+    "1024: Dunulf Seveell dies; Brera Seveell rules noreth",
+    "1056: Brera Seveell dies; Torga Seveell rules noreth",
+    "1064: on the death of Torga Seveell, noreth is divided; jorand is founded from its far half",
+    "1075: toreth (house Talow) takes sevania from noreth (house Seveell) by the sword",
+    "1175: sevania passes to talica when toreth is divided",
+    "1236: Noren Breeow dies; Corga Breeow rules talica",
+    "1257: Corga Breeow dies; Norys Breeow rules talica",
+    "1278: Norys Breeow dies; Yran Breeow rules talica",
+    "1287: Yran Breeow dies without a strong heir; Norald Isarell of a vassal house takes talica",
+    "1293: Norald Isarell dies; Rinis Isarell rules talica"
+   ]
+  },
+  "aley": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.1,
+   "guards": 36.0,
+   "guard_cap": 48.0,
+   "guard_growth": 0.35,
+   "fort": 1.6,
+   "tax": 10.0,
+   "size": 2.5,
+   "treasury": 725,
+   "rebuild_days": 240,
+   "founded": 345,
+   "history": [
+    "345: aley is founded",
+    "1190: Langa Talow dies; Norild Talow rules talica",
+    "1212: Norild Talow dies; Praulf Talow rules talica",
+    "1213: Praulf Talow dies without a strong heir; Noren Breeow of a vassal house takes talica",
+    "1220: braica (house Karaey) takes aley from talica (house Breeow) by rebellion",
+    "1221: talica (house Breeow) takes aley from braica (house Karaey) by the sword",
+    "1234: wynand (house Torey) takes aley from talica (house Breeow) by rebellion",
+    "1260: Sevo Torey dies; Breo Torey rules wynand",
+    "1281: talica (house Breeow) takes aley from wynand (house Torey) by the sword",
+    "1286: karand (house Alaow) takes aley from talica (house Breeow) by rebellion",
+    "1300: talica (house Isarell) takes aley from karand (house Alaow) by the sword"
+   ]
+  },
+  "hedilen": {
+   "owner": "osen",
+   "loyal_to": "osen",
+   "stubborn": 0.44,
+   "guards": 24.0,
+   "guard_cap": 32.0,
+   "guard_growth": 0.23,
+   "fort": 1.3,
+   "tax": 6.0,
+   "size": 1.5,
+   "treasury": 475,
+   "rebuild_days": 240,
+   "founded": 504,
+   "leader": "zelald_caelorard",
+   "history": [
+    "504: hedilen is founded",
+    "1071: alor (house Garaow) takes hedilen from jorand (house Ithow) by the sword",
+    "1138: caelmark (house Venow) takes hedilen from alor (house Garaow) by rebellion",
+    "1140: alor (house Garaow) takes hedilen from caelmark (house Venow) by the sword",
+    "1142: fenen (house Oradard) takes hedilen from alor (house Garaow) by rebellion",
+    "1150: alor (house Garaow) takes hedilen from fenen (house Oradard) by the sword",
+    "1189: hedilen passes to rinand when alor is divided",
+    "1204: hedilen passes to wynica when rinand is divided",
+    "1216: Caelwin Orenard dies; Halulf Orenard rules wynica",
+    "1222: Halulf Orenard dies; Ulild Orenard rules wynica",
+    "1230: osen (house Rinilell) takes hedilen from wynica (house Orenard) by the sword"
+   ]
+  },
+  "caelevar": {
+   "owner": "osen",
+   "loyal_to": "osen",
+   "stubborn": 0.6,
+   "guards": 38.4,
+   "guard_cap": 51.2,
+   "guard_growth": 0.37,
+   "fort": 1.6,
+   "tax": 10.8,
+   "size": 2.7,
+   "treasury": 775,
+   "rebuild_days": 240,
+   "founded": 703,
+   "history": [
+    "703: caelevar is founded",
+    "1034: Sevwin Yrars dies; Isen Yrars rules osen",
+    "1045: noreth (house Seveell) takes caelevar from osen (house Yrars) by the sword",
+    "1059: alar (house Casans) takes caelevar from noreth (house Seveell) by rebellion",
+    "1108: toreth (house Talow) takes caelevar from alar (house Casans) by the sword",
+    "1165: Lanild Talow dies; Elas Talow rules toreth",
+    "1175: on the death of Elas Talow, toreth is divided; talica is founded from its far half",
+    "1188: Drais Talow dies; Rosald Talow rules toreth",
+    "1202: Rosald Talow dies; Kelel Talow rules toreth",
+    "1205: Kelel Talow dies; Belric Talow rules toreth",
+    "1205: caelevar joins osen by marriage"
+   ]
+  },
+  "orburg": {
+   "owner": "osen",
+   "loyal_to": "osen",
+   "stubborn": 0.52,
+   "guards": 16.8,
+   "guard_cap": 22.4,
+   "guard_growth": 0.16,
+   "fort": 1.0,
+   "tax": 3.6,
+   "size": 0.9,
+   "treasury": 325,
+   "rebuild_days": 240,
+   "founded": 914,
+   "history": [
+    "919: osen (house Doroley) takes orburg from talor (house Doroley) by the sword",
+    "1128: Sevra Yrars dies; Draan Yrars rules osen",
+    "1153: Draan Yrars dies; Essmund Yrars rules osen",
+    "1172: Essmund Yrars dies; Aunelle Yrars rules osen",
+    "1187: Aunelle Yrars dies; Breunn Yrars rules osen",
+    "1209: Breunn Yrars dies; Caelard Yrars rules osen",
+    "1219: Caelard Yrars dies without a strong heir; Wenen Rinilell of a vassal house takes osen",
+    "1220: Wenen Rinilell dies; Iselle Rinilell rules osen",
+    "1238: Iselle Rinilell dies; Morga Rinilell rules osen",
+    "1274: Morga Rinilell dies; Coris Rinilell rules osen"
+   ]
+  },
+  "isholm": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.28,
+   "guards": 15.6,
+   "guard_cap": 20.8,
+   "guard_growth": 0.15,
+   "fort": 1.0,
+   "tax": 3.2,
+   "size": 0.8,
+   "treasury": 300,
+   "rebuild_days": 240,
+   "founded": 1091,
+   "history": [
+    "1091: isholm is founded under toreth",
+    "1164: lorane (house Keling) takes isholm from toreth (house Talow) by rebellion",
+    "1164: Salulf Keling of house Keling rises against toreth at isholm and founds lorane",
+    "1165: toreth (house Talow) takes isholm from lorane (house Keling) by the sword",
+    "1171: garar (house Osey) takes isholm from toreth (house Talow) by rebellion",
+    "1171: Dunen Osey of house Osey rises against toreth at isholm and founds garar",
+    "1173: toreth (house Talow) takes isholm from garar (house Osey) by the sword",
+    "1175: isholm passes to talica when toreth is divided"
+   ]
+  },
+  "belton": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.52,
+   "guards": 14.4,
+   "guard_cap": 19.2,
+   "guard_growth": 0.13,
+   "fort": 1.0,
+   "tax": 2.8,
+   "size": 0.7,
+   "treasury": 275,
+   "rebuild_days": 240,
+   "founded": 769,
+   "history": [
+    "769: belton is founded",
+    "1139: alor (house Garaow) takes belton from caelmark (house Venow) by the sword",
+    "1142: fenen (house Oradard) takes belton from alor (house Garaow) by rebellion",
+    "1142: Eriga Oradard of house Oradard rises against alor at belton and founds fenen",
+    "1144: alor (house Garaow) takes belton from fenen (house Oradard) by the sword",
+    "1146: ardeth (house Hedey) takes belton from alor (house Garaow) by rebellion",
+    "1146: Belild Hedey of house Hedey rises against alor at belton and founds ardeth",
+    "1149: alor (house Garaow) takes belton from ardeth (house Hedey) by the sword",
+    "1189: belton passes to rinand when alor is divided",
+    "1204: belton passes to wynica when rinand is divided",
+    "1230: talica (house Breeow) takes belton from wynica (house Orenard) by the sword"
+   ]
+  },
+  "belance": {
+   "owner": "karand",
+   "loyal_to": "talica",
+   "stubborn": 0.12,
+   "guards": 13.2,
+   "guard_cap": 17.6,
+   "guard_growth": 0.12,
+   "fort": 1.0,
+   "tax": 2.4,
+   "size": 0.6,
+   "treasury": 250,
+   "rebuild_days": 240,
+   "founded": 1022,
+   "history": [
+    "1001: things come out of halweald and burn the country about belance",
+    "1022: belance is founded under toreth",
+    "1148: isand (house Neriard) takes belance from toreth (house Talow) by rebellion",
+    "1149: toreth (house Talow) takes belance from isand (house Neriard) by the sword",
+    "1176: talica (house Talow) takes belance from toreth (house Talow) by the sword",
+    "1220: braica (house Karaey) takes belance from talica (house Breeow) by rebellion",
+    "1230: talica (house Breeow) takes belance from braica (house Karaey) by the sword",
+    "1234: wynand (house Torey) takes belance from talica (house Breeow) by rebellion",
+    "1276: talica (house Breeow) takes belance from wynand (house Torey) by the sword",
+    "1286: karand (house Alaow) takes belance from talica (house Breeow) by rebellion"
+   ]
+  },
+  "brais": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.44,
+   "guards": 14.4,
+   "guard_cap": 19.2,
+   "guard_growth": 0.13,
+   "fort": 1.0,
+   "tax": 2.8,
+   "size": 0.7,
+   "treasury": 275,
+   "rebuild_days": 240,
+   "founded": 757,
+   "history": [
+    "757: brais is founded",
+    "948: rinane (house Orarard) takes brais from osen (house Yrars) by rebellion",
+    "967: noreth (house Seveell) takes brais from rinane (house Orarard) by the sword",
+    "1067: alar (house Casans) takes brais from noreth (house Seveell) by the sword",
+    "1107: brais passes to garia when alar is divided",
+    "1176: toreth (house Talow) takes brais from garia (house Casans) by the sword",
+    "1182: talica (house Talow) takes brais from toreth (house Talow) by the sword"
+   ]
+  },
+  "aunford": {
+   "owner": "osen",
+   "loyal_to": "osen",
+   "stubborn": 0.6,
+   "guards": 18.0,
+   "guard_cap": 24.0,
+   "guard_growth": 0.17,
+   "fort": 1.3,
+   "tax": 4.0,
+   "size": 1.0,
+   "treasury": 350,
+   "rebuild_days": 240,
+   "founded": 1036,
+   "leader": "fenald_mars",
+   "history": [
+    "1036: aunford is founded under toreth",
+    "1148: isand (house Neriard) takes aunford from toreth (house Talow) by rebellion",
+    "1148: toreth (house Talow) takes aunford from isand (house Neriard) by the sword",
+    "1205: aunford joins osen by marriage"
+   ]
+  },
+  "moren": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.44,
+   "guards": 16.8,
+   "guard_cap": 22.4,
+   "guard_growth": 0.16,
+   "fort": 1.0,
+   "tax": 3.6,
+   "size": 0.9,
+   "treasury": 325,
+   "rebuild_days": 240,
+   "founded": 736,
+   "history": [
+    "736: moren is founded",
+    "946: toreth (house Breey) takes moren from osen (house Yrars) by rebellion",
+    "968: noreth (house Seveell) takes moren from toreth (house Rosa) by the sword",
+    "1031: aunane (house Caeling) takes moren from noreth (house Seveell) by rebellion",
+    "1039: Ardbert Caeling dies; Rinas Caeling rules aunane",
+    "1041: noreth (house Seveell) takes moren from aunane (house Caeling) by the sword",
+    "1068: alar (house Casans) takes moren from noreth (house Seveell) by the sword",
+    "1107: moren passes to garia when alar is divided",
+    "1178: toreth (house Talow) takes moren from garia (house Casans) by the sword",
+    "1183: talica (house Talow) takes moren from toreth (house Talow) by the sword"
+   ]
+  },
+  "marby": {
+   "owner": "osen",
+   "loyal_to": "osen",
+   "stubborn": 0.6,
+   "guards": 14.4,
+   "guard_cap": 19.2,
+   "guard_growth": 0.13,
+   "fort": 1.0,
+   "tax": 2.8,
+   "size": 0.7,
+   "treasury": 275,
+   "rebuild_days": 240,
+   "founded": 989,
+   "history": [
+    "989: marby is founded under toreth",
+    "1014: noreth (house Seveell) takes marby from toreth (house Talow) by the sword",
+    "1031: aunane (house Caeling) takes marby from noreth (house Seveell) by rebellion",
+    "1031: noreth (house Seveell) takes marby from aunane (house Caeling) by the sword",
+    "1059: alar (house Casans) takes marby from noreth (house Seveell) by rebellion",
+    "1110: toreth (house Talow) takes marby from alar (house Casans) by the sword",
+    "1205: marby joins osen by marriage"
+   ]
+  },
+  "venance": {
+   "owner": "osen",
+   "loyal_to": "osen",
+   "stubborn": 0.52,
+   "guards": 18.0,
+   "guard_cap": 24.0,
+   "guard_growth": 0.17,
+   "fort": 1.3,
+   "tax": 4.0,
+   "size": 1.0,
+   "treasury": 350,
+   "rebuild_days": 240,
+   "founded": 980,
+   "leader": "caelbert_hedilow",
+   "history": [
+    "980: venance is founded under toreth",
+    "1013: noreth (house Seveell) takes venance from toreth (house Talow) by the sword",
+    "1059: alar (house Casans) takes venance from noreth (house Seveell) by the sword",
+    "1107: venance passes to garia when alar is divided",
+    "1119: Eriia Casans dies; Prawin Casans rules garia",
+    "1139: Prawin Casans dies; Draga Casans rules garia",
+    "1144: Draga Casans dies; Orric Casans rules garia",
+    "1177: Orric Casans dies; Wenas Casans rules garia",
+    "1177: toreth (house Talow) takes venance from garia (house Casans) by the sword",
+    "1205: venance joins osen by marriage"
+   ]
+  },
+  "aunen": {
+   "owner": "alor",
+   "loyal_to": "alor",
+   "stubborn": 0.2,
+   "guards": 15.6,
+   "guard_cap": 20.8,
+   "guard_growth": 0.15,
+   "fort": 1.0,
+   "tax": 3.2,
+   "size": 0.8,
+   "treasury": 300,
+   "rebuild_days": 240,
+   "founded": 1056,
+   "history": [
+    "1149: alor (house Garaow) takes aunen from fenen (house Oradard) by the sword",
+    "1189: aunen passes to rinand when alor is divided",
+    "1191: alor (house Garaow) takes aunen from rinand (house Garaow) by the sword",
+    "1196: eriane (house Rosolow) takes aunen from alor (house Garaow) by rebellion",
+    "1196: Hedald Rosolow of house Rosolow rises against alor at aunen and founds eriane",
+    "1197: alor (house Garaow) takes aunen from eriane (house Rosolow) by the sword",
+    "1213: keleth (house Valey) takes aunen from alor (house Garaow) by rebellion",
+    "1213: Garild Valey of house Valey rises against alor at aunen and founds keleth",
+    "1217: aunen joins eriane by marriage",
+    "1239: alor (house Halorey) takes aunen from eriane (house Aunow) by the sword"
+   ]
+  }
+ },
+ "sites": [
+  {
+   "id": "aunen_saltworks",
+   "place": "aunen_saltworks",
+   "town": "aunen",
+   "produces": {
+    "salt": 10
+   },
+   "workers": 40,
+   "defense": 5,
+   "recover_days": 14,
+   "collapse_chance": 0.0
+  }
+ ],
+ "lairs": [
+  {
+   "place": "dorweald",
+   "faction": "outlaws",
+   "members": 30
+  }
+ ],
+ "dungeons": []
+}

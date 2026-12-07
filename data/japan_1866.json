@@ -1,0 +1,2434 @@
+{
+ "_read_me": "Demo world for Auto-Life: Japan from 1866-03-01, the Bakumatsu. Real places and people; everything numeric is PROPOSED, event lines are PLACEHOLDER. Coordinates are pixels on BattleGame/lore/maps/japan.jpg. Neutral Kyushu towns are simplified into hizen; Tohoku into sendai.",
+ "seed": 1866,
+ "calendar": {
+  "start": [
+   1866,
+   3,
+   1
+  ],
+  "days_per_month": 30,
+  "months": 12,
+  "season_of_month": [
+   "winter",
+   "winter",
+   "spring",
+   "spring",
+   "spring",
+   "summer",
+   "summer",
+   "summer",
+   "autumn",
+   "autumn",
+   "autumn",
+   "winter"
+  ]
+ },
+ "speeds": {
+  "road": 22,
+  "mountain": 14,
+  "sea": 55,
+  "sea_north": 50
+ },
+ "rules": {
+  "price_smoothing": 0.15,
+  "price_elasticity": 0.7,
+  "price_min": 0.35,
+  "price_max": 5.0,
+  "craft_markup": 1.25,
+  "days_cover": 20,
+  "transport_per_day": 0.12,
+  "flow_reach": 16,
+  "flow_per_pair": 18,
+  "fight_luck": 0.3,
+  "news_speed": 1.5,
+  "lair_bonus": 1.2,
+  "hero_death_chance": 0.35,
+  "max_events": 4000,
+  "spike_ratio": 1.8,
+  "siege_days_per_fort": 6,
+  "allegiance_every": 10,
+  "allegiance_reach": 7,
+  "defect_chance": 0.12,
+  "retake_cooldown": 30,
+  "march_every": 20
+ },
+ "contract_rules": {
+  "margin": 1.3,
+  "guard_share": 0.5,
+  "base_reward": 100,
+  "reward_per_strength": 6,
+  "raise_per_day": 0.06,
+  "per_loss": 15,
+  "escalate_days": 8,
+  "ask_again_days": 15,
+  "max_treasury_share": 0.7,
+  "player_hold_days": 20
+ },
+ "war_goods": {
+  "rifles": 2.5,
+  "blades": 1.8,
+  "rice": 1.15,
+  "iron": 1.2
+ },
+ "lifespan": {
+  "old_age": 55,
+  "death_per_year_after": 0.03
+ },
+ "diplomacy": {
+  "peace_after_days": 300,
+  "peace_chance": 0.004,
+  "war_chance": 0.0
+ },
+ "goods": {
+  "rice": {
+   "base": 2,
+   "spoil": 0.0005,
+   "days_cover": 200,
+   "seasons": {
+    "winter": {
+     "produce": 0.6,
+     "demand": 1.1
+    },
+    "spring": {
+     "produce": 0.4
+    },
+    "summer": {
+     "produce": 0.6
+    },
+    "autumn": {
+     "produce": 2.4
+    }
+   }
+  },
+  "salt": {
+   "base": 3
+  },
+  "iron": {
+   "base": 8
+  },
+  "tools": {
+   "base": 18
+  },
+  "blades": {
+   "base": 30
+  },
+  "rifles": {
+   "base": 60
+  },
+  "silk": {
+   "base": 20
+  },
+  "tea": {
+   "base": 10,
+   "days_cover": 150,
+   "seasons": {
+    "spring": {
+     "produce": 2.0
+    },
+    "summer": {
+     "produce": 1.5
+    },
+    "autumn": {
+     "produce": 0.5
+    },
+    "winter": {
+     "produce": 0.0
+    }
+   }
+  },
+  "sake": {
+   "base": 6
+  },
+  "cotton": {
+   "base": 5
+  },
+  "herring": {
+   "base": 3,
+   "spoil": 0.004,
+   "days_cover": 90,
+   "seasons": {
+    "spring": {
+     "produce": 1.6
+    },
+    "summer": {
+     "produce": 1.6
+    },
+    "autumn": {
+     "produce": 0.6
+    },
+    "winter": {
+     "produce": 0.2
+    }
+   }
+  }
+ },
+ "places": [
+  {
+   "id": "hakodate",
+   "kind": "town",
+   "region": "ezo",
+   "at": [
+    935,
+    425
+   ]
+  },
+  {
+   "id": "ezo_herring",
+   "kind": "site",
+   "region": "ezo",
+   "at": [
+    895,
+    385
+   ]
+  },
+  {
+   "id": "ezo_wilds",
+   "kind": "wild",
+   "region": "ezo",
+   "at": [
+    1010,
+    330
+   ]
+  },
+  {
+   "id": "hirosaki",
+   "kind": "town",
+   "region": "tohoku",
+   "at": [
+    915,
+    510
+   ]
+  },
+  {
+   "id": "sendai",
+   "kind": "town",
+   "region": "tohoku",
+   "at": [
+    955,
+    725
+   ]
+  },
+  {
+   "id": "kamaishi",
+   "kind": "site",
+   "region": "tohoku",
+   "at": [
+    995,
+    640
+   ]
+  },
+  {
+   "id": "tohoku_hills",
+   "kind": "wild",
+   "region": "tohoku",
+   "at": [
+    915,
+    655
+   ]
+  },
+  {
+   "id": "aizu",
+   "kind": "town",
+   "region": "tohoku",
+   "at": [
+    890,
+    812
+   ]
+  },
+  {
+   "id": "niigata",
+   "kind": "town",
+   "region": "hokuriku",
+   "at": [
+    835,
+    775
+   ]
+  },
+  {
+   "id": "sado",
+   "kind": "site",
+   "region": "hokuriku",
+   "at": [
+    785,
+    780
+   ]
+  },
+  {
+   "id": "kanazawa",
+   "kind": "town",
+   "region": "hokuriku",
+   "at": [
+    625,
+    945
+   ]
+  },
+  {
+   "id": "nagano",
+   "kind": "village",
+   "region": "chubu",
+   "at": [
+    765,
+    912
+   ]
+  },
+  {
+   "id": "kiso_valley",
+   "kind": "wild",
+   "region": "chubu",
+   "at": [
+    715,
+    990
+   ]
+  },
+  {
+   "id": "edo",
+   "kind": "town",
+   "region": "kanto",
+   "at": [
+    885,
+    990
+   ]
+  },
+  {
+   "id": "yokohama",
+   "kind": "town",
+   "region": "kanto",
+   "at": [
+    872,
+    1030
+   ]
+  },
+  {
+   "id": "hakone",
+   "kind": "village",
+   "region": "kanto",
+   "at": [
+    835,
+    1050
+   ]
+  },
+  {
+   "id": "shizuoka",
+   "kind": "town",
+   "region": "chubu",
+   "at": [
+    785,
+    1045
+   ]
+  },
+  {
+   "id": "nagoya",
+   "kind": "town",
+   "region": "chubu",
+   "at": [
+    680,
+    1065
+   ]
+  },
+  {
+   "id": "kyoto",
+   "kind": "town",
+   "region": "kinai",
+   "at": [
+    590,
+    1045
+   ]
+  },
+  {
+   "id": "osaka",
+   "kind": "town",
+   "region": "kinai",
+   "at": [
+    580,
+    1110
+   ]
+  },
+  {
+   "id": "kobe",
+   "kind": "village",
+   "region": "kinai",
+   "at": [
+    530,
+    1095
+   ]
+  },
+  {
+   "id": "kii_mountains",
+   "kind": "wild",
+   "region": "kinai",
+   "at": [
+    600,
+    1175
+   ]
+  },
+  {
+   "id": "ako",
+   "kind": "village",
+   "region": "chugoku",
+   "at": [
+    495,
+    1100
+   ]
+  },
+  {
+   "id": "fukuyama",
+   "kind": "village",
+   "region": "chugoku",
+   "at": [
+    440,
+    1090
+   ]
+  },
+  {
+   "id": "hiroshima",
+   "kind": "town",
+   "region": "chugoku",
+   "at": [
+    350,
+    1115
+   ]
+  },
+  {
+   "id": "chugoku_hills",
+   "kind": "wild",
+   "region": "chugoku",
+   "at": [
+    320,
+    1080
+   ]
+  },
+  {
+   "id": "hamada",
+   "kind": "town",
+   "region": "chugoku",
+   "at": [
+    305,
+    1050
+   ]
+  },
+  {
+   "id": "matsue",
+   "kind": "town",
+   "region": "chugoku",
+   "at": [
+    355,
+    1018
+   ]
+  },
+  {
+   "id": "yonago",
+   "kind": "village",
+   "region": "chugoku",
+   "at": [
+    440,
+    1008
+   ]
+  },
+  {
+   "id": "izumo_tatara",
+   "kind": "site",
+   "region": "chugoku",
+   "at": [
+    390,
+    1048
+   ]
+  },
+  {
+   "id": "gassan_toda",
+   "kind": "fort",
+   "region": "chugoku",
+   "at": [
+    420,
+    1032
+   ]
+  },
+  {
+   "id": "nagato",
+   "kind": "town",
+   "region": "chugoku",
+   "at": [
+    250,
+    1105
+   ]
+  },
+  {
+   "id": "shimonoseki",
+   "kind": "town",
+   "region": "chugoku",
+   "at": [
+    210,
+    1135
+   ]
+  },
+  {
+   "id": "takamatsu",
+   "kind": "town",
+   "region": "shikoku",
+   "at": [
+    440,
+    1130
+   ]
+  },
+  {
+   "id": "kochi",
+   "kind": "town",
+   "region": "shikoku",
+   "at": [
+    410,
+    1190
+   ]
+  },
+  {
+   "id": "fukuoka",
+   "kind": "town",
+   "region": "kyushu",
+   "at": [
+    160,
+    1195
+   ]
+  },
+  {
+   "id": "nagasaki",
+   "kind": "town",
+   "region": "kyushu",
+   "at": [
+    120,
+    1275
+   ]
+  },
+  {
+   "id": "kyushu_hills",
+   "kind": "wild",
+   "region": "kyushu",
+   "at": [
+    180,
+    1290
+   ]
+  },
+  {
+   "id": "kagoshima",
+   "kind": "town",
+   "region": "kyushu",
+   "at": [
+    135,
+    1360
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "edo",
+   "b": "yokohama",
+   "by": "road"
+  },
+  {
+   "a": "yokohama",
+   "b": "hakone",
+   "by": "road"
+  },
+  {
+   "a": "hakone",
+   "b": "shizuoka",
+   "by": "road"
+  },
+  {
+   "a": "shizuoka",
+   "b": "nagoya",
+   "by": "road"
+  },
+  {
+   "a": "nagoya",
+   "b": "kyoto",
+   "by": "road"
+  },
+  {
+   "a": "kyoto",
+   "b": "osaka",
+   "by": "road"
+  },
+  {
+   "a": "osaka",
+   "b": "kobe",
+   "by": "road"
+  },
+  {
+   "a": "kobe",
+   "b": "ako",
+   "by": "road"
+  },
+  {
+   "a": "ako",
+   "b": "fukuyama",
+   "by": "road"
+  },
+  {
+   "a": "fukuyama",
+   "b": "hiroshima",
+   "by": "road"
+  },
+  {
+   "a": "hiroshima",
+   "b": "nagato",
+   "by": "road"
+  },
+  {
+   "a": "nagato",
+   "b": "shimonoseki",
+   "by": "road"
+  },
+  {
+   "a": "hamada",
+   "b": "matsue",
+   "by": "road"
+  },
+  {
+   "a": "matsue",
+   "b": "yonago",
+   "by": "road"
+  },
+  {
+   "a": "kyoto",
+   "b": "kanazawa",
+   "by": "road"
+  },
+  {
+   "a": "kanazawa",
+   "b": "niigata",
+   "by": "road"
+  },
+  {
+   "a": "nagano",
+   "b": "niigata",
+   "by": "road"
+  },
+  {
+   "a": "aizu",
+   "b": "edo",
+   "by": "road"
+  },
+  {
+   "a": "aizu",
+   "b": "sendai",
+   "by": "road"
+  },
+  {
+   "a": "sendai",
+   "b": "hirosaki",
+   "by": "road"
+  },
+  {
+   "a": "edo",
+   "b": "sendai",
+   "by": "road"
+  },
+  {
+   "a": "kamaishi",
+   "b": "sendai",
+   "by": "road"
+  },
+  {
+   "a": "ezo_herring",
+   "b": "hakodate",
+   "by": "road"
+  },
+  {
+   "a": "ezo_wilds",
+   "b": "hakodate",
+   "by": "road"
+  },
+  {
+   "a": "fukuoka",
+   "b": "nagasaki",
+   "by": "road"
+  },
+  {
+   "a": "nagasaki",
+   "b": "kagoshima",
+   "by": "road"
+  },
+  {
+   "a": "fukuoka",
+   "b": "kagoshima",
+   "by": "road"
+  },
+  {
+   "a": "gassan_toda",
+   "b": "yonago",
+   "by": "road"
+  },
+  {
+   "a": "shimonoseki",
+   "b": "fukuoka",
+   "by": "road"
+  },
+  {
+   "a": "nagoya",
+   "b": "nagano",
+   "by": "mountain"
+  },
+  {
+   "a": "nagano",
+   "b": "edo",
+   "by": "mountain"
+  },
+  {
+   "a": "niigata",
+   "b": "aizu",
+   "by": "mountain"
+  },
+  {
+   "a": "hiroshima",
+   "b": "hamada",
+   "by": "mountain"
+  },
+  {
+   "a": "yonago",
+   "b": "kyoto",
+   "by": "mountain"
+  },
+  {
+   "a": "izumo_tatara",
+   "b": "matsue",
+   "by": "mountain"
+  },
+  {
+   "a": "gassan_toda",
+   "b": "izumo_tatara",
+   "by": "mountain"
+  },
+  {
+   "a": "chugoku_hills",
+   "b": "hiroshima",
+   "by": "mountain"
+  },
+  {
+   "a": "chugoku_hills",
+   "b": "hamada",
+   "by": "mountain"
+  },
+  {
+   "a": "chugoku_hills",
+   "b": "izumo_tatara",
+   "by": "mountain"
+  },
+  {
+   "a": "kiso_valley",
+   "b": "nagano",
+   "by": "mountain"
+  },
+  {
+   "a": "kiso_valley",
+   "b": "nagoya",
+   "by": "mountain"
+  },
+  {
+   "a": "kii_mountains",
+   "b": "osaka",
+   "by": "mountain"
+  },
+  {
+   "a": "kii_mountains",
+   "b": "kyoto",
+   "by": "mountain"
+  },
+  {
+   "a": "tohoku_hills",
+   "b": "sendai",
+   "by": "mountain"
+  },
+  {
+   "a": "tohoku_hills",
+   "b": "aizu",
+   "by": "mountain"
+  },
+  {
+   "a": "kyushu_hills",
+   "b": "kagoshima",
+   "by": "mountain"
+  },
+  {
+   "a": "kyushu_hills",
+   "b": "fukuoka",
+   "by": "mountain"
+  },
+  {
+   "a": "takamatsu",
+   "b": "kochi",
+   "by": "mountain"
+  },
+  {
+   "a": "osaka",
+   "b": "takamatsu",
+   "by": "sea"
+  },
+  {
+   "a": "takamatsu",
+   "b": "hiroshima",
+   "by": "sea"
+  },
+  {
+   "a": "hiroshima",
+   "b": "shimonoseki",
+   "by": "sea"
+  },
+  {
+   "a": "shimonoseki",
+   "b": "nagasaki",
+   "by": "sea"
+  },
+  {
+   "a": "nagasaki",
+   "b": "kagoshima",
+   "by": "sea"
+  },
+  {
+   "a": "osaka",
+   "b": "kochi",
+   "by": "sea"
+  },
+  {
+   "a": "edo",
+   "b": "osaka",
+   "by": "sea"
+  },
+  {
+   "a": "edo",
+   "b": "sendai",
+   "by": "sea"
+  },
+  {
+   "a": "osaka",
+   "b": "nagasaki",
+   "by": "sea"
+  },
+  {
+   "a": "yokohama",
+   "b": "nagasaki",
+   "by": "sea"
+  },
+  {
+   "a": "shimonoseki",
+   "b": "hamada",
+   "by": "sea_north"
+  },
+  {
+   "a": "hamada",
+   "b": "matsue",
+   "by": "sea_north"
+  },
+  {
+   "a": "matsue",
+   "b": "niigata",
+   "by": "sea_north"
+  },
+  {
+   "a": "niigata",
+   "b": "sado",
+   "by": "sea_north"
+  },
+  {
+   "a": "niigata",
+   "b": "hakodate",
+   "by": "sea_north"
+  },
+  {
+   "a": "hakodate",
+   "b": "hirosaki",
+   "by": "sea_north"
+  }
+ ],
+ "markets": {
+  "edo": {
+   "consume": {
+    "rice": 40,
+    "salt": 3,
+    "tools": 1.5,
+    "blades": 1,
+    "rifles": 0.4,
+    "sake": 4,
+    "cotton": 4,
+    "herring": 2,
+    "tea": 2
+   },
+   "workshops": [
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 2
+    },
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": {
+      "blades": 1
+     },
+     "per_day": 1
+    }
+   ]
+  },
+  "yokohama": {
+   "produce": {
+    "rifles": 2
+   },
+   "consume": {
+    "rice": 4,
+    "silk": 6,
+    "tea": 4
+   }
+  },
+  "hakone": {
+   "produce": {
+    "rice": 5.4
+   },
+   "consume": {
+    "rice": 3
+   }
+  },
+  "shizuoka": {
+   "produce": {
+    "tea": 8,
+    "rice": 8.1
+   },
+   "consume": {
+    "rice": 6,
+    "tools": 0.3
+   }
+  },
+  "nagoya": {
+   "produce": {
+    "rice": 21.6,
+    "cotton": 4
+   },
+   "consume": {
+    "rice": 12,
+    "salt": 1
+   },
+   "workshops": [
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 1
+    }
+   ]
+  },
+  "kyoto": {
+   "produce": {
+    "silk": 3
+   },
+   "consume": {
+    "rice": 15,
+    "tea": 1,
+    "sake": 2,
+    "blades": 0.5,
+    "salt": 1
+   }
+  },
+  "osaka": {
+   "produce": {
+    "cotton": 8
+   },
+   "consume": {
+    "rice": 30,
+    "tools": 1,
+    "salt": 3,
+    "herring": 6
+   },
+   "workshops": [
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 3
+    },
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": {
+      "blades": 1
+     },
+     "per_day": 1
+    }
+   ]
+  },
+  "kobe": {
+   "consume": {
+    "rice": 4
+   },
+   "workshops": [
+    {
+     "in": {
+      "rice": 2
+     },
+     "out": {
+      "sake": 1
+     },
+     "per_day": 8
+    }
+   ]
+  },
+  "ako": {
+   "produce": {
+    "salt": 15,
+    "rice": 10.8
+   },
+   "consume": {
+    "rice": 3
+   }
+  },
+  "fukuyama": {
+   "produce": {
+    "rice": 10.8
+   },
+   "consume": {
+    "rice": 4
+   }
+  },
+  "hiroshima": {
+   "produce": {
+    "rice": 24.3
+   },
+   "consume": {
+    "rice": 12,
+    "salt": 1,
+    "tools": 0.8,
+    "blades": 0.5
+   },
+   "workshops": [
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 1
+    }
+   ]
+  },
+  "hamada": {
+   "produce": {
+    "rice": 8.1
+   },
+   "consume": {
+    "rice": 5
+   }
+  },
+  "matsue": {
+   "produce": {
+    "rice": 18.9
+   },
+   "consume": {
+    "rice": 8,
+    "tools": 0.6
+   },
+   "workshops": [
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 2
+    }
+   ]
+  },
+  "yonago": {
+   "produce": {
+    "rice": 12.2
+   },
+   "consume": {
+    "rice": 4
+   }
+  },
+  "nagato": {
+   "produce": {
+    "rice": 16.2
+   },
+   "consume": {
+    "rice": 10,
+    "rifles": 0.3,
+    "blades": 0.4
+   }
+  },
+  "shimonoseki": {
+   "consume": {
+    "rice": 4
+   },
+   "trades": [
+    "iron",
+    "salt",
+    "herring",
+    "rifles"
+   ]
+  },
+  "takamatsu": {
+   "produce": {
+    "salt": 6,
+    "rice": 10.8
+   },
+   "consume": {
+    "rice": 6
+   }
+  },
+  "kochi": {
+   "produce": {
+    "rice": 13.5
+   },
+   "consume": {
+    "rice": 8,
+    "tools": 0.4
+   }
+  },
+  "fukuoka": {
+   "produce": {
+    "rice": 21.6
+   },
+   "consume": {
+    "rice": 10
+   }
+  },
+  "nagasaki": {
+   "produce": {
+    "rifles": 3
+   },
+   "consume": {
+    "rice": 5,
+    "silk": 2,
+    "tea": 3
+   }
+  },
+  "kagoshima": {
+   "produce": {
+    "rice": 16.2
+   },
+   "consume": {
+    "rice": 10,
+    "rifles": 0.4
+   }
+  },
+  "kanazawa": {
+   "produce": {
+    "rice": 35.1
+   },
+   "consume": {
+    "rice": 14,
+    "tools": 0.5
+   }
+  },
+  "nagano": {
+   "produce": {
+    "silk": 6,
+    "rice": 5.4
+   },
+   "consume": {
+    "rice": 4
+   }
+  },
+  "niigata": {
+   "produce": {
+    "rice": 27.0
+   },
+   "consume": {
+    "rice": 8
+   },
+   "trades": [
+    "herring"
+   ]
+  },
+  "aizu": {
+   "produce": {
+    "rice": 16.2
+   },
+   "consume": {
+    "rice": 10,
+    "rifles": 0.2,
+    "blades": 0.5
+   },
+   "workshops": [
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": {
+      "blades": 1
+     },
+     "per_day": 1
+    }
+   ]
+  },
+  "sendai": {
+   "produce": {
+    "rice": 29.7
+   },
+   "consume": {
+    "rice": 14
+   },
+   "trades": [
+    "iron"
+   ]
+  },
+  "hirosaki": {
+   "produce": {
+    "rice": 10.8
+   },
+   "consume": {
+    "rice": 6
+   }
+  },
+  "hakodate": {
+   "produce": {
+    "herring": 20
+   },
+   "consume": {
+    "rice": 6
+   }
+  }
+ },
+ "settlements": {
+  "edo": {
+   "owner": "shogunate",
+   "guards": 120,
+   "guard_cap": 168,
+   "guard_growth": 1.2,
+   "tax": 12,
+   "size": 3,
+   "fort": 2.0,
+   "treasury": 900,
+   "loyal_to": "shogunate",
+   "stubborn": 0.6,
+   "history": [
+    "Edo: the shogun's capital."
+   ]
+  },
+  "yokohama": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "hakone": {
+   "owner": "shogunate",
+   "guards": 12,
+   "guard_cap": 16,
+   "guard_growth": 0.12,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.0,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "shizuoka": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "nagoya": {
+   "owner": "shogunate",
+   "guards": 60,
+   "guard_cap": 84,
+   "guard_growth": 0.6,
+   "tax": 6.0,
+   "size": 1.5,
+   "fort": 1.8,
+   "treasury": 450,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "kyoto": {
+   "owner": "aizu",
+   "guards": 60,
+   "guard_cap": 84,
+   "guard_growth": 0.6,
+   "tax": 8,
+   "size": 2,
+   "fort": 1.6,
+   "treasury": 600,
+   "loyal_to": "aizu",
+   "stubborn": 0.2,
+   "history": [
+    "Kyoto: the court; held for the shogun by Aizu and its Shinsengumi."
+   ]
+  },
+  "osaka": {
+   "owner": "shogunate",
+   "guards": 100,
+   "guard_cap": 140,
+   "guard_growth": 1.0,
+   "tax": 10.0,
+   "size": 2.5,
+   "fort": 2.0,
+   "treasury": 750,
+   "loyal_to": "shogunate",
+   "stubborn": 0.4
+  },
+  "kobe": {
+   "owner": "shogunate",
+   "guards": 12,
+   "guard_cap": 16,
+   "guard_growth": 0.12,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.0,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "ako": {
+   "owner": "shogunate",
+   "guards": 12,
+   "guard_cap": 16,
+   "guard_growth": 0.12,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.0,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "fukuyama": {
+   "owner": "shogunate",
+   "guards": 12,
+   "guard_cap": 16,
+   "guard_growth": 0.12,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.0,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.2
+  },
+  "hiroshima": {
+   "owner": "shogunate",
+   "guards": 60,
+   "guard_cap": 84,
+   "guard_growth": 0.6,
+   "tax": 6.0,
+   "size": 1.5,
+   "fort": 1.6,
+   "treasury": 450,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "hamada": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.25,
+   "history": [
+    "Hamada: a shogunate domain on Choshu's border."
+   ]
+  },
+  "matsue": {
+   "owner": "shogunate",
+   "guards": 35,
+   "guard_cap": 49,
+   "guard_growth": 0.35,
+   "tax": 4,
+   "size": 1,
+   "fort": 1.6,
+   "treasury": 300,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "yonago": {
+   "owner": "shogunate",
+   "guards": 12,
+   "guard_cap": 16,
+   "guard_growth": 0.12,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.0,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.2
+  },
+  "nagato": {
+   "owner": "choshu",
+   "guards": 80,
+   "guard_cap": 112,
+   "guard_growth": 0.8,
+   "tax": 6.0,
+   "size": 1.5,
+   "fort": 1.8,
+   "treasury": 450,
+   "loyal_to": "choshu",
+   "stubborn": 0.95,
+   "history": [
+    "Hagi: seat of the Mori of Choshu, the open rebels against the shogun."
+   ]
+  },
+  "shimonoseki": {
+   "owner": "choshu",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "choshu",
+   "stubborn": 0.8,
+   "history": [
+    "Shimonoseki: Choshu's guns fired on foreign ships (1863); foreign fleets shelled it in reply (1864)."
+   ]
+  },
+  "takamatsu": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "kochi": {
+   "owner": "tosa",
+   "guards": 50,
+   "guard_cap": 70,
+   "guard_growth": 0.5,
+   "tax": 4,
+   "size": 1,
+   "fort": 1.6,
+   "treasury": 300,
+   "loyal_to": "tosa",
+   "stubborn": 0.5
+  },
+  "fukuoka": {
+   "owner": "hizen",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "hizen",
+   "stubborn": 0.4
+  },
+  "nagasaki": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.2,
+   "history": [
+    "Nagasaki: the shogun's port for foreign trade; Glover sells rifles here."
+   ]
+  },
+  "kagoshima": {
+   "owner": "satsuma",
+   "guards": 90,
+   "guard_cap": 125,
+   "guard_growth": 0.9,
+   "tax": 7.2,
+   "size": 1.8,
+   "fort": 2.0,
+   "treasury": 540,
+   "loyal_to": "satsuma",
+   "stubborn": 0.95,
+   "history": [
+    "Kagoshima: seat of the Shimazu of Satsuma; shelled by a British fleet (1863)."
+   ]
+  },
+  "kanazawa": {
+   "owner": "kaga",
+   "guards": 60,
+   "guard_cap": 84,
+   "guard_growth": 0.6,
+   "tax": 6.0,
+   "size": 1.5,
+   "fort": 1.8,
+   "treasury": 450,
+   "loyal_to": "kaga",
+   "stubborn": 0.5
+  },
+  "nagano": {
+   "owner": "shogunate",
+   "guards": 12,
+   "guard_cap": 16,
+   "guard_growth": 0.12,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.0,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "niigata": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.3
+  },
+  "aizu": {
+   "owner": "aizu",
+   "guards": 80,
+   "guard_cap": 112,
+   "guard_growth": 0.8,
+   "tax": 6.0,
+   "size": 1.5,
+   "fort": 2.0,
+   "treasury": 450,
+   "loyal_to": "aizu",
+   "stubborn": 0.97,
+   "history": [
+    "Aizu: the shogun's most loyal house; its lord guards Kyoto for the shogun (1862)."
+   ]
+  },
+  "sendai": {
+   "owner": "sendai",
+   "guards": 70,
+   "guard_cap": 98,
+   "guard_growth": 0.7,
+   "tax": 6.0,
+   "size": 1.5,
+   "fort": 1.8,
+   "treasury": 450,
+   "loyal_to": "sendai",
+   "stubborn": 0.5
+  },
+  "hirosaki": {
+   "owner": "sendai",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "sendai",
+   "stubborn": 0.3
+  },
+  "hakodate": {
+   "owner": "shogunate",
+   "guards": 25,
+   "guard_cap": 35,
+   "guard_growth": 0.25,
+   "tax": 2.0,
+   "size": 0.5,
+   "fort": 1.3,
+   "treasury": 150,
+   "loyal_to": "shogunate",
+   "stubborn": 0.6
+  }
+ },
+ "sites": [
+  {
+   "id": "izumo_tatara",
+   "place": "izumo_tatara",
+   "town": "matsue",
+   "produces": {
+    "iron": 14
+   },
+   "workers": 40,
+   "defense": 6,
+   "recover_days": 14,
+   "fall_after_raids": 2,
+   "collapse_chance": 0.0002
+  },
+  {
+   "id": "kamaishi_furnace",
+   "place": "kamaishi",
+   "town": "sendai",
+   "produces": {
+    "iron": 5
+   },
+   "workers": 20,
+   "defense": 4,
+   "recover_days": 10,
+   "collapse_chance": 0.0002
+  },
+  {
+   "id": "ezo_herring_grounds",
+   "place": "ezo_herring",
+   "town": "hakodate",
+   "produces": {
+    "herring": 15
+   },
+   "workers": 30,
+   "defense": 3,
+   "recover_days": 8
+  },
+  {
+   "id": "sado_gold_mine",
+   "place": "sado",
+   "town": "niigata",
+   "produces": {
+    "rice": 0
+   },
+   "workers": 50,
+   "defense": 8,
+   "recover_days": 20,
+   "collapse_chance": 0.0002
+  }
+ ],
+ "factions": {
+  "shogunate": {
+   "kind": "kingdom",
+   "might": 1.0,
+   "pool": 600,
+   "recruit_per_town": 0.15,
+   "army_fraction": 0.4,
+   "war_range": 14,
+   "aggression": 0.15,
+   "margin": 1.2,
+   "max_armies": 2,
+   "lord": "tokugawa_iemochi",
+   "seat": "edo"
+  },
+  "aizu": {
+   "kind": "kingdom",
+   "might": 1.2,
+   "pool": 200,
+   "recruit_per_town": 0.15,
+   "army_fraction": 0.5,
+   "war_range": 12,
+   "aggression": 0.25,
+   "margin": 1.2,
+   "lord": "matsudaira_katamori",
+   "seat": "aizu"
+  },
+  "choshu": {
+   "kind": "kingdom",
+   "might": 1.4,
+   "pool": 250,
+   "recruit_per_town": 0.25,
+   "army_fraction": 0.5,
+   "war_range": 12,
+   "aggression": 0.35,
+   "margin": 1.15,
+   "max_armies": 2,
+   "lord": "mori_takachika",
+   "seat": "nagato"
+  },
+  "satsuma": {
+   "kind": "kingdom",
+   "might": 1.4,
+   "pool": 300,
+   "recruit_per_town": 0.25,
+   "army_fraction": 0.5,
+   "war_range": 16,
+   "aggression": 0.3,
+   "margin": 1.2,
+   "lord": "shimazu_hisamitsu",
+   "seat": "kagoshima"
+  },
+  "tosa": {
+   "kind": "kingdom",
+   "might": 1.1,
+   "pool": 120,
+   "recruit_per_town": 0.15,
+   "aggression": 0.2,
+   "lord": "yamauchi_yodo",
+   "seat": "kochi"
+  },
+  "sendai": {
+   "kind": "kingdom",
+   "might": 0.9,
+   "pool": 200,
+   "recruit_per_town": 0.15,
+   "aggression": 0.1,
+   "lord": "date_yoshikuni",
+   "seat": "sendai"
+  },
+  "hizen": {
+   "kind": "kingdom",
+   "might": 1.4,
+   "pool": 120,
+   "recruit_per_town": 0.15,
+   "aggression": 0.1,
+   "lord": "nabeshima_naomasa",
+   "seat": "fukuoka"
+  },
+  "kaga": {
+   "kind": "kingdom",
+   "might": 1.0,
+   "pool": 200,
+   "recruit_per_town": 0.15,
+   "aggression": 0.1,
+   "lord": "maeda_yoshiyasu",
+   "seat": "kanazawa"
+  },
+  "ronin": {
+   "kind": "bandit",
+   "might": 0.9,
+   "needs": {
+    "rice": 0.15,
+    "iron": 0.05
+   },
+   "caution": 1.5,
+   "crafts": [
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": "blades",
+     "per_day": 2
+    }
+   ],
+   "gear": {
+    "blades": {
+     "bonus": 0.3
+    },
+    "rifles": {
+     "bonus": 1.2
+    }
+   },
+   "max_gear_bonus": 1.0,
+   "fence": {
+    "places": [
+     "shimonoseki",
+     "nagasaki",
+     "osaka",
+     "matsue"
+    ],
+    "goods": [
+     "iron",
+     "rice"
+    ],
+    "keep_days": 10,
+    "cut": 0.5
+   },
+   "buys": [
+    {
+     "item": "rifles",
+     "cost": 120,
+     "max": 30
+    }
+   ],
+   "growth": 0.02,
+   "starve": 0.04,
+   "cap": 70,
+   "raid_range": 5,
+   "raid_fraction": 0.5,
+   "raid_hunger": 0.25,
+   "carry": 2.5,
+   "keeps_site_share": 0.4,
+   "swarm_chance": 0.04
+  },
+  "free": {
+   "kind": "free",
+   "might": 1.0
+  }
+ },
+ "agents": [
+  {
+   "id": "tokugawa_iemochi",
+   "name": "Tokugawa Iemochi",
+   "role": "lord",
+   "faction": "shogunate",
+   "home": "osaka",
+   "born": 1846,
+   "traits": {
+    "ambition": 0.3,
+    "loyalty": 0.7,
+    "bravery": 0.5
+   },
+   "heir": "tokugawa_yoshinobu"
+  },
+  {
+   "id": "tokugawa_yoshinobu",
+   "name": "Tokugawa Yoshinobu",
+   "role": "lord",
+   "faction": "shogunate",
+   "home": "kyoto",
+   "born": 1837,
+   "traits": {
+    "ambition": 0.6,
+    "loyalty": 0.5,
+    "bravery": 0.3
+   }
+  },
+  {
+   "id": "matsudaira_katamori",
+   "name": "Matsudaira Katamori",
+   "role": "lord",
+   "faction": "aizu",
+   "home": "kyoto",
+   "born": 1836,
+   "traits": {
+    "ambition": 0.4,
+    "loyalty": 0.95,
+    "bravery": 0.8
+   }
+  },
+  {
+   "id": "mori_takachika",
+   "name": "Mori Takachika",
+   "role": "lord",
+   "faction": "choshu",
+   "home": "nagato",
+   "born": 1819,
+   "traits": {
+    "ambition": 0.6,
+    "loyalty": 0.6,
+    "bravery": 0.6
+   }
+  },
+  {
+   "id": "shimazu_hisamitsu",
+   "name": "Shimazu Hisamitsu",
+   "role": "lord",
+   "faction": "satsuma",
+   "home": "kagoshima",
+   "born": 1817,
+   "traits": {
+    "ambition": 0.8,
+    "loyalty": 0.5,
+    "bravery": 0.6
+   }
+  },
+  {
+   "id": "yamauchi_yodo",
+   "name": "Yamauchi Yodo",
+   "role": "lord",
+   "faction": "tosa",
+   "home": "kochi",
+   "born": 1827,
+   "traits": {
+    "ambition": 0.5,
+    "loyalty": 0.5,
+    "bravery": 0.5
+   }
+  },
+  {
+   "id": "date_yoshikuni",
+   "name": "Date Yoshikuni",
+   "role": "lord",
+   "faction": "sendai",
+   "home": "sendai",
+   "born": 1825,
+   "traits": {
+    "ambition": 0.3,
+    "loyalty": 0.6,
+    "bravery": 0.4
+   }
+  },
+  {
+   "id": "nabeshima_naomasa",
+   "name": "Nabeshima Naomasa",
+   "role": "lord",
+   "faction": "hizen",
+   "home": "fukuoka",
+   "born": 1815,
+   "traits": {
+    "ambition": 0.4,
+    "loyalty": 0.4,
+    "bravery": 0.4
+   }
+  },
+  {
+   "id": "maeda_yoshiyasu",
+   "name": "Maeda Yoshiyasu",
+   "role": "lord",
+   "faction": "kaga",
+   "home": "kanazawa",
+   "born": 1830,
+   "traits": {
+    "ambition": 0.2,
+    "loyalty": 0.6,
+    "bravery": 0.4
+   }
+  },
+  {
+   "id": "takasugi_shinsaku",
+   "name": "Takasugi Shinsaku",
+   "role": "adventurer",
+   "faction": "free",
+   "home": "nagato",
+   "born": 1839,
+   "power": 45,
+   "reach": 10,
+   "min_fee": 0,
+   "traits": {
+    "bravery": 0.95,
+    "greed": 0.1,
+    "honor": 0.7,
+    "ambition": 0.9
+   }
+  },
+  {
+   "id": "kondo_isami",
+   "name": "Kondo Isami",
+   "role": "mercenary",
+   "faction": "free",
+   "home": "kyoto",
+   "born": 1834,
+   "power": 60,
+   "reach": 14,
+   "min_fee": 550,
+   "traits": {
+    "bravery": 0.9,
+    "greed": 0.4,
+    "honor": 0.8,
+    "loyalty": 0.95
+   }
+  },
+  {
+   "id": "sakamoto_ryoma",
+   "name": "Sakamoto Ryoma",
+   "role": "merchant",
+   "faction": "free",
+   "home": "nagasaki",
+   "born": 1836,
+   "money": 1200,
+   "capacity": 60,
+   "reach": 14,
+   "traits": {
+    "bravery": 0.8,
+    "greed": 0.4
+   }
+  },
+  {
+   "id": "thomas_glover",
+   "name": "Thomas Glover",
+   "role": "merchant",
+   "faction": "free",
+   "home": "nagasaki",
+   "born": 1838,
+   "money": 3000,
+   "capacity": 80,
+   "reach": 14,
+   "traits": {
+    "bravery": 0.6,
+    "greed": 0.8
+   }
+  },
+  {
+   "id": "merc_hiroshima",
+   "name": "PLACEHOLDER sell-sword captain",
+   "role": "mercenary",
+   "faction": "free",
+   "home": "hiroshima",
+   "born": 1830,
+   "power": 50,
+   "reach": 14,
+   "min_fee": 450,
+   "traits": {
+    "bravery": 0.6,
+    "greed": 0.8
+   }
+  },
+  {
+   "id": "wanderer_matsue",
+   "name": "PLACEHOLDER young swordsman",
+   "role": "adventurer",
+   "faction": "free",
+   "home": "matsue",
+   "born": 1846,
+   "power": 12,
+   "reach": 6,
+   "traits": {
+    "bravery": 0.9,
+    "greed": 0.3
+   }
+  },
+  {
+   "id": "hunter_osaka",
+   "name": "PLACEHOLDER bounty hunter",
+   "role": "mercenary",
+   "faction": "free",
+   "home": "osaka",
+   "born": 1835,
+   "power": 30,
+   "reach": 12,
+   "min_fee": 250,
+   "traits": {
+    "bravery": 0.6,
+    "greed": 0.7
+   }
+  },
+  {
+   "id": "merchant_01",
+   "name": "PLACEHOLDER merchant 1",
+   "role": "merchant",
+   "faction": "free",
+   "home": "osaka",
+   "born": 1820,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_02",
+   "name": "PLACEHOLDER merchant 2",
+   "role": "merchant",
+   "faction": "free",
+   "home": "osaka",
+   "born": 1821,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_03",
+   "name": "PLACEHOLDER merchant 3",
+   "role": "merchant",
+   "faction": "free",
+   "home": "osaka",
+   "born": 1822,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_04",
+   "name": "PLACEHOLDER merchant 4",
+   "role": "merchant",
+   "faction": "free",
+   "home": "edo",
+   "born": 1823,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_05",
+   "name": "PLACEHOLDER merchant 5",
+   "role": "merchant",
+   "faction": "free",
+   "home": "edo",
+   "born": 1824,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_06",
+   "name": "PLACEHOLDER merchant 6",
+   "role": "merchant",
+   "faction": "free",
+   "home": "edo",
+   "born": 1825,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_07",
+   "name": "PLACEHOLDER merchant 7",
+   "role": "merchant",
+   "faction": "free",
+   "home": "matsue",
+   "born": 1826,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_08",
+   "name": "PLACEHOLDER merchant 8",
+   "role": "merchant",
+   "faction": "free",
+   "home": "matsue",
+   "born": 1827,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_09",
+   "name": "PLACEHOLDER merchant 9",
+   "role": "merchant",
+   "faction": "free",
+   "home": "hiroshima",
+   "born": 1828,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_10",
+   "name": "PLACEHOLDER merchant 10",
+   "role": "merchant",
+   "faction": "free",
+   "home": "kobe",
+   "born": 1829,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_11",
+   "name": "PLACEHOLDER merchant 11",
+   "role": "merchant",
+   "faction": "free",
+   "home": "niigata",
+   "born": 1830,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_12",
+   "name": "PLACEHOLDER merchant 12",
+   "role": "merchant",
+   "faction": "free",
+   "home": "hakodate",
+   "born": 1831,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_13",
+   "name": "PLACEHOLDER merchant 13",
+   "role": "merchant",
+   "faction": "free",
+   "home": "sendai",
+   "born": 1832,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_14",
+   "name": "PLACEHOLDER merchant 14",
+   "role": "merchant",
+   "faction": "free",
+   "home": "nagoya",
+   "born": 1833,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_15",
+   "name": "PLACEHOLDER merchant 15",
+   "role": "merchant",
+   "faction": "free",
+   "home": "kanazawa",
+   "born": 1834,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_16",
+   "name": "PLACEHOLDER merchant 16",
+   "role": "merchant",
+   "faction": "free",
+   "home": "shimonoseki",
+   "born": 1835,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_17",
+   "name": "PLACEHOLDER merchant 17",
+   "role": "merchant",
+   "faction": "free",
+   "home": "fukuoka",
+   "born": 1836,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_18",
+   "name": "PLACEHOLDER merchant 18",
+   "role": "merchant",
+   "faction": "free",
+   "home": "kagoshima",
+   "born": 1837,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_19",
+   "name": "PLACEHOLDER merchant 19",
+   "role": "merchant",
+   "faction": "free",
+   "home": "kochi",
+   "born": 1838,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_20",
+   "name": "PLACEHOLDER merchant 20",
+   "role": "merchant",
+   "faction": "free",
+   "home": "takamatsu",
+   "born": 1839,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_21",
+   "name": "PLACEHOLDER merchant 21",
+   "role": "merchant",
+   "faction": "free",
+   "home": "kyoto",
+   "born": 1840,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  },
+  {
+   "id": "merchant_22",
+   "name": "PLACEHOLDER merchant 22",
+   "role": "merchant",
+   "faction": "free",
+   "home": "shizuoka",
+   "born": 1841,
+   "money": 800,
+   "capacity": 50,
+   "reach": 16
+  }
+ ],
+ "script": [
+  {
+   "date": "1866-03-07",
+   "do": "event",
+   "kind": "alliance",
+   "place": "kyoto",
+   "text": "Satsuma and Choshu agree a secret alliance in Kyoto",
+   "major": true
+  },
+  {
+   "date": "1866-03-20",
+   "do": "spawn",
+   "faction": "ronin",
+   "kind": "ronin band",
+   "from": "chugoku_hills",
+   "to": "gassan_toda",
+   "strength": 40,
+   "text": "a band of ronin gathers in the Chugoku hills"
+  },
+  {
+   "date": "1866-07-18",
+   "do": "war",
+   "a": "shogunate",
+   "b": "choshu"
+  },
+  {
+   "date": "1866-07-18",
+   "do": "join_war",
+   "faction": "aizu",
+   "side": "shogunate"
+  },
+  {
+   "date": "1866-08-29",
+   "do": "death",
+   "agent": "tokugawa_iemochi",
+   "why": "illness at Osaka Castle"
+  },
+  {
+   "date": "1866-10-10",
+   "do": "peace",
+   "a": "shogunate",
+   "b": "choshu"
+  },
+  {
+   "date": "1866-10-10",
+   "do": "peace",
+   "a": "aizu",
+   "b": "choshu"
+  },
+  {
+   "date": "1867-01-30",
+   "do": "event",
+   "kind": "court",
+   "place": "kyoto",
+   "text": "Emperor Komei dies in Kyoto",
+   "major": true
+  },
+  {
+   "date": "1867-05-17",
+   "do": "death",
+   "agent": "takasugi_shinsaku",
+   "why": "tuberculosis"
+  },
+  {
+   "date": "1867-11-09",
+   "do": "event",
+   "kind": "court",
+   "place": "kyoto",
+   "text": "the shogun returns power to the court",
+   "major": true
+  },
+  {
+   "date": "1867-12-10",
+   "do": "death",
+   "agent": "sakamoto_ryoma",
+   "why": "killed in Kyoto"
+  },
+  {
+   "date": "1868-01-03",
+   "do": "event",
+   "kind": "court",
+   "place": "kyoto",
+   "text": "the court declares imperial rule restored",
+   "major": true
+  },
+  {
+   "date": "1868-01-27",
+   "do": "war",
+   "a": "shogunate",
+   "b": "satsuma"
+  },
+  {
+   "date": "1868-01-27",
+   "do": "war",
+   "a": "shogunate",
+   "b": "choshu"
+  },
+  {
+   "date": "1868-01-27",
+   "do": "join_war",
+   "faction": "aizu",
+   "side": "shogunate"
+  },
+  {
+   "date": "1868-02-15",
+   "do": "join_war",
+   "faction": "tosa",
+   "side": "satsuma"
+  }
+ ],
+ "seasonal_closures": [
+  {
+   "by": "sea_north",
+   "seasons": [
+    "winter"
+   ],
+   "text_closed": "ice and storms close the northern sea routes",
+   "text_open": "the northern sea routes open for the year"
+  }
+ ],
+ "storyteller": {
+  "calm_days": 30,
+  "events": [
+   {
+    "id": "typhoon",
+    "weight": 3,
+    "seasons": [
+     "summer",
+     "autumn"
+    ],
+    "do": "storm",
+    "by": "sea",
+    "days": 6,
+    "spoils": "rice"
+   },
+   {
+    "id": "rice_riot",
+    "weight": 2,
+    "do": "unrest",
+    "good": "rice",
+    "ratio": 1.5
+   },
+   {
+    "id": "ronin_rising",
+    "weight": 2,
+    "do": "spawn",
+    "faction": "ronin",
+    "kind": "ronin band",
+    "from_any": [
+     "kiso_valley",
+     "kii_mountains",
+     "tohoku_hills",
+     "kyushu_hills",
+     "chugoku_hills",
+     "ezo_wilds"
+    ],
+    "to_any": [
+     "wild",
+     "fort"
+    ],
+    "strength": 18
+   },
+   {
+    "id": "earthquake",
+    "weight": 0.5,
+    "do": "collapse",
+    "days": 25
+   }
+  ]
+ },
+ "floors": [
+  {
+   "role": "merchant",
+   "min": 18,
+   "template": {
+    "faction": "free",
+    "money": 500,
+    "capacity": 40,
+    "reach": 12
+   }
+  },
+  {
+   "role": "adventurer",
+   "min": 3,
+   "template": {
+    "faction": "free",
+    "power": 14,
+    "reach": 8
+   }
+  },
+  {
+   "role": "mercenary",
+   "min": 3,
+   "template": {
+    "faction": "free",
+    "power": 35,
+    "reach": 12,
+    "min_fee": 300
+   }
+  }
+ ]
+}

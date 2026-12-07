@@ -1,0 +1,1648 @@
+{
+ "_read_me": "Region esseth of the PLACEHOLDER random continent (seed 1300): its places, roads (a road belongs to the region of its first end), markets, towns, sites, lairs and dungeons.",
+ "places": [
+  {
+   "id": "kelolia",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    805.0,
+    1105.0
+   ]
+  },
+  {
+   "id": "urston",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    735.0,
+    795.0
+   ]
+  },
+  {
+   "id": "toruen",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    855.0,
+    885.0
+   ]
+  },
+  {
+   "id": "lanaheim",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    815.0,
+    915.0
+   ]
+  },
+  {
+   "id": "corila",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    855.0,
+    1095.0
+   ]
+  },
+  {
+   "id": "quenenburg",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    675.0,
+    835.0
+   ]
+  },
+  {
+   "id": "queniwick",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    685.0,
+    1025.0
+   ]
+  },
+  {
+   "id": "zelis",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    685.0,
+    1125.0
+   ]
+  },
+  {
+   "id": "fenis",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    775.0,
+    995.0
+   ]
+  },
+  {
+   "id": "caelia",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    815.0,
+    815.0
+   ]
+  },
+  {
+   "id": "keledale",
+   "kind": "town",
+   "region": "esseth",
+   "at": [
+    655.0,
+    1065.0
+   ]
+  },
+  {
+   "id": "kelia",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    835.0,
+    1045.0
+   ]
+  },
+  {
+   "id": "essford",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    735.0,
+    965.0
+   ]
+  },
+  {
+   "id": "alby",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    755.0,
+    875.0
+   ]
+  },
+  {
+   "id": "dunolar",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    825.0,
+    985.0
+   ]
+  },
+  {
+   "id": "sevos",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    895.0,
+    1035.0
+   ]
+  },
+  {
+   "id": "osomore",
+   "kind": "village",
+   "region": "esseth",
+   "at": [
+    745.0,
+    1105.0
+   ]
+  },
+  {
+   "id": "eriwastes",
+   "kind": "wild",
+   "region": "esseth",
+   "at": [
+    785.0,
+    765.0
+   ]
+  },
+  {
+   "id": "relic_brewell",
+   "kind": "relic",
+   "region": "esseth",
+   "at": [
+    635.0,
+    1025.0
+   ]
+  },
+  {
+   "id": "essford_mine",
+   "kind": "site",
+   "region": "esseth",
+   "at": [
+    715.0,
+    975.0
+   ]
+  },
+  {
+   "id": "alby_mine",
+   "kind": "site",
+   "region": "esseth",
+   "at": [
+    705.0,
+    895.0
+   ]
+  },
+  {
+   "id": "queniwick_deeps",
+   "kind": "fort",
+   "region": "esseth",
+   "at": [
+    695.0,
+    995.0
+   ]
+  },
+  {
+   "id": "queniwick_caves",
+   "kind": "cave",
+   "region": "esseth",
+   "at": [
+    635.0,
+    1005.0
+   ]
+  },
+  {
+   "id": "quenenburg_caves",
+   "kind": "cave",
+   "region": "esseth",
+   "at": [
+    685.0,
+    895.0
+   ]
+  },
+  {
+   "id": "essford_caves",
+   "kind": "cave",
+   "region": "esseth",
+   "at": [
+    735.0,
+    945.0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "kelolia",
+   "b": "corila",
+   "by": "road",
+   "days": 0.34
+  },
+  {
+   "a": "kelolia",
+   "b": "osomore",
+   "by": "road",
+   "days": 0.39
+  },
+  {
+   "a": "kelolia",
+   "b": "kelia",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "urston",
+   "b": "eriheim",
+   "by": "road",
+   "days": 0.35
+  },
+  {
+   "a": "urston",
+   "b": "eriwastes",
+   "by": "road",
+   "days": 0.38
+  },
+  {
+   "a": "urston",
+   "b": "quenenburg",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "urston",
+   "b": "caelia",
+   "by": "road",
+   "days": 0.54
+  },
+  {
+   "a": "toruen",
+   "b": "lanaheim",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "toruen",
+   "b": "rosorholm",
+   "by": "road",
+   "days": 0.35
+  },
+  {
+   "a": "toruen",
+   "b": "aunenburg",
+   "by": "road",
+   "days": 0.48
+  },
+  {
+   "a": "toruen",
+   "b": "caelia",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "lanaheim",
+   "b": "rosorholm",
+   "by": "road",
+   "days": 0.42
+  },
+  {
+   "a": "lanaheim",
+   "b": "dunolar",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "lanaheim",
+   "b": "alby",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "corila",
+   "b": "kelia",
+   "by": "road",
+   "days": 0.35
+  },
+  {
+   "a": "quenenburg",
+   "b": "quenenburg_caves",
+   "by": "mountain",
+   "days": 0.66
+  },
+  {
+   "a": "quenenburg",
+   "b": "alby_mine",
+   "by": "mountain",
+   "days": 0.73
+  },
+  {
+   "a": "quenenburg",
+   "b": "quenoholm_burners",
+   "by": "mountain",
+   "days": 0.79
+  },
+  {
+   "a": "queniwick",
+   "b": "queniwick_deeps",
+   "by": "mountain",
+   "days": 0.34
+  },
+  {
+   "a": "queniwick",
+   "b": "keledale",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "queniwick",
+   "b": "relic_brewell",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "queniwick",
+   "b": "queniwick_caves",
+   "by": "mountain",
+   "days": 0.59
+  },
+  {
+   "a": "zelis",
+   "b": "keledale",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "fenis",
+   "b": "essford",
+   "by": "road",
+   "days": 0.33
+  },
+  {
+   "a": "fenis",
+   "b": "dunolar",
+   "by": "road",
+   "days": 0.34
+  },
+  {
+   "a": "fenis",
+   "b": "essford_mine",
+   "by": "road",
+   "days": 0.42
+  },
+  {
+   "a": "fenis",
+   "b": "essford_caves",
+   "by": "road",
+   "days": 0.42
+  },
+  {
+   "a": "caelia",
+   "b": "eriwastes",
+   "by": "road",
+   "days": 0.38
+  },
+  {
+   "a": "caelia",
+   "b": "braanac",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "keledale",
+   "b": "relic_brewell",
+   "by": "road",
+   "days": 0.29
+  },
+  {
+   "a": "keledale",
+   "b": "aunen",
+   "by": "road",
+   "days": 0.42
+  },
+  {
+   "a": "keledale",
+   "b": "queniwick_caves",
+   "by": "mountain",
+   "days": 0.69
+  },
+  {
+   "a": "kelia",
+   "b": "dunolar",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "kelia",
+   "b": "sevos",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "essford",
+   "b": "essford_caves",
+   "by": "mountain",
+   "days": 0.22
+  },
+  {
+   "a": "essford",
+   "b": "essford_mine",
+   "by": "mountain",
+   "days": 0.24
+  },
+  {
+   "a": "essford",
+   "b": "queniwick_deeps",
+   "by": "mountain",
+   "days": 0.54
+  },
+  {
+   "a": "alby",
+   "b": "alby_mine",
+   "by": "mountain",
+   "days": 0.59
+  },
+  {
+   "a": "alby",
+   "b": "quenenburg_caves",
+   "by": "mountain",
+   "days": 0.79
+  },
+  {
+   "a": "alby",
+   "b": "essford_caves",
+   "by": "mountain",
+   "days": 0.79
+  },
+  {
+   "a": "dunolar",
+   "b": "rosorholm",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "osomore",
+   "b": "keledale",
+   "by": "road",
+   "days": 0.65
+  },
+  {
+   "a": "relic_brewell",
+   "b": "queniwick_caves",
+   "by": "mountain",
+   "days": 0.22
+  },
+  {
+   "a": "essford_mine",
+   "b": "queniwick_deeps",
+   "by": "mountain",
+   "days": 0.31
+  },
+  {
+   "a": "essford_mine",
+   "b": "essford_caves",
+   "by": "mountain",
+   "days": 0.39
+  },
+  {
+   "a": "essford_mine",
+   "b": "queniwick",
+   "by": "mountain",
+   "days": 0.63
+  },
+  {
+   "a": "alby_mine",
+   "b": "quenenburg_caves",
+   "by": "mountain",
+   "days": 0.22
+  },
+  {
+   "a": "alby_mine",
+   "b": "essford_caves",
+   "by": "mountain",
+   "days": 0.63
+  },
+  {
+   "a": "queniwick_deeps",
+   "b": "queniwick_caves",
+   "by": "mountain",
+   "days": 0.66
+  },
+  {
+   "a": "quenenburg_caves",
+   "b": "essford_caves",
+   "by": "mountain",
+   "days": 0.77
+  },
+  {
+   "a": "corila",
+   "b": "sevos",
+   "by": "sea",
+   "days": 0.15
+  },
+  {
+   "a": "zelis",
+   "b": "osomore",
+   "by": "sea",
+   "days": 0.13
+  }
+ ],
+ "markets": {
+  "kelolia": {
+   "produce": {
+    "grain": 17.2,
+    "fish": 10.64,
+    "salt": 6.8,
+    "timber": 9.61,
+    "charcoal": 9.0,
+    "herbs": 0.61,
+    "wine": 1.42,
+    "spices": 1.35
+   },
+   "consume": {
+    "grain": 36.0,
+    "salt": 2.7,
+    "tools": 0.47,
+    "fish": 5.4,
+    "ale": 6.976,
+    "timber": 3.6,
+    "cloth": 1.455,
+    "wool": 0.9,
+    "weapons": 0.253,
+    "armor": 0.226,
+    "wine": 1.12,
+    "spices": 0.27,
+    "herbs": 0.45,
+    "horses": 0.23,
+    "wyrm_scales": 0.14
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 12.0
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.81
+    },
+    {
+     "in": {
+      "wool": 2
+     },
+     "out": {
+      "cloth": 1
+     },
+     "per_day": 6.0
+    },
+    {
+     "in": {
+      "iron": 3,
+      "charcoal": 1
+     },
+     "out": {
+      "armor": 1
+     },
+     "per_day": 0.41
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "urston": {
+   "produce": {
+    "grain": 30.7,
+    "wine": 0.72,
+    "wool": 6.88,
+    "horses": 0.46
+   },
+   "consume": {
+    "grain": 18.4,
+    "salt": 1.38,
+    "tools": 0.239,
+    "fish": 2.8,
+    "ale": 3.566,
+    "timber": 1.84,
+    "cloth": 0.744,
+    "wool": 0.46,
+    "weapons": 0.127,
+    "armor": 0.108,
+    "wine": 0.57,
+    "spices": 0.14,
+    "herbs": 0.23,
+    "horses": 0.11,
+    "wyrm_scales": 0.07
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 6.1
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.42
+    },
+    {
+     "in": {
+      "wool": 2
+     },
+     "out": {
+      "cloth": 1
+     },
+     "per_day": 3.1
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "toruen": {
+   "produce": {
+    "grain": 37.4,
+    "wine": 0.88,
+    "wool": 8.37,
+    "horses": 0.56
+   },
+   "consume": {
+    "grain": 22.4,
+    "salt": 1.68,
+    "tools": 0.293,
+    "fish": 3.4,
+    "ale": 4.341,
+    "timber": 2.24,
+    "cloth": 0.905,
+    "wool": 0.56,
+    "weapons": 0.155,
+    "armor": 0.138,
+    "wine": 0.7,
+    "spices": 0.17,
+    "herbs": 0.28,
+    "horses": 0.14,
+    "wyrm_scales": 0.08
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 7.5
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.5
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.38
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "lanaheim": {
+   "produce": {
+    "grain": 36.1,
+    "wine": 0.85,
+    "wool": 8.07
+   },
+   "consume": {
+    "grain": 21.6,
+    "salt": 1.62,
+    "tools": 0.285,
+    "fish": 3.2,
+    "ale": 4.186,
+    "timber": 2.16,
+    "cloth": 0.873,
+    "wool": 0.54,
+    "weapons": 0.155,
+    "armor": 0.138,
+    "wine": 0.68,
+    "spices": 0.16,
+    "herbs": 0.27,
+    "horses": 0.14,
+    "wyrm_scales": 0.08
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 7.2
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.49
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.36
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "corila": {
+   "produce": {
+    "grain": 38.8,
+    "fish": 6.86,
+    "salt": 4.3,
+    "timber": 6.19,
+    "charcoal": 5.8,
+    "herbs": 0.39,
+    "wine": 0.91
+   },
+   "consume": {
+    "grain": 23.2,
+    "salt": 1.74,
+    "tools": 0.302,
+    "fish": 3.5,
+    "ale": 4.496,
+    "timber": 2.32,
+    "cloth": 0.938,
+    "wool": 0.58,
+    "weapons": 0.162,
+    "armor": 0.138,
+    "wine": 0.72,
+    "spices": 0.17,
+    "herbs": 0.29,
+    "horses": 0.14,
+    "wyrm_scales": 0.09
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 7.7
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.53
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.39
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "quenenburg": {
+   "produce": {
+    "grain": 29.4,
+    "wool": 6.58
+   },
+   "consume": {
+    "grain": 17.6,
+    "salt": 1.32,
+    "tools": 0.231,
+    "fish": 2.6,
+    "ale": 3.411,
+    "timber": 1.76,
+    "cloth": 0.711,
+    "wool": 0.44,
+    "weapons": 0.127,
+    "armor": 0.108,
+    "wine": 0.55,
+    "spices": 0.13,
+    "herbs": 0.22,
+    "horses": 0.11,
+    "wyrm_scales": 0.07
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 5.9
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.39
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.3
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "queniwick": {
+   "produce": {
+    "grain": 32.1,
+    "wool": 7.18,
+    "horses": 0.48
+   },
+   "consume": {
+    "grain": 19.2,
+    "salt": 1.44,
+    "tools": 0.252,
+    "fish": 2.9,
+    "ale": 3.721,
+    "timber": 1.92,
+    "cloth": 0.776,
+    "wool": 0.48,
+    "weapons": 0.134,
+    "armor": 0.118,
+    "wine": 0.6,
+    "spices": 0.14,
+    "herbs": 0.24,
+    "horses": 0.12,
+    "wyrm_scales": 0.07
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 6.4
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.43
+    },
+    {
+     "in": {
+      "iron": 3,
+      "charcoal": 1
+     },
+     "out": {
+      "armor": 1
+     },
+     "per_day": 0.22
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "zelis": {
+   "produce": {
+    "grain": 13.4,
+    "fish": 2.36,
+    "salt": 1.5,
+    "timber": 2.13,
+    "charcoal": 2.0,
+    "herbs": 0.13,
+    "wine": 0.31
+   },
+   "consume": {
+    "grain": 8.0,
+    "salt": 0.6,
+    "tools": 0.105,
+    "fish": 1.2,
+    "ale": 1.55,
+    "timber": 0.8,
+    "cloth": 0.323,
+    "wool": 0.2
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "fenis": {
+   "produce": {
+    "grain": 8.0,
+    "wine": 0.19,
+    "wool": 1.79,
+    "horses": 0.12
+   },
+   "consume": {
+    "grain": 4.8,
+    "salt": 0.36,
+    "tools": 0.063,
+    "fish": 0.7,
+    "ale": 0.93,
+    "timber": 0.48,
+    "cloth": 0.194,
+    "wool": 0.12
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "caelia": {
+   "produce": {
+    "grain": 10.7,
+    "wine": 0.25,
+    "wool": 2.39
+   },
+   "consume": {
+    "grain": 6.4,
+    "salt": 0.48,
+    "tools": 0.084,
+    "fish": 1.0,
+    "ale": 1.24,
+    "timber": 0.64,
+    "cloth": 0.259,
+    "wool": 0.16
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "keledale": {
+   "produce": {
+    "grain": 13.4,
+    "wine": 0.31,
+    "wool": 2.99
+   },
+   "consume": {
+    "grain": 8.0,
+    "salt": 0.6,
+    "tools": 0.105,
+    "fish": 1.2,
+    "ale": 1.55,
+    "timber": 0.8,
+    "cloth": 0.323,
+    "wool": 0.2
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "kelia": {
+   "produce": {
+    "grain": 12.0,
+    "timber": 1.92,
+    "charcoal": 1.8,
+    "herbs": 0.12,
+    "wine": 0.28
+   },
+   "consume": {
+    "grain": 7.2,
+    "salt": 0.54,
+    "tools": 0.096,
+    "fish": 1.1,
+    "ale": 1.395,
+    "timber": 0.72,
+    "cloth": 0.291,
+    "wool": 0.18
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "essford": {
+   "produce": {
+    "grain": 12.0,
+    "wool": 2.69
+   },
+   "consume": {
+    "grain": 7.2,
+    "salt": 0.54,
+    "tools": 0.096,
+    "fish": 1.1,
+    "ale": 1.395,
+    "timber": 0.72,
+    "cloth": 0.291,
+    "wool": 0.18
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "alby": {
+   "produce": {
+    "grain": 8.0,
+    "wool": 1.79,
+    "horses": 0.12
+   },
+   "consume": {
+    "grain": 4.8,
+    "salt": 0.36,
+    "tools": 0.063,
+    "fish": 0.7,
+    "ale": 0.93,
+    "timber": 0.48,
+    "cloth": 0.194,
+    "wool": 0.12
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "dunolar": {
+   "produce": {
+    "grain": 10.7,
+    "wine": 0.25,
+    "wool": 2.39,
+    "horses": 0.16
+   },
+   "consume": {
+    "grain": 6.4,
+    "salt": 0.48,
+    "tools": 0.084,
+    "fish": 1.0,
+    "ale": 1.24,
+    "timber": 0.64,
+    "cloth": 0.259,
+    "wool": 0.16
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "sevos": {
+   "produce": {
+    "grain": 8.0,
+    "fish": 1.42,
+    "salt": 0.9,
+    "timber": 1.28,
+    "charcoal": 1.2,
+    "herbs": 0.08,
+    "wine": 0.19
+   },
+   "consume": {
+    "grain": 4.8,
+    "salt": 0.36,
+    "tools": 0.063,
+    "fish": 0.7,
+    "ale": 0.93,
+    "timber": 0.48,
+    "cloth": 0.194,
+    "wool": 0.12
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "osomore": {
+   "produce": {
+    "grain": 8.0,
+    "fish": 1.42,
+    "salt": 0.9,
+    "timber": 1.28,
+    "charcoal": 1.2,
+    "herbs": 0.08,
+    "wine": 0.19
+   },
+   "consume": {
+    "grain": 4.8,
+    "salt": 0.36,
+    "tools": 0.063,
+    "fish": 0.7,
+    "ale": 0.93,
+    "timber": 0.48,
+    "cloth": 0.194,
+    "wool": 0.12
+   },
+   "workshops": [],
+   "trades": []
+  }
+ },
+ "settlements": {
+  "kelolia": {
+   "owner": "alor",
+   "loyal_to": "alor",
+   "stubborn": 0.72,
+   "guards": 60.0,
+   "guard_cap": 80.0,
+   "guard_growth": 0.59,
+   "fort": 2.0,
+   "tax": 18.0,
+   "size": 4.5,
+   "treasury": 1225,
+   "rebuild_days": 240,
+   "founded": 357,
+   "history": [
+    "357: kelolia is founded",
+    "1007: karen (house Valens) takes kelolia from pelane (house Rosorey) by rebellion",
+    "1009: pelane (house Rosorey) takes kelolia from karen (house Valens) by the sword",
+    "1023: kelolia passes to draane when pelane is divided",
+    "1055: Fenan Auno dies; Alild Auno rules draane",
+    "1068: Alild Auno dies; Osel Auno rules draane",
+    "1089: Osel Auno dies; Torulf Auno rules draane",
+    "1120: alor (house Garaow) takes kelolia from draane (house Auno) by the sword",
+    "1222: Osmund Garaow dies without a strong heir; Lormund Halorey of a vassal house takes alor",
+    "1238: Lormund Halorey dies; Rinric Halorey rules alor",
+    "1265: Rinric Halorey dies; Iswin Halorey rules alor"
+   ],
+   "checkpoint": true
+  },
+  "urston": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.52,
+   "guards": 33.6,
+   "guard_cap": 44.8,
+   "guard_growth": 0.33,
+   "fort": 1.3,
+   "tax": 9.2,
+   "size": 2.3,
+   "treasury": 675,
+   "rebuild_days": 240,
+   "founded": 296,
+   "history": [
+    "296: urston is founded",
+    "1052: alor (house Garaow) takes urston from elar (house Dorard) by the sword",
+    "1061: casand (house Draell) takes urston from alor (house Garaow) by rebellion",
+    "1061: Yrys Draell of house Draell rises against alor at urston and founds casand",
+    "1064: wenica (house Beladey) takes urston from casand (house Draell) by the sword",
+    "1078: alor (house Garaow) takes urston from wenica (house Karans) by the sword",
+    "1189: urston passes to rinand when alor is divided",
+    "1192: Praas Garaow dies; Prawen Garaow rules rinand",
+    "1204: on the death of Prawen Garaow, rinand is divided; wynica is founded from its far half",
+    "1223: Lorild Garaow dies; Drara Garaow rules rinand",
+    "1230: noror (house Ulell) takes urston from rinand (house Garaow) by the sword"
+   ]
+  },
+  "toruen": {
+   "owner": "noror",
+   "loyal_to": "alor",
+   "stubborn": 0.52,
+   "guards": 39.6,
+   "guard_cap": 52.8,
+   "guard_growth": 0.39,
+   "fort": 1.6,
+   "tax": 11.2,
+   "size": 2.8,
+   "treasury": 800,
+   "rebuild_days": 240,
+   "founded": 613,
+   "history": [
+    "613: toruen is founded",
+    "1071: morar (house Aunolell) takes toruen from elor (house Pelis) by rebellion",
+    "1071: Bela Aunolell of house Aunolell rises against elor at toruen and founds morar",
+    "1072: elor (house Pelis) takes toruen from morar (house Aunolell) by the sword",
+    "1080: toruen passes to caelen when elor is divided",
+    "1080: ithmark (house Ursing) takes toruen from caelen (house Pelis) by rebellion",
+    "1080: Casas Ursing of house Ursing rises against elor at toruen and founds ithmark",
+    "1085: caelen (house Pelis) takes toruen from ithmark (house Ursing) by the sword",
+    "1146: Ulen Pelis dies; Sala Pelis rules caelen",
+    "1146: alor (house Garaow) takes toruen from caelen (house Pelis) by the sword",
+    "1275: noror (house Ulell) takes toruen from alor (house Halorey) by the sword"
+   ],
+   "checkpoint": true
+  },
+  "lanaheim": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.52,
+   "guards": 38.4,
+   "guard_cap": 51.2,
+   "guard_growth": 0.37,
+   "fort": 1.6,
+   "tax": 10.8,
+   "size": 2.7,
+   "treasury": 775,
+   "rebuild_days": 240,
+   "founded": 410,
+   "history": [
+    "410: lanaheim is founded",
+    "1000: Quenor Falaning dies; Talel Falaning rules torica",
+    "1025: alor (house Sevan) takes lanaheim from torica (house Falaning) by the sword",
+    "1031: lanaheim passes to wenica when alor is divided",
+    "1039: Belelle Beladey dies; Ulan Beladey rules wenica",
+    "1044: Ulan Beladey dies; Halmund Beladey rules wenica",
+    "1069: Halmund Beladey dies without a strong heir; Lanard Karans of a vassal house takes wenica",
+    "1072: Lanard Karans dies; Rosas Karans rules wenica",
+    "1079: alor (house Garaow) takes lanaheim from wenica (house Karans) by the sword",
+    "1162: noror (house Ulell) takes lanaheim from alor (house Garaow) by the sword"
+   ]
+  },
+  "corila": {
+   "owner": "noror",
+   "loyal_to": "venar",
+   "stubborn": 0.28,
+   "guards": 40.8,
+   "guard_cap": 54.4,
+   "guard_growth": 0.4,
+   "fort": 1.6,
+   "tax": 11.6,
+   "size": 2.9,
+   "treasury": 825,
+   "rebuild_days": 240,
+   "founded": 356,
+   "history": [
+    "356: corila is founded",
+    "1065: Nerric Rining of house Rining rises against elor at corila and founds salane",
+    "1095: Nerric Rining dies without a strong heir; Yrmund Rinol of a vassal house takes salane",
+    "1107: Yrmund Rinol dies; Eriis Rinol rules salane",
+    "1137: Eriis Rinol dies; Quenine Rinol rules salane",
+    "1150: Quenine Rinol dies; Kelard Rinol rules salane",
+    "1177: Kelard Rinol dies without a strong heir; Venwin Osils of a vassal house takes salane",
+    "1202: venar (house Noring) takes corila from salane (house Osils) by the sword",
+    "1240: corila passes to halar when venar is divided",
+    "1241: venar (house Noring) takes corila from halar (house Keladow) by the sword",
+    "1277: noror (house Ulell) takes corila from venar (house Noring) by the sword"
+   ],
+   "checkpoint": true
+  },
+  "quenenburg": {
+   "owner": "noror",
+   "loyal_to": "falmark",
+   "stubborn": 0.52,
+   "guards": 32.4,
+   "guard_cap": 43.2,
+   "guard_growth": 0.31,
+   "fort": 1.3,
+   "tax": 8.8,
+   "size": 2.2,
+   "treasury": 650,
+   "rebuild_days": 240,
+   "founded": 509,
+   "history": [
+    "509: quenenburg is founded",
+    "993: Coren Ursow dies; Pelwen Ursow rules pelen",
+    "1024: on the death of Pelwen Ursow, pelen is divided; brear is founded from its far half",
+    "1034: Fenric Ursow dies; Yror Ursow rules pelen",
+    "1046: Yror Ursow dies; Karga Ursow rules pelen",
+    "1066: Karga Ursow dies; Hedild Ursow rules pelen",
+    "1099: Hedild Ursow dies; Essis Ursow rules pelen",
+    "1111: Essis Ursow dies; Ithald Ursow rules pelen",
+    "1113: falmark (house Ulaell) takes quenenburg from pelen (house Ursow) by the sword",
+    "1226: quenenburg passes to orand when falmark is divided",
+    "1228: noror (house Ulell) takes quenenburg from orand (house Ulaell) by the sword"
+   ]
+  },
+  "queniwick": {
+   "owner": "talica",
+   "loyal_to": "talica",
+   "stubborn": 0.44,
+   "guards": 34.8,
+   "guard_cap": 46.4,
+   "guard_growth": 0.34,
+   "fort": 1.3,
+   "tax": 9.6,
+   "size": 2.4,
+   "treasury": 700,
+   "rebuild_days": 240,
+   "founded": 682,
+   "leader": "ursild_erieney",
+   "history": [
+    "682: queniwick is founded",
+    "943: Fenor Erioing dies; Praine Erioing rules ulane",
+    "953: Praine Erioing dies; Wyna Erioing rules ulane",
+    "959: Wyna Erioing dies; Halia Erioing rules ulane",
+    "993: Halia Erioing dies; Talo Erioing rules ulane",
+    "993: queniwick joins alor by marriage",
+    "1031: queniwick passes to wenica when alor is divided",
+    "1043: alor (house Sevan) takes queniwick from wenica (house Beladey) by the sword",
+    "1213: keleth (house Valey) takes queniwick from alor (house Garaow) by rebellion",
+    "1217: queniwick joins eriane by marriage",
+    "1230: talica (house Breeow) takes queniwick from eriane (house Aunow) by the sword"
+   ]
+  },
+  "zelis": {
+   "owner": "alor",
+   "loyal_to": "alor",
+   "stubborn": 0.28,
+   "guards": 18.0,
+   "guard_cap": 24.0,
+   "guard_growth": 0.17,
+   "fort": 1.3,
+   "tax": 4.0,
+   "size": 1.0,
+   "treasury": 350,
+   "rebuild_days": 240,
+   "founded": 1084,
+   "leader": "eriel_fenoling",
+   "history": [
+    "1084: zelis is founded under alor",
+    "1213: keleth (house Valey) takes zelis from alor (house Garaow) by rebellion",
+    "1215: alor (house Garaow) takes zelis from keleth (house Valey) by the sword",
+    "1220: doreth (house Zelilard) takes zelis from alor (house Garaow) by rebellion",
+    "1220: Aunald Zelilard of house Zelilard rises against alor at zelis and founds doreth",
+    "1223: alor (house Halorey) takes zelis from doreth (house Zelilard) by the sword"
+   ]
+  },
+  "fenis": {
+   "owner": "alor",
+   "loyal_to": "alor",
+   "stubborn": 0.6,
+   "guards": 13.2,
+   "guard_cap": 17.6,
+   "guard_growth": 0.12,
+   "fort": 1.0,
+   "tax": 2.4,
+   "size": 0.6,
+   "treasury": 250,
+   "rebuild_days": 240,
+   "founded": 734,
+   "history": [
+    "734: fenis is founded",
+    "939: pelane (house Braow) takes fenis from erior (house Zelanard) by the sword",
+    "941: ulane (house Erioing) takes fenis from pelane (house Braow) by rebellion",
+    "993: fenis joins alor by marriage"
+   ]
+  },
+  "caelia": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.6,
+   "guards": 15.6,
+   "guard_cap": 20.8,
+   "guard_growth": 0.15,
+   "fort": 1.0,
+   "tax": 3.2,
+   "size": 0.8,
+   "treasury": 300,
+   "rebuild_days": 240,
+   "founded": 1193,
+   "history": [
+    "1193: caelia is founded under noror"
+   ]
+  },
+  "keledale": {
+   "owner": "eriane",
+   "loyal_to": "eriane",
+   "stubborn": 0.44,
+   "guards": 18.0,
+   "guard_cap": 24.0,
+   "guard_growth": 0.17,
+   "fort": 1.3,
+   "tax": 4.0,
+   "size": 1.0,
+   "treasury": 350,
+   "rebuild_days": 240,
+   "founded": 988,
+   "history": [
+    "988: keledale is founded under torica",
+    "1026: alor (house Sevan) takes keledale from torica (house Falaning) by the sword",
+    "1031: keledale passes to wenica when alor is divided",
+    "1045: alor (house Sevan) takes keledale from wenica (house Beladey) by the sword",
+    "1196: eriane (house Rosolow) takes keledale from alor (house Garaow) by rebellion",
+    "1220: Hedald Rosolow dies without a strong heir; Wenard Aunow of a vassal house takes eriane",
+    "1232: Wenard Aunow dies; Essys Aunow rules eriane",
+    "1276: Essys Aunow dies; Norunn Aunow rules eriane",
+    "1290: Norunn Aunow dies; Belas Aunow rules eriane"
+   ]
+  },
+  "kelia": {
+   "owner": "alor",
+   "loyal_to": "alor",
+   "stubborn": 0.36,
+   "guards": 16.8,
+   "guard_cap": 22.4,
+   "guard_growth": 0.16,
+   "fort": 1.0,
+   "tax": 3.6,
+   "size": 0.9,
+   "treasury": 325,
+   "rebuild_days": 240,
+   "founded": 1052,
+   "leader": "quenbert_hedey",
+   "history": [
+    "1052: kelia is founded under alor",
+    "1063: elor (house Pelis) takes kelia from alor (house Garaow) by the sword",
+    "1065: salane (house Rining) takes kelia from elor (house Pelis) by rebellion",
+    "1205: Venwin Osils dies; Urseth Osils rules salane",
+    "1212: alor (house Garaow) takes kelia from salane (house Osils) by the sword",
+    "1220: doreth (house Zelilard) takes kelia from alor (house Garaow) by rebellion",
+    "1225: alor (house Halorey) takes kelia from doreth (house Zelilard) by the sword"
+   ]
+  },
+  "essford": {
+   "owner": "noror",
+   "loyal_to": "alor",
+   "stubborn": 0.52,
+   "guards": 16.8,
+   "guard_cap": 22.4,
+   "guard_growth": 0.16,
+   "fort": 1.0,
+   "tax": 3.6,
+   "size": 0.9,
+   "treasury": 325,
+   "rebuild_days": 240,
+   "founded": 738,
+   "history": [
+    "738: essford is founded",
+    "940: pelane (house Braow) takes essford from erior (house Zelanard) by the sword",
+    "941: ulane (house Erioing) takes essford from pelane (house Braow) by rebellion",
+    "962: torica (house Falaning) takes essford from ulane (house Erioing) by the sword",
+    "1023: alor (house Sevan) takes essford from torica (house Falaning) by the sword",
+    "1037: wenica (house Beladey) takes essford from alor (house Sevan) by the sword",
+    "1039: alor (house Sevan) takes essford from wenica (house Beladey) by the sword",
+    "1274: noror (house Ulell) takes essford from alor (house Halorey) by the sword"
+   ]
+  },
+  "alby": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.44,
+   "guards": 13.2,
+   "guard_cap": 17.6,
+   "guard_growth": 0.12,
+   "fort": 1.0,
+   "tax": 2.4,
+   "size": 0.6,
+   "treasury": 250,
+   "rebuild_days": 240,
+   "founded": 1092,
+   "history": [
+    "1092: alby is founded under draane",
+    "1158: alby passes to ursar when draane is divided",
+    "1184: morand (house Venanow) takes alby from ursar (house Auno) by the sword",
+    "1204: noror (house Ulell) takes alby from morand (house Venanow) by the sword"
+   ]
+  },
+  "dunolar": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.44,
+   "guards": 15.6,
+   "guard_cap": 20.8,
+   "guard_growth": 0.15,
+   "fort": 1.0,
+   "tax": 3.2,
+   "size": 0.8,
+   "treasury": 300,
+   "rebuild_days": 240,
+   "founded": 961,
+   "history": [
+    "961: dunolar is founded under pelane",
+    "1023: dunolar passes to draane when pelane is divided",
+    "1158: dunolar passes to ursar when draane is divided",
+    "1181: morand (house Venanow) takes dunolar from ursar (house Auno) by the sword",
+    "1205: noror (house Ulell) takes dunolar from morand (house Venanow) by the sword"
+   ]
+  },
+  "sevos": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.36,
+   "guards": 13.2,
+   "guard_cap": 17.6,
+   "guard_growth": 0.12,
+   "fort": 1.0,
+   "tax": 2.4,
+   "size": 0.6,
+   "treasury": 250,
+   "rebuild_days": 240,
+   "founded": 1031,
+   "history": [
+    "1082: pelane (house Rosorey) takes sevos from braia (house Rosorey) by the sword",
+    "1128: sevos passes to morand when pelane is divided",
+    "1162: Isulf Venanow dies; Ithor Venanow rules morand",
+    "1179: Ithor Venanow dies; Fena Venanow rules morand",
+    "1196: Fena Venanow dies; Caelunn Venanow rules morand",
+    "1211: sevos joins eriane by marriage",
+    "1238: venar (house Noring) takes sevos from eriane (house Aunow) by the sword",
+    "1240: sevos passes to halar when venar is divided",
+    "1242: venar (house Noring) takes sevos from halar (house Keladow) by the sword",
+    "1275: noror (house Ulell) takes sevos from venar (house Noring) by the sword"
+   ]
+  },
+  "osomore": {
+   "owner": "alor",
+   "loyal_to": "eriane",
+   "stubborn": 0.44,
+   "guards": 13.2,
+   "guard_cap": 17.6,
+   "guard_growth": 0.12,
+   "fort": 1.0,
+   "tax": 2.4,
+   "size": 0.6,
+   "treasury": 250,
+   "rebuild_days": 240,
+   "founded": 806,
+   "history": [
+    "1007: Lanwin Valens of house Valens rises against pelane at osomore and founds karen",
+    "1019: Lanwin Valens dies; Salmund Valens rules karen",
+    "1021: Salmund Valens dies; Braen Valens rules karen",
+    "1030: Braen Valens dies; Alra Valens rules karen",
+    "1059: Alra Valens dies; Kelys Valens rules karen",
+    "1079: draane (house Auno) takes osomore from karen (house Valens) by the sword",
+    "1158: osomore passes to ursar when draane is divided",
+    "1178: morand (house Venanow) takes osomore from ursar (house Auno) by the sword",
+    "1211: osomore joins eriane by marriage",
+    "1297: alor (house Halorey) takes osomore from eriane (house Aunow) by the sword"
+   ]
+  }
+ },
+ "sites": [
+  {
+   "id": "essford_mine",
+   "place": "essford_mine",
+   "town": "essford",
+   "produces": {
+    "iron": 14
+   },
+   "workers": 40,
+   "defense": 5,
+   "recover_days": 14,
+   "collapse_chance": 0.0003
+  },
+  {
+   "id": "alby_mine",
+   "place": "alby_mine",
+   "town": "alby",
+   "produces": {
+    "iron": 10
+   },
+   "workers": 40,
+   "defense": 5,
+   "recover_days": 14,
+   "collapse_chance": 0.0003
+  }
+ ],
+ "lairs": [],
+ "dungeons": [
+  {
+   "id": "queniwick_deeps",
+   "place": "queniwick_deeps",
+   "type": "real",
+   "monsters": {
+    "faction": "deep_things",
+    "size": 6
+   },
+   "rebirth_days": 20
+  }
+ ]
+}

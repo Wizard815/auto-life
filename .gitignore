@@ -1,0 +1,14 @@
+.godot/
+*.uid
+data/secret/
+# The owner's working notes, campaign lore and the LegendKeeper tools stay out of this repo (lore, DM-only facts,
+# local paths). Private tests and notes for the owner's own worlds live in */private/.
+CLAUDE.md
+plans.md
+docs/05-npc-assets.md
+docs/07-hearts.md
+docs/prompt-world-japan.md
+docs/private/
+tests/private/
+tools/lk_reader.py
+*.lk

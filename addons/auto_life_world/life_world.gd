@@ -1,0 +1,447 @@
+class_name LifeWorld
+extends RefCounted
+## Auto-Life World: a living world that runs as numbers while the player is elsewhere.
+## See ../../README.md and ../../docs/ for the design. Pure RefCounted (no scene tree), one authority,
+## seeded RNG stored in the save, everything that changes kept in one Dictionary (`s`).
+##
+## Parts (each a LifeModule, run once a day in this order, then movement every hour):
+##   economy    goods, markets, prices, seasons, workshops (recipes)
+##   sites      mines, farms, camps: produce goods, get raided, fall, recover
+##   factions   kingdoms, monster lairs with needs, settlements, groups that travel and fight, wars
+##   contracts  threats each town notices and its answer: guards -> job board -> ask the lord
+##   agents     named NPCs with traits and motives: merchants, mercenaries, adventurers, lords
+##   history    calendar, aging, deaths and heirs, scripted history, storyteller, chronicle (legends)
+##   dungeons   dungeons that hum, break, crumble and grow new bosses; monster nests; dungeon makers
+##   plans      factions working through a plan (step by step), ambushers, patrols
+##   relics     special places factions race for (attune, poison, destroy) whose state changes world numbers
+##   laws       each kingdom's laws (tax, crime, class flows, bans), passed and repealed by its lord
+##   people     every town's population as classes with needs; named people promoted from them, with families
+##   items      notable items (blades, charms) with owners and histories
+## Also here: world-settings sliders, reputation per actor, rumours, a change list per region for servers.
+##
+## Event lines are test text (PLACEHOLDER): the game writes the real words.
+
+## Anything happened (see event()).
+signal event_added(e: Dictionary)
+## A contract paid someone (an NPC id or a player actor id).
+signal contract_paid(contract_id: String, actor: String, amount: float)
+## A watcher can now see this group: the game may spawn it for real (then call hand_back).
+signal group_seen(group_id: int, watcher: String)
+
+const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "stories", "contracts", "agents"]
+
+var data: Dictionary
+var map: LifeMap
+var rng := RandomNumberGenerator.new()
+var economy: LifeEconomy
+var sites: LifeSites
+var factions: LifeFactions
+var contracts: LifeContracts
+var agents: LifeAgents
+var history: LifeHistory
+var dungeons: LifeDungeons
+var plans: LifePlans
+var relics: LifeRelics
+var laws: LifeLaws
+var people: LifePeople
+var items: LifeItems
+var renown: LifeRenown
+var seals: LifeSeals
+var ambition: LifeAmbition
+var fate: LifeFate
+var risings: LifeRisings
+var stories: LifeStories
+## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
+var s: Dictionary = {}
+
+
+func _init(world_data: Dictionary) -> void:
+	data = world_data
+	map = LifeMap.new(data)
+	rng.seed = int(data.get("seed", 1))
+	s = { "hour": 0, "next_id": 1, "next_event": 1, "events": [], "groups": [], "watchers": {}, "closed_links": [] }
+	economy = LifeEconomy.new(self)
+	sites = LifeSites.new(self)
+	factions = LifeFactions.new(self)
+	contracts = LifeContracts.new(self)
+	agents = LifeAgents.new(self)
+	history = LifeHistory.new(self)
+	dungeons = LifeDungeons.new(self)
+	plans = LifePlans.new(self)
+	relics = LifeRelics.new(self)
+	laws = LifeLaws.new(self)
+	people = LifePeople.new(self)
+	items = LifeItems.new(self)
+	renown = LifeRenown.new(self)
+	seals = LifeSeals.new(self)
+	ambition = LifeAmbition.new(self)
+	fate = LifeFate.new(self)
+	risings = LifeRisings.new(self)
+	stories = LifeStories.new(self)
+	s.settings = default_settings(data)
+	s.reputation = {}
+	s.hostility = {}
+	s.place_changed = {}
+	s.removed = []
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, stories, contracts, agents]:
+		m.setup()
+
+
+static func load_json(path: String) -> Dictionary:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+## Loads a world kept as a folder: world.json, then every regions/*.json (in name order), then secret/dm.json when
+## dm is true (the DM's view: hidden lore, never shipped). Any game sharing a world loads the same folder.
+static func load_world_dir(dir: String, dm := false) -> Dictionary:
+	var out := load_json(dir.path_join("world.json"))
+	var files := Array(DirAccess.get_files_at(dir.path_join("regions")))
+	files.sort()
+	for f: String in files:
+		if f.ends_with(".json"):
+			out = merge_data(out, load_json(dir.path_join("regions").path_join(f)))
+	if dm and FileAccess.file_exists(dir.path_join("secret/dm.json")):
+		out = merge_data(out, load_json(dir.path_join("secret/dm.json")))
+	return out
+
+
+## Lays an overlay over a world file (secrets kept in their own file, a mod, a scenario). Dictionaries merge key by
+## key; lists of entries with an "id" merge by id (overlay wins); other lists add the overlay's entries.
+static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
+	var out := base.duplicate(true)
+	for key in overlay:
+		var v = overlay[key]
+		if out.has(key) and out[key] is Dictionary and v is Dictionary:
+			out[key] = merge_data(out[key], v)
+		elif out.has(key) and out[key] is Array and v is Array:
+			var list: Array = out[key]
+			for item in v:
+				var at := -1
+				if item is Dictionary and item.has("id"):
+					for i in list.size():
+						if list[i] is Dictionary and list[i].get("id", null) == item.id:
+							at = i
+				if at >= 0:
+					list[at] = merge_data(list[at], item)
+				else:
+					list.append(item)
+		else:
+			out[key] = v
+	return out
+
+
+func _modules() -> Array:
+	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, stories, contracts, agents]
+
+
+# --- Clock ----------------------------------------------------------------------
+
+var hour: int:
+	get:
+		return int(s.hour)
+
+
+## Whole days since the start.
+func day() -> int:
+	return int(s.hour) / 24
+
+
+var _season_day := -1
+var _season := ""
+
+
+func season() -> String:
+	if _season_day != day():
+		_season_day = day()
+		_season = history.season_for(_season_day)
+	return _season
+
+
+## "1866-03-01" style date of today (or of a given world day).
+func date_string(world_day := -1) -> String:
+	return history.date_string(day() if world_day < 0 else world_day)
+
+
+## Runs the world forward. Decisions once a day (at hour 0), movement and meetings every hour.
+## Call advance(1) per frame (or per second) to spread the work.
+func advance(hours: int) -> void:
+	for i in hours:
+		if int(s.hour) % 24 == 0:
+			for m: LifeModule in _modules():
+				m.daily()
+		dungeons.hourly()
+		factions.hourly()
+		s.hour = int(s.hour) + 1
+
+
+func advance_days(n: int) -> void:
+	advance(n * 24)
+
+
+## A number from data.rules, or the default. A world-settings slider with the same id overrides it.
+func rule(id: String, default: float) -> float:
+	if s.has("settings") and s.settings.has(id):
+		return float(s.settings[id])
+	return float(data.get("rules", {}).get(id, default))
+
+
+# --- World settings (sliders the player sets when starting a world) -----------------
+## data "settings": [{ id, label, min, max, step, default }]. A slider whose id is a rule replaces that rule; any
+## other slider is a "knob" that data fields refer to by name (aggression_knob, break_knob, recruit_knob...) and
+## that scales them. knob("") and unknown knobs are 1.
+
+static func default_settings(world: Dictionary) -> Dictionary:
+	var values := {}
+	for slider: Dictionary in world.get("settings", []):
+		values[slider.id] = float(slider.default)
+	return values
+
+
+func apply_settings(values: Dictionary) -> void:
+	for slider: Dictionary in data.get("settings", []):
+		if values.has(slider.id):
+			s.settings[slider.id] = clampf(float(values[slider.id]), float(slider.min), float(slider.max))
+
+
+func knob(id: String) -> float:
+	if id == "" or not s.has("settings"):
+		return 1.0
+	return float(s.settings.get(id, 1.0))
+
+
+# --- Actors, hostility, hand-overs -------------------------------------------------
+
+## How one character (a player, an NPC) stands with a faction. Contracts done raise it with the town's owner.
+func add_reputation(actor: String, faction: String, amount: float) -> void:
+	if not s.reputation.has(actor):
+		s.reputation[actor] = {}
+	s.reputation[actor][faction] = float(s.reputation[actor].get(faction, 0.0)) + amount
+
+
+func reputation_of(actor: String, faction: String) -> float:
+	return float(s.reputation.get(actor, {}).get(faction, 0.0))
+
+
+## Changes hostility at runtime (a treaty, a betrayal, the players' doing). Overrides the data both ways.
+func set_hostile(a: String, b: String, hostile: bool) -> void:
+	s.hostility[a + "|" + b] = hostile
+	s.hostility[b + "|" + a] = hostile
+
+
+## Someone (a player, a quest) hands a town to a faction, with this many guards.
+func hand_over(place: String, faction: String, guards: float, by := "") -> void:
+	factions.change_owner(place, faction, "hand_over", by)
+	s.settlements[place].guards = guards
+
+
+## Works out every route from these places now (all places if empty), so the first days don't stall.
+func warm_routes(from_places: Array = []) -> void:
+	for id: String in (from_places if not from_places.is_empty() else map.places.keys()):
+		map._tree(id)
+
+
+func new_id() -> int:
+	s.next_id = int(s.next_id) + 1
+	return int(s.next_id) - 1
+
+
+# --- Events and news --------------------------------------------------------------
+
+## Records something that happened. kind is a short tag (raid, site_fell, price_spike, contract_posted...).
+func event(kind: String, place: String, text: String, extra := {}) -> Dictionary:
+	var e := { "id": int(s.next_event), "hour": int(s.hour), "day": day(), "date": date_string(), "place": place,
+		"region": map.region_of(place), "kind": kind, "text": text }
+	e.merge(extra)
+	s.next_event = int(s.next_event) + 1
+	s.events.append(e)
+	var cap := int(rule("max_events", 2000))
+	while s.events.size() > cap:
+		s.events.pop_front()
+	if e.get("major", false):
+		history._chronicle(text, place, kind)
+	event_added.emit(e)
+	return e
+
+
+## Events that have reached a place by word of mouth (news moves at travel speed * rules.news_speed).
+func news_at(place: String, max_age_days := 30.0) -> Array:
+	var out := []
+	var speed := rule("news_speed", 1.0)
+	for i in range(s.events.size() - 1, -1, -1):
+		var e: Dictionary = s.events[i]
+		var age := (int(s.hour) - int(e.hour)) / 24.0
+		if age > max_age_days:
+			break
+		if age >= map.days(e.place, place) / speed:
+			out.push_front(e)
+	return out
+
+
+## What people in this place talk about: news that has reached it, newest first. data "rumours":
+## { max_age_days, headline_kinds }. headlines_only: only those kinds, in that order. skip: event ids already told.
+func rumours_at(place: String, count: int, headlines_only := false, skip: Array = []) -> Array:
+	var cfg: Dictionary = data.get("rumours", {})
+	var kinds: Array = cfg.get("headline_kinds", [])
+	var found: Array = news_at(place, float(cfg.get("max_age_days", 20.0))).filter(func(e):
+		return not skip.has(e.id) and (not headlines_only or kinds.has(e.kind)))
+	found.sort_custom(func(a, b):
+		if headlines_only and a.kind != b.kind:
+			return kinds.find(a.kind) < kinds.find(b.kind)
+		return int(a.hour) > int(b.hour))
+	return found.slice(0, count)
+
+
+func rumour_line(e: Dictionary) -> String:
+	var ago := (int(s.hour) - int(e.hour)) / 24
+	var when := "today" if ago < 1 else ("1 day ago" if ago == 1 else "%d days ago" % ago)
+	return "%s (%s)" % [e.text, when]
+
+
+## What changed since an hour, so a world server can send each region only its own news (filter by "region" /
+## "regions"): events, settlements that changed owner, garrison or siege, groups that moved or changed (with the
+## regions they are in or heading into), and ids of groups that are gone.
+func changes_since(since_hour: int) -> Dictionary:
+	var places := []
+	for p: String in s.place_changed:
+		if int(s.place_changed[p]) >= since_hour and s.settlements.has(p):
+			var st: Dictionary = s.settlements[p]
+			places.append({ "place": p, "region": map.region_of(p), "owner": st.owner, "guards": st.guards, "besieged_by": st.get("besieged_by", "") })
+	var moved := []
+	for g: Dictionary in s.groups:
+		if int(g.get("changed", 0)) >= since_hour:
+			var regions := [map.region_of(g.at)]
+			if not g.path.is_empty() and not regions.has(map.region_of(g.path[0])):
+				regions.append(map.region_of(g.path[0]))
+			moved.append({ "id": g.id, "faction": g.faction, "kind": g.kind, "strength": g.strength, "job": g.job,
+				"position": group_position(g), "regions": regions })
+	var gone: Array = s.removed.filter(func(r): return int(r.hour) >= since_hour).map(func(r): return int(r.id))
+	var evs := []
+	for i in range(s.events.size() - 1, -1, -1):
+		if int(s.events[i].hour) < since_hour:
+			break
+		evs.push_front(s.events[i])
+	return { "events": evs, "places": places, "groups": moved, "gone": gone }
+
+
+## Where a group is: on the link from "from" to "to", "t" of the way along (0 when standing at "from").
+func group_position(g: Dictionary) -> Dictionary:
+	if float(g.leg_left) <= 0.0 or g.path.is_empty():
+		return { "from": g.at, "to": g.at, "t": 0.0 }
+	return { "from": g.at, "to": g.path[0], "t": clampf(1.0 - float(g.leg_left) / maxf(float(g.get("leg_total", 1.0)), 0.01), 0.0, 1.0) }
+
+
+## Travel days from a place to where a group is now (part way along a road counts).
+func days_from(place: String, g: Dictionary) -> float:
+	var pos := group_position(g)
+	if float(pos.t) <= 0.0:
+		return map.days(place, pos.from)
+	var leg := map.leg_days(pos.from, pos.to, g.get("faction", ""))
+	return minf(map.days(place, pos.from) + float(pos.t) * leg, map.days(place, pos.to) + (1.0 - float(pos.t)) * leg)
+
+
+func events_of(kind: String) -> Array:
+	return s.events.filter(func(e): return e.kind == kind)
+
+
+func log_lines(from_index := 0) -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in range(from_index, s.events.size()):
+		out.append("%s  %s" % [s.events[i].get("date", str(s.events[i].day)), s.events[i].text])
+	return out
+
+
+# --- Online layer hand-off (the game shows what a watcher can see) ---------------
+
+## A player, party or loaded area. radius in travel days.
+func watch(id: String, place: String, radius_days := 0.5) -> void:
+	s.watchers[id] = { "place": place, "radius": radius_days }
+	for g: Dictionary in groups_seen_by(id):
+		group_seen.emit(int(g.id), id)
+
+
+func unwatch(id: String) -> void:
+	s.watchers.erase(id)
+	for g: Dictionary in s.groups:
+		if g.get("shown_by", "") == id:
+			g.shown_by = ""
+
+
+func groups_seen_by(watcher: String) -> Array:
+	var wt: Dictionary = s.watchers.get(watcher, {})
+	if wt.is_empty():
+		return []
+	return s.groups.filter(func(g): return days_from(wt.place, g) <= float(wt.radius))
+
+
+## The game takes this group on screen: the sim stops moving it until hand_back.
+func show_group(id: int, watcher: String) -> bool:
+	var g := factions.group(id)
+	if g.is_empty() or g.get("shown_by", "") != "":
+		return false
+	g.shown_by = watcher
+	g.changed = int(s.hour)
+	return true
+
+
+## The game gives a shown group back: what is left of it (0 = wiped out) and who beat it.
+func hand_back(id: int, strength_left: float, beaten_by := "") -> void:
+	var g := factions.group(id)
+	if g.is_empty():
+		return
+	g.shown_by = ""
+	g.changed = int(s.hour)
+	if strength_left <= 0.0:
+		factions.group_lost(g, beaten_by)
+		if beaten_by != "":
+			event("beaten", g.at, "%s beat %s %s at %s" % [beaten_by, g.faction, g.kind, g.at], { "by": beaten_by, "faction": g.faction })
+	else:
+		g.strength = strength_left
+
+
+## The game reports that a lair was wiped out on screen (by a player or anyone). Pays any contract on it.
+func report_lair_cleared(place: String, by: String) -> void:
+	factions.destroy_lair(place, by)
+
+
+## Pick a name from data "names" ({ surnames, male, female } lists); "" when the data has none.
+func random_name(gender := "") -> String:
+	var n: Dictionary = data.get("names", {})
+	var given: Array = n.get(gender, []) if gender != "" else n.get("male", []) + n.get("female", [])
+	var sur: Array = n.get("surnames", [])
+	if given.is_empty() or sur.is_empty():
+		return ""
+	return "%s %s" % [sur[rng.randi() % sur.size()], given[rng.randi() % given.size()]]
+
+
+# --- Save -----------------------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	var out := s.duplicate(true)
+	out.closed_links = map.closed.keys()
+	out.link_passes = map.passes.duplicate(true)
+	out.rng_seed = str(rng.seed)
+	out.rng_state = str(rng.state)
+	return out
+
+
+## An exact save (Godot's binary form). Use this when the future must not change after a load: Godot's JSON reader
+## is off in the last digit for about a third of decimal numbers, and over months the world drifts apart.
+## JSON (to_dict) is fine for viewing, tools and servers that can live with that drift.
+func to_bytes() -> PackedByteArray:
+	return var_to_bytes(to_dict())
+
+
+func from_bytes(bytes: PackedByteArray) -> void:
+	from_dict(bytes_to_var(bytes))
+
+
+func from_dict(state: Dictionary) -> void:
+	s = state.duplicate(true)
+	rng.seed = int(str(s.rng_seed))
+	rng.state = int(str(s.rng_state))
+	map.closed.clear()
+	for key: String in s.get("closed_links", []):
+		map.closed[key] = true
+	map.passes = s.get("link_passes", {}).duplicate(true)
+	map.clear_cache()

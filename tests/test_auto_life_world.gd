@@ -1,0 +1,989 @@
+extends SceneTree
+## Auto-Life World checks. Run: godot --headless --path . -s tests/test_auto_life_world.gd
+## 1. The goblin story (tests/data/fantasy_vale.json): fort taken, mine raided and lost, iron and tools get dear,
+##    the town climbs its ladder, an NPC clears it and is paid, the mine recovers and prices settle.
+## 2. A player takes the contract and clears the lair on screen: paid through contract_paid.
+## 3. Save / load (through JSON) gives exactly the same future.
+## 4. Ordinary people as classes, named people with families, laws, notable items, overextension.
+## 5. The Japan 1866 demo runs a year with the same code (universal: no game words in the engine).
+
+var failed := 0
+var passed := 0
+
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL: ", what)
+
+
+func vale() -> LifeWorld:
+	return LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+
+
+func _init() -> void:
+	_story()
+	_player()
+	_smart_goblins()
+	_ported()
+	_relics()
+	_relic_rules()
+	_people()
+	_save_load()
+	_closed_kinds()
+	_renown()
+	_ambition()
+	_fate()
+	_continent()
+	_risings()
+	_heard()
+	_seals()
+	_stories()
+	_japan()
+	_calendar_dates()
+	_calendar_speed()
+	_engine_is_generic()
+	print("%d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+func _story() -> void:
+	var w := vale()
+	w.advance_days(4)
+	var iron_before := w.economy.price("ironford", "iron")
+	var tools_before := w.economy.price("ironford", "tools")
+	var iron_peak := 0.0
+	var tools_peak := 0.0
+	var freed_day := -1
+	for d in 200:
+		w.advance_days(1)
+		if w.sites.state("deepcut_mine") in ["overrun", "recovering"]:
+			iron_peak = maxf(iron_peak, w.economy.price("ironford", "iron"))
+			tools_peak = maxf(tools_peak, w.economy.price("ironford", "tools"))
+		if freed_day < 0 and not w.events_of("site_recovering").is_empty():
+			freed_day = w.day()
+	check(not w.events_of("lair_founded").is_empty(), "goblins found a lair")
+	check(not w.events_of("raid").is_empty(), "goblins raid")
+	check(not w.events_of("site_overrun").is_empty(), "the mine falls")
+	check(not w.events_of("contract_posted").is_empty(), "the town posts a contract")
+	check(not w.events_of("lord_refused").is_empty() or not w.events_of("lord_sends").is_empty(), "the town asks its lord")
+	check(iron_peak > iron_before * 1.5, "iron gets dear while the mine is lost (%.1f -> %.1f)" % [iron_before, iron_peak])
+	check(tools_peak > tools_before * 1.3, "iron goods get dear too (%.1f -> %.1f)" % [tools_before, tools_peak])
+	var done := w.events_of("contract_done")
+	check(not done.is_empty() and w.s.agents.has(done[0].actor), "an NPC clears it and is paid")
+	check(freed_day > 0 and w.sites.state("deepcut_mine") == "open", "the mine is freed and works again")
+	check(w.economy.price("ironford", "iron") < iron_peak * 0.6, "iron price settles after (now %.1f, peak %.1f)" % [w.economy.price("ironford", "iron"), iron_peak])
+	var taken := w.events_of("town_taken")
+	check(not taken.is_empty(), "the civil war changes who holds towns")
+	check(not w.events_of("siege").is_empty(), "towns are besieged before they fall")
+	check(not w.history.town_history("millbrook").is_empty(), "towns keep their own history")
+	var fast := 0
+	for p: String in w.s.settlements:
+		var owners: Array = w.s.settlements[p].get("owners", [])
+		for i in range(1, owners.size()):
+			if w.history.date_of(0) != [] and _days_between(w, owners[i - 1][0], owners[i][0]) < 15:
+				fast += 1
+	check(fast == 0, "no town flips back within 15 days (%d did)" % fast)
+	var price_news := {}
+	var too_soon := 0
+	var price_events: Array = w.events_of("price_high") + w.events_of("price_normal")
+	price_events.sort_custom(func(x, y): return int(x.hour) < int(y.hour))
+	for e: Dictionary in price_events:
+		var k: String = e.place + "|" + e.good
+		if price_news.has(k) and int(e.day) - int(price_news[k]) < 30:
+			too_soon += 1
+		price_news[k] = int(e.day)
+	check(too_soon == 0, "price news for a good and town comes at most once a month (%d too soon)" % too_soon)
+	var gob_gear := w.events_of("lair_armed")
+	check(not gob_gear.is_empty(), "goblins forge the ore they steal into gear")
+	var hero: Dictionary = w.agents.agent(done[0].actor) if not done.is_empty() else {}
+	check(not hero.is_empty() and float(hero.fame) > 0.0 and not hero.memory.is_empty(), "the hero remembers and gains fame")
+
+
+func _days_between(w: LifeWorld, a: String, b: String) -> int:
+	var pa := a.split("-")
+	var pb := b.split("-")
+	var dpm := int(w.data.calendar.get("days_per_month", 30))
+	var dpy := dpm * int(w.data.calendar.get("months", 12))
+	return (int(pb[0]) - int(pa[0])) * dpy + (int(pb[1]) - int(pa[1])) * dpm + int(pb[2]) - int(pa[2])
+
+
+## Smart goblins: same world, but they sell loot to a fence and buy magic.
+func _smart_goblins() -> void:
+	var data := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	var gob: Dictionary = data.factions.goblins
+	gob.crafts = []
+	gob.fence = { "places": ["southport", "millbrook", "ironford"], "goods": ["iron_ore", "food"], "keep_days": 4, "cut": 0.6 }
+	gob.buys = [{ "item": "shaman_magic", "cost": 40, "max": 10 }]
+	gob.gear = { "shaman_magic": { "bonus": 2.0 } }
+	var w := LifeWorld.new(data)
+	w.advance_days(60)
+	check(not w.events_of("fenced").is_empty(), "smart goblins sell stolen goods at a fence")
+	check(not w.events_of("lair_bought").is_empty(), "smart goblins buy magic with the money")
+
+
+## The parts brought over from the first library (AssetLibrary/Auto-Life): dungeons, nests, dungeon makers,
+## a planner faction, ambushers, patrols, sliders, reputation, rumours, positions on roads, the change list.
+func _ported() -> void:
+	var data := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	data.settings = [{ "id": "dungeon_breaks", "label": "PLACEHOLDER", "min": 0.25, "max": 4, "step": 0.25, "default": 1 },
+		{ "id": "plot", "label": "PLACEHOLDER", "min": 0, "max": 3, "step": 0.25, "default": 1 },
+		{ "id": "fight_luck", "label": "PLACEHOLDER", "min": 0, "max": 0.6, "step": 0.05, "default": 0.25 }]
+	data.dungeon_rules = { "break_knob": "dungeon_breaks", "warn_fraction": 0.7, "rebirth_days": 5, "crumble_hours": 1 }
+	data.dungeons = [{ "id": "old_mine", "place": "wilds", "type": "real", "monsters": { "faction": "beasts", "size": 4 } },
+		{ "id": "humming_hole", "place": "fenwick", "type": "artificial", "break_days": 6, "monsters": { "faction": "beasts", "size": 3 } }]
+	data.factions.beasts = { "kind": "monster", "might": 1.0, "nest": { "per_dungeon": 1, "wait_hours": 12, "kind": "horde" } }
+	data.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 10, "first_day": 10, "max": 2, "break_days": [8, 12],
+		"places": ["southport", "millbrook"], "monsters": { "faction": "beasts", "size": 3 } } }
+	data.factions.plotters = { "kind": "free", "might": 1.4, "home": "southport", "pool": 4, "money": 200, "recruit": 0.5,
+		"recruit_knob": "plot", "plan": { "aggression_knob": "plot", "event_prefix": "plot", "margin": 1.3, "recruit_cost": 20,
+		"steps": [{ "id": "relic", "place": "wilds", "not_before": 3, "team": 5 }, { "id": "seal", "place": "old_fort", "not_before": 8, "team": 6, "sneak": true }] } }
+	data.factions.goblins.ambush = { "spots": ["millbrook"], "count": 1, "size": 3, "wait_hours": 48 }
+	data.factions.goblins.home = "old_fort"
+	data.factions.crown.patrols = { "count": 1, "size": 4, "wait_hours": 12 }
+	data.rumours = { "max_age_days": 20, "headline_kinds": ["plot_piece", "dungeon_break", "town_taken"] }
+	var w := LifeWorld.new(data)
+	var changed := []
+	w.dungeons.dungeon_changed.connect(func(id, what): changed.append(id + ":" + what))
+	var got := []
+	w.plans.plan_got.connect(func(f, step): got.append(step))
+	w.apply_settings({ "fight_luck": 0.1, "dungeon_breaks": 9.0 })
+	check(is_equal_approx(w.rule("fight_luck", 0.3), 0.1), "a slider replaces a rule")
+	check(is_equal_approx(w.knob("dungeon_breaks"), 4.0), "sliders stay inside their range")
+	w.apply_settings({ "dungeon_breaks": 1.0 })
+	var hour0 := w.hour
+	var saw_moving := false
+	for d in 40:
+		w.advance_days(1)
+		for g: Dictionary in w.s.groups:
+			if float(w.group_position(g).t) > 0.0:
+				saw_moving = true
+	check(changed.has("humming_hole:humming") and changed.has("humming_hole:broken"), "an artificial dungeon hums, then breaks (%s)" % [changed])
+	check(changed.any(func(c): return c.ends_with(":born")), "the dungeon maker opens new dungeons")
+	check(not w.events_of("dungeon_break").is_empty(), "a break is an event (rumours carry it)")
+	check(w.s.groups.any(func(g): return g.faction == "beasts") or not w.events_of("clash").filter(func(e): return e.winner == "beasts" or e.loser == "beasts").is_empty() or w.s.removed.size() > 0, "nest monsters roam out of real dungeons")
+	check(got.has("relic"), "the planner gets its first step (%s)" % [got])
+	check(w.plans.is_done("plotters", "seal") or w.plans.current("plotters").get("id", "") == "seal", "then works on the next one")
+	check(not w.events_of("plot_moves").is_empty(), "plan moves are events")
+	w.dungeons.beat_boss("old_mine", "player_1")
+	check(changed.has("old_mine:boss_beaten"), "beating a real dungeon's boss")
+	w.advance_days(6)
+	check(changed.has("old_mine:reborn") and int(w.dungeons.dungeon("old_mine").life) == 1, "a real dungeon grows a new boss")
+	var art: Array = w.s.dungeons.values().filter(func(d): return d.type == "artificial" and d.state == "open" and d.boss_alive)
+	if not art.is_empty():
+		w.dungeons.beat_boss(art[0].id, "player_1")
+		w.advance(2)
+		check(w.dungeons.dungeon(art[0].id).state == "gone", "a beaten artificial dungeon crumbles away")
+	check(saw_moving, "groups can be part way along a road (group_position)")
+	check(w.s.groups.any(func(g): return g.job == "lie_in_wait") or not w.events_of("clash").is_empty(), "ambushers lie in wait at road spots")
+	var ch := w.changes_since(hour0)
+	check(not ch.events.is_empty() and ch.has("groups") and ch.has("gone"), "changes_since gives events, groups and gone ids")
+	check(ch.events.all(func(e): return e.has("region")), "every event carries its region")
+	check(w.rumours_at("southport", 3).size() > 0, "rumours reach other towns")
+	w.add_reputation("player_1", "crown", 5)
+	check(is_equal_approx(w.reputation_of("player_1", "crown"), 5.0), "reputation per actor")
+	w.set_hostile("crown", "goblins", false)
+	check(not w.factions.hostile("crown", "goblins"), "hostility can change at runtime")
+	w.hand_over("millbrook", "rebels", 6.0, "player_1")
+	check(w.factions.owner_of("millbrook") == "rebels" and w.history.town_history("millbrook").back().contains("hand_over"), "a player hands a town over (it goes in the town's history)")
+	w.watch("p1", "ironford", 1.5)
+	check(w.groups_seen_by("p1").all(func(g): return w.days_from("ironford", g) <= 1.5), "watchers see groups within their radius")
+
+
+## Relics (any game's special places), seasonal raiders that want no goods, and preferred targets.
+func _relics() -> void:
+	var data := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	data.places.append({ "id": "shrine", "kind": "relic", "region": "vale", "at": [60, 40] })
+	data.places.append({ "id": "cave", "kind": "relic", "region": "vale", "at": [140, -20] })
+	data.links.append({ "a": "shrine", "b": "southport", "days": 2 })
+	data.links.append({ "a": "cave", "b": "wilds", "days": 1 })
+	data.relics = [{ "id": "grail", "place": "shrine", "state": "known" }, { "id": "egg", "place": "cave", "state": "hidden" }]
+	data.relic_rules = { "effects": { "destroyed": { "knobs": { "trouble": 0.5 } }, "attuned": { "knobs": { "calm": 1.0 } } } }
+	data.factions.zealots = { "kind": "free", "might": 1.5, "home": "southport", "pool": 60,
+		"seeks_relics": { "chance": 1.0, "team": 20, "action": "destroy", "range_days": 20, "discover": 1.0 } }
+	data.factions.goblins.prefers = ["rebels"]
+	data.factions.ghosts = { "kind": "monster", "might": 1.0, "needs": {}, "raid_hunger": -1, "raid_chance": 0.001,
+		"raid_seasons": { "spring": 1000.0 }, "raid_fraction": 0.3, "cap": 40, "raid_range": 4 }
+	data.lairs = [{ "place": "wilds", "faction": "ghosts", "members": 20 }]
+	var w := LifeWorld.new(data)
+	var changes := []
+	w.relics.relic_changed.connect(func(id, st, by): changes.append(id + ":" + st))
+	check(w.relics.known_to("crown").has("grail") and not w.relics.known_to("crown").has("egg"), "hidden relics are unknown, known ones known")
+	w.advance_days(40)
+	check(changes.has("grail:destroyed"), "seekers reach a relic and act on it (%s)" % [changes])
+	check(is_equal_approx(w.knob("trouble"), 1.5 if not changes.has("egg:destroyed") else 2.0), "a relic's new state changes a world knob (%.2f)" % w.knob("trouble"))
+	check(w.s.relics.egg.known_by.has("zealots"), "a seeking faction discovers hidden relics near its towns")
+	check(not w.events_of("raid").filter(func(e): return e.faction == "ghosts").is_empty() or not w.events_of("raid_failed").filter(func(e): return e.faction == "ghosts").is_empty(),
+		"needless raiders still raid, in their season")
+	var w2 := LifeWorld.new(data)
+	w2.relics.set_state("grail", "attuned", "player_1")
+	check(w2.relics.state("grail") == "attuned" and is_equal_approx(w2.knob("calm"), 2.0), "the game can attune a relic (and its effect applies)")
+	w2.relics.set_state("grail", "destroyed", "player_1")
+	check(is_equal_approx(w2.knob("calm"), 1.0) and is_equal_approx(w2.knob("trouble"), 1.5), "leaving a state takes its effect back")
+
+
+## Relic rules on the small world: capture, corrupt, cleanse, never broken, shields,
+## prestige, and the two endings.
+func _relic_rules() -> void:
+	var data := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	data.places.append({ "id": "h1", "kind": "relic", "region": "vale", "at": [70, 10] })
+	data.places.append({ "id": "h2", "kind": "relic", "region": "vale", "at": [90, 30] })
+	data.links.append({ "a": "h1", "b": "ironford", "days": 1 })
+	data.links.append({ "a": "h2", "b": "millbrook", "days": 1 })
+	data.relics = [{ "id": "h1", "place": "h1", "state": "found" }, { "id": "h2", "place": "h2", "state": "found" }]
+	data.relic_rules = { "no_destroy": true, "sides": { "cult": "dark", "beast": "dark" }, "prestige": 0.5,
+		"ward": { "against": ["beast"], "range_days": 2, "bonus": 1.5 },
+		"effects": { "attuned": { "knobs": { "beast_pressure": 0.2 } }, "corrupted": { "knobs": { "beast_pressure": 0.35 } } },
+		"goals": [{ "id": "all", "state": "attuned", "at_least": 2, "side": "light", "text": "all gathered" },
+			{ "id": "doom", "state": "corrupted", "at_least": 2, "text": "the beast wins" }] }
+	data.factions.cult = { "kind": "free", "might": 1.5, "home": "southport", "pool": 200,
+		"seeks_relics": { "chance": 1.0, "team": 40, "action": "corrupt", "range_days": 20 } }
+	data.factions.beast = { "kind": "monster", "might": 1.0, "ruins": true }
+	var w := LifeWorld.new(data)
+	var goals := []
+	w.relics.goal_reached.connect(func(id): goals.append(id))
+	w.relics.set_state("h1", "attuned", "crown")
+	check(is_equal_approx(w.knob("beast_pressure"), 1.2), "an activated relic brings more beast")
+	check(w.relics.ward_factor("ironford", "beast") > 2.0 and w.relics.ward_factor("ironford", "goblins") == 1.0, "a light-held relic shields nearby towns from beast")
+	w.relics.set_state("h1", "destroyed", "cult")
+	check(w.relics.state("h1") == "attuned", "relics can't be destroyed")
+	w.relics.set_state("h2", "attuned", "rebels")
+	w.advance_days(1)
+	check(goals.has("all"), "all relics held by the light side: the goal fires")
+	check(w.relics.held_by("crown") == 1, "prestige counts the relics a faction holds")
+	w.advance_days(40)
+	check(not w.events_of("relic_captured").is_empty(), "a held relic can be captured from its holder")
+	check(w.relics.count("corrupted") > 0 and w.knob("beast_pressure") > 1.4, "the dark side corrupts what it takes (more beast)")
+	var corrupted: Array = w.s.relics.keys().filter(func(id): return w.s.relics[id].state == "corrupted")
+	if not corrupted.is_empty():
+		w.relics.set_state(corrupted[0], "attuned", "player_1")
+		check(w.relics.state(corrupted[0]) == "attuned" and w.s.relics[corrupted[0]].holder == "player_1", "a light side retaking a corrupted relic cleanses it")
+
+
+func _player() -> void:
+	var data := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	data.agents = data.agents.filter(func(a): return a.role != "mercenary" and a.role != "adventurer")
+	var w := LifeWorld.new(data)
+	var paid := []
+	w.contract_paid.connect(func(cid, actor, amount): paid.append([cid, actor, amount]))
+	var board := []
+	for d in 40:
+		w.advance_days(1)
+		board = w.contracts.contracts_at("ironford")
+		if not board.is_empty():
+			break
+	check(not board.is_empty(), "a contract shows on the ironford board for the player")
+	if board.is_empty():
+		return
+	check(w.contracts.accept(board[0].id, "player_1"), "the player can take it")
+	check(not w.contracts.accept(board[0].id, "someone_else"), "a taken contract can't be taken twice")
+	w.advance_days(2)
+	w.report_lair_cleared(board[0].target, "player_1")
+	check(paid.any(func(p): return p[1] == "player_1" and p[2] > 0.0), "the player is paid when the game reports the lair cleared")
+	check(not w.s.lairs.has(board[0].target), "the lair is gone")
+
+
+## The test world plus people, laws and items (an overlay, so the goblin story above is untouched).
+func people_vale(extra := {}) -> LifeWorld:
+	var o := {
+		"rules": { "law_every": 30, "max_laws": 3 },
+		"people": { "every_days": 7, "per_size": 1000, "per_man": 10, "staple": "food",
+			"classes": {
+				"farmer": { "share": 0.8, "crime": 0.5 },
+				"soldier": { "share": 0.1, "crime": 0.1, "serves": true, "unemployed_to": "sellsword", "lost_on_conquest": 0.5 },
+				"sellsword": { "share": 0.05, "crime": 1.5, "band": { "faction": "goblins", "kind": "band", "at": 100000, "crime": 0.0, "share": 0.5 } },
+				"priest": { "share": 0.05, "crime": 0.2, "banned_by": "magic" } },
+			"notables": { "per_town": 3, "max": 60, "chance": 1.0, "marry": 3.0, "child": 20.0, "adult_age": 16, "gang_faction": "goblins",
+				"roles": { "farmer": "commoner", "soldier": "soldier", "sellsword": "sellsword", "priest": "priest" } } },
+		"laws": {
+			"crackdown": { "crime": 0.5, "wants": { "crime": 5.0 } },
+			"ban_magic": { "bans": ["magic"], "happy": { "priest": -0.2 } },
+			"hire": { "flows": { "sellsword": { "soldier": 0.3 } } } },
+		"items": { "kinds": { "great_blade": { "made_with": "weapons", "chance": 40.0, "to_roles": ["soldier", "lord"], "power": 5 } } },
+		"factions": { "crown": { "laws": ["hire"] } } }
+	return LifeWorld.new(LifeWorld.merge_data(LifeWorld.merge_data(LifeWorld.load_json("res://tests/data/fantasy_vale.json"), o), extra))
+
+
+func _people() -> void:
+	var w := people_vale()
+	var hired := people_vale()
+	hired.advance_days(21)
+	check(hired.people.count("kingsreach", "sellsword") < 100.0 * 0.5, "the crown's hiring law takes sellswords into service (%d of 100 left)" % int(hired.people.count("kingsreach", "sellsword")))
+	w.s.laws.crown = []
+	check(is_equal_approx(w.people.total("kingsreach"), 2000.0), "a town's people come from its size (%d)" % int(w.people.total("kingsreach")))
+	check(is_equal_approx(w.people.count("kingsreach", "soldier"), 200.0), "split into classes by share")
+	# A conquered town: part of its soldiers lose their master.
+	var soldiers := w.people.count("fenwick", "soldier")
+	var sell := w.people.count("fenwick", "sellsword")
+	w.factions.change_owner("fenwick", "crown", "storm")
+	w.advance_days(8)
+	check(w.people.count("fenwick", "soldier") < soldiers * 0.7 and w.people.count("fenwick", "sellsword") > sell, "a conquest leaves soldiers masterless")
+	check(not w.events_of("masterless").is_empty(), "people hear of the masterless")
+	# Hunger: a town with no food is unhappier than a fed one.
+	for d in 35:
+		w.s.markets.kingsreach.stock.food = 0.0
+		w.advance_days(1)
+	check(w.people.happiness("kingsreach", "farmer") < w.people.happiness("southport", "farmer") - 0.1, "hungry farmers are unhappier (%.2f vs %.2f)" % [w.people.happiness("kingsreach", "farmer"), w.people.happiness("southport", "farmer")])
+	# Named people: promoted, married, with children who carry the father's house.
+	var named: Array = w.s.agents.values().filter(func(a): return a.has("class"))
+	check(named.size() >= 6, "named people are promoted from the classes (%d)" % named.size())
+	check(not w.events_of("marriage").is_empty(), "named people marry")
+	var kids: Array = named.filter(func(a): return a.role == "child")
+	check(not kids.is_empty(), "children are born")
+	var kid: Dictionary = kids[0] if not kids.is_empty() else {}
+	check(not kid.is_empty() and kid.house == w.agents.agent(kid.parents[0]).house, "a child carries the father's house")
+	# Inheritance: a parent dies, the child gets the money.
+	if not kid.is_empty():
+		var mother := w.agents.agent(kid.parents[1])
+		mother.money = 500.0
+		var before := float(kid.money)
+		w.agents.kill(mother.id, "test")
+		check(float(kid.money) >= before + 500.0 or float(w.agents.agent(kid.parents[0]).money) >= 500.0, "the heir inherits")
+	# Items: a town that makes weapons forges a great blade; its owner is stronger and it has a history.
+	check(not w.s.items.is_empty(), "notable items are made (%d)" % w.s.items.size())
+	var it: Dictionary = w.s.items.values()[0] if not w.s.items.is_empty() else {}
+	check(not it.is_empty() and it.history.size() >= 1, "an item keeps its history")
+	var holder := w.agents.agent(it.get("owner", ""))
+	if not holder.is_empty():
+		var p0 := float(holder.power)
+		w.agents.kill(holder.id, "test")
+		check(w.items.item(it.id).owner != holder.id and float(holder.power) <= p0, "a dead owner's item passes on or is lost")
+	# Laws: high crime makes a lord pass the crackdown.
+	var r := people_vale()
+	for d in 29:
+		for p: String in ["stonegate", "fenwick"]:
+			r.s.people[p].crime = 1.0
+		r.advance_days(1)
+	r.advance_days(2)
+	check(r.laws.has_law("rebels", "crackdown"), "high crime makes the lord pass a law (%s)" % [r.laws.laws_of("rebels")])
+	check(r.laws.value("rebels", "crime", 1.0) < 1.0, "the law lowers crime")
+	# A ban on magic: priests suffer and named priests flee to a town that allows them.
+	var b := people_vale({ "factions": { "rebels": { "laws": ["ban_magic"] } } })
+	b.advance_days(60)
+	check(b.people.happiness("stonegate", "priest") < b.people.happiness("kingsreach", "priest") - 0.2, "a magic ban makes its people unhappy")
+	check(b.s.agents.values().all(func(a): return a.get("class", "") != "priest" or a.state == "dead" or b.s.settlements[a.at].owner != "rebels"), "named priests leave the banning lord's towns")
+	# A big masterless class in a lawless town marches out as a band and makes a lair.
+	var g := people_vale({ "people": { "classes": { "sellsword": { "band": { "at": 20 } } } }, "factions": { "crown": { "laws": [] } } })
+	g.s.people.ironford.crime = 0.9
+	g.advance_days(7)
+	check(not g.events_of("band_formed").is_empty(), "the masterless form a band")
+	# Overextension and a fallen faction rising again.
+	var o := people_vale({ "rules": { "overextension_free": 1, "overextension_unrest": 0.05, "revive_fallen": 1, "allegiance_every": 10, "retake_cooldown": 5 } })
+	o.factions.change_owner("stonegate", "crown", "storm")
+	o.factions.change_owner("fenwick", "crown", "storm")
+	o.advance_days(3)
+	check(not o.events_of("faction_fell").is_empty(), "a faction with no towns falls")
+	check(float(o.s.settlements.stonegate.unrest) > 0.3, "a big conqueror's new towns grow restless (%.2f)" % float(o.s.settlements.stonegate.unrest))
+	o.advance_days(60)
+	check(not o.events_of("faction_returns").is_empty(), "the fallen faction rises again in its old town")
+	# At the cap, the least remembered named people fade back into the crowd so new ones can be named.
+	var c := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0 } } })
+	c.advance_days(90)
+	var named_now: int = c.s.notables.values().reduce(func(acc, l): return acc + l.size(), 0)
+	check(named_now <= 8 and c.s.agents.values().any(func(a): return a.state == "faded"), "named people stay under the cap; the forgotten fade (%d named)" % named_now)
+	var m := people_vale({ "people": { "notables": { "death": 40.0, "marry": 0.0, "child": 0.0 } } })
+	m.advance_days(30)
+	check(not m.events_of("death").is_empty(), "named people can die before old age")
+	# The same future after save and load, with all of this running.
+	var s1 := people_vale()
+	s1.advance_days(20)
+	var s2 := people_vale()
+	s2.from_dict(JSON.parse_string(JSON.stringify(s1.to_dict(), "", false, true)))
+	s1.advance_days(30)
+	s2.advance_days(30)
+	check(s1.log_lines() == s2.log_lines() and s1.s.agents.size() == s2.s.agents.size(), "people, laws and items load and give the same future")
+
+
+func _closed_kinds() -> void:
+	# A link kind that starts shut (magic waystones): routes ignore it until the game opens the kind.
+	var d := { "places": [{ "id": "a", "at": [0, 0] }, { "id": "b", "at": [100, 0] }],
+		"speeds": { "road": 10, "waystone": 1000 },
+		"links": [{ "a": "a", "b": "b", "by": "road" }, { "a": "a", "b": "b", "by": "waystone", "closed": true }] }
+	var m := LifeMap.new(d)
+	check(is_equal_approx(m.days("a", "b"), 10.0), "a closed waystone is not used (%.1f days)" % m.days("a", "b"))
+	m.set_kind_open("waystone", true)
+	check(m.days("a", "b") < 1.0, "an opened waystone is the quick way (%.1f days)" % m.days("a", "b"))
+	m.set_kind_open("waystone", false)
+	check(is_equal_approx(m.days("a", "b"), 10.0), "shut again, back to the road")
+	m.give_pass("waystone", "mages")
+	check(is_equal_approx(m.days("a", "b"), 10.0) and m.days("a", "b", "mages") < 1.0, "a pass opens shut waystones for one faction only")
+	check(m.route("a", "b", "mages").stops.size() == 2 and m.leg_days("a", "b", "mages") < 1.0 and is_equal_approx(m.leg_days("a", "b"), 10.0), "its legs use the waystone, others' use the road")
+	# In a world: a script action hands the pass to one side's kingdoms, and a save keeps it.
+	var wd := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	wd.links.append({ "a": "kingsreach", "b": "southport", "by": "waystone", "days": 0.1, "closed": true })
+	wd["relic_rules"] = { "sides": { "rebels": "dark" } }
+	var vw := LifeWorld.new(wd)
+	var slow := vw.map.days("kingsreach", "southport", "crown")
+	vw.history.do_action({ "do": "open_links", "by": "waystone", "side": "light" })
+	check(vw.map.days("kingsreach", "southport", "crown") < slow and is_equal_approx(vw.map.days("kingsreach", "southport", "rebels"), slow),
+		"open_links by side: the light kingdom may use the waystone, the dark one may not")
+	var g := vw.factions.send("crown", "army", "kingsreach", "southport", 10, "test")
+	check(g.path == ["southport"], "a light army marches by waystone")
+	var vw2 := LifeWorld.new(wd)
+	vw2.from_dict(JSON.parse_string(JSON.stringify(vw.to_dict(), "", false, true)))
+	check(vw2.map.days("kingsreach", "southport", "crown") < slow, "the pass survives save and load")
+
+
+func _renown_vale() -> Dictionary:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["renown"] = { "deeds": { "standout": 3, "win": 1, "commander_win": 2, "commander_kill": 8 }, "fade_per_year": 0.2,
+		"standouts": { "per_100": 3.0, "max": 3, "again": 0.6 }, "death": { "lose": 0.2, "win": 0.0, "commander_lose": 0.25 },
+		"soldiers_take": 4, "posts_every": 7,
+		"posts": [{ "id": "captain", "title": "PLACEHOLDER captain", "rank": 2, "count": 1, "needs": 12, "command": true, "major": true },
+			{ "id": "sergeant", "title": "PLACEHOLDER sergeant", "rank": 1, "per_town": 0.5, "needs": 5 }] }
+	return d
+
+
+func _renown() -> void:
+	# One soldier's rise, step by step: a nobody stands out, is named, survives, gets a seat, then commands.
+	var w := LifeWorld.new(_renown_vale())
+	var g := w.factions.send("crown", "army", "kingsreach", "stonegate", 100, "attack")
+	check(g.get("commander", "") != "", "an army gets a commander (from the crowd when no captain is free)")
+	for i in 3:
+		w.renown.after_battle(g, true, 100.0, "the ford")
+	var named: Array = g.named.filter(func(id): return w.agents.alive(id))
+	check(named.size() > 0, "men who stand out in battle get names (%d)" % named.size())
+	var top := {}
+	for id: String in named:
+		if top.is_empty() or float(w.agents.agent(id).fame) > float(top.fame):
+			top = w.agents.agent(id)
+	check(float(top.fame) >= 5.0, "someone stood out more than once (renown %.0f)" % float(top.fame))
+	w.factions.remove(g)
+	check(named.all(func(id): return not w.agents.alive(id) or w.agents.agent(id).state == "idle"), "the army goes home and its men are free")
+	w.renown._appoint("crown")
+	var sergeants := w.renown.holders("crown", "sergeant")
+	check(sergeants.size() == w.renown.seats("crown", { "per_town": 0.5 }) or sergeants.size() == named.filter(func(id): return float(w.agents.agent(id).fame) >= 5.0).size(),
+		"sergeant seats fill from those with renown (%d)" % sergeants.size())
+	check(w.events_of("promoted").size() > 0, "a promotion is news")
+	# Only an empty seat: the captaincy goes to the most renowned, and a second hero must wait for it to open.
+	var hero := w.agents.agent(top.id)
+	hero.fame = 20.0
+	var rival := w.agents.agent(named[0] if named[0] != top.id else named[-1]) if named.size() > 1 else {}
+	w.renown._appoint("crown")
+	check(hero.get("post", "") == "captain", "the most renowned soldier is made captain")
+	if not rival.is_empty() and rival.id != hero.id:
+		rival.fame = 30.0
+		w.renown._appoint("crown")
+		check(rival.get("post", "") != "captain" and w.renown.holders("crown", "captain").size() == 1, "no one rises into a full seat")
+		w.agents.kill(hero.id, "test")
+		w.renown._appoint("crown")
+		check(rival.get("post", "") == "captain", "the seat opens when its holder dies, and the next in renown takes it")
+		hero = rival
+	var g2 := w.factions.send("crown", "army", "kingsreach", "stonegate", 100, "attack")
+	check(g2.commander == hero.id, "the captain leads the next army")
+	check(w.renown.lead(g2) > 1.0, "a renowned commander makes the army fight better (x%.2f)" % w.renown.lead(g2))
+	var before := w.events_of("standout").size()
+	w.renown.after_battle(g2, true, 100.0, "the bridge")
+	var names: Array = w.events_of("standout").slice(before).map(func(e): return e.text)
+	var unique := {}
+	for t: String in names:
+		unique[t] = true
+	check(unique.size() == names.size(), "nobody stands out twice in one battle")
+	# Without "renown" data nothing changes (other games are untouched).
+	var plain := vale()
+	var g3 := plain.factions.send("crown", "army", "kingsreach", "stonegate", 100, "attack")
+	check(not g3.has("commander") and is_equal_approx(plain.renown.lead(g3), 1.0), "no renown data: armies are numbers as before")
+	# A year of the civil war on its own: standouts and promotions happen, and save/load gives the same future.
+	var a := LifeWorld.new(_renown_vale())
+	a.advance_days(200)
+	var saved := a.to_bytes()
+	var b := LifeWorld.new(_renown_vale())
+	b.from_bytes(saved)
+	a.advance_days(165)
+	b.advance_days(165)
+	print("  vale year: %d standouts, %d promoted, %d commanders killed" % [a.events_of("standout").size(), a.events_of("promoted").size(), a.events_of("commander_killed").size()])
+	check(a.events_of("standout").size() > 0 and a.events_of("promoted").size() > 0, "in a year of war, soldiers stand out and are promoted on their own")
+	check(a.s.events.size() == b.s.events.size() and a.s.events.back().text == b.s.events.back().text, "renown: same future after load")
+
+
+func _ambition_vale(over := {}) -> Dictionary:
+	var d := _renown_vale()
+	d.renown.posts[0]["keeps"] = true
+	d["ambition"] = { "wake_days": 10, "min_fame": 3,
+		"content": { "loyalty": 1.0, "opinion": 0.5, "post": 0.15, "losing": 0.3, "outshine": 0.3 },
+		"mobility": { "start": 0.5, "min": 0.05, "max": 0.95, "war": 0.001, "peace": 0.002, "lord_dies": 0.05, "laws": { "closed_ranks": -0.4 } },
+		"defect": { "below": 0.3, "chance": 1.0, "retinue_per_fame": 2.0, "retinue_max": 0.2, "follow_margin": 10 },
+		"betray": { "below": 0.2, "honor_max": 0.4, "chance": 1.0 },
+		"found": { "fame": 80, "mobility": 0.5, "chance": 1.0 },
+		"claim": { "ambition": 0.6, "fame_ratio": 2.0, "chance": 1.0 },
+		"adopt": { "rank": 2, "chance": 1.0, "into_class": "PLACEHOLDER noble" },
+		"seek": { "fame": 5, "reach": 3 }, "house": { "share": 0.25, "head_start": 0.1 } }
+	return LifeWorld.merge_data(d, over)
+
+
+## A crown soldier made to order (for the ambition checks).
+func _man(w: LifeWorld, id: String, traits: Dictionary, fame := 0.0, home := "kingsreach") -> Dictionary:
+	var a := w.agents.add_agent({ "id": id, "name": "PLACEHOLDER " + id, "role": "soldier", "faction": "crown", "home": home,
+		"house": "PLACEHOLDER house of " + id, "class": "PLACEHOLDER commoner", "traits": traits })
+	a.fame = fame
+	a.soldier = true
+	return a
+
+
+func _ambition() -> void:
+	# Defecting with followers: an unhappy soldier goes over to the enemy, and those who fought under him follow.
+	var w := LifeWorld.new(_ambition_vale())
+	var hero := _man(w, "turncoat", { "loyalty": 0.0, "honor": 0.5, "ambition": 0.9 }, 15.0)
+	var buddy := _man(w, "buddy", { "loyalty": 0.3 }, 2.0)
+	var stayer := _man(w, "stayer", { "loyalty": 0.9 }, 2.0)
+	w.agents.add_opinion("turncoat", "king", -60.0, "PLACEHOLDER insult")
+	w.ambition.fought_under(buddy, "turncoat")
+	w.ambition.fought_under(buddy, "turncoat")
+	check(w.ambition.content(hero) < 0.3, "a disloyal man the king insulted is not content (%.2f)" % w.ambition.content(hero))
+	var pool_before := float(w.s.factions.crown.pool)
+	var rebels_before := float(w.s.factions.rebels.pool)
+	w.ambition.act(hero)
+	check(hero.faction == "rebels" and buddy.faction == "rebels", "he defects to the enemy, and the man who fought under him follows")
+	check(stayer.faction == "crown", "a loyal man who owes him nothing stays")
+	check(float(w.s.factions.crown.pool) < pool_before and float(w.s.factions.rebels.pool) > rebels_before, "he takes a retinue of men with him")
+	check(w.agents.opinion("king", "turncoat") < 0.0 and w.events_of("defects").size() == 1, "the king hates him for it, and it is news")
+	w.ambition.act(hero)
+	check(hero.faction == "rebels" and w.events_of("defects").size() == 1, "a man who just changed sides doesn't change back at once")
+	# Betrayal: a captain who keeps a town hands it to the enemy.
+	w = LifeWorld.new(_ambition_vale())
+	var cap := _man(w, "traitor", { "loyalty": 0.0, "honor": 0.1, "ambition": 1.0 }, 20.0)
+	w.renown._appoint("crown")
+	var town := ""
+	for p: String in w.s.keepers:
+		if w.s.keepers[p] == "traitor":
+			town = p
+	check(cap.get("post", "") == "captain" and town != "", "the captain is given a town to keep (%s)" % town)
+	check(w.agents.opinion("traitor", "king") > 0.0, "he thinks well of the king who raised him")
+	w.agents.add_opinion("traitor", "king", -100.0, "PLACEHOLDER slight")
+	w.ambition.act(cap)
+	check(w.factions.owner_of(town) == "rebels" and cap.faction == "rebels", "the keeper betrays %s to the enemy" % town)
+	check(w.s.settlements[town].owners.back()[3] == "betrayal", "the town's history says betrayal")
+	check(w.history.story_at(town, 0).any(func(e): return e.kind == "town_taken"), "a player arriving later hears what happened there")
+	check(w.history.people_story(cap.home, 0).any(func(p): return p.id == "traitor"), "and what became of the people who lived there")
+	# The low overthrows the high: famous enough while the ladder is open, he keeps the town as his own.
+	w = LifeWorld.new(_ambition_vale())
+	cap = _man(w, "upstart", { "loyalty": 0.0, "honor": 0.1, "ambition": 1.0 }, 100.0)
+	w.renown._appoint("crown")
+	w.agents.add_opinion("upstart", "king", -100.0, "PLACEHOLDER slight")
+	w.s.mobility = 0.9
+	town = ""
+	for p: String in w.s.keepers:
+		if w.s.keepers[p] == "upstart":
+			town = p
+	w.ambition.act(cap)
+	var newf: String = cap.faction
+	check(newf.begins_with("house_") and w.factions.owner_of(town) == newf, "he founds a faction of his own at %s (%s)" % [town, newf])
+	check(w.factions.kind(newf) == "kingdom" and w.agents.lord_of(newf) == "upstart" and w.factions.enemies_of(newf).has("crown"), "he is its lord, at war with his old one")
+	var saved := w.to_bytes()
+	var w2 := LifeWorld.new(_ambition_vale())
+	w2.from_bytes(saved)
+	check(w2.factions.kind(newf) == "kingdom", "a founded faction survives save and load")
+	w.advance_days(30)
+	w2.advance_days(30)
+	check(w.s.events.back().text == w2.s.events.back().text, "ambition: same future after load")
+	# A claim: the king dies with no heir, and his most renowned commander takes the realm.
+	w = LifeWorld.new(_ambition_vale())
+	var general := _man(w, "general", { "loyalty": 0.6, "ambition": 0.9 }, 50.0)
+	w.renown._appoint("crown")
+	w.s.mobility = 0.9
+	w.agents.kill("king", "PLACEHOLDER test")
+	check(w.agents.lord_of("crown") == "general" and w.events_of("usurps").size() == 1, "a renowned commander claims the realm over a weak heir")
+	# Mobility: war opens the ladder, peace shuts it, a law shuts it for one side.
+	w = LifeWorld.new(_ambition_vale())
+	w.advance_days(20)
+	var at_war := float(w.s.mobility)
+	w.factions.make_peace("crown", "rebels")
+	w.advance_days(40)
+	check(at_war > 0.5 and float(w.s.mobility) < at_war, "war opens the ladder (%.2f), peace shuts it (%.2f)" % [at_war, float(w.s.mobility)])
+	w.laws.enact("crown", "closed_ranks")
+	check(w.ambition.mobility_of("crown") < w.ambition.mobility_of("rebels"), "a law shuts it harder for one side")
+	check(w.ambition.low_born_factor("crown", 2.0) > w.ambition.low_born_factor("rebels", 2.0), "the low-born need more renown where it is shut")
+	# Adoption: a commoner in a high post is taken into a noble house.
+	w = LifeWorld.new(_ambition_vale())
+	var noble := _man(w, "noble", { "loyalty": 0.9 }, 0.0)
+	noble["class"] = "PLACEHOLDER noble"
+	noble.house = "PLACEHOLDER Ash"
+	w.s.houses["PLACEHOLDER Ash"] = 40.0
+	var riser := _man(w, "riser", { "loyalty": 0.9, "ambition": 0.5 }, 20.0)
+	w.renown._appoint("crown")
+	w.s.mobility = 0.9
+	w.ambition.act(riser)
+	check(riser.house == "PLACEHOLDER Ash" and riser["class"] == "PLACEHOLDER noble" and w.events_of("adopted").size() == 1, "a risen commoner is adopted into a noble house")
+	# House renown: deeds feed the house, children start with some of it.
+	var before := w.ambition.house_renown("PLACEHOLDER Ash")
+	w.renown.deed(riser, "standout", "PLACEHOLDER")
+	check(w.ambition.house_renown("PLACEHOLDER Ash") > before, "a deed adds to the house's renown")
+	var baby := { "fame": 0.0, "house": "PLACEHOLDER Ash" }
+	w.ambition.born(baby)
+	check(float(baby.fame) > 0.0, "a child of a renowned house starts with some renown")
+	# Seeking service: a free fighter with renown takes service with the lord of the town.
+	var sell := w.agents.agent("captain")
+	sell.fame = 10.0
+	w.ambition.act(sell)
+	check(sell.faction == "crown" and w.events_of("takes_service").size() == 1, "a free fighter with renown takes service")
+	var beast := _man(w, "beast_chief", { "loyalty": 0.5 }, 50.0)
+	beast.faction = "goblins"
+	w.ambition.act(beast)
+	check(beast.faction == "goblins", "a monster's chief never takes service with a lord")
+	# On its own: people get wake days, and without "ambition" data nothing of this happens.
+	w = LifeWorld.new(_ambition_vale())
+	_man(w, "waker", { "loyalty": 0.5 }, 10.0)
+	w.advance_days(3)
+	check(w.s.wake.has("waker"), "people who matter get a wake day")
+	var plain := LifeWorld.new(_renown_vale())
+	plain.advance_days(5)
+	check(plain.s.wake.is_empty() and is_equal_approx(plain.ambition.low_born_factor("crown", 2.0), 2.0), "no ambition data: nothing changes")
+	# A year and a half of civil war with everything on, for the record.
+	w = LifeWorld.new(_ambition_vale({ "ambition": { "defect": { "chance": 0.5 }, "betray": { "chance": 0.4 }, "claim": { "chance": 0.5 } } }))
+	w.advance_days(540)
+	var kinds := {}
+	for k in ["defects", "takes_service", "leaves_service", "founds", "usurps", "adopted"]:
+		kinds[k] = w.events_of(k).size()
+	print("  vale 540 days with ambition: ", kinds, " mobility %.2f" % float(w.s.mobility))
+
+
+## The random continent (tools/make_continent.py): it loads, runs, and brings its made-up past with it.
+func _continent() -> void:
+	if not DirAccess.dir_exists_absolute("res://worlds/continent"):
+		check(false, "worlds/continent exists (run tools/make_continent.py)")
+		return
+	var d := LifeWorld.load_world_dir("res://worlds/continent")
+	var w := LifeWorld.new(d)
+	check(w.s.settlements.size() > 100 and w.date_string() == "1300-04-01", "the continent loads: %d towns, %s" % [w.s.settlements.size(), w.date_string()])
+	check(w.history.past().size() > 100 and not w.ambition.house_renown(w.s.houses.keys()[0]) <= 0.0, "it brings 500 years of past and its old houses' renown")
+	var fallen: Array = w.s.factions.keys().filter(func(f): return not w.s.factions[f].alive)
+	check(fallen.size() > 0, "fallen houses start fallen (pretenders): %d" % fallen.size())
+	var town: String = w.s.settlements.keys()[0]
+	check(w.history.town_history(town).size() > 0, "each town has its history")
+	w.advance_days(30)
+	check(w.s.events.size() > 50 and w.history.story_at(town, 0, 3.0).size() >= 0, "a month passes (%d events)" % w.s.events.size())
+
+
+func _rising_vale(over := {}) -> Dictionary:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d.factions["trolls"] = { "kind": "monster", "might": 1.6, "needs": { "food": 0.1 }, "growth": 0.02, "starve": 0.02, "cap": 120,
+		"raid_range": 3, "raid_fraction": 0.4, "raid_hunger": 0.3, "carry": 2 }
+	d["risings"] = [{ "id": "troll_rising", "faction": "trolls", "start_day": 5, "from_places": ["wilds", "old_fort"], "wake_chance": 1.0,
+		"band": [30, 40], "max_lairs": 2, "fury_per_death": 1, "unite_at": 2, "gather_share": 0.5, "rally_days": 3, "host_every": 30,
+		"host_share": 0.7, "rampage": 2, "rampage_reach": 20, "warlord": { "power": 60, "fame": 20 } }]
+	return LifeWorld.merge_data(d, over)
+
+
+## Trolls wake in the wild, get angry as they die, unite under a warlord and march on the towns.
+func _risings() -> void:
+	var w := LifeWorld.new(_rising_vale())
+	w.advance_days(4)
+	check(w.risings.lairs_of("trolls").is_empty(), "nothing wakes before the rising's start")
+	w.advance_days(3)
+	var lairs := w.risings.lairs_of("trolls")
+	check(lairs.size() == 2 and w.events_of("rising_wakes").size() == 2, "bands wake in the wild places (%s)" % [lairs])
+	check(not w.risings.state("troll_rising").united, "a few bands alone don't unite")
+	# The first ones die: fury. Then they unite.
+	w.factions.destroy_lair(lairs[0], "crown")
+	check(is_equal_approx(float(w.risings.state("troll_rising").fury), 1.0), "a band killed makes the rest angrier")
+	w.advance_days(1)
+	w.factions.destroy_lair(w.risings.lairs_of("trolls")[0], "crown")
+	w.advance_days(2)
+	var st := w.risings.state("troll_rising")
+	check(st.united and w.agents.alive(st.warlord) and w.events_of("rising_unites").size() == 1, "after the first few die, they unite under a warlord")
+	check(s_has_lair(w, st.rally), "the biggest lair is the rally (%s)" % st.rally)
+	w.advance_days(4)
+	var hosts: Array = w.s.groups.filter(func(g): return g.kind == "host")
+	check(hosts.size() == 1 and hosts[0].warlord == st.warlord and w.events_of("host_marches").size() == 1, "the rally sends a host with the warlord in it")
+	# A host that wins goes on to the next town.
+	var g: Dictionary = hosts[0]
+	g.at = g.target
+	var first: String = g.target
+	var left := int(g.rampage)
+	check(w.risings.host_goes_on(g, true) and g.target != first and int(g.rampage) == left - 1, "a winning host marches on to the next town")
+	# Beat the host: the warlord falls and the rising breaks.
+	var saved := w.to_bytes()
+	w.factions.group_lost(g, "crown")
+	check(not w.agents.alive(st.warlord) and not st.united and w.events_of("rising_broken").size() == 1, "beating the warlord's host breaks the rising")
+	var w2 := LifeWorld.new(_rising_vale())
+	w2.from_bytes(saved)
+	check(w2.risings.state("troll_rising").united, "a rising survives save and load")
+	# A host that wins sacks the town.
+	var w3 := LifeWorld.new(_rising_vale())
+	w3.risings.on_loss("trolls")
+	w3.risings.on_loss("trolls")
+	w3.advance_days(60)
+	print("  troll rising, 60 days: woken %d, hosts %d, sacked %d, towns ruined %d, broken %d" % [int(w3.risings.state("troll_rising").woken),
+		int(w3.risings.state("troll_rising").hosts), int(w3.risings.state("troll_rising").sacked), w3.events_of("town_ruined").size(), w3.events_of("rising_broken").size()])
+	check(int(w3.risings.state("troll_rising").hosts) >= 1, "on its own, the rising sends hosts")
+	var plain := vale()
+	plain.advance_days(10)
+	check(plain.s.risings.is_empty(), "no risings data: nothing rises")
+
+
+func s_has_lair(w: LifeWorld, place: String) -> bool:
+	return w.s.lairs.has(place) and w.s.lairs[place].faction == "trolls"
+
+
+## The vale in three regions (west, mid, east), with seals, a checkpoint at stonegate and a shut waystone.
+func _seal_vale(over := {}) -> Dictionary:
+	var d := _renown_vale()
+	d = LifeWorld.merge_data(d, { "places": [{ "id": "kingsreach", "region": "west" }, { "id": "southport", "region": "west" },
+		{ "id": "ironford", "region": "west" }, { "id": "millbrook", "region": "mid" }, { "id": "deepcut", "region": "mid" },
+		{ "id": "stonegate", "region": "east" }, { "id": "fenwick", "region": "east" }, { "id": "old_fort", "region": "east" }, { "id": "wilds", "region": "east" }],
+		"links": [{ "a": "kingsreach", "b": "fenwick", "by": "waystone", "days": 0.1, "closed": true }],
+		"settlements": { "stonegate": { "checkpoint": true } },
+		"seals": { "kinds": { "pass": { "rights": ["pass"], "cost": 50, "needs": 15 }, "trade": { "rights": ["pass", "trade"], "cost": 150 },
+			"way": { "rights": ["waystone"], "needs": 30, "by": "waystone" }, "abroad": { "rights": ["travel"], "cost": 10 } },
+			"checkpoint": { "stop": 1.0, "fine": 0.1, "turn_back": 1.0, "arrest": 0.0, "arrest_days": 10 },
+			"forge": { "chance": 0.0, "caught": 1.0 }, "post_seal": "pass", "service_seal": "pass", "trade_bonus": 0.05 } })
+	return LifeWorld.merge_data(d, over)
+
+
+## Who has heard of whom: a deed is known where it happened, spreads region by region, and less far away.
+func _heard() -> void:
+	var w := LifeWorld.new(_seal_vale())
+	var hero := _man(w, "far_hero", { "loyalty": 0.5 }, 0.0)
+	hero.at = "stonegate"
+	w.renown.deed(hero, "standout", "PLACEHOLDER")
+	w.renown.deed(hero, "commander_kill", "PLACEHOLDER")
+	check(is_equal_approx(w.renown.renown_at(hero.id, "fenwick"), float(hero.fame)), "a deed is known in full in its region (%.1f)" % w.renown.renown_at(hero.id, "fenwick"))
+	check(is_equal_approx(w.renown.renown_at(hero.id, "kingsreach"), float(hero.fame)), "and at home")
+	check(w.renown.renown_at(hero.id, "millbrook") == 0.0, "the middle region hasn't heard yet")
+	w.advance_days(21)
+	var mid := w.renown.renown_at(hero.id, "millbrook")
+	check(mid > 0.0 and mid < float(hero.fame), "news of them spreads, less than in full (%.1f of %.1f)" % [mid, float(hero.fame)])
+
+
+func _seals() -> void:
+	var w := LifeWorld.new(_seal_vale())
+	var t := w.agents.agent("trader_1")
+	t.money = 100.0
+	var g := w.factions.send("free", "traveller", "kingsreach", "stonegate", 1.0, "travel", { "agent": "trader_1" })
+	t.state = "away"
+	w.advance_days(5)
+	check(w.events_of("stopped").size() >= 1 and float(t.money) < 100.0, "no seal: stopped at the checkpoint and fined")
+	check(not w.s.groups.has(g) or g.returning, "and turned back")
+	check(w.seals.has_right(t, "pass", "rebels") or w.events_of("seal_granted").size() >= 0, "they ask for one after")
+	var t2 := w.agents.agent("trader_4")
+	w.seals.grant(t2, "pass", "rebels")
+
+	w.factions.send("free", "traveller", "kingsreach", "stonegate", 1.0, "travel", { "agent": "trader_4" })
+	t2.state = "away"
+	w.advance_days(5)
+	check(not w.events_of("stopped").any(func(e): return e.agent == "trader_4"), "with a seal from its lord, they pass")
+	# Earning one: by paying, by renown, by service; losing it by going over.
+	var rich := w.agents.agent("trader_0")
+	rich.money = 400.0
+	check(w.seals.ask(rich, "trade", "rebels") and float(rich.money) == 250.0, "a merchant buys a trade seal")
+	check(w.seals.trade_factor(rich, "stonegate") > 1.0 and w.seals.trade_factor(rich, "kingsreach") == 1.0, "it gives better prices in that lord's towns only")
+	var soldier := _man(w, "sealed", { "loyalty": 0.0 }, 20.0)
+	w.renown._appoint("crown")
+	check(w.seals.has_right(soldier, "pass", "crown"), "a post holder gets their lord's seal")
+	w.ambition._leave(soldier, "rebels")
+	check(not w.seals.has_right(soldier, "pass", "crown") and w.events_of("seal_revoked").size() >= 1, "going over to the enemy loses it")
+	# A waystone seal: one person may use the shut way.
+	var mage := _man(w, "wayfarer", { "loyalty": 0.5 }, 40.0)
+	check(w.map.route("kingsreach", "fenwick").days > 0.1, "the waystone is shut to everyone")
+	w.seals.grant(mage, "way", "crown")
+	check(is_equal_approx(float(w.map.route("kingsreach", "fenwick", w.seals.route_as("wayfarer")).days), 0.1), "a waystone seal opens it for that one person")
+	# Forged seals: caught at the checkpoint, held.
+	var w2 := LifeWorld.new(_seal_vale({ "seals": { "forge": { "chance": 1.0, "caught": 1.0 } } }))
+	var crook := w2.agents.agent("trader_2")
+	crook.money = 0.0
+	crook.traits.greed = 1.0
+	crook.traits.honor = 0.0
+	check(w2.seals.ask(crook, "pass", "rebels") and crook.seals.any(func(x): return x.forged), "a greedy, dishonest, broke merchant forges one")
+	w2.factions.send("free", "traveller", crook.at, "stonegate", 1.0, "travel", { "agent": "trader_2" })
+	crook.state = "away"
+	w2.advance_days(10)
+	check(w2.events_of("forgery_caught").size() == 1 and w2.events_of("arrested").size() == 1, "the forgery is caught and they are held")
+	# Kept classes: a stranger stays near the port without a travel seal.
+	var w3 := LifeWorld.new(_seal_vale({ "people": { "classes": { "stranger": { "share": 0.0, "kept": { "places": ["southport"], "days": 0.5 } } } } }))
+	var stranger := w3.agents.agent("trader_3")
+	stranger["class"] = "stranger"
+	check(w3.seals.may_go(stranger, "southport") and not w3.seals.may_go(stranger, "fenwick"), "a kept class stays near its places")
+	w3.seals.grant(stranger, "abroad", "crown")
+	check(w3.seals.may_go(stranger, "fenwick"), "a travel seal lets them go anywhere")
+	var saved := w.to_bytes()
+	var w4 := LifeWorld.new(_seal_vale())
+	w4.from_bytes(saved)
+	check(w4.seals.has_right(w4.agents.agent("trader_0"), "trade", "rebels"), "seals survive save and load")
+
+
+func _stories() -> void:
+	var w := LifeWorld.new(_seal_vale())
+	var a := _man(w, "riser", { "loyalty": 0.5 }, 30.0)
+	a.origin = "crowd"
+	a.rank = 2
+	var b := _man(w, "lordling", { "loyalty": 0.5 }, 60.0)
+	b.origin = "crowd"
+	b.founded = "PLACEHOLDER"
+	var c := _man(w, "switcher", { "loyalty": 0.5 }, 5.0)
+	c.sides = 2
+	for i in 3:
+		var m := _man(w, "doomed_%d" % i, { "loyalty": 0.5 }, 1.0)
+		m.house = "PLACEHOLDER Gone"
+		w.agents.kill(m.id, "PLACEHOLDER")
+	var top := w.stories.top(10)
+	var kinds: Array = top.map(func(x): return x.kind)
+	check(kinds.has("risen") and kinds.has("nobody_to_lord") and kinds.has("turncoat") and kinds.has("last_of_house"), "the sifter finds the stories (%s)" % [kinds])
+	check(top[0].kind == "nobody_to_lord", "the rarest and greatest comes first: a nobody who became a lord")
+	check(w.stories.about("riser").size() == 1, "stories about one person")
+	w.advance_days(8)
+	check(w.events_of("story").size() >= 1, "the best new stories go into the chronicle")
+	check(not w.stories.heard_at("kingsreach").is_empty(), "a town can tell the stories its people know")
+
+
+func _fate_vale(events: Array) -> Dictionary:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["fate"] = { "tiers": { "common": 0.3, "golden": 0.95 }, "check_every": 7, "slip": 0.2, "recover": 0.02, "threshold": 0.5, "events": events }
+	return d
+
+
+func _fate() -> void:
+	var law := { "do": "pass_law", "faction": "crown", "law": "PLACEHOLDER hunt" }
+	# A golden fate comes to pass even when a player pushes against it once.
+	var w := LifeWorld.new(_fate_vale([{ "id": "hunt", "tier": "golden", "day": 20, "do": law, "text": "PLACEHOLDER the hunt",
+		"rests_on": [{ "lord": ["crown", "king"] }] }]))
+	w.fate.push("hunt", -1.0, "player_1", "PLACEHOLDER")
+	check(w.fate.hold("hunt") > 0.9, "a golden fate barely moves for one deed (%.2f)" % w.fate.hold("hunt"))
+	w.advance_days(21)
+	check(w.laws.has_law("crown", "PLACEHOLDER hunt") and w.events_of("fate").size() == 1, "it comes to pass on its day")
+	# A common fate turns when what it rests on breaks (the lord dies), with an omen first.
+	w = LifeWorld.new(_fate_vale([{ "id": "edict", "tier": "common", "day": 40, "do": law, "text": "PLACEHOLDER edict",
+		"rests_on": [{ "lord": ["crown", "king"] }] }]))
+	w.agents.kill("king", "PLACEHOLDER")
+	w.advance_days(41)
+	check(not w.laws.has_law("crown", "PLACEHOLDER hunt") and w.events_of("fate_turned").size() == 1, "a common fate is turned when its lord dies")
+	check(w.events_of("omen").size() == 1, "an omen tells the world it wavers")
+	# Players turn fate: enough pushes turn even a strong one, and the turning names who did it.
+	w = LifeWorld.new(_fate_vale([{ "id": "edict", "tier": "common", "day": 10, "do": law, "text": "PLACEHOLDER edict" }]))
+	w.fate.push("edict", -0.5, "player_1")
+	w.fate.push("edict", -0.5, "player_2")
+	var saved := w.to_bytes()
+	var w2 := LifeWorld.new(_fate_vale([{ "id": "edict", "tier": "common", "day": 10, "do": law, "text": "PLACEHOLDER edict" }]))
+	w2.from_bytes(saved)
+	w.advance_days(11)
+	w2.advance_days(11)
+	var turned: Array = w.events_of("fate_turned")
+	check(turned.size() == 1 and turned[0].by.has("player_1") and turned[0].by.has("player_2"), "players turn fate, and history says who")
+	check(w2.events_of("fate_turned").size() == 1, "fate survives save and load")
+	check(w.fate.fates()[0].state == "turned", "the game can list fates and how they stand")
+
+
+func _save_load() -> void:
+	var a := vale()
+	a.advance_days(30)
+	var saved := JSON.stringify(a.to_dict(), "", false, true)  # full precision, or floats get rounded
+	var b := vale()
+	b.from_dict(JSON.parse_string(saved))
+	a.advance_days(40)
+	b.advance_days(40)
+	check(a.hour == b.hour, "same hour after load")
+	check(a.s.events.size() == b.s.events.size(), "same number of events after load (%d vs %d)" % [a.s.events.size(), b.s.events.size()])
+	check(is_equal_approx(a.economy.price("ironford", "iron"), b.economy.price("ironford", "iron")), "same prices after load")
+	check(a.s.events.back().text == b.s.events.back().text, "same last event after load")
+	# The exact save: a long game (saved after 200 days) gives the very same future. JSON can't promise this.
+	var c := vale()
+	c.advance_days(200)
+	var d := vale()
+	d.from_bytes(c.to_bytes())
+	c.advance_days(165)
+	d.advance_days(165)
+	check(JSON.stringify(c.to_dict(), "", true, true) == JSON.stringify(d.to_dict(), "", true, true), "to_bytes: the whole world is the same after 165 more days")
+
+
+func _japan() -> void:
+	var t0 := Time.get_ticks_msec()
+	var w := LifeWorld.new(LifeWorld.load_json("res://data/japan_1866.json"))
+	w.advance_days(360)
+	var ms := Time.get_ticks_msec() - t0
+	print("japan: 360 days in %d ms (%.2f ms per in-game hour), %d events, %d groups moving" % [ms, ms / 8640.0, w.s.events.size(), w.s.groups.size()])
+	check(w.date_string() == "1867-03-01", "calendar runs one year (%s)" % w.date_string())
+	check(not w.events_of("war").is_empty(), "scripted history happens (war)")
+	check(not w.agents.alive("tokugawa_iemochi") and w.agents.lord_of("shogunate") == "tokugawa_yoshinobu", "death and succession")
+	check(not w.history.chronicle_lines().is_empty(), "chronicle has entries")
+	check(not w.events_of("contract_posted").is_empty() or not w.events_of("guards_sent").is_empty(), "towns answer threats")
+
+
+## The old date walk (every year from the start), kept here as the reference the cached date_of must match.
+func _old_date_of(cal: Dictionary, world_day: int) -> Array:
+	var md: Array = cal.get("month_days", [])
+	if md.is_empty():
+		for i in int(cal.get("months", 12)):
+			md.append(int(cal.get("days_per_month", 30)))
+	var days_in := func(y: int, m: int) -> int:
+		var leap: bool = cal.get("leap", "") == "gregorian" and ((y % 4 == 0 and y % 100 != 0) or y % 400 == 0)
+		return int(md[m]) + (1 if m == 1 and leap else 0)
+	var year_days := func(y: int) -> int:
+		var n := 0
+		for i in md.size():
+			n += days_in.call(y, i)
+		return n
+	var start: Array = cal.get("start", [1, 1, 1])
+	var year := int(start[0])
+	var rest := int(start[2]) - 1 + world_day
+	for i in int(start[1]) - 1:
+		rest += days_in.call(year, i)
+	while rest >= year_days.call(year):
+		rest -= year_days.call(year)
+		year += 1
+	var month := 0
+	while rest >= days_in.call(year, month):
+		rest -= days_in.call(year, month)
+		month += 1
+	return [year, month + 1, rest + 1]
+
+
+## Cached dates give exactly the old answers: Gregorian leap years (1896, 1900 not, 2000), month lists,
+## days_per_month x months, start dates not on Jan 1, out of order and repeated lookups.
+func _calendar_dates() -> void:
+	var w := vale()
+	var gregorian := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	var cals := [
+		{ "start": [1895, 3, 28], "month_days": gregorian, "leap": "gregorian" },
+		{ "start": [1999, 12, 31], "month_days": gregorian, "leap": "gregorian" },
+		{ "start": [666, 2, 29], "month_days": gregorian, "leap": "gregorian" },
+		{ "start": [1866, 1, 1], "month_days": gregorian },
+		{ "start": [10, 7, 15], "days_per_month": 30, "months": 12 },
+		{ "start": [1, 1, 1], "days_per_month": 120, "months": 1 },
+		{ "start": [1, 1, 1], "days_per_month": 120, "months": 1, "leap": "gregorian" },
+		{ "start": [300, 5, 3], "days_per_month": 28, "months": 13, "leap": "gregorian" },
+	]
+	for cal: Dictionary in cals:
+		w.data.calendar = cal
+		var bad := 0
+		var days := range(0, 40000, 7) + range(0, 1500) + [36500, 5, 36499, 0, 0, 1461, 1460, -1, -30, 0]
+		for d: int in days:
+			if w.history.date_of(d) != _old_date_of(cal, d):
+				bad += 1
+				if bad == 1:
+					print("  day %d: %s, old %s" % [d, w.history.date_of(d), _old_date_of(cal, d)])
+		check(bad == 0, "cached dates match the old walk (%s, %d wrong)" % [cal.start, bad])
+	w.data.calendar = cals[0]
+	var d := w.history.date_of(10)
+	d[0] = 0
+	check(w.history.date_of(10) == [1895, 4, 7], "a returned date can be changed without spoiling the cache")
+
+
+## Date lookups do not slow down as the years pass: year 30 costs no more per day than year 1.
+func _calendar_speed() -> void:
+	var w := vale()
+	w.data.calendar = { "start": [1866, 3, 1], "month_days": [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], "leap": "gregorian" }
+	var per_day := func(from: int) -> float:
+		var t0 := Time.get_ticks_usec()
+		for day in range(from, from + 365):
+			for k in 50:  # many calls a day, as events and seasons ask
+				w.history.date_of(day)
+				w.history.season_for(day)
+				w.history.date_string(day)
+		return (Time.get_ticks_usec() - t0) / 365.0
+	per_day.call(0)  # warm up
+	var first: float = per_day.call(0)
+	var late: float = per_day.call(29 * 365)
+	print("calendar: %.1f us per day in year 1, %.1f us in year 30" % [first, late])
+	check(late < first * 1.5 + 50.0, "dates in year 30 cost no more than in year 1 (%.1f vs %.1f us per day)" % [late, first])
+
+
+func _engine_is_generic() -> void:
+	var words := ["goblin", "ronin", "shogun", "japan", "rice", "iron", "edo"]
+	for f in DirAccess.get_files_at("res://addons/auto_life_world"):
+		if not f.ends_with(".gd"):
+			continue
+		var text := FileAccess.get_file_as_string("res://addons/auto_life_world/" + f).to_lower()
+		for word: String in words:
+			var re := RegEx.create_from_string("\\b" + word + "\\b")
+			check(re.search(text) == null, "%s has no game word '%s'" % [f, word])

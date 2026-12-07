@@ -1,0 +1,207 @@
+class_name LifeMap
+extends RefCounted
+## The travel graph: places joined by links measured in travel days. Pure data, no scene tree.
+##
+## Data:
+##   "places": [{ "id", "kind": town|village|site|fort|lair|offmap|spawn, "region", "at": [x, y] }]
+##   "links":  [{ "a", "b", "by": road|sea|..., "days", "closed" }]   (no "days": map distance / speeds[by];
+##             "closed": true starts shut, e.g. magic waystones the game opens later with set_kind_open)
+##   "speeds": { kind: map units per day }
+## Links can be closed (landslide, war, blockade). Routes are cached per start place and rebuilt when a link changes.
+
+var places: Dictionary = {}
+## place id -> [{ "to", "days", "key" }]
+var _adj: Dictionary = {}
+## link key -> true while closed
+var closed: Dictionary = {}
+## link kind -> [factions] that may travel shut links of that kind (magic waystones for one side). Saved by LifeWorld.
+var passes: Dictionary = {}
+## start place (or "place|faction" for a faction with passes) -> { "dist": {id: days}, "prev": {id: id} }
+var _trees: Dictionary = {}
+## Goes up whenever a link opens or closes, so other caches know to rebuild.
+var version := 0
+var _within: Dictionary = {}
+var _routes: Dictionary = {}
+
+
+func _init(d: Dictionary) -> void:
+	for p: Dictionary in d.get("places", []):
+		places[p.id] = p
+		_adj[p.id] = []
+	var speeds: Dictionary = d.get("speeds", {})
+	for l: Dictionary in d.get("links", []):
+		var by: String = l.get("by", "road")
+		var key := link_key(l.a, l.b)
+		# A second link between the same two places (a waystone beside a sea lane) gets its own key, so each opens
+		# and shuts on its own.
+		if _adj[l.a].any(func(e): return e.key == key):
+			key += ":" + by
+		var dd := float(l.days) if l.has("days") else snappedf(_dist(l.a, l.b) / float(speeds.get(by, 20.0)), 0.1)
+		_adj[l.a].append({ "to": l.b, "days": maxf(0.1, dd), "key": key, "by": by })
+		_adj[l.b].append({ "to": l.a, "days": maxf(0.1, dd), "key": key, "by": by })
+		if l.get("closed", false):
+			closed[key] = true
+
+
+func _dist(a: String, b: String) -> float:
+	var pa: Array = places[a].get("at", [0, 0])
+	var pb: Array = places[b].get("at", [0, 0])
+	return Vector2(pa[0], pa[1]).distance_to(Vector2(pb[0], pb[1]))
+
+
+## Links of one kind (e.g. all "sea" links), as [a, b] pairs.
+func links_by(kind_name: String) -> Array:
+	var out := []
+	for a: String in _adj:
+		for l: Dictionary in _adj[a]:
+			if l.by == kind_name and a < l.to:
+				out.append([a, l.to])
+	return out
+
+
+static func link_key(a: String, b: String) -> String:
+	return a + "|" + b if a < b else b + "|" + a
+
+
+func kind_of(id: String) -> String:
+	return places.get(id, {}).get("kind", "")
+
+
+func region_of(id: String) -> String:
+	return places.get(id, {}).get("region", "")
+
+
+## Lets one faction's own groups use shut links of a kind (they march by waystone; trade and reach don't).
+func give_pass(kind_name: String, faction: String) -> void:
+	if not passes.has(kind_name):
+		passes[kind_name] = []
+	if not passes[kind_name].has(faction):
+		passes[kind_name].append(faction)
+		clear_cache()
+
+
+func _has_pass(who: String) -> bool:
+	return who != "" and passes.values().any(func(list): return list.has(who))
+
+
+func _usable(l: Dictionary, who: String) -> bool:
+	return not closed.has(l.key) or (who != "" and passes.get(l.by, []).has(who))
+
+
+## Can "who" (a faction, or "" for anyone) go straight from a to b now?
+func can_pass(a: String, b: String, who := "") -> bool:
+	return _adj.get(a, []).any(func(l): return l.to == b and _usable(l, who))
+
+
+## Opens or shuts every link of one kind (all "waystone" links when the game unlocks magic travel).
+func set_kind_open(kind_name: String, open: bool) -> void:
+	for a: String in _adj:
+		for l: Dictionary in _adj[a]:
+			if l.by == kind_name:
+				if open:
+					closed.erase(l.key)
+				else:
+					closed[l.key] = true
+	clear_cache()
+
+
+func set_link_open(a: String, b: String, open: bool) -> void:
+	if open:
+		closed.erase(link_key(a, b))
+	else:
+		closed[link_key(a, b)] = true
+	clear_cache()
+
+
+func clear_cache() -> void:
+	_trees.clear()
+	_within.clear()
+	_routes.clear()
+	version += 1
+
+
+## Days of the quickest link from a to b that "who" may use (any link when none is open, INF when there is none).
+func leg_days(a: String, b: String, who := "") -> float:
+	var best := INF
+	var any := INF
+	for l: Dictionary in _adj.get(a, []):
+		if l.to == b:
+			any = minf(any, l.days)
+			if _usable(l, who):
+				best = minf(best, l.days)
+	return best if best < INF else any
+
+
+## Travel days on the quickest open route (INF when cut off).
+func days(from: String, to: String, who := "") -> float:
+	if from == to:
+		return 0.0
+	return float(_tree(from, who).dist.get(to, INF))
+
+
+## { "days", "stops": [from, ..., to] }, or {} when there is no way.
+## "who" (a faction) may also use shut links it holds a pass for.
+func route(from: String, to: String, who := "") -> Dictionary:
+	if not _has_pass(who):
+		who = ""
+	var key := from + ">" + to + ">" + who
+	if not _routes.has(key):
+		_routes[key] = _route(from, to, who)
+	return _routes[key]
+
+
+func _route(from: String, to: String, who: String) -> Dictionary:
+	var tree := _tree(from, who)
+	if not tree.dist.has(to):
+		return {}
+	var stops := [to]
+	while stops[0] != from:
+		stops.push_front(tree.prev[stops[0]])
+	return { "days": tree.dist[to], "stops": stops }
+
+
+## Places reachable within max_days, nearest first: [{ "id", "days" }].
+func within(from: String, max_days: float, kinds: Array = []) -> Array:
+	var key := "%s|%s|%s" % [from, max_days, kinds]
+	if not _within.has(key):
+		_within[key] = _within_uncached(from, max_days, kinds)
+	return _within[key]
+
+
+func _within_uncached(from: String, max_days: float, kinds: Array = []) -> Array:
+	var out := []
+	var tree := _tree(from)
+	for id: String in tree.dist:
+		if tree.dist[id] <= max_days and (kinds.is_empty() or kinds.has(kind_of(id))):
+			out.append({ "id": id, "days": tree.dist[id] })
+	out.sort_custom(func(x, y): return x.days < y.days)
+	return out
+
+
+func _tree(from: String, who := "") -> Dictionary:
+	if not _has_pass(who):
+		who = ""
+	var tkey := from if who == "" else from + "|" + who
+	if _trees.has(tkey):
+		return _trees[tkey]
+	var dist := { from: 0.0 }
+	var prev := {}
+	var open := [from]
+	while not open.is_empty():
+		var best := 0
+		for i in open.size():
+			if dist[open[i]] < dist[open[best]]:
+				best = i
+		var cur: String = open[best]
+		open.remove_at(best)
+		for l: Dictionary in _adj.get(cur, []):
+			if not _usable(l, who):
+				continue
+			var d: float = dist[cur] + l.days
+			if d < float(dist.get(l.to, INF)):
+				if not dist.has(l.to):
+					open.append(l.to)
+				dist[l.to] = d
+				prev[l.to] = cur
+	_trees[tkey] = { "dist": dist, "prev": prev }
+	return _trees[tkey]

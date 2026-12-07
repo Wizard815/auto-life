@@ -1,0 +1,6958 @@
+{
+ "_read_me": "PLACEHOLDER random continent (seed 1300), 1300-04-01. Made by Auto-Life/tools/make_continent.py: land, towns, realms, houses and 500 years of history (800-1300) are all from the seed. Names are machine-made PLACEHOLDERs. Positions in km (game metres = km x 10). Numbers PROPOSED. Places, roads, markets, towns and sites are in regions/<region>.json.",
+ "seed": 1300,
+ "calendar": {
+  "start": [
+   1300,
+   4,
+   1
+  ],
+  "leap": "gregorian",
+  "month_days": [
+   31,
+   28,
+   31,
+   30,
+   31,
+   30,
+   31,
+   31,
+   30,
+   31,
+   30,
+   31
+  ],
+  "season_of_month": [
+   "winter",
+   "winter",
+   "spring",
+   "spring",
+   "spring",
+   "summer",
+   "summer",
+   "summer",
+   "autumn",
+   "autumn",
+   "autumn",
+   "winter"
+  ]
+ },
+ "speeds": {
+  "road": 190.0,
+  "mountain": 115.0,
+  "sea": 470.0
+ },
+ "rules": {
+  "price_smoothing": 0.15,
+  "price_elasticity": 0.7,
+  "craft_markup": 1.25,
+  "days_cover": 20,
+  "transport_per_day": 0.64,
+  "flow_reach": 1.6,
+  "flow_per_pair": 14,
+  "fight_luck": 0.3,
+  "news_speed": 1.5,
+  "max_events": 6000,
+  "siege_days_per_fort": 4,
+  "allegiance_every": 15,
+  "allegiance_reach": 0.93,
+  "defect_chance": 0.08,
+  "retake_cooldown": 120,
+  "march_every": 45,
+  "neutral_join_factor": 0.25,
+  "rebuild_days": 240,
+  "refugee_reach": 0.6,
+  "nest_range": 0.35,
+  "law_every": 30,
+  "max_laws": 3,
+  "overextension_free": 15,
+  "overextension_unrest": 0.02,
+  "revive_fallen": 1
+ },
+ "contract_rules": {
+  "escalate_days": 8,
+  "ask_again_days": 15,
+  "base_reward": 120,
+  "reward_per_strength": 6
+ },
+ "diplomacy": {
+  "peace_after_days": 240,
+  "peace_chance": 0.005,
+  "war_chance": 0.004
+ },
+ "war_goods": {
+  "weapons": 1.6,
+  "armor": 1.8,
+  "grain": 1.1,
+  "iron": 1.2,
+  "horses": 1.4
+ },
+ "lifespan": {
+  "old_age": 55,
+  "death_per_year_after": 0.05
+ },
+ "names": {
+  "surnames": [
+   "Alaow",
+   "Alell",
+   "Alow",
+   "Ardading",
+   "Ardan",
+   "Ardaning",
+   "Ardeard",
+   "Ardoow",
+   "Ardorey",
+   "Ards",
+   "Aunell",
+   "Auno",
+   "Aunoell",
+   "Aunolell",
+   "Aunow",
+   "Beladey",
+   "Belell",
+   "Below",
+   "Braaow",
+   "Brae",
+   "Braeing",
+   "Braing",
+   "Braorow",
+   "Braow",
+   "Bras",
+   "Breard",
+   "Breenow",
+   "Breeow",
+   "Breey",
+   "Breing",
+   "Breuey",
+   "Cael",
+   "Caeling",
+   "Caelorard",
+   "Caelow",
+   "Caels",
+   "Casans",
+   "Casell",
+   "Corard",
+   "Coraring",
+   "Corell",
+   "Corils",
+   "Coroow",
+   "Dorard",
+   "Dorey",
+   "Doring",
+   "Doroley",
+   "Dorow",
+   "Draard",
+   "Draell",
+   "Draey",
+   "Draiing",
+   "Drails",
+   "Dras",
+   "Drau",
+   "Dunard",
+   "Duning",
+   "Dunow",
+   "Dunuey",
+   "Elard",
+   "Elell",
+   "Elevey",
+   "Eling",
+   "Eriell",
+   "Erieney",
+   "Eriening",
+   "Eriey",
+   "Erioing",
+   "Erios",
+   "Essoley",
+   "Falaning",
+   "Falans",
+   "Falars",
+   "Faliing",
+   "Faloing",
+   "Fenans",
+   "Fenarow",
+   "Fenell",
+   "Fenoling",
+   "Fenols",
+   "Garaow",
+   "Garen",
+   "Garing",
+   "Garoow",
+   "Garor",
+   "Garorard",
+   "Halard",
+   "Halevow",
+   "Halorey",
+   "Halow",
+   "Hedey",
+   "Hedilow",
+   "Isarell",
+   "Isey",
+   "Isiey",
+   "Ising",
+   "Itheard",
+   "Ithow",
+   "Joradard",
+   "Jorev",
+   "Jorey",
+   "Joroard",
+   "Jorow",
+   "Jors",
+   "Karaey",
+   "Karans",
+   "Kareard",
+   "Karell",
+   "Karevs",
+   "Kelading",
+   "Keladow",
+   "Kelar",
+   "Kelell",
+   "Keling",
+   "Laning",
+   "Lanu",
+   "Loradey",
+   "Marads",
+   "Mararey",
+   "Marolard",
+   "Marow",
+   "Mars",
+   "Morard",
+   "Morenard",
+   "Mors",
+   "Neradow",
+   "Neriard",
+   "Neroell",
+   "Nerorard",
+   "Nerorey",
+   "Neruow",
+   "Noraring",
+   "Noreey",
+   "Norilell",
+   "Noring",
+   "Nors",
+   "Oradard",
+   "Orarard",
+   "Orenard",
+   "Oring",
+   "Orow",
+   "Osey",
+   "Osils",
+   "Pelell",
+   "Pelil",
+   "Pelis",
+   "Pelow",
+   "Pels",
+   "Praarard",
+   "Praell",
+   "Prai",
+   "Prailing",
+   "Praos",
+   "Prauow",
+   "Quenaey",
+   "Quenans",
+   "Quene",
+   "Queneving",
+   "Queniley",
+   "Quenow",
+   "Quens",
+   "Rinell",
+   "Rinens",
+   "Rinilell",
+   "Rining",
+   "Rinol",
+   "Rinu",
+   "Rosa",
+   "Rosell",
+   "Roseving",
+   "Rosis",
+   "Rosolow",
+   "Rosorey",
+   "Saliey",
+   "Salow",
+   "Sevadard",
+   "Sevan",
+   "Seveell",
+   "Sevevell",
+   "Seviell",
+   "Sevorard",
+   "Talell",
+   "Taling",
+   "Talow",
+   "Torading",
+   "Toradow",
+   "Toranow",
+   "Torell",
+   "Torev",
+   "Torey",
+   "Ulaell",
+   "Ulell",
+   "Ulilard",
+   "Ulorard",
+   "Ursadey",
+   "Ursing",
+   "Ursow",
+   "Vala",
+   "Valard",
+   "Valens",
+   "Valey",
+   "Valiell",
+   "Valing",
+   "Valols",
+   "Venanow",
+   "Venarard",
+   "Venell",
+   "Veney",
+   "Venos",
+   "Venow",
+   "Wenanell",
+   "Weneney",
+   "Wening",
+   "Wenoling",
+   "Wenow",
+   "Wynans",
+   "Wynell",
+   "Wynoring",
+   "Wynors",
+   "Yradard",
+   "Yrars",
+   "Yren",
+   "Yrils",
+   "Zeladey",
+   "Zelanard",
+   "Zele",
+   "Zeley",
+   "Zelilard",
+   "Zelow"
+  ],
+  "male": [
+   "Alan",
+   "Albert",
+   "Almund",
+   "Alric",
+   "Alulf",
+   "Alwin",
+   "Ardas",
+   "Arden",
+   "Ardric",
+   "Ardulf",
+   "Aunard",
+   "Aunric",
+   "Aunulf",
+   "Belan",
+   "Belel",
+   "Belen",
+   "Belulf",
+   "Braald",
+   "Brean",
+   "Breen",
+   "Bremund",
+   "Breus",
+   "Caelric",
+   "Casald",
+   "Casel",
+   "Cormund",
+   "Doran",
+   "Dorbert",
+   "Dorel",
+   "Dorric",
+   "Dorulf",
+   "Draald",
+   "Drael",
+   "Drawin",
+   "Dunmund",
+   "Duno",
+   "Elan",
+   "Elel",
+   "Elen",
+   "Elulf",
+   "Elwin",
+   "Eriard",
+   "Erien",
+   "Erimund",
+   "Erius",
+   "Essard",
+   "Essen",
+   "Falald",
+   "Falan",
+   "Falard",
+   "Falmund",
+   "Falric",
+   "Falus",
+   "Fenard",
+   "Feno",
+   "Garas",
+   "Garel",
+   "Halan",
+   "Halas",
+   "Hedard",
+   "Hedel",
+   "Isald",
+   "Isel",
+   "Isor",
+   "Isus",
+   "Ithas",
+   "Ithel",
+   "Ithen",
+   "Ithric",
+   "Jorald",
+   "Joras",
+   "Jorbert",
+   "Jorric",
+   "Jorus",
+   "Karbert",
+   "Karmund",
+   "Karo",
+   "Karulf",
+   "Kelald",
+   "Kelan",
+   "Kelulf",
+   "Kelwin",
+   "Lanbert",
+   "Lanor",
+   "Lanulf",
+   "Loran",
+   "Lorwin",
+   "Marmund",
+   "Marulf",
+   "Moras",
+   "Morbert",
+   "Mormund",
+   "Moro",
+   "Nerel",
+   "Nero",
+   "Norric",
+   "Norus",
+   "Oror",
+   "Orulf",
+   "Osulf",
+   "Pelus",
+   "Praald",
+   "Prael",
+   "Praen",
+   "Praric",
+   "Quenald",
+   "Quenwin",
+   "Rinard",
+   "Rinel",
+   "Rinen",
+   "Rinmund",
+   "Rino",
+   "Rinus",
+   "Rosan",
+   "Rosus",
+   "Salald",
+   "Salel",
+   "Salo",
+   "Salor",
+   "Talan",
+   "Talulf",
+   "Talwin",
+   "Toras",
+   "Torel",
+   "Torric",
+   "Ulric",
+   "Ulwin",
+   "Ursen",
+   "Ursus",
+   "Urswin",
+   "Valen",
+   "Valo",
+   "Valric",
+   "Venmund",
+   "Venric",
+   "Venus",
+   "Weno",
+   "Wenor",
+   "Wenric",
+   "Wenwin",
+   "Wynald",
+   "Wynan",
+   "Wynel",
+   "Wynmund",
+   "Wynric",
+   "Yrard",
+   "Zelas",
+   "Zelel",
+   "Zelor",
+   "Zelus"
+  ],
+  "female": [
+   "Alunn",
+   "Alwen",
+   "Ardine",
+   "Ardra",
+   "Aunild",
+   "Aunine",
+   "Aunra",
+   "Aunys",
+   "Belga",
+   "Beline",
+   "Belunn",
+   "Belwen",
+   "Braa",
+   "Braild",
+   "Brara",
+   "Breelle",
+   "Breild",
+   "Breis",
+   "Breys",
+   "Caelelle",
+   "Caelga",
+   "Caeline",
+   "Caelwen",
+   "Caselle",
+   "Casine",
+   "Casis",
+   "Casra",
+   "Corelle",
+   "Coreth",
+   "Corwen",
+   "Doria",
+   "Dorild",
+   "Draelle",
+   "Drawen",
+   "Dunys",
+   "Eline",
+   "Elwen",
+   "Erielle",
+   "Eriine",
+   "Essine",
+   "Fala",
+   "Falild",
+   "Falis",
+   "Falra",
+   "Falunn",
+   "Fenild",
+   "Fenunn",
+   "Gara",
+   "Garis",
+   "Garra",
+   "Halga",
+   "Halwen",
+   "Halys",
+   "Heda",
+   "Hedeth",
+   "Hedine",
+   "Hedunn",
+   "Hedwen",
+   "Isia",
+   "Itha",
+   "Ithelle",
+   "Ithild",
+   "Ithis",
+   "Ithunn",
+   "Ithys",
+   "Jorelle",
+   "Jorga",
+   "Joris",
+   "Jorra",
+   "Kara",
+   "Karis",
+   "Kela",
+   "Kelild",
+   "Kelwen",
+   "Lanis",
+   "Lanwen",
+   "Loris",
+   "Lorunn",
+   "Lorys",
+   "Maria",
+   "Marild",
+   "Marra",
+   "Marunn",
+   "Moreth",
+   "Moris",
+   "Morunn",
+   "Nera",
+   "Neria",
+   "Nerys",
+   "Norra",
+   "Orelle",
+   "Orga",
+   "Orild",
+   "Oris",
+   "Orra",
+   "Orunn",
+   "Orwen",
+   "Orys",
+   "Osga",
+   "Osine",
+   "Osis",
+   "Oswen",
+   "Osys",
+   "Pelelle",
+   "Pelia",
+   "Pelra",
+   "Praa",
+   "Praelle",
+   "Praia",
+   "Prara",
+   "Quena",
+   "Quenunn",
+   "Quenwen",
+   "Rosia",
+   "Rosild",
+   "Rosra",
+   "Salelle",
+   "Salga",
+   "Salild",
+   "Salra",
+   "Seva",
+   "Sevga",
+   "Sevis",
+   "Sevunn",
+   "Sevwen",
+   "Talild",
+   "Talra",
+   "Ulelle",
+   "Uline",
+   "Ulra",
+   "Ursga",
+   "Valild",
+   "Valunn",
+   "Veneth",
+   "Venine",
+   "Venis",
+   "Venra",
+   "Venwen",
+   "Venys",
+   "Wena",
+   "Wenelle",
+   "Weneth",
+   "Wenis",
+   "Wenunn",
+   "Wenys",
+   "Wynga",
+   "Wynys",
+   "Yrelle",
+   "Zelia",
+   "Zelild"
+  ]
+ },
+ "goods": {
+  "grain": {
+   "base": 2,
+   "spoil": 0.0005,
+   "days_cover": 200,
+   "seasons": {
+    "winter": {
+     "produce": 0.5,
+     "demand": 1.1
+    },
+    "spring": {
+     "produce": 0.4
+    },
+    "summer": {
+     "produce": 0.8
+    },
+    "autumn": {
+     "produce": 2.3
+    }
+   }
+  },
+  "fish": {
+   "base": 2,
+   "spoil": 0.02,
+   "days_cover": 10,
+   "seasons": {
+    "winter": {
+     "produce": 0.5
+    }
+   }
+  },
+  "salt": {
+   "base": 3
+  },
+  "timber": {
+   "base": 2
+  },
+  "charcoal": {
+   "base": 3
+  },
+  "iron": {
+   "base": 8
+  },
+  "wool": {
+   "base": 4
+  },
+  "cloth": {
+   "base": 14
+  },
+  "ale": {
+   "base": 4
+  },
+  "wine": {
+   "base": 8
+  },
+  "tools": {
+   "base": 18
+  },
+  "weapons": {
+   "base": 30
+  },
+  "armor": {
+   "base": 45
+  },
+  "horses": {
+   "base": 40
+  },
+  "spices": {
+   "base": 35
+  },
+  "herbs": {
+   "base": 12
+  },
+  "wyrm_scales": {
+   "base": 40,
+   "spoil": 0.01
+  }
+ },
+ "factions": {
+  "osen": {
+   "kind": "kingdom",
+   "might": 1.19,
+   "pool": 480,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.023,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "coris_rinilell",
+   "seat": "orburg",
+   "house": "Rinilell",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   },
+   "laws": [
+    "levy"
+   ]
+  },
+  "elane": {
+   "kind": "kingdom",
+   "might": 0.98,
+   "pool": 830,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.034,
+   "margin": 1.3,
+   "max_armies": 2,
+   "march_every": 30,
+   "lord": "rosard_quenaey",
+   "seat": "urseholm",
+   "house": "Quenaey",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   }
+  },
+  "noror": {
+   "kind": "kingdom",
+   "might": 1.19,
+   "pool": 4190,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.002,
+   "margin": 1.3,
+   "max_armies": 2,
+   "march_every": 30,
+   "lord": "orus_ulell",
+   "seat": "belos",
+   "neutral": true,
+   "house": "Ulell",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   },
+   "refuses": [
+    "witch_hunt"
+   ],
+   "seeks_relics": {
+    "chance": 0.008,
+    "team": 30,
+    "action": "attune",
+    "range_days": 3.5,
+    "discover": 0.005,
+    "kind": "pilgrims"
+   },
+   "rivals": [
+    "alor"
+   ]
+  },
+  "alor": {
+   "kind": "kingdom",
+   "might": 1.18,
+   "pool": 760,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.023,
+   "margin": 1.3,
+   "max_armies": 2,
+   "march_every": 30,
+   "lord": "iswin_halorey",
+   "seat": "kelolia",
+   "house": "Halorey",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   },
+   "rivals": [
+    "noror",
+    "eriane"
+   ],
+   "laws": [
+    "curfew"
+   ]
+  },
+  "aunia": {
+   "kind": "kingdom",
+   "might": 0.96,
+   "pool": 410,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.02,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "karor_garorard",
+   "seat": "nerevwick",
+   "house": "Garorard"
+  },
+  "uland": {
+   "kind": "kingdom",
+   "might": 1.25,
+   "pool": 480,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.03,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "wynra_venarard",
+   "seat": "lanach",
+   "house": "Venarard",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   },
+   "laws": [
+    "hire_free_companies"
+   ]
+  },
+  "falmark": {
+   "kind": "kingdom",
+   "might": 1.2,
+   "pool": 480,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.021,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "ursulf_ulaell",
+   "seat": "rinford",
+   "house": "Ulaell",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   }
+  },
+  "talica": {
+   "kind": "kingdom",
+   "might": 1.11,
+   "pool": 690,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.022,
+   "margin": 1.3,
+   "max_armies": 2,
+   "march_every": 30,
+   "lord": "rinis_isarell",
+   "seat": "sevania",
+   "house": "Isarell",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   },
+   "laws": [
+    "witch_hunt"
+   ]
+  },
+  "eriane": {
+   "kind": "kingdom",
+   "might": 0.93,
+   "pool": 480,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.021,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "belas_aunow",
+   "seat": "keledale",
+   "house": "Aunow",
+   "patrols": {
+    "count": 2,
+    "size": 8,
+    "wait_hours": 12
+   },
+   "rivals": [
+    "alor"
+   ],
+   "laws": [
+    "levy"
+   ]
+  },
+  "venar": {
+   "kind": "kingdom",
+   "might": 0.98,
+   "pool": 200,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.023,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "venelle_noring",
+   "seat": "sevey",
+   "house": "Noring"
+  },
+  "orand": {
+   "kind": "kingdom",
+   "might": 1.12,
+   "pool": 200,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.032,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "ursan_ardeard",
+   "seat": "ursholm",
+   "house": "Ardeard"
+  },
+  "belor": {
+   "kind": "kingdom",
+   "might": 1.13,
+   "pool": 130,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.031,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "rosel_fenarow",
+   "seat": "rinance",
+   "house": "Fenarow",
+   "laws": [
+    "war_tax"
+   ]
+  },
+  "karand": {
+   "kind": "kingdom",
+   "might": 1.25,
+   "pool": 130,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.037,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "brawen_alaow",
+   "seat": "aley",
+   "house": "Alaow",
+   "laws": [
+    "hire_free_companies"
+   ]
+  },
+  "breia": {
+   "kind": "kingdom",
+   "might": 0.95,
+   "pool": 130,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.002,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "wynwin_mors",
+   "seat": "",
+   "neutral": true,
+   "house": "Mors",
+   "laws": [
+    "war_tax"
+   ]
+  },
+  "normark": {
+   "kind": "kingdom",
+   "might": 1.01,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.025,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "morus_jorow",
+   "seat": "",
+   "house": "Jorow",
+   "alive": false,
+   "laws": [
+    "levy"
+   ]
+  },
+  "quenia": {
+   "kind": "kingdom",
+   "might": 1.06,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.037,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "ululf_wenoling",
+   "seat": "",
+   "house": "Wenoling",
+   "alive": false
+  },
+  "corica": {
+   "kind": "kingdom",
+   "might": 1.19,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.034,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "ursbert_morard",
+   "seat": "",
+   "house": "Morard",
+   "alive": false,
+   "laws": [
+    "levy"
+   ]
+  },
+  "oren": {
+   "kind": "kingdom",
+   "might": 1.12,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.026,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "sevric_seviell",
+   "seat": "",
+   "house": "Seviell",
+   "alive": false
+  },
+  "ardor": {
+   "kind": "kingdom",
+   "might": 1.14,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.032,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "breas_marolard",
+   "seat": "",
+   "house": "Marolard",
+   "alive": false,
+   "laws": [
+    "curfew"
+   ]
+  },
+  "halar": {
+   "kind": "kingdom",
+   "might": 0.96,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.034,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "caelas_keladow",
+   "seat": "",
+   "house": "Keladow",
+   "alive": false
+  },
+  "wynand": {
+   "kind": "kingdom",
+   "might": 0.95,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.024,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "breo_torey",
+   "seat": "",
+   "house": "Torey",
+   "alive": false,
+   "laws": [
+    "hire_free_companies"
+   ]
+  },
+  "bremark": {
+   "kind": "kingdom",
+   "might": 0.95,
+   "pool": 60,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 2.34,
+   "aggression": 0.039,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "fenelle_rosell",
+   "seat": "",
+   "house": "Rosell",
+   "alive": false
+  },
+  "free": {
+   "kind": "free",
+   "might": 1.0
+  },
+  "trolls": {
+   "kind": "monster",
+   "might": 1.8,
+   "needs": {
+    "grain": 0.08,
+    "fish": 0.05
+   },
+   "growth": 0.02,
+   "starve": 0.02,
+   "cap": 150,
+   "raid_range": 0.8,
+   "raid_fraction": 0.4,
+   "raid_hunger": 0.3,
+   "carry": 2.0,
+   "caution": 0.7
+  },
+  "beastkin": {
+   "kind": "monster",
+   "might": 1.2,
+   "needs": {
+    "grain": 0.1,
+    "fish": 0.05
+   },
+   "growth": 0.015,
+   "starve": 0.02,
+   "cap": 150,
+   "raid_range": 0.8,
+   "raid_fraction": 0.4,
+   "raid_hunger": 0.3,
+   "carry": 2
+  },
+  "barrow_dead": {
+   "kind": "monster",
+   "might": 1.1,
+   "needs": {},
+   "growth": 0.01,
+   "cap": 100,
+   "raid_range": 0.7,
+   "raid_fraction": 0.4,
+   "raid_hunger": -1,
+   "raid_chance": 0.03,
+   "raid_seasons": {
+    "autumn": 3.0,
+    "winter": 1.5
+   },
+   "carry": 0,
+   "caution": 0.8
+  },
+  "wyrm": {
+   "kind": "monster",
+   "might": 3.0,
+   "ruins": true,
+   "leaves": {
+    "wyrm_scales": 60
+   }
+  },
+  "deep_things": {
+   "kind": "monster",
+   "might": 1.2,
+   "nest": {
+    "per_dungeon": 1,
+    "wait_hours": 24,
+    "kind": "deep things"
+   }
+  },
+  "outlaws": {
+   "kind": "bandit",
+   "might": 1.0,
+   "needs": {
+    "grain": 0.15,
+    "iron": 0.03
+   },
+   "growth": 0.02,
+   "starve": 0.04,
+   "cap": 50,
+   "raid_range": 0.94,
+   "raid_fraction": 0.5,
+   "raid_hunger": 0.25,
+   "carry": 2.5,
+   "caution": 1.4,
+   "crafts": [
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": "weapons",
+     "per_day": 1
+    }
+   ],
+   "gear": {
+    "weapons": {
+     "bonus": 0.25
+    },
+    "armor": {
+     "bonus": 0.6
+    }
+   },
+   "max_gear_bonus": 1.0,
+   "fence": {
+    "places": [
+     "kelolia",
+     "morstead",
+     "vengard",
+     "caelilis",
+     "essac"
+    ],
+    "goods": [
+     "grain",
+     "iron",
+     "cloth"
+    ],
+    "keep_days": 10,
+    "cut": 0.5
+   },
+   "ambush": {
+    "spots": [
+     "essford",
+     "lanolheim",
+     "jorby",
+     "valgard",
+     "fenwick",
+     "sevos"
+    ],
+    "count": 2,
+    "size": 6,
+    "wait_hours": 48
+   },
+   "home": "nercrags",
+   "pool": 30
+  },
+  "free_lances": {
+   "kind": "bandit",
+   "might": 1.3,
+   "needs": {
+    "grain": 0.15
+   },
+   "growth": 0.01,
+   "starve": 0.03,
+   "cap": 60,
+   "raid_range": 0.9,
+   "raid_fraction": 0.5,
+   "raid_hunger": 0.3,
+   "carry": 2,
+   "caution": 1.2,
+   "home": "pracrags",
+   "pool": 20
+  },
+  "cult": {
+   "kind": "bandit",
+   "might": 1.8,
+   "needs": {
+    "grain": 0.1
+   },
+   "growth": 0.01,
+   "starve": 0.02,
+   "cap": 20,
+   "raid_range": 0.7,
+   "raid_fraction": 0.4,
+   "raid_hunger": 0.4,
+   "carry": 1,
+   "caution": 2.0,
+   "home": "morwood",
+   "pool": 40,
+   "seeks_relics": {
+    "chance": 0.02,
+    "team": 15,
+    "action": "corrupt",
+    "range_days": 3.3,
+    "discover": 0.01,
+    "kind": "cell"
+   }
+  }
+ },
+ "wars": [
+  [
+   "karand",
+   "talica"
+  ]
+ ],
+ "agents": [
+  {
+   "id": "coris_rinilell",
+   "name": "Coris Rinilell",
+   "role": "lord",
+   "faction": "osen",
+   "home": "orburg",
+   "born": 1244,
+   "gender": "female",
+   "house": "Rinilell",
+   "traits": {
+    "ambition": 0.42,
+    "loyalty": 0.79,
+    "honor": 0.39,
+    "bravery": 0.87,
+    "greed": 0.79
+   },
+   "heir": "sevel_rinilell"
+  },
+  {
+   "id": "sevel_rinilell",
+   "name": "Sevel Rinilell",
+   "role": "heir",
+   "faction": "osen",
+   "home": "orburg",
+   "born": 1286,
+   "gender": "male",
+   "house": "Rinilell"
+  },
+  {
+   "id": "zelald_caelorard",
+   "name": "Zelald Caelorard",
+   "role": "lord",
+   "faction": "osen",
+   "home": "hedilen",
+   "born": 1258,
+   "gender": "male",
+   "house": "Caelorard",
+   "traits": {
+    "ambition": 0.17,
+    "loyalty": 0.69,
+    "honor": 0.35,
+    "bravery": 0.59,
+    "greed": 0.29
+   }
+  },
+  {
+   "id": "caelbert_hedilow",
+   "name": "Caelbert Hedilow",
+   "role": "lord",
+   "faction": "osen",
+   "home": "venance",
+   "born": 1261,
+   "gender": "male",
+   "house": "Hedilow",
+   "traits": {
+    "ambition": 0.63,
+    "loyalty": 0.63,
+    "honor": 0.6,
+    "bravery": 0.88,
+    "greed": 0.52
+   }
+  },
+  {
+   "id": "fenald_mars",
+   "name": "Fenald Mars",
+   "role": "lord",
+   "faction": "osen",
+   "home": "aunford",
+   "born": 1242,
+   "gender": "male",
+   "house": "Mars",
+   "traits": {
+    "ambition": 0.11,
+    "loyalty": 0.58,
+    "honor": 0.3,
+    "bravery": 0.33,
+    "greed": 0.27
+   }
+  },
+  {
+   "id": "rosard_quenaey",
+   "name": "Rosard Quenaey",
+   "role": "lord",
+   "faction": "elane",
+   "home": "urseholm",
+   "born": 1282,
+   "gender": "male",
+   "house": "Quenaey",
+   "traits": {
+    "ambition": 0.81,
+    "loyalty": 0.51,
+    "honor": 0.18,
+    "bravery": 0.67,
+    "greed": 0.21
+   }
+  },
+  {
+   "id": "garwen_zeladey",
+   "name": "Garwen Zeladey",
+   "role": "lord",
+   "faction": "elane",
+   "home": "sevia",
+   "born": 1266,
+   "gender": "female",
+   "house": "Zeladey",
+   "traits": {
+    "ambition": 0.35,
+    "loyalty": 0.75,
+    "honor": 0.16,
+    "bravery": 0.19,
+    "greed": 0.94
+   }
+  },
+  {
+   "id": "garald_garen",
+   "name": "Garald Garen",
+   "role": "lord",
+   "faction": "elane",
+   "home": "osance",
+   "born": 1262,
+   "gender": "male",
+   "house": "Garen",
+   "traits": {
+    "ambition": 0.78,
+    "loyalty": 0.3,
+    "honor": 0.64,
+    "bravery": 0.31,
+    "greed": 0.51
+   }
+  },
+  {
+   "id": "garelle_rosolow",
+   "name": "Garelle Rosolow",
+   "role": "lord",
+   "faction": "elane",
+   "home": "ithilheim",
+   "born": 1271,
+   "gender": "female",
+   "house": "Rosolow",
+   "traits": {
+    "ambition": 0.12,
+    "loyalty": 0.79,
+    "honor": 0.74,
+    "bravery": 0.37,
+    "greed": 0.13
+   }
+  },
+  {
+   "id": "orus_ulell",
+   "name": "Orus Ulell",
+   "role": "lord",
+   "faction": "noror",
+   "home": "belos",
+   "born": 1235,
+   "gender": "male",
+   "house": "Ulell",
+   "traits": {
+    "ambition": 0.15,
+    "loyalty": 0.76,
+    "honor": 0.89,
+    "bravery": 0.78,
+    "greed": 0.67
+   },
+   "heir": "draas_ulell"
+  },
+  {
+   "id": "draas_ulell",
+   "name": "Draas Ulell",
+   "role": "heir",
+   "faction": "noror",
+   "home": "belos",
+   "born": 1288,
+   "gender": "male",
+   "house": "Ulell"
+  },
+  {
+   "id": "dunald_draell",
+   "name": "Dunald Draell",
+   "role": "lord",
+   "faction": "noror",
+   "home": "vengard",
+   "born": 1244,
+   "gender": "male",
+   "house": "Draell",
+   "traits": {
+    "ambition": 0.36,
+    "loyalty": 0.27,
+    "honor": 0.64,
+    "bravery": 0.39,
+    "greed": 0.54
+   }
+  },
+  {
+   "id": "rinelle_orarard",
+   "name": "Rinelle Orarard",
+   "role": "lord",
+   "faction": "noror",
+   "home": "morstead",
+   "born": 1256,
+   "gender": "female",
+   "house": "Orarard",
+   "traits": {
+    "ambition": 0.88,
+    "loyalty": 0.53,
+    "honor": 0.16,
+    "bravery": 0.66,
+    "greed": 0.87
+   }
+  },
+  {
+   "id": "alel_rosell",
+   "name": "Alel Rosell",
+   "role": "lord",
+   "faction": "noror",
+   "home": "praanen",
+   "born": 1257,
+   "gender": "male",
+   "house": "Rosell",
+   "traits": {
+    "ambition": 0.7,
+    "loyalty": 0.78,
+    "honor": 0.58,
+    "bravery": 0.53,
+    "greed": 0.24
+   }
+  },
+  {
+   "id": "iswin_halorey",
+   "name": "Iswin Halorey",
+   "role": "lord",
+   "faction": "alor",
+   "home": "kelolia",
+   "born": 1249,
+   "gender": "male",
+   "house": "Halorey",
+   "traits": {
+    "ambition": 0.43,
+    "loyalty": 0.17,
+    "honor": 0.35,
+    "bravery": 0.19,
+    "greed": 0.69
+   }
+  },
+  {
+   "id": "garunn_garor",
+   "name": "Garunn Garor",
+   "role": "lord",
+   "faction": "alor",
+   "home": "itholford",
+   "born": 1272,
+   "gender": "female",
+   "house": "Garor",
+   "traits": {
+    "ambition": 0.89,
+    "loyalty": 0.47,
+    "honor": 0.9,
+    "bravery": 0.35,
+    "greed": 0.93
+   }
+  },
+  {
+   "id": "eriel_fenoling",
+   "name": "Eriel Fenoling",
+   "role": "lord",
+   "faction": "alor",
+   "home": "zelis",
+   "born": 1252,
+   "gender": "male",
+   "house": "Fenoling",
+   "traits": {
+    "ambition": 0.73,
+    "loyalty": 0.32,
+    "honor": 0.24,
+    "bravery": 0.79,
+    "greed": 0.81
+   }
+  },
+  {
+   "id": "quenbert_hedey",
+   "name": "Quenbert Hedey",
+   "role": "lord",
+   "faction": "alor",
+   "home": "kelia",
+   "born": 1253,
+   "gender": "male",
+   "house": "Hedey",
+   "traits": {
+    "ambition": 0.13,
+    "loyalty": 0.85,
+    "honor": 0.11,
+    "bravery": 0.14,
+    "greed": 0.22
+   }
+  },
+  {
+   "id": "karor_garorard",
+   "name": "Karor Garorard",
+   "role": "lord",
+   "faction": "aunia",
+   "home": "nerevwick",
+   "born": 1271,
+   "gender": "male",
+   "house": "Garorard",
+   "traits": {
+    "ambition": 0.33,
+    "loyalty": 0.67,
+    "honor": 0.73,
+    "bravery": 0.93,
+    "greed": 0.9
+   }
+  },
+  {
+   "id": "casric_elevey",
+   "name": "Casric Elevey",
+   "role": "lord",
+   "faction": "aunia",
+   "home": "nerevwick",
+   "born": 1245,
+   "gender": "male",
+   "house": "Elevey",
+   "traits": {
+    "ambition": 0.64,
+    "loyalty": 0.59,
+    "honor": 0.68,
+    "bravery": 0.44,
+    "greed": 0.73
+   }
+  },
+  {
+   "id": "toren_jorev",
+   "name": "Toren Jorev",
+   "role": "lord",
+   "faction": "aunia",
+   "home": "marevance",
+   "born": 1267,
+   "gender": "male",
+   "house": "Jorev",
+   "traits": {
+    "ambition": 0.74,
+    "loyalty": 0.68,
+    "honor": 0.48,
+    "bravery": 0.16,
+    "greed": 0.59
+   }
+  },
+  {
+   "id": "valelle_wenow",
+   "name": "Valelle Wenow",
+   "role": "lord",
+   "faction": "aunia",
+   "home": "dunwick",
+   "born": 1246,
+   "gender": "female",
+   "house": "Wenow",
+   "traits": {
+    "ambition": 0.45,
+    "loyalty": 0.24,
+    "honor": 0.43,
+    "bravery": 0.7,
+    "greed": 0.35
+   }
+  },
+  {
+   "id": "wynra_venarard",
+   "name": "Wynra Venarard",
+   "role": "lord",
+   "faction": "uland",
+   "home": "lanach",
+   "born": 1256,
+   "gender": "female",
+   "house": "Venarard",
+   "traits": {
+    "ambition": 0.66,
+    "loyalty": 0.49,
+    "honor": 0.74,
+    "bravery": 0.49,
+    "greed": 0.72
+   },
+   "heir": "rosulf_venarard"
+  },
+  {
+   "id": "rosulf_venarard",
+   "name": "Rosulf Venarard",
+   "role": "heir",
+   "faction": "uland",
+   "home": "lanach",
+   "born": 1289,
+   "gender": "male",
+   "house": "Venarard"
+  },
+  {
+   "id": "pelys_duning",
+   "name": "Pelys Duning",
+   "role": "lord",
+   "faction": "uland",
+   "home": "caelormore",
+   "born": 1255,
+   "gender": "female",
+   "house": "Duning",
+   "traits": {
+    "ambition": 0.93,
+    "loyalty": 0.47,
+    "honor": 0.26,
+    "bravery": 0.66,
+    "greed": 0.57
+   }
+  },
+  {
+   "id": "garo_garaow",
+   "name": "Garo Garaow",
+   "role": "lord",
+   "faction": "uland",
+   "home": "salaia",
+   "born": 1250,
+   "gender": "male",
+   "house": "Garaow",
+   "traits": {
+    "ambition": 0.4,
+    "loyalty": 0.22,
+    "honor": 0.21,
+    "bravery": 0.49,
+    "greed": 0.71
+   }
+  },
+  {
+   "id": "hedan_salow",
+   "name": "Hedan Salow",
+   "role": "lord",
+   "faction": "uland",
+   "home": "dunford",
+   "born": 1264,
+   "gender": "male",
+   "house": "Salow",
+   "traits": {
+    "ambition": 0.23,
+    "loyalty": 0.58,
+    "honor": 0.18,
+    "bravery": 0.68,
+    "greed": 0.38
+   }
+  },
+  {
+   "id": "ursulf_ulaell",
+   "name": "Ursulf Ulaell",
+   "role": "lord",
+   "faction": "falmark",
+   "home": "rinford",
+   "born": 1267,
+   "gender": "male",
+   "house": "Ulaell",
+   "traits": {
+    "ambition": 0.37,
+    "loyalty": 0.17,
+    "honor": 0.38,
+    "bravery": 0.72,
+    "greed": 0.72
+   },
+   "heir": "rosmund_ulaell"
+  },
+  {
+   "id": "rosmund_ulaell",
+   "name": "Rosmund Ulaell",
+   "role": "heir",
+   "faction": "falmark",
+   "home": "rinford",
+   "born": 1288,
+   "gender": "male",
+   "house": "Ulaell"
+  },
+  {
+   "id": "corild_corell",
+   "name": "Corild Corell",
+   "role": "lord",
+   "faction": "falmark",
+   "home": "caelilis",
+   "born": 1270,
+   "gender": "female",
+   "house": "Corell",
+   "traits": {
+    "ambition": 0.64,
+    "loyalty": 0.87,
+    "honor": 0.33,
+    "bravery": 0.79,
+    "greed": 0.15
+   }
+  },
+  {
+   "id": "karald_aunell",
+   "name": "Karald Aunell",
+   "role": "lord",
+   "faction": "falmark",
+   "home": "yriford",
+   "born": 1259,
+   "gender": "male",
+   "house": "Aunell",
+   "traits": {
+    "ambition": 0.1,
+    "loyalty": 0.16,
+    "honor": 0.34,
+    "bravery": 0.13,
+    "greed": 0.23
+   }
+  },
+  {
+   "id": "elra_ardan",
+   "name": "Elra Ardan",
+   "role": "lord",
+   "faction": "falmark",
+   "home": "marstead",
+   "born": 1264,
+   "gender": "female",
+   "house": "Ardan",
+   "traits": {
+    "ambition": 0.54,
+    "loyalty": 0.75,
+    "honor": 0.14,
+    "bravery": 0.23,
+    "greed": 0.13
+   }
+  },
+  {
+   "id": "rinis_isarell",
+   "name": "Rinis Isarell",
+   "role": "lord",
+   "faction": "talica",
+   "home": "sevania",
+   "born": 1265,
+   "gender": "female",
+   "house": "Isarell",
+   "traits": {
+    "ambition": 0.41,
+    "loyalty": 0.88,
+    "honor": 0.3,
+    "bravery": 0.41,
+    "greed": 0.69
+   },
+   "heir": "corric_isarell"
+  },
+  {
+   "id": "corric_isarell",
+   "name": "Corric Isarell",
+   "role": "heir",
+   "faction": "talica",
+   "home": "sevania",
+   "born": 1294,
+   "gender": "male",
+   "house": "Isarell"
+  },
+  {
+   "id": "ursild_erieney",
+   "name": "Ursild Erieney",
+   "role": "lord",
+   "faction": "talica",
+   "home": "queniwick",
+   "born": 1246,
+   "gender": "female",
+   "house": "Erieney",
+   "traits": {
+    "ambition": 0.17,
+    "loyalty": 0.8,
+    "honor": 0.81,
+    "bravery": 0.22,
+    "greed": 0.76
+   }
+  },
+  {
+   "id": "nerga_saliey",
+   "name": "Nerga Saliey",
+   "role": "lord",
+   "faction": "talica",
+   "home": "sevania",
+   "born": 1248,
+   "gender": "female",
+   "house": "Saliey",
+   "traits": {
+    "ambition": 0.54,
+    "loyalty": 0.67,
+    "honor": 0.39,
+    "bravery": 0.12,
+    "greed": 0.24
+   }
+  },
+  {
+   "id": "praunn_kelading",
+   "name": "Praunn Kelading",
+   "role": "lord",
+   "faction": "talica",
+   "home": "essilach",
+   "born": 1246,
+   "gender": "female",
+   "house": "Kelading",
+   "traits": {
+    "ambition": 0.41,
+    "loyalty": 0.45,
+    "honor": 0.49,
+    "bravery": 0.21,
+    "greed": 0.38
+   }
+  },
+  {
+   "id": "belas_aunow",
+   "name": "Belas Aunow",
+   "role": "lord",
+   "faction": "eriane",
+   "home": "keledale",
+   "born": 1265,
+   "gender": "male",
+   "house": "Aunow",
+   "traits": {
+    "ambition": 0.35,
+    "loyalty": 0.56,
+    "honor": 0.27,
+    "bravery": 0.89,
+    "greed": 0.44
+   },
+   "heir": "yrunn_aunow"
+  },
+  {
+   "id": "yrunn_aunow",
+   "name": "Yrunn Aunow",
+   "role": "heir",
+   "faction": "eriane",
+   "home": "keledale",
+   "born": 1290,
+   "gender": "female",
+   "house": "Aunow"
+  },
+  {
+   "id": "hedas_isiey",
+   "name": "Hedas Isiey",
+   "role": "lord",
+   "faction": "eriane",
+   "home": "nerevis",
+   "born": 1255,
+   "gender": "male",
+   "house": "Isiey",
+   "traits": {
+    "ambition": 0.84,
+    "loyalty": 0.44,
+    "honor": 0.19,
+    "bravery": 0.72,
+    "greed": 0.84
+   }
+  },
+  {
+   "id": "orald_laning",
+   "name": "Orald Laning",
+   "role": "lord",
+   "faction": "eriane",
+   "home": "valoach",
+   "born": 1255,
+   "gender": "male",
+   "house": "Laning",
+   "traits": {
+    "ambition": 0.57,
+    "loyalty": 0.52,
+    "honor": 0.45,
+    "bravery": 0.27,
+    "greed": 0.81
+   }
+  },
+  {
+   "id": "dunan_kelading",
+   "name": "Dunan Kelading",
+   "role": "lord",
+   "faction": "eriane",
+   "home": "yraris",
+   "born": 1243,
+   "gender": "male",
+   "house": "Kelading",
+   "traits": {
+    "ambition": 0.14,
+    "loyalty": 0.8,
+    "honor": 0.75,
+    "bravery": 0.2,
+    "greed": 0.86
+   }
+  },
+  {
+   "id": "venelle_noring",
+   "name": "Venelle Noring",
+   "role": "lord",
+   "faction": "venar",
+   "home": "sevey",
+   "born": 1257,
+   "gender": "female",
+   "house": "Noring",
+   "traits": {
+    "ambition": 0.45,
+    "loyalty": 0.24,
+    "honor": 0.73,
+    "bravery": 0.58,
+    "greed": 0.37
+   },
+   "heir": "isine_noring"
+  },
+  {
+   "id": "isine_noring",
+   "name": "Isine Noring",
+   "role": "heir",
+   "faction": "venar",
+   "home": "sevey",
+   "born": 1285,
+   "gender": "female",
+   "house": "Noring"
+  },
+  {
+   "id": "haline_noraring",
+   "name": "Haline Noraring",
+   "role": "lord",
+   "faction": "venar",
+   "home": "joreton",
+   "born": 1249,
+   "gender": "female",
+   "house": "Noraring",
+   "traits": {
+    "ambition": 0.41,
+    "loyalty": 0.1,
+    "honor": 0.92,
+    "bravery": 0.7,
+    "greed": 0.55
+   }
+  },
+  {
+   "id": "ursan_ardeard",
+   "name": "Ursan Ardeard",
+   "role": "lord",
+   "faction": "orand",
+   "home": "ursholm",
+   "born": 1258,
+   "gender": "male",
+   "house": "Ardeard",
+   "traits": {
+    "ambition": 0.73,
+    "loyalty": 0.22,
+    "honor": 0.47,
+    "bravery": 0.42,
+    "greed": 0.75
+   },
+   "heir": "dunric_ardeard"
+  },
+  {
+   "id": "dunric_ardeard",
+   "name": "Dunric Ardeard",
+   "role": "heir",
+   "faction": "orand",
+   "home": "ursholm",
+   "born": 1283,
+   "gender": "male",
+   "house": "Ardeard"
+  },
+  {
+   "id": "breor_erieney",
+   "name": "Breor Erieney",
+   "role": "lord",
+   "faction": "orand",
+   "home": "kelen",
+   "born": 1256,
+   "gender": "male",
+   "house": "Erieney",
+   "traits": {
+    "ambition": 0.43,
+    "loyalty": 0.63,
+    "honor": 0.47,
+    "bravery": 0.92,
+    "greed": 0.71
+   }
+  },
+  {
+   "id": "rosel_fenarow",
+   "name": "Rosel Fenarow",
+   "role": "lord",
+   "faction": "belor",
+   "home": "rinance",
+   "born": 1259,
+   "gender": "male",
+   "house": "Fenarow",
+   "traits": {
+    "ambition": 0.71,
+    "loyalty": 0.86,
+    "honor": 0.2,
+    "bravery": 0.26,
+    "greed": 0.61
+   },
+   "heir": "tormund_fenarow"
+  },
+  {
+   "id": "tormund_fenarow",
+   "name": "Tormund Fenarow",
+   "role": "heir",
+   "faction": "belor",
+   "home": "rinance",
+   "born": 1281,
+   "gender": "male",
+   "house": "Fenarow"
+  },
+  {
+   "id": "brawen_alaow",
+   "name": "Brawen Alaow",
+   "role": "lord",
+   "faction": "karand",
+   "home": "aley",
+   "born": 1244,
+   "gender": "female",
+   "house": "Alaow",
+   "traits": {
+    "ambition": 0.89,
+    "loyalty": 0.83,
+    "honor": 0.25,
+    "bravery": 0.28,
+    "greed": 0.34
+   },
+   "heir": "ithus_alaow"
+  },
+  {
+   "id": "ithus_alaow",
+   "name": "Ithus Alaow",
+   "role": "heir",
+   "faction": "karand",
+   "home": "aley",
+   "born": 1289,
+   "gender": "male",
+   "house": "Alaow"
+  },
+  {
+   "id": "wynwin_mors",
+   "name": "Wynwin Mors",
+   "role": "lord",
+   "faction": "breia",
+   "home": "",
+   "born": 1262,
+   "gender": "male",
+   "house": "Mors",
+   "traits": {
+    "ambition": 0.1,
+    "loyalty": 0.49,
+    "honor": 0.47,
+    "bravery": 0.81,
+    "greed": 0.48
+   },
+   "heir": "essild_mors"
+  },
+  {
+   "id": "essild_mors",
+   "name": "Essild Mors",
+   "role": "heir",
+   "faction": "breia",
+   "home": "",
+   "born": 1283,
+   "gender": "female",
+   "house": "Mors"
+  },
+  {
+   "id": "morus_jorow",
+   "name": "Morus Jorow",
+   "role": "lord",
+   "faction": "normark",
+   "home": "ithilheim",
+   "born": 1259,
+   "gender": "male",
+   "house": "Jorow",
+   "traits": {
+    "ambition": 0.5,
+    "loyalty": 0.48,
+    "honor": 0.92,
+    "bravery": 0.86,
+    "greed": 0.73
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "ululf_wenoling",
+   "name": "Ululf Wenoling",
+   "role": "lord",
+   "faction": "quenia",
+   "home": "yraris",
+   "born": 1258,
+   "gender": "male",
+   "house": "Wenoling",
+   "traits": {
+    "ambition": 0.9,
+    "loyalty": 0.57,
+    "honor": 0.65,
+    "bravery": 0.34,
+    "greed": 0.37
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "ursbert_morard",
+   "name": "Ursbert Morard",
+   "role": "lord",
+   "faction": "corica",
+   "home": "sevia",
+   "born": 1274,
+   "gender": "male",
+   "house": "Morard",
+   "traits": {
+    "ambition": 0.81,
+    "loyalty": 0.59,
+    "honor": 0.48,
+    "bravery": 0.21,
+    "greed": 0.69
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "sevric_seviell",
+   "name": "Sevric Seviell",
+   "role": "lord",
+   "faction": "oren",
+   "home": "nerevis",
+   "born": 1245,
+   "gender": "male",
+   "house": "Seviell",
+   "traits": {
+    "ambition": 0.52,
+    "loyalty": 0.35,
+    "honor": 0.75,
+    "bravery": 0.35,
+    "greed": 0.52
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "breas_marolard",
+   "name": "Breas Marolard",
+   "role": "lord",
+   "faction": "ardor",
+   "home": "ithilheim",
+   "born": 1266,
+   "gender": "male",
+   "house": "Marolard",
+   "traits": {
+    "ambition": 0.72,
+    "loyalty": 0.9,
+    "honor": 0.16,
+    "bravery": 0.25,
+    "greed": 0.74
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "caelas_keladow",
+   "name": "Caelas Keladow",
+   "role": "lord",
+   "faction": "halar",
+   "home": "noreia",
+   "born": 1254,
+   "gender": "male",
+   "house": "Keladow",
+   "traits": {
+    "ambition": 0.79,
+    "loyalty": 0.23,
+    "honor": 0.18,
+    "bravery": 0.24,
+    "greed": 0.23
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "breo_torey",
+   "name": "Breo Torey",
+   "role": "lord",
+   "faction": "wynand",
+   "home": "aley",
+   "born": 1228,
+   "gender": "male",
+   "house": "Torey",
+   "traits": {
+    "ambition": 0.48,
+    "loyalty": 0.17,
+    "honor": 0.78,
+    "bravery": 0.85,
+    "greed": 0.57
+   },
+   "title": "pretender"
+  },
+  {
+   "id": "fenelle_rosell",
+   "name": "Fenelle Rosell",
+   "role": "lord",
+   "faction": "bremark",
+   "home": "sevia",
+   "born": 1243,
+   "gender": "female",
+   "house": "Rosell",
+   "traits": {
+    "ambition": 0.95,
+    "loyalty": 0.48,
+    "honor": 0.72,
+    "bravery": 0.4,
+    "greed": 0.54
+   },
+   "title": "pretender"
+  }
+ ],
+ "script": [],
+ "relic_rules": {
+  "no_destroy": true,
+  "sides": {
+   "cult": "dark",
+   "barrow_dead": "dark",
+   "wyrm": "dark"
+  },
+  "prestige": 0.15,
+  "ward": {
+   "against": [
+    "wyrm",
+    "barrow_dead"
+   ],
+   "range_days": 0.7,
+   "bonus": 1.5
+  },
+  "effects": {
+   "attuned": {
+    "knobs": {
+     "wyrm_pressure": 0.15
+    }
+   },
+   "corrupted": {
+    "knobs": {
+     "wyrm_pressure": 0.3,
+     "wyrm_power": 0.1
+    }
+   }
+  },
+  "goals": [
+   {
+    "id": "all_gathered",
+    "state": "attuned",
+    "at_least": 7,
+    "side": "light",
+    "text": "PLACEHOLDER all the old stones answer"
+   },
+   {
+    "id": "dark_wins",
+    "state": "corrupted",
+    "at_least": 4,
+    "text": "PLACEHOLDER the old stones are fouled"
+   }
+  ]
+ },
+ "relics": [
+  {
+   "id": "relic_corwell",
+   "place": "relic_corwell",
+   "state": "attuned",
+   "ward": 10,
+   "holder": "noror"
+  },
+  {
+   "id": "relic_nertomb",
+   "place": "relic_nertomb",
+   "state": "found",
+   "ward": 20
+  },
+  {
+   "id": "relic_falstone",
+   "place": "relic_falstone",
+   "state": "found",
+   "ward": 30
+  },
+  {
+   "id": "relic_brewell",
+   "place": "relic_brewell",
+   "state": "known",
+   "ward": 30
+  },
+  {
+   "id": "relic_bretomb",
+   "place": "relic_bretomb",
+   "state": "known",
+   "ward": 30
+  },
+  {
+   "id": "relic_moraltar",
+   "place": "relic_moraltar",
+   "state": "hidden",
+   "ward": 20
+  },
+  {
+   "id": "relic_beltomb",
+   "place": "relic_beltomb",
+   "state": "hidden",
+   "ward": 30
+  }
+ ],
+ "dungeon_rules": {
+  "warn_fraction": 0.7,
+  "rebirth_days": 20,
+  "crumble_hours": 2
+ },
+ "rumours": {
+  "max_age_days": 25,
+  "headline_kinds": [
+   "town_ruined",
+   "town_taken",
+   "remains",
+   "war",
+   "peace",
+   "death",
+   "contract_done",
+   "lair_founded",
+   "dungeon_break",
+   "defects",
+   "founds",
+   "usurps",
+   "fate",
+   "fate_turned",
+   "omen",
+   "rising_unites",
+   "host_marches",
+   "rising_broken"
+  ]
+ },
+ "seasonal_closures": [],
+ "storyteller": {
+  "calm_days": 10,
+  "events": [
+   {
+    "id": "wyrm",
+    "weight": 0.4,
+    "weight_knob": "wyrm_pressure",
+    "do": "spawn",
+    "faction": "wyrm",
+    "kind": "wyrm",
+    "to_places": [
+     "corstead",
+     "brais",
+     "tora",
+     "caelaey",
+     "lorgard",
+     "karandale",
+     "ursholm",
+     "sevos",
+     "venance",
+     "valgard",
+     "karance",
+     "urseos",
+     "ardenheim",
+     "peloach",
+     "kelen",
+     "marstead",
+     "iswick",
+     "quenance",
+     "talios",
+     "sevaby"
+    ],
+    "job": "raid",
+    "strength": [
+     10,
+     20,
+     30,
+     45,
+     70
+    ],
+    "strength_knob": "wyrm_power",
+    "text": "a wyrm is seen over the hills"
+   },
+   {
+    "id": "storm",
+    "weight": 1.5,
+    "seasons": [
+     "autumn",
+     "winter"
+    ],
+    "do": "storm",
+    "by": "sea",
+    "days": 6,
+    "spoils": "grain"
+   },
+   {
+    "id": "bread_riot",
+    "weight": 1,
+    "do": "unrest",
+    "good": "grain",
+    "ratio": 1.6,
+    "cooldown_days": 120
+   },
+   {
+    "id": "outlaws",
+    "weight": 2,
+    "do": "spawn",
+    "faction": "outlaws",
+    "kind": "outlaw band",
+    "from_any": [
+     "nercrags",
+     "pracrags",
+     "morwood",
+     "dorweald",
+     "roswood",
+     "morfells"
+    ],
+    "to_any": [
+     "wild"
+    ],
+    "strength": 16
+   },
+   {
+    "id": "cult",
+    "weight": 1,
+    "do": "spawn",
+    "faction": "cult",
+    "kind": "cell",
+    "from_any": [
+     "morwood",
+     "dorweald",
+     "roswood"
+    ],
+    "to_any": [
+     "wild"
+    ],
+    "strength": 8
+   },
+   {
+    "id": "cave_in",
+    "weight": 0.5,
+    "do": "collapse",
+    "days": 25
+   }
+  ]
+ },
+ "floors": [
+  {
+   "role": "merchant",
+   "min": 45,
+   "template": {
+    "faction": "free",
+    "money": 500,
+    "capacity": 50,
+    "reach": 2.8
+   }
+  },
+  {
+   "role": "adventurer",
+   "min": 8,
+   "template": {
+    "faction": "free",
+    "power": 20,
+    "reach": 1.9
+   }
+  },
+  {
+   "role": "mercenary",
+   "min": 6,
+   "template": {
+    "faction": "free",
+    "power": 35,
+    "reach": 2.3,
+    "min_fee": 300
+   }
+  }
+ ],
+ "people": {
+  "every_days": 7,
+  "per_size": 3000,
+  "per_man": 20,
+  "staple": "grain",
+  "move_reach": 0.7,
+  "crime_news_days": 45,
+  "crime_kinds": [
+   "theft",
+   "smuggling",
+   "a run of robberies",
+   "brawls",
+   "extortion"
+  ],
+  "band_kinds": [
+   "wild",
+   "fort",
+   "lair"
+  ],
+  "band_reach": 0.7,
+  "classes": {
+   "peasant": {
+    "share": 0.8,
+    "crime": 0.5,
+    "growth": 0.012,
+    "weights": {
+     "food": 0.6,
+     "safety": 0.3,
+     "work": 0.1
+    }
+   },
+   "burgher": {
+    "share": 0.11,
+    "crime": 0.4,
+    "growth": 0.01,
+    "weights": {
+     "food": 0.4,
+     "safety": 0.4,
+     "work": 0.2
+    }
+   },
+   "knight": {
+    "share": 0.04,
+    "crime": 0.1,
+    "growth": 0.005,
+    "serves": true,
+    "unemployed_to": "lance",
+    "lost_on_conquest": 0.4,
+    "power": 12,
+    "weights": {
+     "food": 0.2,
+     "safety": 0.2,
+     "work": 0.6
+    }
+   },
+   "lance": {
+    "share": 0.01,
+    "crime": 1.6,
+    "growth": 0.0,
+    "power": 10,
+    "weights": {
+     "food": 0.4,
+     "safety": 0.2,
+     "work": 0.4
+    },
+    "band": {
+     "faction": "free_lances",
+     "kind": "free company",
+     "at": 120,
+     "crime": 0.15,
+     "share": 0.5
+    }
+   },
+   "clergy": {
+    "share": 0.03,
+    "crime": 0.1,
+    "growth": 0.004,
+    "power": 4,
+    "weights": {
+     "food": 0.3,
+     "safety": 0.5,
+     "work": 0.2
+    }
+   },
+   "hedge_mage": {
+    "share": 0.01,
+    "crime": 0.3,
+    "growth": 0.005,
+    "banned_by": "magic",
+    "power": 6,
+    "weights": {
+     "food": 0.4,
+     "safety": 0.6
+    }
+   }
+  },
+  "notables": {
+   "per_town": 2,
+   "max": 700,
+   "chance": 0.25,
+   "marry": 0.35,
+   "child": 0.4,
+   "adult_age": 16,
+   "death": 0.015,
+   "death_child": 0.03,
+   "gang_faction": "outlaws",
+   "roles": {
+    "peasant": "commoner",
+    "burgher": "commoner",
+    "knight": "knight",
+    "lance": "sellsword",
+    "clergy": "priest",
+    "hedge_mage": "mystic"
+   }
+  }
+ },
+ "laws": {
+  "ban_free_companies": {
+   "crime": 0.85,
+   "flows": {
+    "lance": {
+     "peasant": 0.05
+    }
+   },
+   "happy": {
+    "knight": 0.05,
+    "lance": -0.25,
+    "peasant": -0.05
+   },
+   "wants": {
+    "masterless": 2.0,
+    "crime": 1.0
+   },
+   "opposes": [
+    "hire_free_companies"
+   ]
+  },
+  "hire_free_companies": {
+   "recruit": 1.25,
+   "flows": {
+    "lance": {
+     "knight": 0.08
+    }
+   },
+   "happy": {
+    "lance": 0.2
+   },
+   "wants": {
+    "war": 1.0,
+    "masterless": 1.5,
+    "peace": -0.4
+   },
+   "opposes": [
+    "ban_free_companies"
+   ]
+  },
+  "curfew": {
+   "crime": 0.7,
+   "happy": {
+    "burgher": -0.1,
+    "peasant": -0.03
+   },
+   "wants": {
+    "crime": 2.5,
+    "unrest": 1.0
+   }
+  },
+  "levy": {
+   "recruit": 1.5,
+   "unrest": 0.004,
+   "happy": {
+    "peasant": -0.12
+   },
+   "wants": {
+    "war": 1.2,
+    "peace": -0.8
+   }
+  },
+  "tax_relief": {
+   "tax": 0.6,
+   "happy": {
+    "peasant": 0.1,
+    "burgher": 0.05
+   },
+   "wants": {
+    "unrest": 2.0,
+    "poor": -1.5
+   },
+   "opposes": [
+    "war_tax"
+   ]
+  },
+  "war_tax": {
+   "tax": 1.5,
+   "unrest": 0.003,
+   "happy": {
+    "peasant": -0.08,
+    "burgher": -0.08
+   },
+   "wants": {
+    "poor": 1.5,
+    "war": 0.5,
+    "unrest": -1.5
+   },
+   "opposes": [
+    "tax_relief"
+   ]
+  },
+  "witch_hunt": {
+   "bans": [
+    "magic"
+   ],
+   "crime": 0.95,
+   "happy": {
+    "hedge_mage": -0.3,
+    "clergy": 0.05
+   },
+   "wants": {
+    "banned": 1.6,
+    "crime": 0.5,
+    "peace": -0.3
+   },
+   "opposes": [
+    "sanctuary"
+   ]
+  },
+  "sanctuary": {
+   "happy": {
+    "hedge_mage": 0.2,
+    "clergy": 0.05,
+    "peasant": 0.03
+   },
+   "wants": {
+    "banned": 0.8,
+    "unrest": 0.6
+   },
+   "opposes": [
+    "witch_hunt"
+   ]
+  }
+ },
+ "items": {
+  "max": 150,
+  "kinds": {
+   "blade": {
+    "made_with": "weapons",
+    "chance": 0.6,
+    "to_roles": [
+     "knight",
+     "lord",
+     "mercenary",
+     "adventurer",
+     "sellsword"
+    ],
+    "power": 4
+   },
+   "charm": {
+    "made_by_class": "hedge_mage",
+    "chance": 1.0,
+    "to_roles": [
+     "mystic",
+     "adventurer",
+     "lord"
+    ],
+    "power": 2,
+    "magic": true
+   }
+  }
+ },
+ "renown": {
+  "deeds": {
+   "standout": 3,
+   "win": 1,
+   "commander_win": 2,
+   "commander_kill": 8,
+   "promoted": 0
+  },
+  "fade_per_year": 0.2,
+  "posts_every": 7,
+  "soldiers_take": 4,
+  "heard": {
+   "carry": 0.6,
+   "rate": 0.5,
+   "fade_per_week": 0.01,
+   "min_fame": 1
+  },
+  "command_bonus": 0.25,
+  "standouts": {
+   "per_100": 1.5,
+   "max": 3,
+   "win_factor": 1.5,
+   "again": 0.5
+  },
+  "death": {
+   "lose": 0.25,
+   "win": 0.03,
+   "commander_lose": 0.2
+  },
+  "soldier_classes": {
+   "knight": 0.4,
+   "peasant": 0.5,
+   "burgher": 0.1
+  },
+  "posts": [
+   {
+    "id": "sergeant",
+    "title": "sergeant",
+    "rank": 1,
+    "per_town": 0.6,
+    "needs": 4,
+    "classes": [
+     "knight"
+    ],
+    "low_born": 1.5
+   },
+   {
+    "id": "captain",
+    "title": "captain",
+    "rank": 2,
+    "per_town": 0.25,
+    "needs": 12,
+    "classes": [
+     "knight"
+    ],
+    "low_born": 2.0,
+    "command": true,
+    "keeps": true,
+    "power": 4
+   },
+   {
+    "id": "marshal",
+    "title": "marshal",
+    "rank": 3,
+    "count": 1,
+    "per_town": 0.05,
+    "needs": 30,
+    "classes": [
+     "knight"
+    ],
+    "low_born": 2.5,
+    "command": true,
+    "keeps": true,
+    "power": 6,
+    "major": true
+   },
+   {
+    "id": "seneschal",
+    "title": "seneschal",
+    "rank": 4,
+    "count": 1,
+    "needs": 60,
+    "classes": [
+     "knight"
+    ],
+    "low_born": 3.0,
+    "command": true,
+    "power": 8,
+    "major": true
+   }
+  ]
+ },
+ "ambition": {
+  "wake_days": 30,
+  "min_fame": 3,
+  "content": {
+   "loyalty": 1.0,
+   "opinion": 0.5,
+   "post": 0.15,
+   "losing": 0.3,
+   "outshine": 0.3
+  },
+  "mobility": {
+   "start": 0.5,
+   "min": 0.05,
+   "max": 0.95,
+   "war": 0.0004,
+   "peace": 0.001,
+   "lord_dies": 0.05,
+   "laws": {
+    "ban_free_companies": -0.3,
+    "hire_free_companies": 0.1
+   }
+  },
+  "defect": {
+   "below": 0.3,
+   "chance": 0.4,
+   "retinue_per_fame": 2.0,
+   "retinue_max": 0.1,
+   "follow_margin": 10,
+   "cooldown_days": 720,
+   "welcome": 25
+  },
+  "betray": {
+   "below": 0.2,
+   "honor_max": 0.4,
+   "chance": 0.3
+  },
+  "found": {
+   "fame": 80,
+   "mobility": 0.55,
+   "chance": 0.5
+  },
+  "claim": {
+   "ambition": 0.6,
+   "fame_ratio": 2.0,
+   "chance": 0.4
+  },
+  "adopt": {
+   "rank": 2,
+   "chance": 0.15,
+   "into_class": "knight"
+  },
+  "seek": {
+   "fame": 5,
+   "reach": 0.7
+  },
+  "house": {
+   "share": 0.25,
+   "head_start": 0.1
+  },
+  "houses": {
+   "Ulell": 466.8,
+   "Pelis": 351.9,
+   "Garaow": 256.9,
+   "Nerorard": 248.9,
+   "Wenanell": 182.9,
+   "Venarard": 157.8,
+   "Talow": 125.9,
+   "Ulaell": 102.3,
+   "Quenaey": 94.5,
+   "Ursow": 90.3,
+   "Halorey": 86.6,
+   "Rosorey": 85.9,
+   "Braow": 81.9,
+   "Talell": 73.2,
+   "Sevadard": 72.1,
+   "Breeow": 67.9,
+   "Auno": 64.3,
+   "Yrars": 62.1,
+   "Elevey": 56.6,
+   "Falaning": 55.9,
+   "Seveell": 54.6,
+   "Doroley": 50.3,
+   "Rosell": 49.2,
+   "Sevan": 47.5,
+   "Rinilell": 46.0,
+   "Noring": 44.9,
+   "Aunow": 42.3,
+   "Salow": 40.7,
+   "Casans": 40.5,
+   "Weneney": 40.0,
+   "Toradow": 37.9,
+   "Rinol": 35.7,
+   "Eriell": 35.0,
+   "Jors": 33.7,
+   "Isarell": 27.6,
+   "Braeing": 27.1,
+   "Valols": 26.9,
+   "Erios": 26.8,
+   "Garorard": 26.5,
+   "Itheard": 25.4,
+   "Below": 25.0,
+   "Rosa": 25.0,
+   "Osils": 24.7,
+   "Essoley": 24.3,
+   "Valing": 24.0,
+   "Praell": 23.7,
+   "Rosolow": 23.4,
+   "Loradey": 23.0,
+   "Sevorard": 23.0,
+   "Dunuey": 22.5,
+   "Ardaning": 22.3,
+   "Fenarow": 21.8,
+   "Draey": 21.7,
+   "Faloing": 21.5,
+   "Karans": 21.5,
+   "Ards": 21.5,
+   "Venanow": 21.2,
+   "Seviell": 21.2,
+   "Corard": 20.5,
+   "Dorow": 20.2
+  }
+ },
+ "seals": {
+  "kinds": {
+   "safe_conduct": {
+    "rights": [
+     "pass"
+    ],
+    "cost": 30,
+    "needs": 10,
+    "days": 365
+   },
+   "charter": {
+    "rights": [
+     "pass",
+     "trade"
+    ],
+    "cost": 120,
+    "days": 365
+   }
+  },
+  "checkpoint": {
+   "stop": 0.5,
+   "fine": 0.1,
+   "turn_back": 0.35,
+   "arrest": 0.05,
+   "arrest_days": 10
+  },
+  "forge": {
+   "chance": 0.015,
+   "caught": 0.3
+  },
+  "post_seal": "safe_conduct",
+  "service_seal": "safe_conduct",
+  "trade_bonus": 0.04,
+  "ask_every": 30
+ },
+ "fate": {
+  "tiers": {
+   "common": 0.3,
+   "uncommon": 0.5,
+   "rare": 0.7,
+   "epic": 0.85,
+   "golden": 0.95
+  },
+  "check_every": 7,
+  "slip": 0.1,
+  "recover": 0.02,
+  "threshold": 0.5,
+  "events": [
+   {
+    "id": "great_ban",
+    "tier": "golden",
+    "date": "1302-05-01",
+    "place": "urseholm",
+    "do": [
+     {
+      "do": "pass_law",
+      "faction": "elane",
+      "law": "ban_free_companies",
+      "text": "PLACEHOLDER the great ban on free companies"
+     },
+     {
+      "do": "mobility",
+      "add": -0.25
+     }
+    ],
+    "text": "PLACEHOLDER the great ban on free companies",
+    "turned_text": "PLACEHOLDER the great ban never comes",
+    "rests_on": [
+     {
+      "alive": "elane"
+     },
+     {
+      "holds": [
+       "elane",
+       "urseholm"
+      ]
+     },
+     {
+      "lord": [
+       "elane",
+       "rosard_quenaey"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "old_feud",
+    "tier": "epic",
+    "date": "1301-04-01",
+    "do": {
+     "do": "war",
+     "a": "alor",
+     "b": "eriane"
+    },
+    "text": "PLACEHOLDER the old feud flares",
+    "rests_on": [
+     {
+      "alive": "alor"
+     },
+     {
+      "alive": "eriane"
+     },
+     {
+      "at_peace": [
+       "alor",
+       "eriane"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "old_king_dies",
+    "tier": "rare",
+    "date": "1300-12-01",
+    "do": {
+     "do": "death",
+     "agent": "orus_ulell",
+     "why": "PLACEHOLDER a long illness"
+    },
+    "text": "PLACEHOLDER the old ruler's death",
+    "rests_on": [
+     {
+      "agent_alive": "orus_ulell"
+     }
+    ]
+   },
+   {
+    "id": "weary_peace",
+    "tier": "uncommon",
+    "date": "1301-09-01",
+    "do": {
+     "do": "peace",
+     "a": "karand",
+     "b": "talica"
+    },
+    "text": "PLACEHOLDER a weary peace",
+    "rests_on": [
+     {
+      "at_war": [
+       "karand",
+       "talica"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "beast_autumn",
+    "tier": "common",
+    "date": "1300-10-01",
+    "do": {
+     "do": "spawn",
+     "faction": "beastkin",
+     "kind": "warband",
+     "from_any": [
+      "nercrags",
+      "pracrags",
+      "morwood",
+      "dorweald"
+     ],
+     "to_any": [
+      "wild"
+     ],
+     "strength": 40
+    },
+    "text": "PLACEHOLDER the beasts come down in autumn",
+    "rests_on": []
+   }
+  ]
+ },
+ "past": [
+  {
+   "year": 800,
+   "text": "800: the record begins: 22 realms hold the land",
+   "place": "",
+   "kind": "start"
+  },
+  {
+   "year": 801,
+   "text": "801: Falga Yradard dies without a strong heir; Alas Quenans of a vassal house takes aunar",
+   "place": "rinford",
+   "kind": "usurp"
+  },
+  {
+   "year": 807,
+   "text": "807: war between belmark and breand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 807,
+   "text": "807: war between falia and maren",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 808,
+   "text": "808: war between aunar and rinar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 808,
+   "text": "808: war between belmark and zelane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 808,
+   "text": "808: the realm of falia falls to maren; house Ursadey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 809,
+   "text": "809: war between corand and rinar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 809,
+   "text": "809: rinar (house Corard) takes rinford from aunar (house Quenans) by the sword",
+   "place": "rinford",
+   "kind": "the sword"
+  },
+  {
+   "year": 809,
+   "text": "809: the realm of aunar falls to rinar; house Quenans loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 809,
+   "text": "809: the realm of corand falls to rinar; house Ulorard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 812,
+   "text": "812: the realm of zelane falls to belmark; house Mars loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 813,
+   "text": "813: war between braand and venmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 814,
+   "text": "814: war between belmark and braand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 816,
+   "text": "816: war between maren and rinar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 816,
+   "text": "816: rinar (house Corard) takes caelilis from maren (house Nerorey) by the sword",
+   "place": "caelilis",
+   "kind": "the sword"
+  },
+  {
+   "year": 817,
+   "text": "817: Belbert Elell of house Elell rises against braand at dunwick and founds ursand",
+   "place": "dunwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 819,
+   "text": "819: war between karmark and valar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 820,
+   "text": "820: elor (house Valing) takes caelilis from rinar (house Corard) by rebellion",
+   "place": "caelilis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 820,
+   "text": "820: Talald Valing of house Valing rises against rinar at yriford and founds elor",
+   "place": "yriford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 821,
+   "text": "821: rinar (house Corard) takes caelilis from elor (house Valing) by the sword",
+   "place": "caelilis",
+   "kind": "the sword"
+  },
+  {
+   "year": 822,
+   "text": "822: the realm of maren falls to rinar; house Nerorey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 825,
+   "text": "825: war between rinar and uleth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 825,
+   "text": "825: rinar (house Corard) takes vengard from uleth (house Vala) by the sword",
+   "place": "vengard",
+   "kind": "the sword"
+  },
+  {
+   "year": 827,
+   "text": "827: the realm of uleth falls to rinar; house Vala loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 828,
+   "text": "828: war between belmark and doren",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 829,
+   "text": "829: the realm of doren falls to belmark; house Halard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 833,
+   "text": "833: keland (house Norilell) takes vengard from rinar (house Corard) by rebellion",
+   "place": "vengard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 833,
+   "text": "833: Jora Norilell of house Norilell rises against rinar at jorevgard and founds keland",
+   "place": "jorevgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 834,
+   "text": "834: war between breand and orica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 835,
+   "text": "835: Ulas Corard dies without a strong heir; Dunas Praell of a vassal house takes rinar",
+   "place": "ursholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 836,
+   "text": "836: rinar (house Praell) takes vengard from keland (house Norilell) by the sword",
+   "place": "vengard",
+   "kind": "the sword"
+  },
+  {
+   "year": 837,
+   "text": "837: war between belmark and iseth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 837,
+   "text": "837: war between breand and kareth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 837,
+   "text": "837: the realm of keland falls to rinar; house Norilell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 841,
+   "text": "841: the realm of kareth falls to breand; house Dras loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 842,
+   "text": "842: belmark (house Talell) takes praanen from iseth (house Garoow) by the sword",
+   "place": "praanen",
+   "kind": "the sword"
+  },
+  {
+   "year": 842,
+   "text": "842: the realm of iseth falls to belmark; house Garoow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 843,
+   "text": "843: on the death of Dunas Praell, rinar is divided; feneth is founded from its far half",
+   "place": "ursholm",
+   "kind": "partition"
+  },
+  {
+   "year": 843,
+   "text": "843: Urselle Praos of house Praos rises against rinar at jorevgard and founds aunor",
+   "place": "jorevgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 843,
+   "text": "843: on the death of Venia Prauow, torica is divided; rosar is founded from its far half",
+   "place": "toruen",
+   "kind": "partition"
+  },
+  {
+   "year": 843,
+   "text": "843: war between belmark and feneth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 843,
+   "text": "843: war between rosar and torica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 843,
+   "text": "843: the realm of rosar falls to torica; house Prauow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 847,
+   "text": "847: Ursard Praell dies without a strong heir; Halwin Corils of a vassal house takes rinar",
+   "place": "ursholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 849,
+   "text": "849: war between maror and osen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 850,
+   "text": "850: elor and rinar are joined by marriage under house Valing",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 851,
+   "text": "851: the realm of orica falls to breand; house Sevevell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 852,
+   "text": "852: belmark (house Talell) takes vengard from feneth (house Praell) by the sword",
+   "place": "vengard",
+   "kind": "the sword"
+  },
+  {
+   "year": 855,
+   "text": "855: Maris Orow of house Orow rises against breand at ardby and founds eriand",
+   "place": "ardby",
+   "kind": "rebellion"
+  },
+  {
+   "year": 857,
+   "text": "857: Yria Saliey of house Saliey rises against belmark at salilar and founds noria",
+   "place": "salilar",
+   "kind": "rebellion"
+  },
+  {
+   "year": 859,
+   "text": "859: yrica (house Noreey) takes vengard from belmark (house Talell) by rebellion",
+   "place": "vengard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 859,
+   "text": "859: Essald Noreey of house Noreey rises against belmark at vengard and founds yrica",
+   "place": "vengard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 859,
+   "text": "859: on the death of Quenga Erios, breand is divided; aunand is founded from its far half",
+   "place": "lanach",
+   "kind": "partition"
+  },
+  {
+   "year": 859,
+   "text": "859: Toro Braow of house Braow rises against karmark at nerevis and founds pelane",
+   "place": "nerevis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 860,
+   "text": "860: war between belmark and ursand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 862,
+   "text": "862: a great plague; towns empty and many houses die out",
+   "place": "",
+   "kind": "plague"
+  },
+  {
+   "year": 862,
+   "text": "862: Elia Valard dies without a strong heir; Karric Morenard of a vassal house takes karmark",
+   "place": "corstead",
+   "kind": "usurp"
+  },
+  {
+   "year": 864,
+   "text": "864: Eriunn Venos dies without a strong heir; Dorald Yrils of a vassal house takes valar",
+   "place": "osance",
+   "kind": "usurp"
+  },
+  {
+   "year": 864,
+   "text": "864: the realm of karmark falls to pelane; house Morenard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 865,
+   "text": "865: Garan Coroow of house Coroow rises against elor at quenenburg and founds essane",
+   "place": "quenenburg",
+   "kind": "rebellion"
+  },
+  {
+   "year": 865,
+   "text": "865: war between breand and noria",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 866,
+   "text": "866: the realm of noria falls to breand; house Saliey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 868,
+   "text": "868: the realm of essane falls to elor; house Coroow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 872,
+   "text": "872: war between belmark and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 876,
+   "text": "876: Wenus Venell of house Venell rises against belmark at salaia and founds peleth",
+   "place": "salaia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 876,
+   "text": "876: war between breand and eriand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 877,
+   "text": "877: Casulf Prauow dies without a strong heir; Ardard Falaning of a vassal house takes torica",
+   "place": "toruen",
+   "kind": "usurp"
+  },
+  {
+   "year": 877,
+   "text": "877: war between breand and peleth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 877,
+   "text": "877: the realm of peleth falls to breand; house Venell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 878,
+   "text": "878: braand (house Wenanell) takes morstead from venmark (house Falans) by the sword",
+   "place": "morstead",
+   "kind": "the sword"
+  },
+  {
+   "year": 880,
+   "text": "880: Nerbert Nerorard of house Nerorard rises against breand at urseholm and founds elane",
+   "place": "urseholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 880,
+   "text": "880: Corel Elell dies without a strong heir; Breric Coraring of a vassal house takes ursand",
+   "place": "dunwick",
+   "kind": "usurp"
+  },
+  {
+   "year": 880,
+   "text": "880: Valas Ulilard of house Ulilard rises against elor at quenenburg and founds osand",
+   "place": "quenenburg",
+   "kind": "rebellion"
+  },
+  {
+   "year": 883,
+   "text": "883: war between elane and eriand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 883,
+   "text": "883: the realm of eriand falls to elane; house Orow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 884,
+   "text": "884: gareth (house Neroell) takes morstead from braand (house Wenanell) by rebellion",
+   "place": "morstead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 884,
+   "text": "884: Mareth Neroell of house Neroell rises against braand at morstead and founds gareth",
+   "place": "morstead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 886,
+   "text": "886: war between belmark and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 887,
+   "text": "887: a great plague; towns empty and many houses die out",
+   "place": "",
+   "kind": "plague"
+  },
+  {
+   "year": 888,
+   "text": "888: on the death of Sevas Talell, belmark is divided; nerica is founded from its far half",
+   "place": "wyney",
+   "kind": "partition"
+  },
+  {
+   "year": 890,
+   "text": "890: Karwin Valing dies without a strong heir; Isard Pelis of a vassal house takes elor",
+   "place": "yriford",
+   "kind": "usurp"
+  },
+  {
+   "year": 891,
+   "text": "891: war between aunor and feneth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 893,
+   "text": "893: the realm of aunor falls to feneth; house Praos loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 894,
+   "text": "894: war between braand and ursand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 895,
+   "text": "895: the realm of ursand falls to braand; house Coraring loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 896,
+   "text": "896: war between pelane and venen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 898,
+   "text": "898: Marys Alow of house Alow rises against belmark at caelwick and founds talar",
+   "place": "caelwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 898,
+   "text": "898: war between elane and nerica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 899,
+   "text": "899: war between elor and feneth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 899,
+   "text": "899: pelane (house Braow) takes kelolia from venen (house Draiing) by the sword",
+   "place": "kelolia",
+   "kind": "the sword"
+  },
+  {
+   "year": 899,
+   "text": "899: the realm of venen falls to pelane; house Draiing loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 899,
+   "text": "899: elor (house Pelis) takes rinford from feneth (house Praell) by the sword",
+   "place": "rinford",
+   "kind": "the sword"
+  },
+  {
+   "year": 903,
+   "text": "903: war between belmark and nerica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 903,
+   "text": "903: war between elane and talar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 903,
+   "text": "903: war between venmark and yrica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 904,
+   "text": "904: war between feneth and yrica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 904,
+   "text": "904: the realm of talar falls to elane; house Alow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 904,
+   "text": "904: the realm of venmark falls to yrica; house Falans loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 904,
+   "text": "904: the realm of feneth falls to yrica; house Praell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 907,
+   "text": "907: on the death of Draeth Wenanell, braand is divided; ulmark is founded from its far half",
+   "place": "zelanholm",
+   "kind": "partition"
+  },
+  {
+   "year": 910,
+   "text": "910: Dunelle Breuey of house Breuey rises against elor at quenoholm and founds marmark",
+   "place": "quenoholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 912,
+   "text": "912: Zeline Yrils dies without a strong heir; Ardel Draard of a vassal house takes valar",
+   "place": "osance",
+   "kind": "usurp"
+  },
+  {
+   "year": 912,
+   "text": "912: Karunn Karell of house Karell rises against elane at mororton and founds oria",
+   "place": "mororton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 912,
+   "text": "912: elor (house Pelis) takes praanen from belmark (house Talell) by the sword",
+   "place": "praanen",
+   "kind": "the sword"
+  },
+  {
+   "year": 914,
+   "text": "914: Joran Marow of house Marow rises against elane at mororton and founds caeland",
+   "place": "mororton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 916,
+   "text": "916: on the death of Ithmund Doroley, osen is divided; talor is founded from its far half",
+   "place": "aley",
+   "kind": "partition"
+  },
+  {
+   "year": 916,
+   "text": "916: war between belmark and oria",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 916,
+   "text": "916: the realm of caeland falls to elane; house Marow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 917,
+   "text": "917: war between ulmark and yrica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 917,
+   "text": "917: the realm of oria falls to elane; house Karell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 918,
+   "text": "918: a great plague; towns empty and many houses die out",
+   "place": "",
+   "kind": "plague"
+  },
+  {
+   "year": 918,
+   "text": "918: ulmark (house Elevey) takes vengard from yrica (house Noreey) by the sword",
+   "place": "vengard",
+   "kind": "the sword"
+  },
+  {
+   "year": 919,
+   "text": "919: the realm of yrica falls to ulmark; house Noreey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 921,
+   "text": "921: Ursunn Dorey of house Dorey rises against pelane at queniwick and founds hedor",
+   "place": "queniwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 921,
+   "text": "921: elane (house Nerorard) takes wyney from belmark (house Talell) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 922,
+   "text": "922: the realm of hedor falls to pelane; house Dorey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 923,
+   "text": "923: Nerine Wynell of house Wynell rises against elor at quenoholm and founds dorar",
+   "place": "quenoholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 923,
+   "text": "923: halen (house Caels) takes vengard from ulmark (house Elevey) by rebellion",
+   "place": "vengard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 923,
+   "text": "923: Jorel Caels of house Caels rises against ulmark at eristead and founds halen",
+   "place": "eristead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 924,
+   "text": "924: war between elor and marmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 924,
+   "text": "924: ulmark (house Elevey) takes vengard from halen (house Caels) by the sword",
+   "place": "vengard",
+   "kind": "the sword"
+  },
+  {
+   "year": 925,
+   "text": "925: the realm of halen falls to ulmark; house Caels loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 926,
+   "text": "926: Toran Laning of house Laning rises against pelane at queniwick and founds falor",
+   "place": "queniwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 927,
+   "text": "927: the realm of marmark falls to elor; house Breuey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 928,
+   "text": "928: the realm of falor falls to pelane; house Laning loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 929,
+   "text": "929: war between osen and talor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 931,
+   "text": "931: war between nerica and torica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 932,
+   "text": "932: the realm of nerica falls to torica; house Talell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 933,
+   "text": "933: Nerine Wynell dies without a strong heir; Corbert Below of a vassal house takes dorar",
+   "place": "quenoholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 934,
+   "text": "934: caelor (house Wynoring) takes wyney from elane (house Nerorard) by rebellion",
+   "place": "wyney",
+   "kind": "rebellion"
+  },
+  {
+   "year": 934,
+   "text": "934: Erio Wynoring of house Wynoring rises against elane at jorum and founds caelor",
+   "place": "jorum",
+   "kind": "rebellion"
+  },
+  {
+   "year": 934,
+   "text": "934: the realm of maror falls to osen; house Veney loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 934,
+   "text": "934: elane (house Nerorard) takes wyney from caelor (house Wynoring) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 935,
+   "text": "935: pelen (house Ursow) takes caelilis from elor (house Pelis) by rebellion",
+   "place": "caelilis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 935,
+   "text": "935: Wynwen Ursow of house Ursow rises against elor at eriheim and founds pelen",
+   "place": "eriheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 936,
+   "text": "936: war between erior and pelane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 936,
+   "text": "936: elor (house Pelis) takes caelilis from pelen (house Ursow) by the sword",
+   "place": "caelilis",
+   "kind": "the sword"
+  },
+  {
+   "year": 937,
+   "text": "937: Caelulf Zeladey of house Zeladey rises against pelane at queniwick and founds dunia",
+   "place": "queniwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 937,
+   "text": "937: war between osand and pelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 938,
+   "text": "938: the realm of caelor falls to elane; house Wynoring loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 939,
+   "text": "939: caelica (house Eriey) takes wyney from elane (house Nerorard) by rebellion",
+   "place": "wyney",
+   "kind": "rebellion"
+  },
+  {
+   "year": 939,
+   "text": "939: Halild Eriey of house Eriey rises against elane at jorum and founds caelica",
+   "place": "jorum",
+   "kind": "rebellion"
+  },
+  {
+   "year": 939,
+   "text": "939: the realm of dunia falls to pelane; house Zeladey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 939,
+   "text": "939: elane (house Nerorard) takes wyney from caelica (house Eriey) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 940,
+   "text": "940: the realm of erior falls to pelane; house Zelanard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 941,
+   "text": "941: Fenor Erioing of house Erioing rises against pelane at queniwick and founds ulane",
+   "place": "queniwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 941,
+   "text": "941: the realm of caelica falls to elane; house Eriey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 942,
+   "text": "942: on the death of Sevys Falaning, torica is divided; taleth is founded from its far half",
+   "place": "toruen",
+   "kind": "partition"
+  },
+  {
+   "year": 942,
+   "text": "942: war between aunand and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 942,
+   "text": "942: the realm of osand falls to pelen; house Ulilard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 942,
+   "text": "942: the realm of aunand falls to elane; house Erios loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 944,
+   "text": "944: caseth (house Quene) takes wyney from elane (house Nerorard) by rebellion",
+   "place": "wyney",
+   "kind": "rebellion"
+  },
+  {
+   "year": 944,
+   "text": "944: Brabert Quene of house Quene rises against elane at jorum and founds caseth",
+   "place": "jorum",
+   "kind": "rebellion"
+  },
+  {
+   "year": 944,
+   "text": "944: war between braand and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 944,
+   "text": "944: pelen and taleth are joined by marriage under house Ursow",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 945,
+   "text": "945: Talbert Fenoling of house Fenoling rises against elane at mororton and founds moria",
+   "place": "mororton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 946,
+   "text": "946: Wynard Doroley dies without a strong heir; Venald Yrars of a vassal house takes osen",
+   "place": "aley",
+   "kind": "usurp"
+  },
+  {
+   "year": 946,
+   "text": "946: Dora Breey of house Breey rises against osen at essilach and founds toreth",
+   "place": "essilach",
+   "kind": "rebellion"
+  },
+  {
+   "year": 947,
+   "text": "947: war between breand and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 947,
+   "text": "947: the realm of breand falls to elane; house Erios loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 948,
+   "text": "948: Zelo Orarard of house Orarard rises against osen at hedilen and founds rinane",
+   "place": "hedilen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 948,
+   "text": "948: war between braand and moria",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 949,
+   "text": "949: the realm of moria falls to elane; house Fenoling loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 951,
+   "text": "951: Wenia Breenow of house Breenow rises against elane at mororton and founds saleth",
+   "place": "mororton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 952,
+   "text": "952: on the death of Venald Yrars, osen is divided; noreth is founded from its far half",
+   "place": "caelevar",
+   "kind": "partition"
+  },
+  {
+   "year": 952,
+   "text": "952: war between elor and ulmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 952,
+   "text": "952: elor (house Pelis) takes vengard from ulmark (house Elevey) by the sword",
+   "place": "vengard",
+   "kind": "the sword"
+  },
+  {
+   "year": 953,
+   "text": "953: war between belmark and gareth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 955,
+   "text": "955: Venas Breey dies without a strong heir; Pelric Rosa of a vassal house takes toreth",
+   "place": "aley",
+   "kind": "usurp"
+  },
+  {
+   "year": 957,
+   "text": "957: war between braand and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 959,
+   "text": "959: Draa Alell of house Alell rises against pelen at venadwick and founds corane",
+   "place": "venadwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 960,
+   "text": "960: the realm of belmark falls to noror; house Talell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 960,
+   "text": "960: noror (house Ulell) takes vengard from elor (house Pelis) by grant",
+   "place": "vengard",
+   "kind": "grant"
+  },
+  {
+   "year": 960,
+   "text": "960: noror (house Ulell) takes praanen from elor (house Pelis) by grant",
+   "place": "praanen",
+   "kind": "grant"
+  },
+  {
+   "year": 960,
+   "text": "960: the holy order of noror is granted towns about the old stones",
+   "place": "",
+   "kind": "order"
+  },
+  {
+   "year": 960,
+   "text": "960: war between torica and ulane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 962,
+   "text": "962: Halald Queneving of house Queneving rises against elane at peluheim and founds venor",
+   "place": "peluheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 963,
+   "text": "963: Wynus Noraring of house Noraring rises against elane at dorenen and founds norica",
+   "place": "dorenen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 964,
+   "text": "964: war between corane and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 964,
+   "text": "964: the realm of norica falls to elane; house Noraring loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 965,
+   "text": "965: war between noreth and rinane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 965,
+   "text": "965: the realm of venor falls to elane; house Queneving loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 966,
+   "text": "966: Hedys Cael of house Cael rises against elane at peluheim and founds lania",
+   "place": "peluheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 966,
+   "text": "966: war between noreth and toreth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 967,
+   "text": "967: Osra Bras of house Bras rises against elane at dorenen and founds lorica",
+   "place": "dorenen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 967,
+   "text": "967: the realm of rinane falls to noreth; house Orarard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 968,
+   "text": "968: Marelle Faloing of house Faloing rises against pelane at osomore and founds alor",
+   "place": "osomore",
+   "kind": "rebellion"
+  },
+  {
+   "year": 968,
+   "text": "968: the realm of corane falls to elor; house Alell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 969,
+   "text": "969: war between braand and lorica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 969,
+   "text": "969: the realm of lorica falls to braand; house Bras loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 970,
+   "text": "970: war between saleth and ulmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 972,
+   "text": "972: the realm of saleth falls to ulmark; house Breenow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 974,
+   "text": "974: war between pelen and torica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 976,
+   "text": "976: Wyneth Braow dies without a strong heir; Wenald Rosorey of a vassal house takes pelane",
+   "place": "nerevis",
+   "kind": "usurp"
+  },
+  {
+   "year": 978,
+   "text": "978: ithar (house Taling) takes kelolia from pelane (house Rosorey) by rebellion",
+   "place": "kelolia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 978,
+   "text": "978: Essulf Taling of house Taling rises against pelane at osomore and founds ithar",
+   "place": "osomore",
+   "kind": "rebellion"
+  },
+  {
+   "year": 978,
+   "text": "978: war between braand and caseth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 978,
+   "text": "978: pelane (house Rosorey) takes kelolia from ithar (house Taling) by the sword",
+   "place": "kelolia",
+   "kind": "the sword"
+  },
+  {
+   "year": 980,
+   "text": "980: on the death of Kelo Nerorard, elane is divided; breeth is founded from its far half",
+   "place": "urseholm",
+   "kind": "partition"
+  },
+  {
+   "year": 980,
+   "text": "980: war between dorar and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 981,
+   "text": "981: Joria Duning of house Duning rises against elor at quenoholm and founds loria",
+   "place": "quenoholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 981,
+   "text": "981: the realm of ithar falls to pelane; house Taling loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 981,
+   "text": "981: braand (house Wenanell) takes wyney from caseth (house Quene) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 981,
+   "text": "981: the realm of caseth falls to braand; house Quene loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 983,
+   "text": "983: the realm of dorar falls to elor; house Below loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 985,
+   "text": "985: Marwin Garing of house Garing rises against elor at urston and founds ulia",
+   "place": "urston",
+   "kind": "rebellion"
+  },
+  {
+   "year": 985,
+   "text": "985: war between elane and valar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 985,
+   "text": "985: the realm of valar falls to elane; house Draard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 986,
+   "text": "986: Quenas Ardan of house Ardan rises against ulmark at zelach and founds marand",
+   "place": "zelach",
+   "kind": "rebellion"
+  },
+  {
+   "year": 986,
+   "text": "986: war between braand and ulmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 987,
+   "text": "987: pelen and ulia are joined by marriage under house Ursow",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 989,
+   "text": "989: war between elane and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 989,
+   "text": "989: the realm of marand falls to ulmark; house Ardan loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 992,
+   "text": "992: war between braand and lania",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 992,
+   "text": "992: the realm of lania falls to braand; house Cael loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 993,
+   "text": "993: alor and ulane are joined by marriage under house Faloing",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 994,
+   "text": "994: war between elor and torica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 996,
+   "text": "996: war between braand and breeth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 996,
+   "text": "996: war between loria and pelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 996,
+   "text": "996: the realm of loria falls to pelen; house Duning loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 999,
+   "text": "999: valia (house Jorev) takes kelolia from pelane (house Rosorey) by rebellion",
+   "place": "kelolia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 999,
+   "text": "999: Dunine Jorev of house Jorev rises against pelane at osomore and founds valia",
+   "place": "osomore",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1002,
+   "text": "1002: war between noreth and talor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1002,
+   "text": "1002: pelane (house Rosorey) takes kelolia from valia (house Jorev) by the sword",
+   "place": "kelolia",
+   "kind": "the sword"
+  },
+  {
+   "year": 1002,
+   "text": "1002: the realm of talor falls to noreth; house Doroley loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1003,
+   "text": "1003: Draen Ardoow of house Ardoow rises against braand at jorby and founds belar",
+   "place": "jorby",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1003,
+   "text": "1003: Essor Rosa dies without a strong heir; Marel Talow of a vassal house takes toreth",
+   "place": "aley",
+   "kind": "usurp"
+  },
+  {
+   "year": 1003,
+   "text": "1003: the realm of valia falls to pelane; house Jorev loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1006,
+   "text": "1006: Pelor Nors of house Nors rises against elor at algard and founds garand",
+   "place": "algard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1007,
+   "text": "1007: karen (house Valens) takes kelolia from pelane (house Rosorey) by rebellion",
+   "place": "kelolia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1007,
+   "text": "1007: Lanwin Valens of house Valens rises against pelane at osomore and founds karen",
+   "place": "osomore",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1008,
+   "text": "1008: war between elor and pelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1009,
+   "text": "1009: war between belar and braand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1009,
+   "text": "1009: pelane (house Rosorey) takes kelolia from karen (house Valens) by the sword",
+   "place": "kelolia",
+   "kind": "the sword"
+  },
+  {
+   "year": 1010,
+   "text": "1010: fenia (house Quens) takes wyney from braand (house Wenanell) by rebellion",
+   "place": "wyney",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1010,
+   "text": "1010: Yrus Quens of house Quens rises against braand at quenance and founds fenia",
+   "place": "quenance",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1010,
+   "text": "1010: braand (house Wenanell) takes wyney from fenia (house Quens) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 1011,
+   "text": "1011: Dunus Dunow of house Dunow rises against elor at algard and founds osica",
+   "place": "algard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1011,
+   "text": "1011: the realm of fenia falls to braand; house Quens loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1012,
+   "text": "1012: Roselle Jorey of house Jorey rises against elor at sevia and founds falica",
+   "place": "sevia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1013,
+   "text": "1013: the realm of belar falls to braand; house Ardoow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1014,
+   "text": "1014: Pelard Faloing dies without a strong heir; Dunwin Sevan of a vassal house takes alor",
+   "place": "corila",
+   "kind": "usurp"
+  },
+  {
+   "year": 1014,
+   "text": "1014: war between gareth and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1015,
+   "text": "1015: noror (house Ulell) takes morstead from gareth (house Neroell) by the sword",
+   "place": "morstead",
+   "kind": "the sword"
+  },
+  {
+   "year": 1015,
+   "text": "1015: the realm of gareth falls to noror; house Neroell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1017,
+   "text": "1017: Corwin Doring of house Doring rises against braand at jorby and founds yrar",
+   "place": "jorby",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1017,
+   "text": "1017: Loreth Caelow of house Caelow rises against elor at sevia and founds halmark",
+   "place": "sevia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1017,
+   "text": "1017: war between braand and falica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1019,
+   "text": "1019: Fenys Rinell of house Rinell rises against braand at salaia and founds isica",
+   "place": "salaia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1019,
+   "text": "1019: Torine Eriell of house Eriell rises against elor at lanach and founds dorand",
+   "place": "lanach",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1019,
+   "text": "1019: war between braand and garand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1019,
+   "text": "1019: war between breeth and dorand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1019,
+   "text": "1019: war between halmark and isica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1019,
+   "text": "1019: the realm of garand falls to braand; house Nors loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1020,
+   "text": "1020: Falen Kelar of house Kelar rises against elor at toruen and founds praand",
+   "place": "toruen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1020,
+   "text": "1020: the realm of yrar falls to braand; house Doring loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1020,
+   "text": "1020: the realm of falica falls to braand; house Jorey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1020,
+   "text": "1020: the realm of isica falls to braand; house Rinell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1023,
+   "text": "1023: on the death of Hedbert Rosorey, pelane is divided; draane is founded from its far half",
+   "place": "nerevis",
+   "kind": "partition"
+  },
+  {
+   "year": 1023,
+   "text": "1023: war between alor and torica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1024,
+   "text": "1024: Jorine Elevey dies without a strong heir; Oswin Braeing of a vassal house takes ulmark",
+   "place": "caelburg",
+   "kind": "usurp"
+  },
+  {
+   "year": 1024,
+   "text": "1024: on the death of Pelwen Ursow, pelen is divided; brear is founded from its far half",
+   "place": "quenenburg",
+   "kind": "partition"
+  },
+  {
+   "year": 1024,
+   "text": "1024: war between brear and pelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1025,
+   "text": "1025: Quenard Belell of house Belell rises against braand at ardby and founds pramark",
+   "place": "ardby",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1025,
+   "text": "1025: Eriwin Dorard of house Dorard rises against elor at toruen and founds elar",
+   "place": "toruen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1025,
+   "text": "1025: war between alor and praand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1025,
+   "text": "1025: the realm of breeth falls to braand; house Pelow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1025,
+   "text": "1025: the realm of praand falls to alor; house Kelar loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1026,
+   "text": "1026: the realm of torica falls to alor; house Falaning loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1027,
+   "text": "1027: Caelo Zelow of house Zelow rises against elor at drawick and founds ursica",
+   "place": "drawick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1028,
+   "text": "1028: the realm of pramark falls to braand; house Belell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1029,
+   "text": "1029: the realm of ursica falls to elor; house Zelow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1030,
+   "text": "1030: Talric Eling of house Eling rises against braand at ardby and founds lanmark",
+   "place": "ardby",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1031,
+   "text": "1031: Ardbert Caeling of house Caeling rises against noreth at praford and founds aunane",
+   "place": "praford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1031,
+   "text": "1031: on the death of Dunwin Sevan, alor is divided; wenica is founded from its far half",
+   "place": "corila",
+   "kind": "partition"
+  },
+  {
+   "year": 1031,
+   "text": "1031: war between alor and wenica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1031,
+   "text": "1031: war between braand and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1036,
+   "text": "1036: Valulf Wening of house Wening rises against elor at caelburg and founds nerane",
+   "place": "caelburg",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1037,
+   "text": "1037: war between draane and pelane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1038,
+   "text": "1038: war between elane and osica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1038,
+   "text": "1038: the realm of nerane falls to elor; house Wening loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1039,
+   "text": "1039: Valmund Valols of house Valols rises against elor at caelburg and founds essica",
+   "place": "caelburg",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1040,
+   "text": "1040: the realm of osica falls to elane; house Dunow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1041,
+   "text": "1041: war between aunane and noreth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1041,
+   "text": "1041: the realm of aunane falls to noreth; house Caeling loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1042,
+   "text": "1042: Lorra Zeley of house Zeley rises against braand at brawick and founds praica",
+   "place": "brawick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1043,
+   "text": "1043: war between braand and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1043,
+   "text": "1043: war between noreth and osen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1043,
+   "text": "1043: trolls come out of the caves and burn the hill country; it takes years to drive them back",
+   "place": "",
+   "kind": "monsters"
+  },
+  {
+   "year": 1050,
+   "text": "1050: Mara Sevan dies without a strong heir; Nerard Garaow of a vassal house takes alor",
+   "place": "corila",
+   "kind": "usurp"
+  },
+  {
+   "year": 1051,
+   "text": "1051: war between alor and elar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1052,
+   "text": "1052: war between dorand and lanmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1052,
+   "text": "1052: the realm of elar falls to alor; house Dorard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1053,
+   "text": "1053: war between dorand and halmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1053,
+   "text": "1053: the realm of lanmark falls to dorand; house Eling loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1054,
+   "text": "1054: Torard Fenols of house Fenols rises against elor at peluheim and founds draica",
+   "place": "peluheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1056,
+   "text": "1056: Mora Wynans of house Wynans rises against elor at zelanholm and founds haland",
+   "place": "zelanholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1056,
+   "text": "1056: war between draica and haland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1059,
+   "text": "1059: Casor Torading of house Torading rises against elor at quenoholm and founds yreth",
+   "place": "quenoholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1059,
+   "text": "1059: Jorard Casans of house Casans rises against noreth at praford and founds alar",
+   "place": "praford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1060,
+   "text": "1060: Lanan Drau of house Drau rises against elane at valgard and founds draar",
+   "place": "valgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1061,
+   "text": "1061: Yrys Draell of house Draell rises against alor at urston and founds casand",
+   "place": "urston",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1061,
+   "text": "1061: war between pelen and ulmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1061,
+   "text": "1061: the realm of yreth falls to elor; house Torading loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1062,
+   "text": "1062: war between alor and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1062,
+   "text": "1062: essica and haland are joined by marriage under house Valols",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1064,
+   "text": "1064: on the death of Torga Seveell, noreth is divided; jorand is founded from its far half",
+   "place": "sevania",
+   "kind": "partition"
+  },
+  {
+   "year": 1064,
+   "text": "1064: war between casand and wenica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1064,
+   "text": "1064: the realm of casand falls to wenica; house Draell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1065,
+   "text": "1065: Nerric Rining of house Rining rises against elor at corila and founds salane",
+   "place": "corila",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1068,
+   "text": "1068: Quenel Zeley dies without a strong heir; Morald Loradey of a vassal house takes praica",
+   "place": "brawick",
+   "kind": "usurp"
+  },
+  {
+   "year": 1068,
+   "text": "1068: war between alor and jorand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1068,
+   "text": "1068: war between draar and halmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1069,
+   "text": "1069: Ithbert Caelow dies without a strong heir; Praor Dunuey of a vassal house takes halmark",
+   "place": "kelimere",
+   "kind": "usurp"
+  },
+  {
+   "year": 1069,
+   "text": "1069: Halmund Beladey dies without a strong heir; Lanard Karans of a vassal house takes wenica",
+   "place": "lanaheim",
+   "kind": "usurp"
+  },
+  {
+   "year": 1070,
+   "text": "1070: the realm of draar falls to halmark; house Drau loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1071,
+   "text": "1071: Bela Aunolell of house Aunolell rises against elor at toruen and founds morar",
+   "place": "toruen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1071,
+   "text": "1071: war between essica and ulmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1071,
+   "text": "1071: the realm of jorand falls to alor; house Ithow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1072,
+   "text": "1072: the realm of morar falls to elor; house Aunolell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1072,
+   "text": "1072: the realm of ulmark falls to essica; house Braeing loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1074,
+   "text": "1074: the realm of halmark falls to dorand; house Dunuey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1075,
+   "text": "1075: the realm of noreth falls to toreth; house Seveell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1077,
+   "text": "1077: Isan Rinens of house Rinens rises against braand at hedewick and founds wynmark",
+   "place": "hedewick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1077,
+   "text": "1077: war between alor and wenica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1077,
+   "text": "1077: war between draane and karen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1077,
+   "text": "1077: war between essica and wynmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1077,
+   "text": "1077: the realm of brear falls to pelen; house Ardorey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1078,
+   "text": "1078: on the death of Brael Eriell, dorand is divided; bremark is founded from its far half",
+   "place": "lanach",
+   "kind": "partition"
+  },
+  {
+   "year": 1079,
+   "text": "1079: the realm of wenica falls to alor; house Karans loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1079,
+   "text": "1079: the realm of karen falls to draane; house Valens loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1080,
+   "text": "1080: on the death of Torelle Pelis, elor is divided; caelen is founded from its far half",
+   "place": "yriford",
+   "kind": "partition"
+  },
+  {
+   "year": 1080,
+   "text": "1080: Casas Ursing of house Ursing rises against elor at toruen and founds ithmark",
+   "place": "toruen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1081,
+   "text": "1081: Isric Breard of house Breard rises against braand at salaia and founds hedica",
+   "place": "salaia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1082,
+   "text": "1082: on the death of Alia Rosorey, pelane is divided; braia is founded from its far half",
+   "place": "nerevis",
+   "kind": "partition"
+  },
+  {
+   "year": 1083,
+   "text": "1083: war between caelen and ithmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1083,
+   "text": "1083: the realm of hedica falls to braand; house Breard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1085,
+   "text": "1085: the realm of ithmark falls to caelen; house Ursing loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1086,
+   "text": "1086: Ursa Isiey of house Isiey rises against draane at corstead and founds laneth",
+   "place": "corstead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1086,
+   "text": "1086: Talys Valols dies without a strong heir; Quenen Essoley of a vassal house takes essica",
+   "place": "caelburg",
+   "kind": "usurp"
+  },
+  {
+   "year": 1086,
+   "text": "1086: war between braand and caelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1086,
+   "text": "1086: elor (house Pelis) takes wyney from braand (house Wenanell) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 1087,
+   "text": "1087: the realm of braia falls to pelane; house Rosorey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1087,
+   "text": "1087: the realm of laneth falls to draane; house Isiey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1088,
+   "text": "1088: war between braand and praica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1089,
+   "text": "1089: dramark (house Garen) takes wyney from elor (house Pelis) by rebellion",
+   "place": "wyney",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1089,
+   "text": "1089: Quenmund Garen of house Garen rises against elor at wyney and founds dramark",
+   "place": "wyney",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1090,
+   "text": "1090: war between draica and essica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1091,
+   "text": "1091: war between alor and pelane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1091,
+   "text": "1091: war between braand and draica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1091,
+   "text": "1091: elor (house Pelis) takes wyney from dramark (house Garen) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 1091,
+   "text": "1091: the realm of dramark falls to elor; house Garen loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1091,
+   "text": "1091: the realm of draica falls to braand; house Fenols loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1092,
+   "text": "1092: Torys Jors of house Jors rises against essica at nerevwick and founds aunia",
+   "place": "nerevwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1093,
+   "text": "1093: the realm of essica falls to aunia; house Essoley loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1095,
+   "text": "1095: Nerric Rining dies without a strong heir; Yrmund Rinol of a vassal house takes salane",
+   "place": "corila",
+   "kind": "usurp"
+  },
+  {
+   "year": 1096,
+   "text": "1096: Zelunn Pelis dies without a strong heir; Fenbert Venarard of a vassal house takes elor",
+   "place": "yriford",
+   "kind": "usurp"
+  },
+  {
+   "year": 1096,
+   "text": "1096: war between braand and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1098,
+   "text": "1098: Nora Mararey of house Mararey rises against pelen at zelach and founds mormark",
+   "place": "zelach",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1098,
+   "text": "1098: war between caelen and mormark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1099,
+   "text": "1099: war between aunia and braand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1100,
+   "text": "1100: Morild Dunard of house Dunard rises against braand at ursby and founds aland",
+   "place": "ursby",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1101,
+   "text": "1101: Morild Dunard dies without a strong heir; Venard Fenell of a vassal house takes aland",
+   "place": "ursby",
+   "kind": "usurp"
+  },
+  {
+   "year": 1101,
+   "text": "1101: the realm of aland falls to braand; house Fenell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1102,
+   "text": "1102: the realm of mormark falls to caelen; house Mararey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1104,
+   "text": "1104: war between alor and pelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1105,
+   "text": "1105: Jorys Ising of house Ising rises against braand at salaia and founds rosen",
+   "place": "salaia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1105,
+   "text": "1105: Draunn Lanu of house Lanu rises against aunia at dunwick and founds rosane",
+   "place": "dunwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1105,
+   "text": "1105: aunia and praica are joined by marriage under house Jors",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1106,
+   "text": "1106: war between alar and toreth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1107,
+   "text": "1107: on the death of Coras Casans, alar is divided; garia is founded from its far half",
+   "place": "praford",
+   "kind": "partition"
+  },
+  {
+   "year": 1107,
+   "text": "1107: the realm of braand falls to noror; house Wenanell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1108,
+   "text": "1108: on the death of Fenbert Venarard, elor is divided; uland is founded from its far half",
+   "place": "yriford",
+   "kind": "partition"
+  },
+  {
+   "year": 1108,
+   "text": "1108: Marbert Garor of house Garor rises against elor at caelwick and founds heden",
+   "place": "caelwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1110,
+   "text": "1110: falmark (house Ulaell) takes rinford from elor (house Venarard) by rebellion",
+   "place": "rinford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1110,
+   "text": "1110: falmark (house Ulaell) takes caelilis from elor (house Venarard) by rebellion",
+   "place": "caelilis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1110,
+   "text": "1110: Alis Ulaell of house Ulaell rises against elor at rinford and founds falmark",
+   "place": "rinford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1110,
+   "text": "1110: war between caelen and elor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1110,
+   "text": "1110: war between falmark and pelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1112,
+   "text": "1112: Ardald Torev of house Torev rises against alor at isolgard and founds quenmark",
+   "place": "isolgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1112,
+   "text": "1112: war between caelen and quenmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1113,
+   "text": "1113: war between elane and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1113,
+   "text": "1113: the realm of alar falls to toreth; house Casans loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1113,
+   "text": "1113: the realm of pelen falls to falmark; house Ursow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1114,
+   "text": "1114: Draus Aunell of house Aunell rises against caelen at jorum and founds ulica",
+   "place": "jorum",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1114,
+   "text": "1114: Jorys Ising dies without a strong heir; Sevulf Itheard of a vassal house takes rosen",
+   "place": "salaia",
+   "kind": "usurp"
+  },
+  {
+   "year": 1114,
+   "text": "1114: war between bremark and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1114,
+   "text": "1114: war between caelen and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1114,
+   "text": "1114: the realm of quenmark falls to alor; house Torev loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1115,
+   "text": "1115: Auneth Marads of house Marads rises against alor at isolgard and founds valor",
+   "place": "isolgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1115,
+   "text": "1115: war between caelen and valor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1116,
+   "text": "1116: Pelmund Torell of house Torell rises against draane at corstead and founds toror",
+   "place": "corstead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1118,
+   "text": "1118: war between alor and draane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1118,
+   "text": "1118: war between rosen and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1119,
+   "text": "1119: draand (house Eriening) takes caelilis from falmark (house Ulaell) by rebellion",
+   "place": "caelilis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1119,
+   "text": "1119: Dunga Eriening of house Eriening rises against falmark at venadwick and founds draand",
+   "place": "venadwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1119,
+   "text": "1119: war between pelane and toror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1119,
+   "text": "1119: the realm of toror falls to draane; house Torell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1120,
+   "text": "1120: on the death of Osbert Nerorard, elane is divided; lanane is founded from its far half",
+   "place": "urseholm",
+   "kind": "partition"
+  },
+  {
+   "year": 1120,
+   "text": "1120: war between uland and ulica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1120,
+   "text": "1120: alor (house Garaow) takes kelolia from draane (house Auno) by the sword",
+   "place": "kelolia",
+   "kind": "the sword"
+  },
+  {
+   "year": 1120,
+   "text": "1120: falmark (house Ulaell) takes caelilis from draand (house Eriening) by the sword",
+   "place": "caelilis",
+   "kind": "the sword"
+  },
+  {
+   "year": 1121,
+   "text": "1121: talia (house Queniley) takes caelilis from falmark (house Ulaell) by rebellion",
+   "place": "caelilis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1121,
+   "text": "1121: Essus Queniley of house Queniley rises against falmark at venadwick and founds talia",
+   "place": "venadwick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1122,
+   "text": "1122: the realm of draand falls to falmark; house Eriening loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1122,
+   "text": "1122: falmark (house Ulaell) takes caelilis from talia (house Queniley) by the sword",
+   "place": "caelilis",
+   "kind": "the sword"
+  },
+  {
+   "year": 1123,
+   "text": "1123: war between osen and toreth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1124,
+   "text": "1124: Ithulf Jors dies without a strong heir; Doror Toradow of a vassal house takes aunia",
+   "place": "nerevwick",
+   "kind": "usurp"
+  },
+  {
+   "year": 1124,
+   "text": "1124: the realm of ulica falls to uland; house Aunell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1125,
+   "text": "1125: war between dorand and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1125,
+   "text": "1125: war between elor and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1126,
+   "text": "1126: war between heden and rosen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1127,
+   "text": "1127: war between aunia and wynmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1128,
+   "text": "1128: on the death of Lanus Rosorey, pelane is divided; morand is founded from its far half",
+   "place": "nerevis",
+   "kind": "partition"
+  },
+  {
+   "year": 1128,
+   "text": "1128: the realm of wynmark falls to aunia; house Rinens loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1130,
+   "text": "1130: the realm of dorand falls to uland; house Eriell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1132,
+   "text": "1132: Braard Faliing of house Faliing rises against caelen at eristead and founds ithane",
+   "place": "eristead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1132,
+   "text": "1132: Garwin Falars of house Falars rises against uland at jorevgard and founds faleth",
+   "place": "jorevgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1132,
+   "text": "1132: war between bremark and heden",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1132,
+   "text": "1132: the realm of heden falls to bremark; house Garor loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1133,
+   "text": "1133: war between caelen and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1133,
+   "text": "1133: war between caelen and valor",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1133,
+   "text": "1133: war between elor and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1133,
+   "text": "1133: war between faleth and ithane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1133,
+   "text": "1133: the realm of valor falls to caelen; house Marads loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1133,
+   "text": "1133: the realm of elor falls to noror; house Venarard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1134,
+   "text": "1134: war between talia and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1134,
+   "text": "1134: the realm of talia falls to uland; house Queniley loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1137,
+   "text": "1137: war between pelane and salane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1138,
+   "text": "1138: Casbert Venow of house Venow rises against alor at belton and founds caelmark",
+   "place": "belton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1138,
+   "text": "1138: Veno Dorow of house Dorow rises against uland at osheim and founds caeleth",
+   "place": "osheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1138,
+   "text": "1138: war between caelmark and toreth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1140,
+   "text": "1140: war between elane and rosen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1140,
+   "text": "1140: the realm of ithane falls to faleth; house Faliing loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1140,
+   "text": "1140: the realm of caelmark falls to alor; house Venow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1141,
+   "text": "1141: war between alor and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1142,
+   "text": "1142: Eriga Oradard of house Oradard rises against alor at belton and founds fenen",
+   "place": "belton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1142,
+   "text": "1142: war between alor and caelen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1144,
+   "text": "1144: Falas Neruow dies without a strong heir; Osan Weneney of a vassal house takes bremark",
+   "place": "ardby",
+   "kind": "usurp"
+  },
+  {
+   "year": 1146,
+   "text": "1146: Belild Hedey of house Hedey rises against alor at belton and founds ardeth",
+   "place": "belton",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1146,
+   "text": "1146: war between ardeth and fenen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1146,
+   "text": "1146: war between elane and lanane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1147,
+   "text": "1147: Alga Valiell of house Valiell rises against uland at isolgard and founds yrmark",
+   "place": "isolgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1147,
+   "text": "1147: war between aunia and rosane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1147,
+   "text": "1147: the realm of rosane falls to aunia; house Lanu loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1148,
+   "text": "1148: Lanric Neriard of house Neriard rises against toreth at praford and founds isand",
+   "place": "praford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1148,
+   "text": "1148: Aunan Itheard dies without a strong heir; Yrric Ards of a vassal house takes rosen",
+   "place": "salaia",
+   "kind": "usurp"
+  },
+  {
+   "year": 1148,
+   "text": "1148: the realm of yrmark falls to uland; house Valiell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1149,
+   "text": "1149: war between alor and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1149,
+   "text": "1149: the realm of ardeth falls to alor; house Hedey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1149,
+   "text": "1149: the realm of lanane falls to elane; house Nerorard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1150,
+   "text": "1150: the realm of fenen falls to alor; house Oradard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1151,
+   "text": "1151: Hala Zele of house Zele rises against elane at kelimere and founds garica",
+   "place": "kelimere",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1152,
+   "text": "1152: Lanric Neriard dies without a strong heir; Morwin Breing of a vassal house takes isand",
+   "place": "aley",
+   "kind": "usurp"
+  },
+  {
+   "year": 1152,
+   "text": "1152: the realm of isand falls to toreth; house Breing loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1153,
+   "text": "1153: the realm of garica falls to elane; house Zele loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1158,
+   "text": "1158: on the death of Aunga Auno, draane is divided; ursar is founded from its far half",
+   "place": "valoach",
+   "kind": "partition"
+  },
+  {
+   "year": 1158,
+   "text": "1158: Rosunn Toradow dies without a strong heir; Essbert Sevadard of a vassal house takes aunia",
+   "place": "nerevwick",
+   "kind": "usurp"
+  },
+  {
+   "year": 1158,
+   "text": "1158: alor (house Garaow) takes praanen from noror (house Ulell) by the sword",
+   "place": "praanen",
+   "kind": "the sword"
+  },
+  {
+   "year": 1159,
+   "text": "1159: Rinan Rinu of house Rinu rises against uland at isolgard and founds sevmark",
+   "place": "isolgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1160,
+   "text": "1160: war between bremark and rosen",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1161,
+   "text": "1161: Moror Elard of house Elard rises against elane at kelimere and founds karar",
+   "place": "kelimere",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1161,
+   "text": "1161: Casen Kelell of house Kelell rises against alor at tora and founds morane",
+   "place": "tora",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1162,
+   "text": "1162: war between alor and pelane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1162,
+   "text": "1162: the realm of rosen falls to bremark; house Ards loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1162,
+   "text": "1162: the realm of morane falls to alor; house Kelell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1162,
+   "text": "1162: the realm of pelane falls to alor; house Rosorey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1163,
+   "text": "1163: Joren Falars dies without a strong heir; Venel Ardaning of a vassal house takes faleth",
+   "place": "jorevgard",
+   "kind": "usurp"
+  },
+  {
+   "year": 1163,
+   "text": "1163: war between caelen and caeleth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1164,
+   "text": "1164: Salulf Keling of house Keling rises against toreth at isholm and founds lorane",
+   "place": "isholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1164,
+   "text": "1164: the realm of karar falls to elane; house Elard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1164,
+   "text": "1164: the realm of caelen falls to caeleth; house Pelis loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1165,
+   "text": "1165: Wenel Toranow of house Toranow rises against uland at hedia and founds eriar",
+   "place": "hedia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1165,
+   "text": "1165: the realm of lorane falls to toreth; house Keling loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1169,
+   "text": "1169: Quenus Roseving of house Roseving rises against alor at tora and founds breane",
+   "place": "tora",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1169,
+   "text": "1169: the realm of eriar falls to uland; house Toranow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1170,
+   "text": "1170: the realm of breane falls to alor; house Roseving loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1171,
+   "text": "1171: Karard Nerorard dies without a strong heir; Nerwin Salow of a vassal house takes elane",
+   "place": "urseholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 1171,
+   "text": "1171: Dunen Osey of house Osey rises against toreth at isholm and founds garar",
+   "place": "isholm",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1173,
+   "text": "1173: the realm of garar falls to toreth; house Osey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1174,
+   "text": "1174: war between noror and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1175,
+   "text": "1175: on the death of Elas Talow, toreth is divided; talica is founded from its far half",
+   "place": "caelevar",
+   "kind": "partition"
+  },
+  {
+   "year": 1176,
+   "text": "1176: neror (house Casell) takes caelilis from falmark (house Ulaell) by rebellion",
+   "place": "caelilis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1176,
+   "text": "1176: Breel Casell of house Casell rises against falmark at urseos and founds neror",
+   "place": "urseos",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1176,
+   "text": "1176: war between garia and toreth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1176,
+   "text": "1176: falmark (house Ulaell) takes caelilis from neror (house Casell) by the sword",
+   "place": "caelilis",
+   "kind": "the sword"
+  },
+  {
+   "year": 1177,
+   "text": "1177: Kelard Rinol dies without a strong heir; Venwin Osils of a vassal house takes salane",
+   "place": "corila",
+   "kind": "usurp"
+  },
+  {
+   "year": 1178,
+   "text": "1178: war between alor and neror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1178,
+   "text": "1178: war between morand and ursar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1178,
+   "text": "1178: the realm of garia falls to toreth; house Casans loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1178,
+   "text": "1178: the realm of neror falls to alor; house Casell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1180,
+   "text": "1180: noror (house Ulell) takes wyney from uland (house Venarard) by the sword",
+   "place": "wyney",
+   "kind": "the sword"
+  },
+  {
+   "year": 1181,
+   "text": "1181: Morel Kareard of house Kareard rises against alor at tora and founds ithand",
+   "place": "tora",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1183,
+   "text": "1183: on the death of Ulel Weneney, bremark is divided; rinor is founded from its far half",
+   "place": "ardby",
+   "kind": "partition"
+  },
+  {
+   "year": 1183,
+   "text": "1183: the realm of ithand falls to alor; house Kareard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1184,
+   "text": "1184: Valus Praarard of house Praarard rises against alor at tora and founds wynia",
+   "place": "tora",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1184,
+   "text": "1184: war between faleth and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1184,
+   "text": "1184: the realm of ursar falls to morand; house Auno loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1185,
+   "text": "1185: Casan Neradow of house Neradow rises against elane at kelimere and founds venica",
+   "place": "kelimere",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1186,
+   "text": "1186: Zelga Hedilow of house Hedilow rises against elane at valgard and founds elmark",
+   "place": "valgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1186,
+   "text": "1186: Coran Oring of house Oring rises against aunia at hedewick and founds elica",
+   "place": "hedewick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1186,
+   "text": "1186: the realm of wynia falls to alor; house Praarard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1186,
+   "text": "1186: the realm of faleth falls to noror; house Ardaning loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1187,
+   "text": "1187: Rosine Quenow of house Quenow rises against alor at tora and founds sevar",
+   "place": "tora",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1187,
+   "text": "1187: the realm of rinor falls to bremark; house Braorow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1187,
+   "text": "1187: the realm of elmark falls to elane; house Hedilow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1189,
+   "text": "1189: on the death of Dununn Garaow, alor is divided; rinand is founded from its far half",
+   "place": "caelaey",
+   "kind": "partition"
+  },
+  {
+   "year": 1189,
+   "text": "1189: war between rinand and sevar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1189,
+   "text": "1189: the realm of elica falls to aunia; house Oring loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1190,
+   "text": "1190: war between rinand and salane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1191,
+   "text": "1191: praeth (house Fenans) takes praanen from rinand (house Garaow) by charter",
+   "place": "praanen",
+   "kind": "charter"
+  },
+  {
+   "year": 1191,
+   "text": "1191: the free cities swear the league of praeth",
+   "place": "",
+   "kind": "league"
+  },
+  {
+   "year": 1191,
+   "text": "1191: the realm of sevar falls to rinand; house Quenow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1196,
+   "text": "1196: Hedald Rosolow of house Rosolow rises against alor at aunen and founds eriane",
+   "place": "aunen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1197,
+   "text": "1197: Alald Noring of house Noring rises against rinand at nerevis and founds venar",
+   "place": "nerevis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1197,
+   "text": "1197: the realm of draane falls to alor; house Auno loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1198,
+   "text": "1198: war between aunia and caeleth",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1198,
+   "text": "1198: war between noror and rinand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1201,
+   "text": "1201: Braulf Weneney dies without a strong heir; Valan Rosell of a vassal house takes bremark",
+   "place": "ardby",
+   "kind": "usurp"
+  },
+  {
+   "year": 1201,
+   "text": "1201: war between salane and venar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1202,
+   "text": "1202: war between caeleth and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1202,
+   "text": "1202: war between morand and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1203,
+   "text": "1203: war between bremark and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1204,
+   "text": "1204: on the death of Prawen Garaow, rinand is divided; wynica is founded from its far half",
+   "place": "urston",
+   "kind": "partition"
+  },
+  {
+   "year": 1204,
+   "text": "1204: the realm of caeleth falls to noror; house Dorow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1205,
+   "text": "1205: osen and toreth are joined by marriage under house Yrars",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1206,
+   "text": "1206: Nerwin Salow dies without a strong heir; Hedo Quenaey of a vassal house takes elane",
+   "place": "urseholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 1211,
+   "text": "1211: eriane and morand are joined by marriage under house Rosolow",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1211,
+   "text": "1211: war between praeth and rinand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1212,
+   "text": "1212: war between alor and salane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1212,
+   "text": "1212: the realm of salane falls to alor; house Osils loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1213,
+   "text": "1213: Garild Valey of house Valey rises against alor at aunen and founds keleth",
+   "place": "aunen",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1213,
+   "text": "1213: Praulf Talow dies without a strong heir; Noren Breeow of a vassal house takes talica",
+   "place": "aley",
+   "kind": "usurp"
+  },
+  {
+   "year": 1214,
+   "text": "1214: rinand (house Garaow) takes praanen from praeth (house Fenans) by the sword",
+   "place": "praanen",
+   "kind": "the sword"
+  },
+  {
+   "year": 1214,
+   "text": "1214: the realm of praeth falls to rinand; house Fenans loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1215,
+   "text": "1215: war between bremark and venica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1217,
+   "text": "1217: eriane and keleth are joined by marriage under house Rosolow",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1218,
+   "text": "1218: the realm of venica falls to bremark; house Neradow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1219,
+   "text": "1219: Caelard Yrars dies without a strong heir; Wenen Rinilell of a vassal house takes osen",
+   "place": "orburg",
+   "kind": "usurp"
+  },
+  {
+   "year": 1219,
+   "text": "1219: on the death of Morelle Venarard, uland is divided; torand is founded from its far half",
+   "place": "lanach",
+   "kind": "partition"
+  },
+  {
+   "year": 1220,
+   "text": "1220: Aunald Zelilard of house Zelilard rises against alor at zelis and founds doreth",
+   "place": "zelis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1220,
+   "text": "1220: Fenus Karaey of house Karaey rises against talica at praford and founds braica",
+   "place": "praford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1220,
+   "text": "1220: Hedald Rosolow dies without a strong heir; Wenard Aunow of a vassal house takes eriane",
+   "place": "keledale",
+   "kind": "usurp"
+  },
+  {
+   "year": 1222,
+   "text": "1222: Osmund Garaow dies without a strong heir; Lormund Halorey of a vassal house takes alor",
+   "place": "kelolia",
+   "kind": "usurp"
+  },
+  {
+   "year": 1222,
+   "text": "1222: war between noror and torand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1222,
+   "text": "1222: the realm of torand falls to noror; house Venarard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1224,
+   "text": "1224: Yrwin Halow of house Halow rises against aunia at hedewick and founds fenmark",
+   "place": "hedewick",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1225,
+   "text": "1225: Venunn Pelell of house Pelell rises against elane at valgard and founds talane",
+   "place": "valgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1225,
+   "text": "1225: war between eriane and talica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1226,
+   "text": "1226: on the death of Praga Ulaell, falmark is divided; orand is founded from its far half",
+   "place": "rinford",
+   "kind": "partition"
+  },
+  {
+   "year": 1226,
+   "text": "1226: war between aunia and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1226,
+   "text": "1226: war between noror and orand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1227,
+   "text": "1227: war between orand and sevmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1228,
+   "text": "1228: the realm of talane falls to elane; house Pelell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1229,
+   "text": "1229: noror (house Ulell) takes praanen from rinand (house Garaow) by the sword",
+   "place": "praanen",
+   "kind": "the sword"
+  },
+  {
+   "year": 1230,
+   "text": "1230: war between falmark and orand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1230,
+   "text": "1230: war between osen and wynica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1230,
+   "text": "1230: war between talica and wynica",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1230,
+   "text": "1230: the realm of braica falls to talica; house Karaey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1230,
+   "text": "1230: the realm of wynica falls to talica; house Orenard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1232,
+   "text": "1232: the realm of rinand falls to noror; house Garaow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1233,
+   "text": "1233: Caelan Joradard of house Joradard rises against alor at corstead and founds fenar",
+   "place": "corstead",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1234,
+   "text": "1234: Rinine Caelorard of house Caelorard rises against elane at valgard and founds quenand",
+   "place": "valgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1234,
+   "text": "1234: Sevo Torey of house Torey rises against talica at praford and founds wynand",
+   "place": "praford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1235,
+   "text": "1235: war between bremark and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1235,
+   "text": "1235: the realm of quenand falls to elane; house Caelorard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1236,
+   "text": "1236: Rosor Corell of house Corell rises against alor at valoach and founds garmark",
+   "place": "valoach",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1236,
+   "text": "1236: war between eriane and venar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1237,
+   "text": "1237: war between alor and eriane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1238,
+   "text": "1238: war between eriane and fenar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1238,
+   "text": "1238: the realm of garmark falls to alor; house Corell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1239,
+   "text": "1239: war between bremark and uland",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1240,
+   "text": "1240: on the death of Coria Noring, venar is divided; halar is founded from its far half",
+   "place": "nerevis",
+   "kind": "partition"
+  },
+  {
+   "year": 1243,
+   "text": "1243: falmark and sevmark are joined by marriage under house Ulaell",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1249,
+   "text": "1249: war between alor and venar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1253,
+   "text": "1253: Halelle Rosis of house Rosis rises against uland at rinance and founds belor",
+   "place": "rinance",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1258,
+   "text": "1258: Karus Draey of house Draey rises against alor at nerevis and founds oren",
+   "place": "nerevis",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1260,
+   "text": "1260: war between bremark and fenmark",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1263,
+   "text": "1263: aunia and fenmark are joined by marriage under house Sevadard",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1265,
+   "text": "1265: war between fenar and oren",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1266,
+   "text": "1266: Fenas Wenoling of house Wenoling rises against alor at yraris and founds quenia",
+   "place": "yraris",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1266,
+   "text": "1266: Halelle Rosis dies without a strong heir; Esso Fenarow of a vassal house takes belor",
+   "place": "rinance",
+   "kind": "usurp"
+  },
+  {
+   "year": 1266,
+   "text": "1266: the realm of fenar falls to oren; house Joradard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1267,
+   "text": "1267: Ardwin Joroard of house Joroard rises against elane at valgard and founds joreth",
+   "place": "valgard",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1269,
+   "text": "1269: Fenel Ulaell dies without a strong heir; Belwin Sevorard of a vassal house takes orand",
+   "place": "ursholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 1270,
+   "text": "1270: war between quenia and venar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1270,
+   "text": "1270: the realm of joreth falls to elane; house Joroard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1275,
+   "text": "1275: Ursra Sevadard dies without a strong heir; Osas Garorard of a vassal house takes aunia",
+   "place": "nerevwick",
+   "kind": "usurp"
+  },
+  {
+   "year": 1275,
+   "text": "1275: war between noror and venar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1276,
+   "text": "1276: war between elane and noror",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1276,
+   "text": "1276: war between talica and wynand",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1279,
+   "text": "1279: war between bremark and elane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1279,
+   "text": "1279: war between doreth and oren",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1279,
+   "text": "1279: the realm of bremark falls to elane; house Rosell loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1279,
+   "text": "1279: the realm of doreth falls to oren; house Zelilard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1281,
+   "text": "1281: the realm of wynand falls to talica; house Torey loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1285,
+   "text": "1285: Breas Marolard of house Marolard rises against elane at ithilheim and founds ardor",
+   "place": "ithilheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1286,
+   "text": "1286: Brawen Alaow of house Alaow rises against talica at praford and founds karand",
+   "place": "praford",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1286,
+   "text": "1286: war between alor and halar",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1286,
+   "text": "1286: the realm of halar falls to alor; house Keladow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1287,
+   "text": "1287: Yran Breeow dies without a strong heir; Norald Isarell of a vassal house takes talica",
+   "place": "sevania",
+   "kind": "usurp"
+  },
+  {
+   "year": 1287,
+   "text": "1287: the realm of ardor falls to elane; house Marolard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1289,
+   "text": "1289: Karus Draey dies without a strong heir; Sevric Seviell of a vassal house takes oren",
+   "place": "nerevis",
+   "kind": "usurp"
+  },
+  {
+   "year": 1290,
+   "text": "1290: Valwen Jorow of house Jorow rises against elane at ithilheim and founds normark",
+   "place": "ithilheim",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1293,
+   "text": "1293: Ursbert Morard of house Morard rises against elane at sevia and founds corica",
+   "place": "sevia",
+   "kind": "rebellion"
+  },
+  {
+   "year": 1293,
+   "text": "1293: eriane and oren are joined by marriage under house Aunow",
+   "place": "",
+   "kind": "union"
+  },
+  {
+   "year": 1294,
+   "text": "1294: war between alor and eriane",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1294,
+   "text": "1294: war between eriane and quenia",
+   "place": "",
+   "kind": "war"
+  },
+  {
+   "year": 1296,
+   "text": "1296: the realm of corica falls to elane; house Morard loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1298,
+   "text": "1298: the realm of quenia falls to eriane; house Wenoling loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1299,
+   "text": "1299: Nerild Sevorard dies without a strong heir; Ursan Ardeard of a vassal house takes orand",
+   "place": "ursholm",
+   "kind": "usurp"
+  },
+  {
+   "year": 1299,
+   "text": "1299: the realm of normark falls to elane; house Jorow loses its last town",
+   "place": "",
+   "kind": "fall"
+  },
+  {
+   "year": 1300,
+   "text": "1300: war between karand and talica",
+   "place": "",
+   "kind": "war"
+  }
+ ],
+ "risings": [
+  {
+   "id": "troll_rising",
+   "faction": "trolls",
+   "start": "1300-06-01",
+   "from_kinds": [
+    "cave"
+   ],
+   "wake_chance": 0.06,
+   "wake_boost": 0.4,
+   "band": [
+    25,
+    50
+   ],
+   "max_lairs": 14,
+   "fury_per_death": 1,
+   "unite_at": 5,
+   "gather_share": 0.4,
+   "rally_days": 25,
+   "host_every": 40,
+   "host_share": 0.6,
+   "rampage": 3,
+   "rampage_reach": 1.0,
+   "warlord": {
+    "power": 80,
+    "fame": 30
+   },
+   "text": {
+    "wake": "PLACEHOLDER %s come out of %s",
+    "unite": "PLACEHOLDER the %s gather under %s at %s",
+    "host": "PLACEHOLDER a host of %d %s marches on %s",
+    "broken": "PLACEHOLDER the %s host is broken"
+   }
+  }
+ ]
+}

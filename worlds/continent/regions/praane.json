@@ -1,0 +1,1173 @@
+{
+ "_read_me": "Region praane of the PLACEHOLDER random continent (seed 1300): its places, roads (a road belongs to the region of its first end), markets, towns, sites, lairs and dungeons.",
+ "places": [
+  {
+   "id": "wyney",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    1075.0,
+    565.0
+   ]
+  },
+  {
+   "id": "praanen",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    935.0,
+    505.0
+   ]
+  },
+  {
+   "id": "quenance",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    1105.0,
+    655.0
+   ]
+  },
+  {
+   "id": "iswick",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    1005.0,
+    525.0
+   ]
+  },
+  {
+   "id": "caeluey",
+   "kind": "village",
+   "region": "praane",
+   "at": [
+    885.0,
+    645.0
+   ]
+  },
+  {
+   "id": "urseos",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    875.0,
+    705.0
+   ]
+  },
+  {
+   "id": "lanada",
+   "kind": "village",
+   "region": "praane",
+   "at": [
+    825.0,
+    635.0
+   ]
+  },
+  {
+   "id": "hedburg",
+   "kind": "village",
+   "region": "praane",
+   "at": [
+    835.0,
+    535.0
+   ]
+  },
+  {
+   "id": "talios",
+   "kind": "village",
+   "region": "praane",
+   "at": [
+    745.0,
+    555.0
+   ]
+  },
+  {
+   "id": "braanac",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    845.0,
+    755.0
+   ]
+  },
+  {
+   "id": "venadwick",
+   "kind": "town",
+   "region": "praane",
+   "at": [
+    895.0,
+    555.0
+   ]
+  },
+  {
+   "id": "pracrags",
+   "kind": "wild",
+   "region": "praane",
+   "at": [
+    825.0,
+    595.0
+   ]
+  },
+  {
+   "id": "morwood",
+   "kind": "wild",
+   "region": "praane",
+   "at": [
+    905.0,
+    765.0
+   ]
+  },
+  {
+   "id": "quenweald",
+   "kind": "wild",
+   "region": "praane",
+   "at": [
+    955.0,
+    635.0
+   ]
+  },
+  {
+   "id": "relic_falstone",
+   "kind": "relic",
+   "region": "praane",
+   "at": [
+    905.0,
+    695.0
+   ]
+  },
+  {
+   "id": "wyney_burners",
+   "kind": "site",
+   "region": "praane",
+   "at": [
+    1065.0,
+    585.0
+   ]
+  },
+  {
+   "id": "quenance_caves",
+   "kind": "cave",
+   "region": "praane",
+   "at": [
+    1055.0,
+    625.0
+   ]
+  },
+  {
+   "id": "caeluey_caves",
+   "kind": "cave",
+   "region": "praane",
+   "at": [
+    985.0,
+    645.0
+   ]
+  },
+  {
+   "id": "ardby_caves",
+   "kind": "cave",
+   "region": "praane",
+   "at": [
+    1075.0,
+    725.0
+   ]
+  },
+  {
+   "id": "iswick_caves",
+   "kind": "cave",
+   "region": "praane",
+   "at": [
+    1005.0,
+    555.0
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "wyney",
+   "b": "wyney_burners",
+   "by": "mountain",
+   "days": 0.24
+  },
+  {
+   "a": "wyney",
+   "b": "quenance_caves",
+   "by": "mountain",
+   "days": 0.69
+  },
+  {
+   "a": "wyney",
+   "b": "iswick_caves",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "wyney",
+   "b": "relic_moraltar",
+   "by": "road",
+   "days": 0.48
+  },
+  {
+   "a": "praanen",
+   "b": "venadwick",
+   "by": "road",
+   "days": 0.42
+  },
+  {
+   "a": "praanen",
+   "b": "belos",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "praanen",
+   "b": "iswick",
+   "by": "road",
+   "days": 0.48
+  },
+  {
+   "a": "praanen",
+   "b": "jorum_mine",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "quenance",
+   "b": "jorby",
+   "by": "road",
+   "days": 0.35
+  },
+  {
+   "a": "quenance",
+   "b": "quenance_caves",
+   "by": "mountain",
+   "days": 0.63
+  },
+  {
+   "a": "quenance",
+   "b": "ardby_caves",
+   "by": "road",
+   "days": 0.5
+  },
+  {
+   "a": "quenance",
+   "b": "wyney_burners",
+   "by": "mountain",
+   "days": 0.88
+  },
+  {
+   "a": "iswick",
+   "b": "iswick_caves",
+   "by": "road",
+   "days": 0.2
+  },
+  {
+   "a": "iswick",
+   "b": "wyney",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "iswick",
+   "b": "wyney_burners",
+   "by": "road",
+   "days": 0.56
+  },
+  {
+   "a": "caeluey",
+   "b": "relic_falstone",
+   "by": "road",
+   "days": 0.35
+  },
+  {
+   "a": "caeluey",
+   "b": "urseos",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "caeluey",
+   "b": "lanada",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "caeluey",
+   "b": "quenweald",
+   "by": "road",
+   "days": 0.47
+  },
+  {
+   "a": "urseos",
+   "b": "relic_falstone",
+   "by": "road",
+   "days": 0.21
+  },
+  {
+   "a": "urseos",
+   "b": "braanac",
+   "by": "road",
+   "days": 0.38
+  },
+  {
+   "a": "urseos",
+   "b": "morwood",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "lanada",
+   "b": "pracrags",
+   "by": "road",
+   "days": 0.26
+  },
+  {
+   "a": "lanada",
+   "b": "urseos",
+   "by": "road",
+   "days": 0.57
+  },
+  {
+   "a": "hedburg",
+   "b": "pracrags",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "hedburg",
+   "b": "venadwick",
+   "by": "road",
+   "days": 0.42
+  },
+  {
+   "a": "hedburg",
+   "b": "talios",
+   "by": "road",
+   "days": 0.61
+  },
+  {
+   "a": "talios",
+   "b": "pracrags",
+   "by": "road",
+   "days": 0.59
+  },
+  {
+   "a": "braanac",
+   "b": "morwood",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "braanac",
+   "b": "eriwastes",
+   "by": "road",
+   "days": 0.4
+  },
+  {
+   "a": "venadwick",
+   "b": "pracrags",
+   "by": "road",
+   "days": 0.53
+  },
+  {
+   "a": "venadwick",
+   "b": "caeluey",
+   "by": "road",
+   "days": 0.6
+  },
+  {
+   "a": "pracrags",
+   "b": "caeluey",
+   "by": "road",
+   "days": 0.51
+  },
+  {
+   "a": "morwood",
+   "b": "relic_falstone",
+   "by": "road",
+   "days": 0.46
+  },
+  {
+   "a": "quenweald",
+   "b": "caeluey_caves",
+   "by": "mountain",
+   "days": 0.34
+  },
+  {
+   "a": "quenweald",
+   "b": "relic_falstone",
+   "by": "road",
+   "days": 0.51
+  },
+  {
+   "a": "quenweald",
+   "b": "iswick_caves",
+   "by": "mountain",
+   "days": 1.03
+  },
+  {
+   "a": "wyney_burners",
+   "b": "quenance_caves",
+   "by": "mountain",
+   "days": 0.45
+  },
+  {
+   "a": "wyney_burners",
+   "b": "iswick_caves",
+   "by": "mountain",
+   "days": 0.73
+  },
+  {
+   "a": "quenance_caves",
+   "b": "caeluey_caves",
+   "by": "mountain",
+   "days": 0.79
+  },
+  {
+   "a": "caeluey_caves",
+   "b": "iswick_caves",
+   "by": "mountain",
+   "days": 1.0
+  },
+  {
+   "a": "caeluey_caves",
+   "b": "relic_falstone",
+   "by": "road",
+   "days": 0.62
+  },
+  {
+   "a": "ardby_caves",
+   "b": "ardby",
+   "by": "road",
+   "days": 0.44
+  },
+  {
+   "a": "ardby_caves",
+   "b": "jorby",
+   "by": "road",
+   "days": 0.62
+  },
+  {
+   "a": "iswick_caves",
+   "b": "praanen",
+   "by": "mountain",
+   "days": 0.94
+  },
+  {
+   "a": "lanada",
+   "b": "kelen",
+   "by": "sea",
+   "days": 0.2
+  },
+  {
+   "a": "lanada",
+   "b": "talios",
+   "by": "sea",
+   "days": 0.24
+  }
+ ],
+ "markets": {
+  "wyney": {
+   "produce": {
+    "grain": 16.8,
+    "wool": 13.16
+   },
+   "consume": {
+    "grain": 35.2,
+    "salt": 2.64,
+    "tools": 0.461,
+    "fish": 5.3,
+    "ale": 6.821,
+    "timber": 3.52,
+    "cloth": 1.423,
+    "wool": 0.88,
+    "weapons": 0.246,
+    "armor": 0.216,
+    "wine": 1.1,
+    "spices": 0.26,
+    "herbs": 0.44,
+    "horses": 0.22,
+    "wyrm_scales": 0.13
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 11.7
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.8
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.59
+    },
+    {
+     "in": {
+      "iron": 3,
+      "charcoal": 1
+     },
+     "out": {
+      "armor": 1
+     },
+     "per_day": 0.39
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "praanen": {
+   "produce": {
+    "grain": 49.4,
+    "timber": 7.9,
+    "charcoal": 7.4,
+    "herbs": 0.5
+   },
+   "consume": {
+    "grain": 29.6,
+    "salt": 2.22,
+    "tools": 0.39,
+    "fish": 4.4,
+    "ale": 5.736,
+    "timber": 2.96,
+    "cloth": 1.197,
+    "wool": 0.74,
+    "weapons": 0.211,
+    "armor": 0.187,
+    "wine": 0.93,
+    "spices": 0.22,
+    "herbs": 0.37,
+    "horses": 0.19,
+    "wyrm_scales": 0.11
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 9.9
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.66
+    },
+    {
+     "in": {
+      "iron": 3,
+      "charcoal": 1
+     },
+     "out": {
+      "armor": 1
+     },
+     "per_day": 0.34
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.5
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "quenance": {
+   "produce": {
+    "grain": 36.1,
+    "wool": 8.07,
+    "horses": 0.54
+   },
+   "consume": {
+    "grain": 21.6,
+    "salt": 1.62,
+    "tools": 0.285,
+    "fish": 3.2,
+    "ale": 4.186,
+    "timber": 2.16,
+    "cloth": 0.873,
+    "wool": 0.54,
+    "weapons": 0.155,
+    "armor": 0.138,
+    "wine": 0.68,
+    "spices": 0.16,
+    "herbs": 0.27,
+    "horses": 0.14,
+    "wyrm_scales": 0.08
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 7.2
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.49
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.36
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "iswick": {
+   "produce": {
+    "grain": 22.7,
+    "timber": 3.63,
+    "charcoal": 3.4,
+    "herbs": 0.23
+   },
+   "consume": {
+    "grain": 13.6,
+    "salt": 1.02,
+    "tools": 0.176,
+    "fish": 2.0,
+    "ale": 2.636,
+    "timber": 1.36,
+    "cloth": 0.55,
+    "wool": 0.34
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 4.5
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 0.31
+    },
+    {
+     "in": {
+      "iron": 2,
+      "charcoal": 1
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 0.23
+    }
+   ],
+   "trades": [
+    "iron",
+    "charcoal",
+    "salt",
+    "wyrm_scales"
+   ]
+  },
+  "caeluey": {
+   "produce": {
+    "grain": 9.4,
+    "timber": 1.49,
+    "charcoal": 1.4,
+    "herbs": 0.09
+   },
+   "consume": {
+    "grain": 5.6,
+    "salt": 0.42,
+    "tools": 0.071,
+    "fish": 0.8,
+    "ale": 1.085,
+    "timber": 0.56,
+    "cloth": 0.226,
+    "wool": 0.14
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "urseos": {
+   "produce": {
+    "grain": 13.4,
+    "timber": 2.13,
+    "charcoal": 2.0,
+    "herbs": 0.13,
+    "wine": 0.31
+   },
+   "consume": {
+    "grain": 8.0,
+    "salt": 0.6,
+    "tools": 0.105,
+    "fish": 1.2,
+    "ale": 1.55,
+    "timber": 0.8,
+    "cloth": 0.323,
+    "wool": 0.2
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "lanada": {
+   "produce": {
+    "grain": 12.0,
+    "fish": 2.13,
+    "salt": 1.4
+   },
+   "consume": {
+    "grain": 7.2,
+    "salt": 0.54,
+    "tools": 0.096,
+    "fish": 1.1,
+    "ale": 1.395,
+    "timber": 0.72,
+    "cloth": 0.291,
+    "wool": 0.18
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "hedburg": {
+   "produce": {
+    "grain": 8.0,
+    "wool": 1.79,
+    "horses": 0.12
+   },
+   "consume": {
+    "grain": 4.8,
+    "salt": 0.36,
+    "tools": 0.063,
+    "fish": 0.7,
+    "ale": 0.93,
+    "timber": 0.48,
+    "cloth": 0.194,
+    "wool": 0.12
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "talios": {
+   "produce": {
+    "grain": 9.4,
+    "fish": 1.65,
+    "salt": 1.0,
+    "timber": 1.49,
+    "charcoal": 1.4,
+    "herbs": 0.09
+   },
+   "consume": {
+    "grain": 5.6,
+    "salt": 0.42,
+    "tools": 0.071,
+    "fish": 0.8,
+    "ale": 1.085,
+    "timber": 0.56,
+    "cloth": 0.226,
+    "wool": 0.14
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "braanac": {
+   "produce": {
+    "grain": 13.4,
+    "wine": 0.31,
+    "wool": 2.99,
+    "horses": 0.2
+   },
+   "consume": {
+    "grain": 8.0,
+    "salt": 0.6,
+    "tools": 0.105,
+    "fish": 1.2,
+    "ale": 1.55,
+    "timber": 0.8,
+    "cloth": 0.323,
+    "wool": 0.2
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "venadwick": {
+   "produce": {
+    "grain": 14.7,
+    "timber": 2.35,
+    "charcoal": 2.2,
+    "herbs": 0.15
+   },
+   "consume": {
+    "grain": 8.8,
+    "salt": 0.66,
+    "tools": 0.117,
+    "fish": 1.3,
+    "ale": 1.705,
+    "timber": 0.88,
+    "cloth": 0.356,
+    "wool": 0.22
+   },
+   "workshops": [],
+   "trades": []
+  }
+ },
+ "settlements": {
+  "wyney": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.72,
+   "guards": 58.8,
+   "guard_cap": 78.4,
+   "guard_growth": 0.58,
+   "fort": 2.0,
+   "tax": 17.6,
+   "size": 4.4,
+   "treasury": 1200,
+   "rebuild_days": 240,
+   "founded": 405,
+   "history": [
+    "405: wyney is founded",
+    "1045: Neris Wenanell dies; Belard Wenanell rules braand",
+    "1080: Belard Wenanell dies; Aunmund Wenanell rules braand",
+    "1086: elor (house Pelis) takes wyney from braand (house Wenanell) by the sword",
+    "1089: dramark (house Garen) takes wyney from elor (house Pelis) by rebellion",
+    "1089: Quenmund Garen of house Garen rises against elor at wyney and founds dramark",
+    "1091: elor (house Pelis) takes wyney from dramark (house Garen) by the sword",
+    "1108: wyney passes to uland when elor is divided",
+    "1118: Caso Venarard dies; Wenulf Venarard rules uland",
+    "1155: Wenulf Venarard dies; Eribert Venarard rules uland",
+    "1180: noror (house Ulell) takes wyney from uland (house Venarard) by the sword"
+   ],
+   "checkpoint": true
+  },
+  "praanen": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.48,
+   "guards": 50.4,
+   "guard_cap": 67.2,
+   "guard_growth": 0.49,
+   "fort": 1.6,
+   "tax": 14.8,
+   "size": 3.7,
+   "treasury": 1025,
+   "rebuild_days": 240,
+   "founded": 742,
+   "leader": "alel_rosell",
+   "history": [
+    "742: praanen is founded",
+    "821: Valel Garoow dies; Lorald Garoow rules iseth",
+    "833: Lorald Garoow dies; Lanas Garoow rules iseth",
+    "842: belmark (house Talell) takes praanen from iseth (house Garoow) by the sword",
+    "912: elor (house Pelis) takes praanen from belmark (house Talell) by the sword",
+    "960: noror (house Ulell) takes praanen from elor (house Pelis) by grant",
+    "1158: alor (house Garaow) takes praanen from noror (house Ulell) by the sword",
+    "1189: praanen passes to rinand when alor is divided",
+    "1191: praeth (house Fenans) takes praanen from rinand (house Garaow) by charter",
+    "1214: rinand (house Garaow) takes praanen from praeth (house Fenans) by the sword",
+    "1229: noror (house Ulell) takes praanen from rinand (house Garaow) by the sword"
+   ]
+  },
+  "quenance": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.52,
+   "guards": 38.4,
+   "guard_cap": 51.2,
+   "guard_growth": 0.37,
+   "fort": 1.6,
+   "tax": 10.8,
+   "size": 2.7,
+   "treasury": 775,
+   "rebuild_days": 240,
+   "founded": 557,
+   "history": [
+    "557: quenance is founded",
+    "1010: Yrus Quens of house Quens rises against braand at quenance and founds fenia",
+    "1011: braand (house Wenanell) takes quenance from fenia (house Quens) by the sword",
+    "1017: yrar (house Doring) takes quenance from braand (house Wenanell) by rebellion",
+    "1020: braand (house Wenanell) takes quenance from yrar (house Doring) by the sword",
+    "1025: pramark (house Belell) takes quenance from braand (house Wenanell) by rebellion",
+    "1025: braand (house Wenanell) takes quenance from pramark (house Belell) by the sword",
+    "1099: Aunmund Wenanell dies; Prabert Wenanell rules braand",
+    "1104: elor (house Venarard) takes quenance from braand (house Wenanell) by the sword",
+    "1108: quenance passes to uland when elor is divided",
+    "1182: noror (house Ulell) takes quenance from uland (house Venarard) by the sword"
+   ],
+   "checkpoint": true
+  },
+  "iswick": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.52,
+   "guards": 26.4,
+   "guard_cap": 35.2,
+   "guard_growth": 0.25,
+   "fort": 1.3,
+   "tax": 6.8,
+   "size": 1.7,
+   "treasury": 525,
+   "rebuild_days": 240,
+   "founded": 574,
+   "history": [
+    "574: iswick is founded",
+    "840: belmark (house Talell) takes iswick from iseth (house Garoow) by the sword",
+    "928: Salys Talell dies; Ithwin Talell rules belmark",
+    "948: Ithwin Talell dies; Sevmund Talell rules belmark",
+    "949: elor (house Pelis) takes iswick from belmark (house Talell) by the sword",
+    "1080: iswick passes to caelen when elor is divided",
+    "1082: elor (house Pelis) takes iswick from caelen (house Pelis) by the sword",
+    "1089: dramark (house Garen) takes iswick from elor (house Pelis) by rebellion",
+    "1090: elor (house Pelis) takes iswick from dramark (house Garen) by the sword",
+    "1108: iswick passes to uland when elor is divided",
+    "1179: noror (house Ulell) takes iswick from uland (house Venarard) by the sword"
+   ]
+  },
+  "caeluey": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.44,
+   "guards": 14.4,
+   "guard_cap": 19.2,
+   "guard_growth": 0.13,
+   "fort": 1.0,
+   "tax": 2.8,
+   "size": 0.7,
+   "treasury": 275,
+   "rebuild_days": 240,
+   "founded": 624,
+   "history": [
+    "624: caeluey is founded",
+    "851: belmark (house Talell) takes caeluey from feneth (house Praell) by the sword",
+    "888: caeluey passes to nerica when belmark is divided",
+    "904: belmark (house Talell) takes caeluey from nerica (house Talell) by the sword",
+    "909: elor (house Pelis) takes caeluey from belmark (house Talell) by the sword",
+    "935: pelen (house Ursow) takes caeluey from elor (house Pelis) by rebellion",
+    "959: corane (house Alell) takes caeluey from pelen (house Ursow) by rebellion",
+    "968: elor (house Pelis) takes caeluey from corane (house Alell) by the sword",
+    "1108: caeluey passes to uland when elor is divided",
+    "1153: alor (house Garaow) takes caeluey from uland (house Venarard) by the sword",
+    "1159: noror (house Ulell) takes caeluey from alor (house Garaow) by the sword"
+   ]
+  },
+  "urseos": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.36,
+   "guards": 18.0,
+   "guard_cap": 24.0,
+   "guard_growth": 0.17,
+   "fort": 1.3,
+   "tax": 4.0,
+   "size": 1.0,
+   "treasury": 350,
+   "rebuild_days": 240,
+   "founded": 860,
+   "history": [
+    "944: urseos joins pelen by marriage",
+    "1024: urseos passes to brear when pelen is divided",
+    "1063: Rinbert Ardorey dies; Pelas Ardorey rules brear",
+    "1076: pelen (house Ursow) takes urseos from brear (house Ardorey) by the sword",
+    "1112: falmark (house Ulaell) takes urseos from pelen (house Ursow) by the sword",
+    "1176: neror (house Casell) takes urseos from falmark (house Ulaell) by rebellion",
+    "1176: Breel Casell of house Casell rises against falmark at urseos and founds neror",
+    "1178: alor (house Garaow) takes urseos from neror (house Casell) by the sword",
+    "1189: urseos passes to rinand when alor is divided",
+    "1199: noror (house Ulell) takes urseos from rinand (house Garaow) by the sword"
+   ]
+  },
+  "lanada": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.6,
+   "guards": 16.8,
+   "guard_cap": 22.4,
+   "guard_growth": 0.16,
+   "fort": 1.0,
+   "tax": 3.6,
+   "size": 0.9,
+   "treasury": 325,
+   "rebuild_days": 240,
+   "founded": 1240,
+   "history": [
+    "1240: lanada is founded under noror",
+    "1247: things come out of pracrags and burn the country about lanada",
+    "1292: things come out of pracrags and burn the country about lanada"
+   ]
+  },
+  "hedburg": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.44,
+   "guards": 13.2,
+   "guard_cap": 17.6,
+   "guard_growth": 0.12,
+   "fort": 1.0,
+   "tax": 2.4,
+   "size": 0.6,
+   "treasury": 250,
+   "rebuild_days": 240,
+   "founded": 983,
+   "history": [
+    "983: hedburg is founded under elor",
+    "1133: noror (house Ulell) takes hedburg from elor (house Venarard) by the sword",
+    "1156: alor (house Garaow) takes hedburg from noror (house Ulell) by the sword",
+    "1189: hedburg passes to rinand when alor is divided",
+    "1232: noror (house Ulell) takes hedburg from rinand (house Garaow) by the sword"
+   ]
+  },
+  "talios": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.6,
+   "guards": 14.4,
+   "guard_cap": 19.2,
+   "guard_growth": 0.13,
+   "fort": 1.0,
+   "tax": 2.8,
+   "size": 0.7,
+   "treasury": 275,
+   "rebuild_days": 240,
+   "founded": 944,
+   "history": [
+    "944: talios is founded under taleth",
+    "944: talios joins pelen by marriage",
+    "1024: talios passes to brear when pelen is divided",
+    "1024: pelen (house Ursow) takes talios from brear (house Ardorey) by the sword",
+    "1098: mormark (house Mararey) takes talios from pelen (house Ursow) by rebellion",
+    "1099: caelen (house Pelis) takes talios from mormark (house Mararey) by the sword",
+    "1117: noror (house Ulell) takes talios from caelen (house Pelis) by the sword"
+   ]
+  },
+  "braanac": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.52,
+   "guards": 18.0,
+   "guard_cap": 24.0,
+   "guard_growth": 0.17,
+   "fort": 1.3,
+   "tax": 4.0,
+   "size": 1.0,
+   "treasury": 350,
+   "rebuild_days": 240,
+   "founded": 841,
+   "history": [
+    "841: braanac is founded under torica",
+    "843: braanac passes to rosar when torica is divided",
+    "843: torica (house Prauow) takes braanac from rosar (house Prauow) by the sword",
+    "942: braanac passes to taleth when torica is divided",
+    "944: braanac joins pelen by marriage",
+    "1024: braanac passes to brear when pelen is divided",
+    "1077: pelen (house Ursow) takes braanac from brear (house Ardorey) by the sword",
+    "1107: alor (house Garaow) takes braanac from pelen (house Ursow) by the sword",
+    "1161: noror (house Ulell) takes braanac from alor (house Garaow) by the sword"
+   ]
+  },
+  "venadwick": {
+   "owner": "noror",
+   "loyal_to": "noror",
+   "stubborn": 0.52,
+   "guards": 19.2,
+   "guard_cap": 25.6,
+   "guard_growth": 0.18,
+   "fort": 1.3,
+   "tax": 4.4,
+   "size": 1.1,
+   "treasury": 375,
+   "rebuild_days": 240,
+   "founded": 857,
+   "history": [
+    "961: pelen (house Ursow) takes venadwick from corane (house Alell) by the sword",
+    "1008: elor (house Pelis) takes venadwick from pelen (house Ursow) by the sword",
+    "1110: falmark (house Ulaell) takes venadwick from elor (house Venarard) by the sword",
+    "1119: draand (house Eriening) takes venadwick from falmark (house Ulaell) by rebellion",
+    "1119: Dunga Eriening of house Eriening rises against falmark at venadwick and founds draand",
+    "1119: falmark (house Ulaell) takes venadwick from draand (house Eriening) by the sword",
+    "1121: talia (house Queniley) takes venadwick from falmark (house Ulaell) by rebellion",
+    "1121: Essus Queniley of house Queniley rises against falmark at venadwick and founds talia",
+    "1134: uland (house Venarard) takes venadwick from talia (house Queniley) by the sword",
+    "1175: noror (house Ulell) takes venadwick from uland (house Venarard) by the sword"
+   ]
+  }
+ },
+ "sites": [
+  {
+   "id": "wyney_burners",
+   "place": "wyney_burners",
+   "town": "wyney",
+   "produces": {
+    "charcoal": 10
+   },
+   "workers": 40,
+   "defense": 5,
+   "recover_days": 14,
+   "collapse_chance": 0.0
+  }
+ ],
+ "lairs": [
+  {
+   "place": "pracrags",
+   "faction": "barrow_dead",
+   "members": 60
+  },
+  {
+   "place": "morwood",
+   "faction": "beastkin",
+   "members": 80
+  }
+ ],
+ "dungeons": []
+}
