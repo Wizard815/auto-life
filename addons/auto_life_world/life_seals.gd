@@ -187,6 +187,7 @@ func _arrest(g: Dictionary, a: Dictionary, owner: String, c: Dictionary) -> bool
 	w.factions.remove(g)
 	a.state = "injured"   # held: out of the world for a while
 	a.until = w.day() + int(c.get("arrest_days", 10))
+	w.agents.note(a)
 	a.at = g.at
 	w.agents.remember(a, "held at %s" % g.at)
 	w.event("arrested", g.at, "%s is held at %s" % [a.get("name", a.id), g.at], { "agent": a.id, "faction": owner })

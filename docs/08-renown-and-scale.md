@@ -137,6 +137,15 @@ All of it comes from the data, as always: Japan's ranks are ashigaru, kumigashir
 1. **A + B (built 2026-12-06, `life_renown.gd`):** renown, posts, commanders and standouts. After this, "a soldier stands out, survives, and is made a captain" happens by itself.
 2. **C + D (built 2026-12-06, `life_ambition.gd`):** ambition moves, contentment, defecting with followers, betrayal, founding a faction, claims, adoption, mobility, house renown. Also built with it: **fate** (`life_fate.gd`, owner: fated events with rarity tiers that the world and players can turn; L21's sword hunt is golden) and `story_at` / `people_story` (players see what changed since they were last there).
 3. **E + G + story sifting (built 2026-12-07):** renown known per region (`renown_at`), seals and passes per person (`life_seals.gd`: checkpoints, trade seals, kept classes, waystone seals, forgeries), and story sifting (`life_stories.gd`).
-4. **Scale:** wake days, the three tiers, column storage, distance detail. Aim: about 3,000 notable and 30,000 known people at no more than the current 0.3 s per game day. That needs measuring first.
+4. **Scale (first part built 2026-12-07):** measured first (`tests/bench.gd named=N`), then:
+   - modules hold plain references to the world's state and data, and the economy reads its rules once a day (the economy went from 161 to about 95 ms a day);
+   - lookup lists by faction and role, rebuilt once a week and kept up to date in between;
+   - ambition's wake days in day buckets, so only the people waking that day are looked at;
+   - renown fades once a week; the cap's "fade the least remembered" list is built once a day;
+   - quiet people are looked at every `quiet_every`-th look, with that many looks' worth of chances;
+   - marriage looks at a sample of the town, not all of it;
+   - old events go to an archive file (`set_archive`, signal `event_archived` for a game's own SQLite), and `story_at` reads it back.
+   Result: **30,000 named people at about 0.27 s per game day** (was about 0.65 s at 10,000), a 28 MB save. Japan's cap is now 3,000 named, the continent's 5,000.
+   **Still to do for 100,000 and more:** the column tier (known people as packed number arrays instead of one dictionary each, which cuts memory and save size about five times), and distance detail (regions far from every player run weekly).
 
 The same parts go into every game. OpenBlood and BloodJapan get them when their chats copy the engine.

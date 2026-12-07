@@ -143,8 +143,16 @@ func season_for(world_day: int) -> String:
 	return by_month[(int(date_of(world_day)[1]) - 1) % by_month.size()]
 
 
+var _year_day := -1
+var _year := 0
+
+
 func year() -> int:
-	return int(date_of(w.day())[0])
+	var d := int(s.hour) / 24
+	if d != _year_day:
+		_year_day = d
+		_year = int(date_of(d)[0])
+	return _year
 
 
 # --- The day ------------------------------------------------------------------------
@@ -433,9 +441,14 @@ func story_at(place: String, since_day: int, reach := 1.0, everywhere := false) 
 		if int(c.get("day", -1)) >= since_day and (near.has(c.get("place", "")) or (everywhere and c.get("place", "") == "")):
 			out.append(c)
 			seen[c.text + str(c.get("day", 0))] = true
-	for e: Dictionary in s.events:
-		if int(e.day) >= since_day and near.has(e.place) and not seen.has(e.text + str(e.day)):
+	var kept: Array = s.events
+	# Older than anything still in memory: read the archive (if the world keeps one).
+	if w.archive_path != "" and (kept.is_empty() or int(kept[0].day) > since_day):
+		kept = w.archived(place, since_day, reach) + kept
+	for e: Dictionary in kept:
+		if int(e.day) >= since_day and near.has(e.get("place", "")) and not seen.has(str(e.text) + str(e.day)):
 			out.append({ "date": e.date, "day": e.day, "place": e.place, "kind": e.kind, "text": e.text })
+			seen[str(e.text) + str(e.day)] = true
 	out.sort_custom(func(x, y): return int(x.day) < int(y.day))
 	return out
 

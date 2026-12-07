@@ -8,6 +8,8 @@ var _w: WeakRef
 
 func _init(world: LifeWorld) -> void:
 	_w = weakref(world)
+	s = world.s
+	data = world.data
 
 
 var w: LifeWorld:
@@ -15,19 +17,19 @@ var w: LifeWorld:
 		return _w.get_ref()
 
 
-## Shortcuts every module uses.
-var s: Dictionary:
-	get:
-		return w.s
-
-
-var data: Dictionary:
-	get:
-		return w.data
+## Shortcuts every module uses: plain references (not looked up through the world each time, which was the
+## economy's biggest cost). LifeWorld.from_dict points them at the loaded state.
+var s: Dictionary
+var data: Dictionary
 
 
 ## Called once after every module exists. Fill your part of w.s from data here.
 func setup() -> void:
+	pass
+
+
+## Called after LifeWorld.from_dict: drop anything worked out from the old state.
+func loaded() -> void:
 	pass
 
 

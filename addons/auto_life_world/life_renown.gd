@@ -62,25 +62,27 @@ func seats(f: String, p: Dictionary) -> int:
 
 
 func holders(f: String, post_id: String) -> Array:
-	return s.agents.values().filter(func(a): return a.get("post", "") == post_id and a.faction == f and w.agents.alive(a.id))
+	return w.agents.of_faction(f).filter(func(a): return a.get("post", "") == post_id and a.faction == f and a.state != "dead")
 
 
 ## People who serve a faction and could be picked (not its lord, not children).
 func members(f: String) -> Array:
-	return s.agents.values().filter(func(a): return a.faction == f and w.agents.alive(a.id) and a.role != "child" \
-		and a.role != "lord" and a.get("title", "").begins_with("lord") == false)
+	return w.agents.of_faction(f).filter(func(a): return a.faction == f and a.state != "dead" and a.role != "child" \
+		and a.role != "lord" and not str(a.get("title", "")).begins_with("lord"))
 
 
 func daily() -> void:
 	if not on():
 		return
+	# Once a week: news spreads, and renown fades by a week's worth (the same over a year, a seventh of the work).
 	if w.day() % 7 == 3:
 		_spread()
-	var fade := float(_cfg().get("fade_per_year", 0.0)) / 365.0
-	if fade > 0.0:
-		for a: Dictionary in s.agents.values():
-			if a.get("post", "") == "" and float(a.fame) > 0.0 and a.state != "dead":
-				a.fame = float(a.fame) * (1.0 - fade)
+		var fade := float(_cfg().get("fade_per_year", 0.0)) / 365.0
+		if fade > 0.0:
+			var k := pow(1.0 - fade, 7.0)
+			for a: Dictionary in s.agents.values():
+				if float(a.fame) > 0.0 and a.get("post", "") == "" and a.state != "dead":
+					a.fame = float(a.fame) * k
 	if w.day() % int(_cfg().get("posts_every", 7)) != 0:
 		return
 	for f: String in s.factions:
@@ -88,10 +90,27 @@ func daily() -> void:
 			_appoint(f)
 
 
+var _posted_day := -1
+var _posted_list: Array = []
+
+
+func loaded() -> void:
+	_posted_day = -1
+	_adj = {}
+
+
+## Everyone holding a post (worked out once a day: the appointment round looks at it for every faction).
+func _posted() -> Array:
+	if _posted_day != w.day():
+		_posted_day = w.day()
+		_posted_list = s.agents.values().filter(func(a): return a.get("post", "") != "")
+	return _posted_list
+
+
 ## Fill empty seats, highest first. A seat holder who left the faction has already lost it.
 func _appoint(f: String) -> void:
 	var people := members(f)
-	for a: Dictionary in s.agents.values():
+	for a: Dictionary in _posted():
 		if a.get("post", "") != "" and (a.faction != f) and a.get("post_of", "") == f:
 			_clear_post(a)
 	var lord := w.agents.lord_of(f)
@@ -295,6 +314,7 @@ func _from_crowd(place: String, f: String) -> Dictionary:
 		if not a.is_empty():
 			a.faction = f
 			a.origin = "crowd"
+			w.agents.note(a)
 		return a
 	var id := "fighter_%d" % w.new_id()
 	var nm := w.random_name()

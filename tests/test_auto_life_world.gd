@@ -41,6 +41,7 @@ func _init() -> void:
 	_heard()
 	_seals()
 	_stories()
+	_archive()
 	_japan()
 	_calendar_dates()
 	_calendar_speed()
@@ -825,6 +826,24 @@ func _stories() -> void:
 	w.advance_days(8)
 	check(w.events_of("story").size() >= 1, "the best new stories go into the chronicle")
 	check(not w.stories.heard_at("kingsreach").is_empty(), "a town can tell the stories its people know")
+
+
+## Old events leave memory into an archive file, and "what happened here since" still finds them.
+func _archive() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d.rules["max_events"] = 40
+	var w := LifeWorld.new(d)
+	var path := "user://test_archive.jsonl"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	w.set_archive(path)
+	var archived := []
+	w.event_archived.connect(func(e): archived.append(e))
+	w.event("story", "kingsreach", "PLACEHOLDER something long ago", {})
+	w.advance_days(120)
+	check(w.s.events.size() <= 40 and archived.size() > 0, "old events leave memory (%d kept, %d archived)" % [w.s.events.size(), archived.size()])
+	check(w.archived("kingsreach", 0).any(func(e): return e.text == "PLACEHOLDER something long ago"), "the archive file keeps them")
+	check(w.history.story_at("kingsreach", 0).any(func(e): return e.text == "PLACEHOLDER something long ago"), "story_at reads the archive for old days")
 
 
 func _fate_vale(events: Array) -> Dictionary:

@@ -273,56 +273,86 @@ func promote(p: String, cls: String, faction := "", house := "", born := -1) -> 
 ## At the cap: the least remembered named person (no spouse, children, fame or items; the oldest of them) fades
 ## back into the crowd, so new people can be named (Dwarf Fortress culls minor figures the same way).
 func _make_room() -> bool:
-	var pick := {}
-	for p: String in s.notables:
-		for id: String in s.notables[p]:
-			var a := w.agents.agent(id)
-			if a.is_empty() or a.state == "dead" or a.role == "child" or a.spouse != "" or not a.children.is_empty() \
-					or float(a.fame) >= 1.0 or not w.items.of(id).is_empty():
-				continue
-			if pick.is_empty() or int(a.born) < int(pick.born):
-				pick = a
-	if pick.is_empty():
-		return false
-	pick.state = "faded"
-	s.notables[pick.home].erase(pick.id)
-	return true
+	# The candidates are worked out at most once a day, oldest first (a full search for every new person was the
+	# biggest cost at tens of thousands of people); each is checked again when its turn comes.
+	var day := int(s.hour) / 24
+	if _fade_day != day or _fade_list.is_empty():
+		_fade_day = day
+		_fade_list = []
+		for p: String in s.notables:
+			for id: String in s.notables[p]:
+				var a: Dictionary = s.agents.get(id, {})
+				if _can_fade(a):
+					_fade_list.append(a)
+		_fade_list.sort_custom(func(x, y): return int(x.born) < int(y.born))
+		_fade_list.reverse()
+	while not _fade_list.is_empty():
+		var pick: Dictionary = _fade_list.pop_back()
+		if not _can_fade(pick):
+			continue
+		pick.state = "faded"
+		s.notables[pick.home].erase(pick.id)
+		return true
+	return false
+
+
+var _fade_day := -1
+var _fade_list: Array = []
+
+
+func _can_fade(a: Dictionary) -> bool:
+	return not a.is_empty() and not (a.state in ["dead", "faded"]) and a.role != "child" and a.get("spouse", "") == "" \
+		and a.get("children", []).is_empty() and float(a.fame) < 1.0 and not w.items.holds_any(a.id)
 
 
 func _set_class(a: Dictionary, cls: String) -> void:
 	a["class"] = cls
 	if a.role != "child":
 		a.role = _ncfg().get("roles", {}).get(cls, a.role)
+	w.agents.note(a)
 
 
 func _notables(p: String, every: int) -> void:
+	var ww := w
 	var n := _ncfg()
 	if n.is_empty():
 		return
 	var list: Array = s.notables[p]
-	s.notables[p] = list.filter(func(id): return w.agents.alive(id) and w.agents.agent(id).state != "faded")
+	var agents_all: Dictionary = s.agents
+	s.notables[p] = list.filter(func(id): return agents_all.has(id) and not (agents_all[id].state in ["dead", "faded"]))
 	var here: Array = s.notables[p]
-	if here.size() < int(n.get("per_town", 1)) and w.rng.randf() < float(n.get("chance", 0.2)):
+	if here.size() < int(n.get("per_town", 1)) and ww.rng.randf() < float(n.get("chance", 0.2)):
 		var cls := _pick_class(p)
 		if cls != "":
 			promote(p, cls)
 	var dt := every / 365.0
+	# Quiet people (no renown, no post, no family yet) are looked at every "quiet_every"-th look, with that many
+	# looks' worth of chances: the same over time, a fraction of the work at tens of thousands of people.
+	var quiet := maxi(1, int(n.get("quiet_every", 1)))
+	var turn := ww.day() / every
+	var yr := ww.history.year()
 	for id: String in here.duplicate():
-		var a := w.agents.agent(id)
+		var a: Dictionary = agents_all.get(id, {})
 		if a.is_empty() or a.state == "dead" or a.at != p:
 			continue
-		var age := w.history.year() - int(a.born)
+		var k := 1
+		if quiet > 1 and float(a.fame) < 1.0 and a.get("post", "") == "" and a.get("spouse", "") == "" and a.role != "child":
+			if (hash(id) + turn) % quiet != 0:
+				continue
+			k = quiet
+		dt = every * k / 365.0
+		var age := yr - int(a.born)
 		# Illness, accidents, childbirth: people die before old age too (old age itself is LifeHistory's).
-		if w.rng.randf() < float(n.get("death_child" if a.role == "child" else "death", 0.0)) * dt:
-			w.agents.kill(id, "illness")
+		if ww.rng.randf() < float(n.get("death_child" if a.role == "child" else "death", 0.0)) * dt:
+			ww.agents.kill(id, "illness")
 			continue
 		if a.role == "child":
 			if age >= int(n.get("adult_age", 16)):
 				_set_class(a, a["class"])
-				w.agents.remember(a, "came of age")
+				ww.agents.remember(a, "came of age")
 			continue
-		_family(p, a, age, dt, n)
-		_wants(p, a)
+		_family(p, a, age, dt, n, ww)
+		_wants(p, a, ww)
 
 
 func _pick_class(p: String) -> String:
@@ -338,74 +368,86 @@ func _pick_class(p: String) -> String:
 
 
 ## Marriage within a town (or someone promoted to marry), children who carry the house name: lineages.
-func _family(p: String, a: Dictionary, age: int, dt: float, n: Dictionary) -> void:
-	if a.spouse == "" and age >= int(n.get("adult_age", 16)) and age < 50 and w.rng.randf() < float(n.get("marry", 0.3)) * dt * 7.0:
+func _family(p: String, a: Dictionary, age: int, dt: float, n: Dictionary, ww: LifeWorld = null) -> void:
+	if ww == null:
+		ww = w
+	if a.spouse == "" and age >= int(n.get("adult_age", 16)) and age < 50 and ww.rng.randf() < float(n.get("marry", 0.3)) * dt * 7.0:
 		var partner := {}
-		for other: String in notables_at(p):
-			var b := w.agents.agent(other)
-			if other != a.id and b.role != "child" and b.spouse == "" and b.gender != a.gender and absi(int(b.born) - int(a.born)) < 15:
+		# A sample of the town, not everyone in it (a big town may hold hundreds of named people).
+		var town: Array = s.notables.get(p, [])
+		var tries := mini(town.size(), 24)
+		var start := ww.rng.randi() % maxi(1, town.size())
+		for j in tries:
+			var other: String = town[(start + j) % town.size()]
+			var b: Dictionary = s.agents.get(other, {})
+			if other != a.id and not b.is_empty() and not (b.state in ["dead", "faded"]) and b.role != "child" and b.spouse == "" \
+					and b.gender != a.gender and absi(int(b.born) - int(a.born)) < 15:
 				partner = b
 				break
-		if partner.is_empty() and w.rng.randf() < 0.5:
-			partner = promote(p, a["class"], a.faction if a.faction != "free" else "", "", int(a.born) + w.rng.randi_range(-5, 5))
+		if partner.is_empty() and ww.rng.randf() < 0.5:
+			partner = promote(p, a["class"], a.faction if a.faction != "free" else "", "", int(a.born) + ww.rng.randi_range(-5, 5))
 			if not partner.is_empty():
 				partner.gender = "female" if a.gender == "male" else "male"
 		if not partner.is_empty():
 			a.spouse = partner.id
 			partner.spouse = a.id
-			w.agents.add_opinion(a.id, partner.id, 30, "married", 3650)
-			w.agents.add_opinion(partner.id, a.id, 30, "married", 3650)
-			w.event("marriage", p, "%s marries %s in %s" % [a.name, partner.name, p], { "agent": a.id, "other": partner.id })
-	if a.gender == "female" and a.spouse != "" and w.agents.alive(a.spouse) and age < 42 and w.rng.randf() < float(n.get("child", 0.3)) * dt:
-		var father := w.agents.agent(a.spouse)
+			ww.agents.add_opinion(a.id, partner.id, 30, "married", 3650)
+			ww.agents.add_opinion(partner.id, a.id, 30, "married", 3650)
+			ww.event("marriage", p, "%s marries %s in %s" % [a.name, partner.name, p], { "agent": a.id, "other": partner.id })
+	if a.gender == "female" and a.spouse != "" and ww.agents.alive(a.spouse) and age < 42 and ww.rng.randf() < float(n.get("child", 0.3)) * dt:
+		var father := ww.agents.agent(a.spouse)
 		var house: String = father.get("house", a.get("house", ""))
-		var child := promote(p, a["class"], a.faction if a.faction != "free" else "", house, w.history.year())
+		var child := promote(p, a["class"], a.faction if a.faction != "free" else "", house, ww.history.year())
 		if child.is_empty():
 			return
 		child.role = "child"
 		child.parents = [a.spouse, a.id]
-		w.ambition.born(child)
+		ww.ambition.born(child)
 		a.children.append(child.id)
 		father.children.append(child.id)
-		w.event("birth", p, "a child of house %s is born in %s" % [house, p], { "agent": child.id })
+		ww.event("birth", p, "a child of house %s is born in %s" % [house, p], { "agent": child.id })
 
 
 ## What a named person does about their situation, by class and traits.
-func _wants(p: String, a: Dictionary) -> void:
+func _wants(p: String, a: Dictionary, ww: LifeWorld = null) -> void:
+	if ww == null:
+		ww = w
 	var cd: Dictionary = _classes().get(a["class"], {})
 	var t: Dictionary = a.traits
 	var h := happiness(p, a["class"])
 	# Of a banned class: leave for a town that allows it.
-	if cd.has("banned_by") and w.laws.has_ban(s.settlements[p].owner, cd.banned_by):
+	if cd.has("banned_by") and ww.laws.has_ban(s.settlements[p].owner, cd.banned_by):
 		var to := _town_without_ban(p, cd.banned_by)
 		if to != "":
 			_move_person(a, p, to)
-			w.event("flees", p, "%s flees %s for %s" % [a.name, p, to], { "agent": a.id })
+			ww.event("flees", p, "%s flees %s for %s" % [a.name, p, to], { "agent": a.id })
 		return
 	# Masterless: a lord nearby takes them on, or they sell their sword, or they join a band.
 	var to_class := _master_for(a["class"])
-	if to_class != "" and w.factions.kind(s.settlements[p].owner) == "kingdom" and w.laws.flows(s.settlements[p].owner).get(a["class"], {}).has(to_class):
+	if to_class != "" and ww.factions.kind(s.settlements[p].owner) == "kingdom" and ww.laws.flows(s.settlements[p].owner).get(a["class"], {}).has(to_class):
 		_set_class(a, to_class)
 		a.faction = s.settlements[p].owner
-		w.agents.remember(a, "took service with " + a.faction)
+		ww.agents.remember(a, "took service with " + a.faction)
 		return
-	if cd.has("band") and a.role != "mercenary" and w.rng.randf() < 0.05 * (0.5 + float(t.greed)):
+	if cd.has("band") and a.role != "mercenary" and ww.rng.randf() < 0.05 * (0.5 + float(t.greed)):
 		a.role = "mercenary"
+		w.agents.note(a)
 		a.power = maxf(float(a.power), 10.0 + 20.0 * float(t.bravery))
 		a.reach = 6.0
-		w.agents.remember(a, "sells their sword")
+		ww.agents.remember(a, "sells their sword")
 		return
 	# Desperate and greedy: turns outlaw (joins the gang faction); desperate and timid: leaves.
-	if h < 0.25 and a.faction != _ncfg().get("gang_faction", "") and w.rng.randf() < 0.1:
+	if h < 0.25 and a.faction != _ncfg().get("gang_faction", "") and ww.rng.randf() < 0.1:
 		if float(t.greed) > 0.6 and _ncfg().get("gang_faction", "") != "":
 			a.faction = _ncfg().gang_faction
 			a.role = "outlaw"
-			w.seals.revoke(a, "", "turned outlaw")
-			w.event("outlaw", p, "%s turns outlaw in %s" % [a.name, p], { "agent": a.id })
+			w.agents.note(a)
+			ww.seals.revoke(a, "", "turned outlaw")
+			ww.event("outlaw", p, "%s turns outlaw in %s" % [a.name, p], { "agent": a.id })
 		elif float(t.bravery) < 0.4:
 			var best := ""
 			var best_h := h + 0.15
-			for near: Dictionary in w.map.within(p, 3.0):
+			for near: Dictionary in ww.map.within(p, 3.0):
 				if s.people.has(near.id) and happiness(near.id, a["class"]) > best_h:
 					best = near.id
 					best_h = happiness(near.id, a["class"])
@@ -414,11 +456,17 @@ func _wants(p: String, a: Dictionary) -> void:
 
 
 ## The class this masterless class becomes when someone takes it on (a class whose "unemployed_to" is it).
+var _masters := {}
+
+
 func _master_for(cls: String) -> String:
-	for c: String in _classes():
-		if _classes()[c].get("unemployed_to", "") == cls:
-			return c
-	return ""
+	if _masters.is_empty():
+		_masters["-"] = ""
+		for c: String in _classes():
+			var u: String = _classes()[c].get("unemployed_to", "")
+			if u != "":
+				_masters[u] = c
+	return _masters.get(cls, "")
 
 
 func _town_without_ban(p: String, ban: String) -> String:

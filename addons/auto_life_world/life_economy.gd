@@ -100,6 +100,27 @@ var _target_cache := {}
 var _use_day := -1
 
 
+## Rules the price maths reads thousands of times a day, read once a day.
+var _r_elastic := 0.7
+var _r_min := 0.35
+var _r_max := 5.0
+var _r_markup := 1.25
+var _base := {}
+var _season := ""
+var _r_smooth := 0.15
+var _r_spike := 1.8
+var _r_calm := 1.3
+var _r_news := 30
+var _r_keep := 80
+var _r_cover := 10.0
+var _r_overstock := 3.0
+
+
+func loaded() -> void:
+	_use_day = -1
+	_pairs_version = -1
+
+
 func _check_day() -> void:
 	if _use_day != int(s.hour) / 24:
 		_use_cache.clear()
@@ -107,6 +128,22 @@ func _check_day() -> void:
 		_refugee_cache.clear()
 		_war_cache.clear()
 		_use_day = int(s.hour) / 24
+		var ww := w
+		_r_elastic = ww.rule("price_elasticity", 0.7)
+		_r_min = ww.rule("price_min", 0.35)
+		_r_max = ww.rule("price_max", 5.0)
+		_r_markup = ww.rule("craft_markup", 1.25)
+		_season = ww.season()
+		_r_smooth = ww.rule("price_smoothing", 0.15)
+		_r_spike = ww.rule("spike_ratio", 1.8)
+		_r_calm = ww.rule("calm_ratio", 1.3)
+		_r_news = int(ww.rule("price_news_days", 30))
+		_r_keep = int(ww.rule("price_history_keep", 80))
+		_r_cover = ww.rule("days_cover", 10.0)
+		_r_overstock = ww.rule("overstock", 3.0)
+		_base.clear()
+		for g: String in data.get("goods", {}):
+			_base[g] = float(data.goods[g].get("base", 1.0))
 
 
 ## How much of g this market goes through in a day (people + workshops).
@@ -124,10 +161,11 @@ func daily_use(place: String, g: String) -> float:
 func _ruin_factor(place: String) -> float:
 	var st: Dictionary = s.settlements.get(place, {})
 	var until := int(st.get("ruined_until", -1))
-	if until <= w.day():
+	var day := int(s.hour) / 24
+	if until <= day:
 		return 1.0
-	var from := int(st.get("ruined_from", w.day()))
-	return lerpf(0.2, 1.0, float(w.day() - from) / maxf(1.0, float(until - from)))
+	var from := int(st.get("ruined_from", day))
+	return lerpf(0.2, 1.0, float(day - from) / maxf(1.0, float(until - from)))
 
 
 var _refugee_cache := {}
@@ -161,7 +199,8 @@ func target_stock(place: String, g: String) -> float:
 	var row: Dictionary = _target_cache[place]
 	if not row.has(g):
 		# Per good first (a harvest crop is kept for a whole year), then per market, then the rule.
-		var cover := float(goods().get(g, {}).get("days_cover", data.markets[place].get("days_cover", w.rule("days_cover", 10.0))))
+		var gd: Dictionary = data.goods.get(g, {})
+		var cover := float(gd.days_cover) if gd.has("days_cover") else float(data.markets[place].get("days_cover", _r_cover))
 		row[g] = maxf(MIN_TARGET, daily_use(place, g) * cover)
 	return row[g]
 
@@ -181,8 +220,11 @@ func room(place: String, g: String) -> float:
 
 
 func season_mult(g: String, what: String) -> float:
-	var by_season: Dictionary = goods().get(g, {}).get("seasons", {}).get(w.season(), {})
-	return float(by_season.get(what, 1.0))
+	_check_day()
+	var gd: Dictionary = data.goods.get(g, {})
+	if not gd.has("seasons"):
+		return 1.0
+	return float(gd.seasons.get(_season, {}).get(what, 1.0))
 
 
 var _war_cache := {}
@@ -200,22 +242,29 @@ func war_mult(place: String, g: String) -> float:
 
 
 func target_price(place: String, g: String) -> float:
+	_check_day()
 	var m: Dictionary = s.markets[place]
+	var base := float(_base.get(g, 1.0))
+	var have_raw := float(m.stock.get(g, 0.0))
 	# Nobody here uses it and nobody makes it: just a dealer's normal price, not a "shortage".
-	if daily_use(place, g) <= 0.0 and float(m.stock.get(g, 0.0)) < 1.0:
-		return base_price(g)
+	if have_raw < 1.0 and daily_use(place, g) <= 0.0:
+		return base
 	var target := target_stock(place, g)
-	var have := maxf(float(m.stock.get(g, 0.0)), target * 0.04)
-	var scarcity := target / have
-	var p := base_price(g) * clampf(pow(scarcity, w.rule("price_elasticity", 0.7)), w.rule("price_min", 0.35), w.rule("price_max", 5.0))
+	var have := maxf(have_raw, target * 0.04)
+	var p := base * clampf(pow(target / have, _r_elastic), _r_min, _r_max)
 	# Makers don't sell under the cost of their inputs.
-	for ws: Dictionary in data.markets[place].get("workshops", []):
-		var out_qty := float(ws.get("out", {}).get(g, 0.0))
+	var shops: Array = data.markets[place].get("workshops", [])
+	for ws: Dictionary in shops:
+		var outs: Dictionary = ws.get("out", {})
+		if not outs.has(g):
+			continue
+		var out_qty := float(outs[g])
 		if out_qty > 0.0:
 			var cost := 0.0
-			for i: String in ws.get("in", {}):
-				cost += float(m.price.get(i, base_price(i))) * float(ws.in[i])
-			p = maxf(p, cost / out_qty * w.rule("craft_markup", 1.25))
+			var ins: Dictionary = ws.get("in", {})
+			for i: String in ins:
+				cost += float(m.price.get(i, _base.get(i, 1.0))) * float(ins[i])
+			p = maxf(p, cost / out_qty * _r_markup)
 	return p
 
 
@@ -239,7 +288,7 @@ func daily() -> void:
 			m.shortage[g] = maxf(0.0, want - have)
 			m.stock[g] = maxf(0.0, have - want) * (1.0 - float(goods().get(g, {}).get("spoil", 0.0)))
 			# Far more than the town wants leaves the sim (sold off-map, hoarded, wasted), so gluts can't pile up forever.
-			m.stock[g] = minf(float(m.stock[g]), target_stock(id, g) * w.rule("overstock", 3.0))
+			m.stock[g] = minf(float(m.stock[g]), target_stock(id, g) * _r_overstock)
 		_reprice(id, m, record)
 	_take_snapshot()
 	_flows()
@@ -381,7 +430,9 @@ func _workshops(id: String, md: Dictionary, m: Dictionary) -> void:
 
 
 func _reprice(id: String, m: Dictionary, record: bool) -> void:
-	var k := w.rule("price_smoothing", 0.15)
+	_check_day()
+	var k := _r_smooth
+	var day := int(s.hour) / 24
 	for g: String in m.price:
 		var before := float(m.price[g])
 		var after := before + (target_price(id, g) - before) * k
@@ -389,26 +440,26 @@ func _reprice(id: String, m: Dictionary, record: bool) -> void:
 		if record:
 			if not m.history.has(g):
 				m.history[g] = []
-			m.history[g].append([w.day(), snappedf(after, 0.01)])
-			if m.history[g].size() > int(w.rule("price_history_keep", 80)):
+			m.history[g].append([day, snappedf(after, 0.01)])
+			if m.history[g].size() > _r_keep:
 				m.history[g].pop_front()
 		# Tell the world about big swings. Dear above spike_ratio; normal again only below calm_ratio (a gap, so a price
 		# hovering near the line doesn't flip back and forth); and at most one such news per good and town every
 		# price_news_days.
-		var ratio := after / base_price(g)
+		var ratio := after / float(_base.get(g, 1.0))
 		var key := "flag_" + g
 		var was: String = m.get(key, "")
 		var flag := was
-		if was != "high" and ratio > w.rule("spike_ratio", 1.8):
+		if was != "high" and ratio > _r_spike:
 			flag = "high"
-		elif was == "high" and ratio < w.rule("calm_ratio", 1.3):
+		elif was == "high" and ratio < _r_calm:
 			flag = ""
 		if flag != was:
 			var last_key := "news_" + g
-			if w.day() - int(m.get(last_key, -9999)) < int(w.rule("price_news_days", 30)):
+			if day - int(m.get(last_key, -9999)) < _r_news:
 				continue
 			m[key] = flag
-			m[last_key] = w.day()
+			m[last_key] = day
 			if flag == "high":
 				w.event("price_high", id, "%s is dear in %s (%.1f, normal %.1f)" % [g, id, after, base_price(g)], { "good": g })
 			else:

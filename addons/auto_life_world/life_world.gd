@@ -27,6 +27,9 @@ signal event_added(e: Dictionary)
 signal contract_paid(contract_id: String, actor: String, amount: float)
 ## A watcher can now see this group: the game may spawn it for real (then call hand_back).
 signal group_seen(group_id: int, watcher: String)
+## An old event left memory (over rules.max_events). A game can keep it (SQLite, a server's store); set_archive()
+## also writes it to a file that history.story_at reads back.
+signal event_archived(e: Dictionary)
 
 const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "stories", "contracts", "agents"]
 
@@ -257,7 +260,10 @@ func event(kind: String, place: String, text: String, extra := {}) -> Dictionary
 	s.events.append(e)
 	var cap := int(rule("max_events", 2000))
 	while s.events.size() > cap:
-		s.events.pop_front()
+		var old: Dictionary = s.events.pop_front()
+		if _archive != null:
+			_archive.store_line(JSON.stringify(old))
+		event_archived.emit(old)
 	if e.get("major", false):
 		history._chronicle(text, place, kind)
 	event_added.emit(e)
@@ -414,6 +420,45 @@ func random_name(gender := "") -> String:
 	return "%s %s" % [sur[rng.randi() % sur.size()], given[rng.randi() % given.size()]]
 
 
+# --- The archive: old events kept outside memory --------------------------------------
+## A plain file, one event per line (JSON), appended as events leave memory. Big worlds keep years of history this
+## way without holding it all in memory or in the save; a game that wants SQLite listens to event_archived instead.
+
+var _archive: FileAccess
+var archive_path := ""
+
+
+func set_archive(path: String) -> void:
+	archive_path = path
+	_archive = FileAccess.open(path, FileAccess.READ_WRITE) if FileAccess.file_exists(path) else FileAccess.open(path, FileAccess.WRITE_READ)
+	if _archive != null:
+		_archive.seek_end()
+
+
+## Archived events at or within reach_days of a place (any place with ""), from since_day on, oldest first.
+func archived(place := "", since_day := 0, reach_days := 0.0) -> Array:
+	if _archive == null:
+		return []
+	_archive.flush()
+	var near := {}
+	if place != "":
+		near[place] = true
+		for n: Dictionary in map.within(place, reach_days):
+			near[n.id] = true
+	var out := []
+	var f := FileAccess.open(archive_path, FileAccess.READ)
+	if f == null:
+		return []
+	while not f.eof_reached():
+		var line := f.get_line()
+		if line == "":
+			continue
+		var e = JSON.parse_string(line)
+		if e is Dictionary and int(e.get("day", 0)) >= since_day and (place == "" or near.has(e.get("place", ""))):
+			out.append(e)
+	return out
+
+
 # --- Save -----------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
@@ -438,6 +483,9 @@ func from_bytes(bytes: PackedByteArray) -> void:
 
 func from_dict(state: Dictionary) -> void:
 	s = state.duplicate(true)
+	for m: LifeModule in _modules():
+		m.s = s
+		m.loaded()
 	rng.seed = int(str(s.rng_seed))
 	rng.state = int(str(s.rng_state))
 	map.closed.clear()

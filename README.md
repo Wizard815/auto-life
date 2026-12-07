@@ -156,7 +156,9 @@ bash test_local.sh tests/run_health.gd days=1095 seeds=666,1,2                  
 **Three years on its own:** a 140-place world with people, laws and items runs three years on three seeds with no collapse, about 0.25 s per game day headless.
 
 **Speed, on this PC (headless):**
-- A 140-place world (119 markets, about 90 notable people at the start): about 0.27 s per in-game day, so about 100 s for a game year. Nearly all of it is the once-a-day step (economy about 170 ms, merchants about 45 ms); hourly movement is about 3 ms a day.
+- The random continent (125 markets, 179 places): about 0.13 s per game day with a few hundred named people, and about 0.27 s with **30,000 named people** (step 4, 2026-12-07; measure with `tests/bench.gd world=continent named=30000`). The economy is about 95 ms of it; hourly movement about 4 ms.
+- How it stays cheap at that size: people decide on wake days, quiet people (no renown, post or family) are looked at every 4th look, lookup lists by faction and role are rebuilt once a week, renown fades once a week, and old events go to an archive file (`set_archive`) instead of staying in memory.
+- With 30,000 named people a save (`to_bytes`) is about 28 MB and takes under a second; the world uses about 220 MB of memory.
 - The historical example (28 markets): about 2 ms per in-game hour.
 - Fine for a world server. For single player, run it on a thread or split the day across frames.
 

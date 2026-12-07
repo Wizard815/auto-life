@@ -709,7 +709,7 @@ people = {
                   "band": {"faction": "free_lances", "kind": "free company", "at": 120, "crime": 0.15, "share": 0.5}},
         "clergy": {"share": 0.03, "crime": 0.1, "growth": 0.004, "power": 4, "weights": {"food": 0.3, "safety": 0.5, "work": 0.2}},
         "hedge_mage": {"share": 0.01, "crime": 0.3, "growth": 0.005, "banned_by": "magic", "power": 6, "weights": {"food": 0.4, "safety": 0.6}}},
-    "notables": {"per_town": 2, "max": 700, "chance": 0.25, "marry": 0.35, "child": 0.4, "adult_age": 16, "death": 0.015, "death_child": 0.03,
+    "notables": {"per_town": 2, "max": 5000, "quiet_every": 4, "chance": 0.25, "marry": 0.35, "child": 0.4, "adult_age": 16, "death": 0.015, "death_child": 0.03,
                  "gang_faction": "outlaws",
                  "roles": {"peasant": "commoner", "burgher": "commoner", "knight": "knight", "lance": "sellsword", "clergy": "priest", "hedge_mage": "mystic"}},
 }

@@ -92,6 +92,8 @@ A lair faction with empty `needs` never starves, and comes for the people.
 
 ## People, laws, items (optional; leave them out and nothing changes)
 
+Scale setting: `people.notables.quiet_every` (default 1). Above 1, named people with no renown, post or spouse (not children) are looked at only every that many looks, with that many looks' worth of chances: the same over time for a fraction of the work. 4 is a good value for thousands of named people. Rule `max_events` (default 2000) is how many events stay in memory; older ones leave through `world.event_archived` and, after `world.set_archive(path)`, into that file, where `history.story_at` and `world.archived(place, since_day, reach)` still find them.
+
 - `people`: `every_days` (7), `per_size` (people per settlement size, or a settlement's own `pop`), `per_man` (people per 1 strength), `staple` (a good), `move_reach`, `crime_news_days`, `crime_kinds` (lines for news), `band_kinds`, `band_reach`
   - `classes`: `{ id: { share, crime, growth (per year), weights { food, safety, work }, serves, unemployed_to, lost_on_conquest, band { faction, kind, at, crime, share }, banned_by, power } }`
   - `notables`: `{ per_town, max, chance (per look), marry, child, death, death_child (per year), adult_age, gang_faction, roles { class: role } }`

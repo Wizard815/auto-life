@@ -2680,7 +2680,8 @@
   },
   "notables": {
    "per_town": 2,
-   "max": 700,
+   "max": 5000,
+   "quiet_every": 4,
    "chance": 0.25,
    "marry": 0.35,
    "child": 0.4,

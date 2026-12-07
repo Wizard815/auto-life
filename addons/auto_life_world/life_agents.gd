@@ -18,6 +18,59 @@ extends LifeModule
 ## Why the last lord refused (for event text and UI).
 var last_reason := ""
 
+## Lookup lists (step 4, scale): people by faction, and the ones who act every day (merchants, hunters). Built once
+## a week (sorting tens of thousands of people every day was a cost of its own); in between, add_agent and note()
+## keep them up to date when someone is named, changes side or takes a new role. Lists hold people by id, so noting
+## someone twice is harmless; readers still check state and faction.
+var _idx_day := -1
+var _by_faction := {}
+var _active := {}
+var _hurt := {}
+const ACTIVE_ROLES := ["merchant", "mercenary", "adventurer"]
+
+
+func changed() -> void:
+	_idx_day = -1
+
+
+func loaded() -> void:
+	_idx_day = -1
+
+
+func _index() -> void:
+	var day := int(s.hour) / 24
+	if _idx_day >= 0 and day - _idx_day < 7:
+		return
+	_idx_day = day
+	_by_faction = {}
+	_active = {}
+	_hurt = {}
+	for a: Dictionary in s.agents.values():
+		var st: String = a.state
+		if st == "dead" or st == "faded":
+			continue
+		note(a)
+
+
+## Someone was named, changed side or took a new role: put them on today's lists.
+func note(a: Dictionary) -> void:
+	if _idx_day < 0:
+		return
+	var f: String = a.get("faction", "")
+	if not _by_faction.has(f):
+		_by_faction[f] = {}
+	_by_faction[f][a.id] = a
+	if ACTIVE_ROLES.has(a.role):
+		_active[a.id] = a
+	elif a.state == "injured":
+		_hurt[a.id] = a
+
+
+## Living people of a faction.
+func of_faction(f: String) -> Array:
+	_index()
+	return _by_faction.get(f, {}).values().filter(func(a): return a.faction == f and a.state != "dead" and a.state != "faded")
+
 
 func setup() -> void:
 	s.agents = {}
@@ -34,6 +87,7 @@ func add_agent(d: Dictionary) -> Dictionary:
 		if not a.traits.has(t):
 			a.traits[t] = snappedf(w.rng.randf_range(0.2, 0.8), 0.01)
 	s.agents[a.id] = a
+	note(a)
 	return a
 
 
@@ -93,8 +147,14 @@ func motives(id: String) -> Dictionary:
 # --- The day ----------------------------------------------------------------------
 
 func daily() -> void:
-	for id: String in s.agents.keys():
-		var a: Dictionary = s.agents[id]
+	_index()
+	# Hurt or held people of other roles get back up (the active ones do below).
+	for a: Dictionary in _hurt.values():
+		if a.state == "injured" and w.day() >= int(a.until):
+			a.state = "idle"
+	for a: Dictionary in _active.values():
+		if not ACTIVE_ROLES.has(a.role):
+			continue
 		match a.state:
 			"dead", "away", "faded":
 				continue
@@ -265,6 +325,7 @@ func group_lost(g: Dictionary, by: String) -> void:
 	else:
 		a.state = "injured"
 		a.until = w.day() + 20
+		note(a)
 		a.at = g.at
 		a.power = float(a.power) * 0.8
 		remember(a, "beaten at %s by %s" % [g.at, by])

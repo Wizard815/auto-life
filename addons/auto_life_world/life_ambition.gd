@@ -130,19 +130,63 @@ func daily() -> void:
 	_mobility_daily()
 	var day := w.day()
 	var base := float(_cfg().get("wake_days", 30))
-	for id: String in s.agents.keys():
-		var a: Dictionary = s.agents[id]
-		if a.state != "idle" or a.role in ["child", "lord"] or (a.get("post", "") == "" and float(a.fame) < float(_cfg().get("min_fame", 3.0))):
+	if not _due_built:
+		_due = {}
+		for id: String in s.wake:
+			_put(id, int(s.wake[id]))
+		_due_built = true
+		_scan(day, base)
+	elif day % 7 == 1:
+		_scan(day, base)
+	# Only the people whose wake day it is (step 4: most people do nothing on most days).
+	var today: Array = _due.get(day, [])
+	_due.erase(day)
+	for id: String in today:
+		var a := w.agents.agent(id)
+		if a.is_empty() or a.state in ["dead", "faded"] or int(s.wake.get(id, -1)) != day:
+			continue
+		if not _eligible(a):
+			s.wake.erase(id)
+			continue
+		if a.state != "idle":
+			_schedule(id, day + w.rng.randi_range(1, 7))
+			continue
+		_schedule(id, day + maxi(1, int(base / (0.5 + float(a.traits.energy)) * w.rng.randf_range(0.5, 1.5))))
+		act(a)
+
+
+## Wake days by day (rebuilt from s.wake after a load), so a day only looks at who wakes on it.
+var _due := {}
+var _due_built := false
+
+
+func loaded() -> void:
+	_due_built = false
+
+
+func _put(id: String, day: int) -> void:
+	if not _due.has(day):
+		_due[day] = []
+	_due[day].append(id)
+
+
+func _schedule(id: String, day: int) -> void:
+	s.wake[id] = day
+	_put(id, day)
+
+
+func _eligible(a: Dictionary) -> bool:
+	return not (a.role in ["child", "lord"]) and (a.get("post", "") != "" or float(a.fame) >= float(_cfg().get("min_fame", 3.0)))
+
+
+## Once a week: people who have come to matter get their first wake day.
+func _scan(day: int, base: float) -> void:
+	for a: Dictionary in s.agents.values():
+		if s.wake.has(a.id) or a.state in ["dead", "faded"] or not _eligible(a):
 			continue
 		if not a.traits.has("energy"):
 			a.traits.energy = snappedf(pow(w.rng.randf(), 2.0), 0.01)
-		if not s.wake.has(id):
-			s.wake[id] = day + w.rng.randi_range(1, int(base))
-			continue
-		if day < int(s.wake[id]):
-			continue
-		s.wake[id] = day + maxi(1, int(base / (0.5 + float(a.traits.energy)) * w.rng.randf_range(0.5, 1.5)))
-		act(a)
+		_schedule(a.id, day + w.rng.randi_range(1, int(base)))
 
 
 func _mobility_daily() -> void:
@@ -355,6 +399,7 @@ func _leave(b: Dictionary, to: String) -> void:
 	b.post_of = ""
 	b.faction = to
 	b.moved_day = w.day()
+	w.agents.note(b)
 	if was != to and w.factions.kind(to) == "kingdom":
 		b.sides = int(b.get("sides", 0)) + 1
 	if was != to:

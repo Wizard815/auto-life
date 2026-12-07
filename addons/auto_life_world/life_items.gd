@@ -24,6 +24,21 @@ func of(owner: String) -> Array:
 	return s.items.values().filter(func(it): return it.owner == owner)
 
 
+var _owners_day := -1
+var _owners := {}
+
+
+## Does this person hold any notable item? (A set worked out once a day, for checks over many people.)
+func holds_any(owner: String) -> bool:
+	var day := int(s.hour) / 24
+	if _owners_day != day:
+		_owners_day = day
+		_owners = {}
+		for it: Dictionary in s.items.values():
+			_owners[it.owner] = true
+	return _owners.has(owner)
+
+
 func item(id: String) -> Dictionary:
 	return s.items.get(id, {})
 
