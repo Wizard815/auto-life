@@ -42,6 +42,11 @@ func _init() -> void:
 	_seals()
 	_stories()
 	_archive()
+	_feelings()
+	_feud()
+	_happenings()
+	_meetings()
+	_feats()
 	_japan()
 	_calendar_dates()
 	_calendar_speed()
@@ -844,6 +849,100 @@ func _archive() -> void:
 	check(w.s.events.size() <= 40 and archived.size() > 0, "old events leave memory (%d kept, %d archived)" % [w.s.events.size(), archived.size()])
 	check(w.archived("kingsreach", 0).any(func(e): return e.text == "PLACEHOLDER something long ago"), "the archive file keeps them")
 	check(w.history.story_at("kingsreach", 0).any(func(e): return e.text == "PLACEHOLDER something long ago"), "story_at reads the archive for old days")
+
+
+## Nations like and hate each other: random each world, and it changes war and peace.
+func _feelings() -> void:
+	var d := _renown_vale()
+	d["diplomacy"] = { "peace_after_days": 30, "peace_chance": 0.02, "war_chance": 0.01, "feelings": { "random": true, "min": 0.5, "max": 1.0 } }
+	var w := LifeWorld.new(d)
+	var crown_hates: Dictionary = w.s.feelings.crown.hates
+	check(crown_hates.size() == 1 and w.s.feelings.crown.likes.size() == 1, "each kingdom hates one nation and likes one (%s)" % [w.s.feelings.crown])
+	check(w.factions.hate("crown", "rebels") >= 0.5 and w.factions.feeling("crown", "rebels") <= 1.0, "with two kingdoms, it's each other")
+	var d2 := _renown_vale()
+	d2.factions.crown["likes"] = { "rebels": 0.8 }
+	var w2 := LifeWorld.new(d2)
+	check(is_equal_approx(w2.factions.feeling("crown", "rebels"), 0.8) and w2.factions.hate("rebels", "crown") == 0.0, "or set in the data")
+	var w3 := LifeWorld.new(d)
+	w3.from_bytes(w.to_bytes())
+	check(w3.s.feelings.crown.hates == crown_hates, "feelings survive save and load")
+
+
+## Two monster peoples in a blood feud: a host goes for the other's lair.
+func _feud() -> void:
+	var d := _rising_vale()
+	d.risings[0]["foes"] = ["goblins"]
+	d.risings[0]["foe_chance"] = 1.0
+	d.risings[0]["foe_reach"] = 99.0
+	d["lairs"] = [{ "place": "deepcut", "faction": "goblins", "members": 20 }]
+	var w := LifeWorld.new(d)
+	w.risings.on_loss("trolls")
+	w.risings.on_loss("trolls")
+	w.advance_days(12)
+	var feud: Array = w.events_of("host_marches").filter(func(e): return e.get("foe", "") == "goblins")
+	check(feud.size() >= 1, "the trolls' host marches on the goblins' lair (%d)" % feud.size())
+
+
+func _happenings() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["happenings"] = [
+		{ "id": "feast", "date": "06-01", "text": "PLACEHOLDER feast at %s", "effects": { "unrest": -0.2, "fame": { "amount": 3, "feat": "won_the_joust" } } },
+		{ "id": "fire", "per_year": 0.0, "text": "PLACEHOLDER fire at %s", "effects": { "stock": { "*": 0.5 }, "kill": 1, "unrest": 0.2 },
+		  "spread": { "chance": 1.0, "reach": 99.0 } }]
+	var w := LifeWorld.new(d)
+	var start := w.date_string()
+	w.s.settlements.kingsreach.unrest = 0.5
+	var days := 0
+	while not w.date_string().ends_with("-06-02") and days < 400:
+		w.advance_days(1)
+		days += 1
+	check(w.events_of("happening").filter(func(e): return e.what == "feast").size() == w.s.settlements.size(), "a dated festival comes to every town on its day (from %s)" % start)
+	check(float(w.s.settlements.kingsreach.unrest) < 0.5, "and calms the town")
+	var before := w.economy.stock("ironford", "food") if w.economy.has_market("ironford") else 0.0
+	w.happenings.happen("fire", "ironford")
+	var fires: Array = w.events_of("happening").filter(func(e): return e.what == "fire")
+	check(fires.size() > 1 and fires.any(func(e): return e.get("from", "") == "ironford"), "a fire spreads to the towns around (%d)" % fires.size())
+	check(not w.economy.has_market("ironford") or w.economy.stock("ironford", "food") < before + 0.01, "and burns the stores")
+
+
+## Meeting people: a face gets a name when the meetings add up; a named officer climbs by helping a hero.
+func _meetings() -> void:
+	var w := LifeWorld.new(_renown_vale())
+	var hero := w.agents.add_agent({ "id": "player_x", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	hero.fame = 60.0
+	check(w.meetings.meet("player_x", "kingsreach", "talk", "gate_guard") == "", "a chat with a face doesn't name them")
+	for i in 6:
+		w.meetings.meet("player_x", "kingsreach", "talk", "gate_guard")
+	var guard := w.meetings.meet("player_x", "kingsreach", "talk", "gate_guard")
+	check(guard != "" and w.agents.agent(guard).memory.any(func(m): return str(m).contains("PLACEHOLDER player")), "many small meetings add up: the face gets a name and remembers who")
+	var saved := w.meetings.meet("player_x", "kingsreach", "saved", "drowning_child")
+	check(saved != "" and w.events_of("named").size() == 2, "one big meeting names them at once")
+	check(w.meetings.meet("player_x", "kingsreach", "talk", "gate_guard") == guard, "the same face is the same person from then on")
+	# A named soldier who fights beside a famous hero climbs.
+	var officer := _man(w, "low_officer", { "loyalty": 0.8 }, 3.0)
+	officer.at = "kingsreach"
+	for i in 3:
+		w.meetings.meet("player_x", "kingsreach", "fought_beside", "", "low_officer")
+	check(float(officer.fame) > 12.0 and w.agents.opinion("low_officer", "player_x") > 0.0, "fighting beside a famous hero is worth renown (%.1f)" % float(officer.fame))
+	w.renown._appoint("crown")
+	check(officer.get("post", "") != "", "and an officer can be promoted for it (%s)" % officer.get("post", "-"))
+
+
+## Feats are a list of what someone did; epithets are names earned by them.
+func _feats() -> void:
+	var d := _renown_vale()
+	d.renown["feats"] = { "kinds": { "standout": 1, "commander_kill": 3, "cleared": 2 },
+		"epithets": [{ "id": "slayer", "text": "PLACEHOLDER slayer of %s", "feat": "commander_kill", "count": 1 },
+			{ "id": "frontier", "text": "PLACEHOLDER frontiersman", "feat": "cleared", "count": 3 }] }
+	var w := LifeWorld.new(d)
+	var a := _man(w, "feat_man", { "loyalty": 0.5 }, 0.0)
+	w.renown.deed(a, "standout", "PLACEHOLDER")
+	check(a.feats.size() == 1 and a.feats[0].kind == "standout", "a deed is a feat in the list")
+	for i in 3:
+		w.renown.feat(a, "cleared", "PLACEHOLDER lair %d" % i)
+	check(a.epithets.any(func(e): return e.id == "frontier"), "three lairs cleared: an epithet")
+	w.renown.feat(a, "commander_kill", "the ford", "PLACEHOLDER the black knight")
+	check(w.renown.titles_of(a).has("PLACEHOLDER slayer of PLACEHOLDER the black knight") and w.events_of("epithet").size() == 2, "a great feat names its target (%s)" % [w.renown.titles_of(a)])
 
 
 func _fate_vale(events: Array) -> Dictionary:

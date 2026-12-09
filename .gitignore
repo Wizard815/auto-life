@@ -12,3 +12,4 @@ docs/private/
 tests/private/
 tools/lk_reader.py
 *.lk
+runs/

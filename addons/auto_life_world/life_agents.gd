@@ -342,6 +342,7 @@ func paid(id: String, amount: float, c: Dictionary) -> void:
 	a.power = float(a.power) * 1.05
 	remember(a, "cleared %s for %s, paid %d" % [c.target, c.town, int(amount)])
 	w.seals.on_service(a, w.factions.owner_of(c.town))
+	w.renown.feat(a, "cleared", c.target, c.get("faction", ""))
 	var lord := lord_of(w.factions.owner_of(c.town))
 	if lord != "":
 		add_opinion(lord, id, 10.0, "cleared %s" % c.target, 720)

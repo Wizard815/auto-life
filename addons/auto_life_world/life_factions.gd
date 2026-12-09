@@ -44,6 +44,47 @@ func setup() -> void:
 	for pair: Array in data.get("wars", []):
 		s.wars.append(pair.duplicate())
 	s.posts = {}
+	_setup_feelings()
+
+
+# --- Feelings between nations ---------------------------------------------------------
+## Each kingdom can hate one nation and like one (owner, 2026-12-08): faction data "likes"/"hates": { faction: 0..1 },
+## or data diplomacy "feelings": { "random": true, "min": 0.1, "max": 1.0 } to pick one of each at random every
+## new world (the same nation may be both liked and hated by different kingdoms, or even by one).
+## Hate makes war likelier, peace harder, and its towns the first target; liking does the opposite.
+
+func _setup_feelings() -> void:
+	s.feelings = {}
+	var cfg: Dictionary = data.get("diplomacy", {}).get("feelings", {})
+	var kings: Array = data.get("factions", {}).keys().filter(func(f): return kind(f) == "kingdom" and data.factions[f].get("alive", true))
+	kings.sort()
+	for f: String in kings:
+		var fd := fdata(f)
+		var row := { "likes": fd.get("likes", {}).duplicate(), "hates": fd.get("hates", {}).duplicate() }
+		if cfg.get("random", false) and kings.size() > 1:
+			var others := kings.filter(func(o): return o != f)
+			var lo := float(cfg.get("min", 0.1))
+			var hi := float(cfg.get("max", 1.0))
+			var h: String = others[w.rng.randi() % others.size()]
+			var l: String = others[w.rng.randi() % others.size()]
+			row.hates[h] = snappedf(w.rng.randf_range(lo, hi), 0.01)
+			row.likes[l] = snappedf(w.rng.randf_range(lo, hi), 0.01)
+		if not row.likes.is_empty() or not row.hates.is_empty():
+			s.feelings[f] = row
+
+
+## -1 (hate) .. 1 (like): how f feels about other (likes minus hates; a nation can be both).
+func feeling(f: String, other: String) -> float:
+	var row: Dictionary = s.get("feelings", {}).get(f, {})
+	return float(row.get("likes", {}).get(other, 0.0)) - float(row.get("hates", {}).get(other, 0.0))
+
+
+func hate(f: String, other: String) -> float:
+	return float(s.get("feelings", {}).get(f, {}).get("hates", {}).get(other, 0.0))
+
+
+func like(f: String, other: String) -> float:
+	return float(s.get("feelings", {}).get(f, {}).get("likes", {}).get(other, 0.0))
 
 
 # --- Questions --------------------------------------------------------------------
@@ -209,7 +250,7 @@ func remove(g: Dictionary) -> void:
 ## The group was beaten (by the sim or by the game via hand_back).
 func group_lost(g: Dictionary, by: String) -> void:
 	remove(g)
-	w.risings.on_loss(g.faction, g)
+	w.risings.on_loss(g.faction, g, by)
 	_remains(g)
 	if g.agent != "":
 		w.agents.group_lost(g, by)
@@ -676,8 +717,10 @@ func _war_decision(f: String) -> void:
 				continue
 			for mine: String in settlements_of(f):
 				var d := w.map.days(mine, target)
-				if d <= float(fd.get("war_range", 6.0)) and (best.is_empty() or d < best.days):
-					best = { "from": mine, "to": target, "days": d }
+				# A hated enemy's towns count as nearer (they go for them first).
+				var score := d / (1.0 + hate(f, enemy) * 2.0)
+				if d <= float(fd.get("war_range", 6.0)) and (best.is_empty() or score < best.score):
+					best = { "from": mine, "to": target, "days": d, "score": score }
 	if best.is_empty():
 		return
 	s.factions[f].pool = float(s.factions[f].pool) - army
@@ -875,15 +918,21 @@ func _diplomacy_daily() -> void:
 		if not s.war_since.has(key):
 			s.war_since[key] = w.day()
 		var days := w.day() - int(s.war_since[key])
-		if days > int(dip.get("peace_after_days", 60)) and w.rng.randf() < float(dip.get("peace_chance", 0.01)) * (days / 60.0):
+		var warmth := 1.0 + (like(pair[0], pair[1]) + like(pair[1], pair[0])) - (hate(pair[0], pair[1]) + hate(pair[1], pair[0]))
+		if days > int(dip.get("peace_after_days", 60)) and w.rng.randf() < float(dip.get("peace_chance", 0.01)) * (days / 60.0) * maxf(0.1, warmth):
 			make_peace(pair[0], pair[1])
 			s.war_since.erase(key)
 	for f: String in s.factions:
-		for r: String in fdata(f).get("rivals", []):
+		var foes: Array = fdata(f).get("rivals", []).duplicate()
+		for h: String in s.get("feelings", {}).get(f, {}).get("hates", {}):
+			if not foes.has(h):
+				foes.append(h)
+		for r: String in foes:
 			if enemies_of(f).has(r) or not s.factions.get(r, {}).get("alive", false) or not s.factions[f].alive:
 				continue
+			var mood := maxf(0.0, 1.0 + hate(f, r) * 3.0 - like(f, r))
 			if float(s.factions[f].pool) * might(f) > float(s.factions[r].pool) * might(r) * 1.2 \
-					and w.rng.randf() < float(dip.get("war_chance", 0.002)) * w.agents.lord_aggression(f):
+					and w.rng.randf() < float(dip.get("war_chance", 0.002)) * w.agents.lord_aggression(f) * mood:
 				declare_war(f, r)
 
 

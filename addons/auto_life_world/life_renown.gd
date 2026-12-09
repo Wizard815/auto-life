@@ -46,6 +46,7 @@ func deed(a: Dictionary, what: String, why: String) -> void:
 	a.fame = float(a.fame) + v
 	a.deeds = int(a.get("deeds", 0)) + 1
 	heard_at(a, a.get("at", ""))
+	feat(a, what, a.get("at", ""), why)
 	w.agents.remember(a, why)
 	w.ambition.house_gain(a, v)
 
@@ -167,6 +168,58 @@ func _clear_post(a: Dictionary) -> void:
 	a.rank = 0
 	if not a.get("title", "").begins_with("lord"):
 		a.title = ""
+
+
+# --- Feats and epithets (owner, 2026-12-08) -------------------------------------------
+## Renown is the number; feats are the list of what someone did (kind, where, when, tier); epithets are names earned
+## by feats ("killer of the white bear", "dungeon frontiersman"), next to their noble titles (posts, lordship).
+## Data renown "feats": { kinds: { kind: tier }, keep: 40,
+##   epithets: [{ id, text ("%s" = what the last such feat was about), feat (a kind) or tier (any feat of at least it),
+##               count (how many), major }] }
+## Feats come from deeds (standout, commander_kill...), work for a town (cleared), a warlord slain, a happening won,
+## and any game call: feat(agent, kind, place, about). Events: "feat" (tier 2+), "epithet".
+
+signal epithet_earned(agent_id: String, epithet_id: String)
+
+
+func feat(a: Dictionary, kind: String, place := "", about := "") -> void:
+	var fc: Dictionary = _cfg().get("feats", {})
+	var tier := int(fc.get("kinds", {}).get(kind, 0))
+	if tier <= 0 or a.is_empty():
+		return
+	if not a.has("feats"):
+		a.feats = []
+	a.feats.append({ "day": w.day(), "date": w.date_string(), "kind": kind, "place": place, "about": about, "tier": tier })
+	while a.feats.size() > int(fc.get("keep", 40)):
+		a.feats.pop_front()
+	if tier >= 2:
+		w.event("feat", place, "%s: %s (%s)" % [a.get("name", a.id), kind, about], { "agent": a.id, "feat": kind, "tier": tier, "major": tier >= 3 })
+	for e: Dictionary in fc.get("epithets", []):
+		if a.get("epithets", []).any(func(x): return x.id == e.id):
+			continue
+		var n := 0
+		for f: Dictionary in a.feats:
+			if (e.has("feat") and f.kind == e.feat) or (e.has("tier") and int(f.tier) >= int(e.tier)):
+				n += 1
+		if n >= int(e.get("count", 1)):
+			if not a.has("epithets"):
+				a.epithets = []
+			var text: String = e.get("text", e.id)
+			a.epithets.append({ "id": e.id, "text": text % about if text.contains("%s") else text, "date": w.date_string() })
+			w.agents.remember(a, "became known as %s" % a.epithets[-1].text)
+			w.event("epithet", place, "%s is called %s" % [a.get("name", a.id), a.epithets[-1].text], { "agent": a.id, "epithet": e.id,
+				"major": e.get("major", true) })
+			epithet_earned.emit(a.id, e.id)
+
+
+## Titles to show: noble ones (post, lordship) and epithets.
+func titles_of(a: Dictionary) -> Array:
+	var out := []
+	if str(a.get("title", "")) != "":
+		out.append(a.title)
+	for e: Dictionary in a.get("epithets", []):
+		out.append(e.text)
+	return out
 
 
 # --- Who has heard of whom (part E) -------------------------------------------------

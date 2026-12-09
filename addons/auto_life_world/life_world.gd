@@ -31,7 +31,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "stories", "contracts", "agents"]
+const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "contracts", "agents"]
 
 var data: Dictionary
 var map: LifeMap
@@ -54,6 +54,8 @@ var ambition: LifeAmbition
 var fate: LifeFate
 var risings: LifeRisings
 var stories: LifeStories
+var happenings: LifeHappenings
+var meetings: LifeMeetings
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 
@@ -81,12 +83,14 @@ func _init(world_data: Dictionary) -> void:
 	fate = LifeFate.new(self)
 	risings = LifeRisings.new(self)
 	stories = LifeStories.new(self)
+	happenings = LifeHappenings.new(self)
+	meetings = LifeMeetings.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, stories, contracts, agents]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, contracts, agents]:
 		m.setup()
 
 
@@ -135,7 +139,7 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, stories, contracts, agents]
+	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, contracts, agents]
 
 
 # --- Clock ----------------------------------------------------------------------

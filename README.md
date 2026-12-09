@@ -59,6 +59,10 @@ The whole world runs as numbers, whether or not a player is nearby. When a playe
 - **Seals and passes** (optional, `seals` data): rights a faction grants one person: pass its checkpoints, trade at better prices, travel where their class is kept from (foreigners near the ports), or use its shut waystones. Earned by renown, money or service, lost by changing sides, sometimes forged and caught.
 - **Stories:** the world picks its own best stories (a nobody who became a lord, a turncoat, a warlord, the last of a house, fate turned by players), ranked by rarity, for the chronicle and for what people in a town can tell.
 - **Risings** (optional, `risings` data): a monster people (trolls in the continent demo) wakes in caves all over. Every band killed makes the rest angrier; after the first few die they unite under a warlord, and hosts march on the towns, sacking one after another until the warlord falls.
+- **Feelings between nations:** each realm can hate one nation and like one (random each world if you like), which changes war, peace and targets.
+- **Happenings** (optional): festivals and fairs on their dates; fires, floods, droughts, plague, quakes, accidents, murders, baby booms and harvests at random, some spreading. Each changes food, prices, mood, people, guards or treasuries.
+- **Meetings:** people get a name when players (or anyone special) deal with them: small meetings add up, a big one names them at once. A named officer who fights beside a famous hero earns renown and can be promoted for it.
+- **Feats and epithets:** renown is the number; feats are the list of what someone did; epithets ("slayer of ...", "frontiersman") are earned by feats.
 - **Fate** (optional, `fate` data): events the world is heading for, each with a date and a rarity tier. If what they rest on breaks, or players push against them, they waver (an omen) and can be turned aside. A golden fate takes a great deal to turn.
 - **What changed while you were away:** `history.story_at(place, since_day)` and `history.people_story(place, since_day)` give a player arriving somewhere the events and people's stories since a day. Major events are kept for the whole game.
 - **Named people from the crowd** (the Dwarf Fortress rule: most people are numbers, only notable ones get a record). A few people per town are promoted, more when an event needs an actor (a band's leader).
@@ -100,6 +104,8 @@ addons/auto_life_world/life_ambition.gd   ambition, defection, betrayal, foundin
 addons/auto_life_world/life_seals.gd      seals and passes held by one person, checkpoints, kept classes
 addons/auto_life_world/life_stories.gd    story sifting: the rarest stories, ranked
 addons/auto_life_world/life_risings.gd    monster risings: bands wake, fury builds, they unite under a warlord and march
+addons/auto_life_world/life_happenings.gd festivals, fires, plague, harvests... on dates and at random
+addons/auto_life_world/life_meetings.gd   faces named by meetings; renown for helping heroes
 addons/auto_life_world/life_fate.gd       fated events with rarity tiers that the world and players can turn
 tests/run_health.gd       runs a world for years on several seeds and fails on collapse
 addons/auto_life_world/life_relics.gd     relics: hidden, found, attuned, poisoned, destroyed; seekers; effects
@@ -138,6 +144,7 @@ The tests run on a local copy, not on the share (RULES.md 8):
 bash test_local.sh                      # all checks
 bash test_local.sh tests/run_demo.gd world=japan_1866 days=900                        # the historical example
 bash test_local.sh tests/run_health.gd world=continent days=1095 seeds=1300,1,2       # the random continent, 3 years
+bash tools/run_batch.sh && python3 tools/batch_report.py runs/latest                  # 10 runs with 100 simulated players, saved as tables
 bash test_local.sh tests/run_health.gd days=1095 seeds=666,1,2                          # 3 years of Japan on 3 seeds, fails on collapse
 ```
 

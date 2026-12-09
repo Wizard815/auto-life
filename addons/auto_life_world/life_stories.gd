@@ -66,7 +66,7 @@ func _sift() -> Array:
 			houses[h].all = int(houses[h].all) + 1
 			if a.state != "dead":
 				houses[h].alive = int(houses[h].alive) + 1
-		var low: bool = a.get("origin", "") == "crowd"
+		var low: bool = a.get("origin", "") in ["crowd", "met"]
 		if low and (a.get("founded", "") != "" or a.get("usurped", false)):
 			raw.append(_story("nobody_to_lord", a, 3.0))
 		elif low and int(a.get("rank", 0)) >= 2:

@@ -1,0 +1,132 @@
+class_name LifeMeetings
+extends LifeModule
+## Meetings: people get a name (and a memory) when a player or another special person deals with them (owner,
+## 2026-12-08: "the person they interacted with gets a name and a mark about them"; "an officer helps a player, that
+## officer can get promoted because of that").
+##
+## A meeting has a kind with a weight. Meeting someone from the crowd (a face the game keeps a key for: "the gate
+## guard at the north gate") adds its weight to that face; a face whose weight reaches "name_at" becomes a named person, who
+## remembers who met them. One big meeting (saved their life) names them at once; small ones (a chat, a trade) add up.
+## Faces nobody meets again are forgotten after "forget_days".
+## Meeting a named person: both remember it, opinions move, and the kind's renown is a deed (more when the one they
+## met is famous there), so an officer who fights beside a hero climbs toward the next empty seat (LifeRenown).
+##
+## Data "meetings": { name_at: 1.0, forget_days: 90, faces_per_place: 40, famous_bonus: 0.02,
+##   kinds: { kind: { weight, fame, opinion, remember: true } } }
+## API: meet(by, place, kind, face := "", agent_id := "", cls := "") -> agent id or "" (still a face).
+## Events: "named" when a face becomes a person (minor, unless the kind is "major").
+
+signal named(agent_id: String, by: String, kind: String)
+
+const DEFAULT_KINDS := {
+	"talk": { "weight": 0.15, "fame": 0.0, "opinion": 2.0 },
+	"trade": { "weight": 0.25, "fame": 0.0, "opinion": 3.0 },
+	"quest": { "weight": 0.6, "fame": 0.5, "opinion": 8.0 },
+	"helped": { "weight": 1.0, "fame": 1.5, "opinion": 15.0, "feat": "helped_a_hero" },
+	"fought_beside": { "weight": 1.2, "fame": 3.0, "opinion": 20.0, "feat": "fought_beside_a_hero" },
+	"saved": { "weight": 2.0, "fame": 2.0, "opinion": 40.0, "major": true, "feat": "saved_by_a_hero" },
+	"wronged": { "weight": 1.0, "fame": 0.0, "opinion": -30.0 } }
+
+
+func _cfg() -> Dictionary:
+	return data.get("meetings", {})
+
+
+func _kind(k: String) -> Dictionary:
+	return _cfg().get("kinds", DEFAULT_KINDS).get(k, DEFAULT_KINDS.get(k, {}))
+
+
+func setup() -> void:
+	s.faces = {}
+	s.faced = {}
+
+
+## Someone ("by": a player's character or any agent id) meets someone at a place. Give agent_id for a named person,
+## or a face key for someone from the crowd (and their class, if the game knows it). Returns the named person's id,
+## or "" while they are still a face.
+func meet(by: String, place: String, kind: String, face := "", agent_id := "", cls := "") -> String:
+	var kd := _kind(kind)
+	if kd.is_empty():
+		return ""
+	if not s.has("faces"):
+		setup()
+	if agent_id == "" and face != "" and s.faced.has(face) and w.agents.alive(s.faced[face]):
+		agent_id = s.faced[face]
+	if agent_id == "":
+		return _face(by, place, kind, kd, face, cls)
+	var a := w.agents.agent(agent_id)
+	if a.is_empty() or not w.agents.alive(agent_id):
+		return ""
+	_touch(a, by, kind, kd, place)
+	return agent_id
+
+
+func _face(by: String, place: String, kind: String, kd: Dictionary, face: String, cls: String) -> String:
+	if face == "":
+		face = "%s#%d" % [place, w.rng.randi() % 1000]
+	if not s.faces.has(place):
+		s.faces[place] = {}
+	var row: Dictionary = s.faces[place]
+	var f: Dictionary = row.get(face, { "weight": 0.0, "by": {} })
+	f.weight = float(f.weight) + float(kd.get("weight", 0.2))
+	f.by[by] = true
+	f.last = w.day()
+	row[face] = f
+	_trim(row)
+	if float(f.weight) < float(_cfg().get("name_at", 1.0)):
+		return ""
+	# Named now: someone from the crowd becomes a person, with this meeting as their first memory.
+	row.erase(face)
+	var c := cls
+	if c == "" and s.get("people", {}).has(place):
+		c = w.people._pick_class(place)
+	var a: Dictionary = w.people.promote(place, c) if s.get("notables", {}).has(place) else {}
+	if a.is_empty():
+		var nm := w.random_name()
+		a = w.agents.add_agent({ "id": "met_%d" % w.new_id(), "name": nm if nm != "" else "PLACEHOLDER face", "role": "commoner",
+			"faction": w.factions.owner_of(place), "home": place })
+	a.origin = "met"
+	s.faced[face] = a.id
+	for who: String in f.by:
+		_touch(a, who, kind, kd, place)
+	var by_name: String = w.agents.agent(by).get("name", by)
+	w.event("named", place, "%s, met by %s at %s, now has a name" % [a.get("name", a.id), by_name, place],
+		{ "agent": a.id, "by": by, "kind_of_meeting": kind, "major": kd.get("major", false) })
+	named.emit(a.id, by, kind)
+	return a.id
+
+
+func _touch(a: Dictionary, by: String, kind: String, kd: Dictionary, place: String) -> void:
+	var by_a := w.agents.agent(by)
+	var by_name: String = by_a.get("name", by)
+	w.agents.remember(a, "%s: %s at %s" % [kind, by_name, place])
+	var op := float(kd.get("opinion", 0.0))
+	if op != 0.0:
+		w.agents.add_opinion(a.id, by, op, "%s at %s" % [kind, place], 1800)
+		if not by_a.is_empty():
+			w.agents.add_opinion(by, a.id, op * 0.5, "%s at %s" % [kind, place], 1800)
+	var fame := float(kd.get("fame", 0.0))
+	if fame > 0.0:
+		# Being seen beside someone famous here is worth more.
+		var bonus := 1.0 + w.renown.renown_at(by, place) * float(_cfg().get("famous_bonus", 0.02))
+		a.fame = float(a.fame) + fame * bonus
+		a.deeds = int(a.get("deeds", 0)) + 1
+		w.renown.heard_at(a, place)
+		w.ambition.house_gain(a, fame * bonus)
+	if kd.has("feat"):
+		w.renown.feat(a, kd.feat, place, by_name)
+
+
+## Faces fade: keep a place's list short, dropping the oldest ones nobody met again.
+func _trim(row: Dictionary) -> void:
+	var cap := int(_cfg().get("faces_per_place", 40))
+	var forget := int(_cfg().get("forget_days", 90))
+	for k: String in row.keys():
+		if w.day() - int(row[k].last) > forget:
+			row.erase(k)
+	while row.size() > cap:
+		var oldest := ""
+		for k: String in row:
+			if oldest == "" or int(row[k].last) < int(row[oldest].last):
+				oldest = k
+		row.erase(oldest)

@@ -78,7 +78,12 @@
  "diplomacy": {
   "peace_after_days": 240,
   "peace_chance": 0.005,
-  "war_chance": 0.004
+  "war_chance": 0.004,
+  "feelings": {
+   "random": true,
+   "min": 0.1,
+   "max": 1.0
+  }
  },
  "war_goods": {
   "weapons": 1.6,
@@ -1147,6 +1152,36 @@
   "free": {
    "kind": "free",
    "might": 1.0
+  },
+  "goblins": {
+   "kind": "monster",
+   "might": 1.0,
+   "needs": {
+    "grain": 0.1,
+    "iron": 0.03
+   },
+   "growth": 0.03,
+   "starve": 0.04,
+   "cap": 120,
+   "raid_range": 0.9,
+   "raid_fraction": 0.5,
+   "raid_hunger": 0.2,
+   "carry": 2.5,
+   "crafts": [
+    {
+     "in": {
+      "iron": 3
+     },
+     "out": "weapons",
+     "per_day": 1
+    }
+   ],
+   "gear": {
+    "weapons": {
+     "bonus": 0.2
+    }
+   },
+   "max_gear_bonus": 0.8
   },
   "trolls": {
    "kind": "monster",
@@ -2868,6 +2903,64 @@
    "rate": 0.5,
    "fade_per_week": 0.01,
    "min_fame": 1
+  },
+  "feats": {
+   "kinds": {
+    "standout": 1,
+    "win": 0,
+    "commander_win": 1,
+    "commander_kill": 3,
+    "cleared": 2,
+    "warlord_slain": 4,
+    "won_the_tourney": 2,
+    "fought_beside_a_hero": 1,
+    "helped_a_hero": 1,
+    "saved_by_a_hero": 1
+   },
+   "epithets": [
+    {
+     "id": "lair_breaker",
+     "text": "PLACEHOLDER the lair-breaker",
+     "feat": "cleared",
+     "count": 3
+    },
+    {
+     "id": "frontiersman",
+     "text": "PLACEHOLDER frontiersman",
+     "feat": "cleared",
+     "count": 8
+    },
+    {
+     "id": "knight_slayer",
+     "text": "PLACEHOLDER bane of %s",
+     "feat": "commander_kill",
+     "count": 1
+    },
+    {
+     "id": "warlord_slayer",
+     "text": "PLACEHOLDER slayer of %s",
+     "feat": "warlord_slain",
+     "count": 1
+    },
+    {
+     "id": "champion",
+     "text": "PLACEHOLDER champion of the lists",
+     "feat": "won_the_tourney",
+     "count": 2
+    },
+    {
+     "id": "veteran",
+     "text": "PLACEHOLDER the steadfast",
+     "feat": "standout",
+     "count": 6
+    },
+    {
+     "id": "hero_friend",
+     "text": "PLACEHOLDER friend of heroes",
+     "feat": "fought_beside_a_hero",
+     "count": 3
+    }
+   ]
   },
   "command_bonus": 0.25,
   "standouts": {
@@ -6921,6 +7014,281 @@
    "kind": "war"
   }
  ],
+ "happenings": [
+  {
+   "id": "spring_fair",
+   "date": "04-25",
+   "where": {
+    "min_size": 2
+   },
+   "text": "PLACEHOLDER the spring fair at %s",
+   "effects": {
+    "unrest": -0.05,
+    "treasury": 40,
+    "happy": {
+     "burgher": 0.05
+    }
+   }
+  },
+  {
+   "id": "midsummer",
+   "date": "06-21",
+   "text": "PLACEHOLDER midsummer at %s",
+   "effects": {
+    "unrest": -0.1,
+    "happy": {
+     "*": 0.04
+    }
+   }
+  },
+  {
+   "id": "tourney",
+   "date": "07-15",
+   "where": {
+    "capitals": true
+   },
+   "text": "PLACEHOLDER a tourney at %s",
+   "major": true,
+   "effects": {
+    "treasury": -60,
+    "unrest": -0.05,
+    "fame": {
+     "amount": 4,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer"
+     ],
+     "feat": "won_the_tourney"
+    }
+   }
+  },
+  {
+   "id": "harvest_feast",
+   "date": "09-29",
+   "text": "PLACEHOLDER the harvest feast at %s",
+   "effects": {
+    "unrest": -0.1,
+    "happy": {
+     "peasant": 0.06
+    }
+   }
+  },
+  {
+   "id": "midwinter",
+   "date": "12-21",
+   "text": "PLACEHOLDER midwinter at %s",
+   "effects": {
+    "unrest": -0.05,
+    "stock": {
+     "ale": 0.7
+    }
+   }
+  },
+  {
+   "id": "noble_wedding",
+   "per_year": 0.15,
+   "where": {
+    "capitals": true
+   },
+   "text": "PLACEHOLDER a great wedding at %s",
+   "major": true,
+   "effects": {
+    "treasury": -80,
+    "unrest": -0.1
+   }
+  },
+  {
+   "id": "town_fire",
+   "per_year": 0.06,
+   "by_size": true,
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "text": "PLACEHOLDER fire in %s",
+   "effects": {
+    "stock": {
+     "grain": 0.6,
+     "timber": 0.4,
+     "cloth": 0.6
+    },
+    "unrest": 0.15,
+    "kill_chance": 0.02
+   },
+   "spread": {
+    "chance": 0.15,
+    "reach": 0.25
+   }
+  },
+  {
+   "id": "great_fire",
+   "per_year": 0.004,
+   "by_size": true,
+   "text": "PLACEHOLDER a great fire burns %s",
+   "major": true,
+   "effects": {
+    "ruin_days": 90,
+    "kill_chance": 0.1
+   }
+  },
+  {
+   "id": "flood",
+   "per_year": 0.05,
+   "seasons": [
+    "spring"
+   ],
+   "where": {
+    "coast": true
+   },
+   "text": "PLACEHOLDER floods at %s",
+   "effects": {
+    "stock": {
+     "grain": 0.7
+    },
+    "pop": 0.995,
+    "unrest": 0.1
+   }
+  },
+  {
+   "id": "drought",
+   "per_year": 0.03,
+   "seasons": [
+    "summer"
+   ],
+   "text": "PLACEHOLDER drought about %s",
+   "effects": {
+    "stock": {
+     "grain": 0.75
+    },
+    "unrest": 0.1
+   },
+   "spread": {
+    "chance": 0.5,
+    "reach": 0.6
+   }
+  },
+  {
+   "id": "plague",
+   "per_year": 0.006,
+   "by_size": true,
+   "text": "PLACEHOLDER plague in %s",
+   "major": true,
+   "effects": {
+    "pop": 0.9,
+    "kill_chance": 0.08,
+    "unrest": 0.25,
+    "happy": {
+     "*": -0.1
+    }
+   },
+   "spread": {
+    "chance": 0.35,
+    "reach": 0.5
+   }
+  },
+  {
+   "id": "accident",
+   "per_year": 0.3,
+   "where": {
+    "min_size": 1
+   },
+   "text": "PLACEHOLDER an accident in %s",
+   "effects": {
+    "kill": 1
+   }
+  },
+  {
+   "id": "murder",
+   "per_year": 0.15,
+   "where": {
+    "min_size": 1
+   },
+   "text": "PLACEHOLDER a murder in %s",
+   "effects": {
+    "kill": 1,
+    "unrest": 0.05
+   }
+  },
+  {
+   "id": "baby_boom",
+   "per_year": 0.05,
+   "text": "PLACEHOLDER many children are born in %s",
+   "effects": {
+    "pop": 1.02,
+    "happy": {
+     "*": 0.03
+    }
+   }
+  },
+  {
+   "id": "good_harvest",
+   "per_year": 0.2,
+   "seasons": [
+    "autumn"
+   ],
+   "text": "PLACEHOLDER a rich harvest about %s",
+   "effects": {
+    "produce": {
+     "grain": 20
+    }
+   }
+  },
+  {
+   "id": "poor_harvest",
+   "per_year": 0.15,
+   "seasons": [
+    "autumn"
+   ],
+   "text": "PLACEHOLDER the harvest fails about %s",
+   "effects": {
+    "stock": {
+     "grain": 0.8
+    },
+    "unrest": 0.1
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.5
+   }
+  },
+  {
+   "id": "riot_of_apprentices",
+   "per_year": 0.05,
+   "where": {
+    "min_size": 3
+   },
+   "text": "PLACEHOLDER apprentices riot in %s",
+   "effects": {
+    "unrest": 0.15,
+    "guards": 0.9
+   }
+  },
+  {
+   "id": "quake",
+   "per_year": 0.002,
+   "text": "PLACEHOLDER the earth shakes at %s",
+   "major": true,
+   "effects": {
+    "stock": {
+     "*": 0.8
+    },
+    "kill_chance": 0.03,
+    "unrest": 0.2
+   },
+   "spread": {
+    "chance": 0.6,
+    "reach": 0.4
+   }
+  }
+ ],
+ "meetings": {
+  "name_at": 1.0,
+  "forget_days": 90,
+  "faces_per_place": 80,
+  "famous_bonus": 0.02
+ },
  "risings": [
   {
    "id": "troll_rising",
@@ -6929,30 +7297,76 @@
    "from_kinds": [
     "cave"
    ],
-   "wake_chance": 0.06,
-   "wake_boost": 0.4,
+   "wake_chance": 0.025,
+   "wake_boost": 0.3,
    "band": [
-    25,
-    50
+    15,
+    30
    ],
-   "max_lairs": 14,
+   "max_lairs": 6,
    "fury_per_death": 1,
    "unite_at": 5,
    "gather_share": 0.4,
    "rally_days": 25,
-   "host_every": 40,
+   "host_every": 50,
    "host_share": 0.6,
-   "rampage": 3,
+   "rampage": 2,
    "rampage_reach": 1.0,
    "warlord": {
     "power": 80,
     "fame": 30
    },
+   "foes": [
+    "goblins"
+   ],
+   "foe_chance": 0.4,
+   "foe_reach": 2.5,
    "text": {
     "wake": "PLACEHOLDER %s come out of %s",
     "unite": "PLACEHOLDER the %s gather under %s at %s",
     "host": "PLACEHOLDER a host of %d %s marches on %s",
+    "feud": "PLACEHOLDER a host of %d %s marches on the %s at %s",
     "broken": "PLACEHOLDER the %s host is broken"
+   }
+  },
+  {
+   "id": "goblin_rising",
+   "faction": "goblins",
+   "start": "1300-05-01",
+   "from_kinds": [
+    "wild",
+    "cave"
+   ],
+   "wake_chance": 0.08,
+   "wake_boost": 0.3,
+   "band": [
+    25,
+    45
+   ],
+   "max_lairs": 10,
+   "fury_per_death": 1,
+   "unite_at": 6,
+   "gather_share": 0.5,
+   "rally_days": 20,
+   "host_every": 35,
+   "host_share": 0.6,
+   "rampage": 2,
+   "rampage_reach": 1.0,
+   "warlord": {
+    "power": 50,
+    "fame": 20
+   },
+   "foes": [
+    "trolls"
+   ],
+   "foe_chance": 0.35,
+   "foe_reach": 2.5,
+   "text": {
+    "wake": "PLACEHOLDER %s swarm out of %s",
+    "unite": "PLACEHOLDER the %s bow to %s at %s",
+    "host": "PLACEHOLDER a warband of %d %s marches on %s",
+    "feud": "PLACEHOLDER a warband of %d %s goes for the %s at %s",
+    "broken": "PLACEHOLDER the %s warband scatters"
    }
   }
  ]

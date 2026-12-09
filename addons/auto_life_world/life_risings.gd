@@ -18,7 +18,7 @@ extends LifeModule
 ##
 ## Data "risings": [{ id, faction, start ("y-m-d") or start_day, from_kinds: ["wild", "fort"] or from_places: [...],
 ##   wake_chance (per day), wake_boost (x per fury), band: [min, max], max_lairs, fury_per_death, unite_at,
-##   gather_share, rally_days, host_every, host_share, rampage, rampage_reach (days to the next town), warlord: { power, role }, text: { wake, unite, host,
+##   gather_share, rally_days, host_every, host_share, rampage, rampage_reach (days to the next town), foes (monster factions it feuds with: a host may go for their lairs), foe_chance, foe_reach, warlord: { power, role }, text: { wake, unite, host,
 ##   broken } }]   Events: rising_wakes, rising_unites, host_marches, town_sacked (as town_ruined), rising_broken.
 
 signal rising_changed(id: String, what: String)
@@ -163,6 +163,17 @@ func _host(r: Dictionary, st: Dictionary) -> void:
 	var strength := float(l.members) * float(r.get("host_share", 0.7))
 	if strength < 10.0:
 		return
+	# A blood feud with another monster people ("foes"): sometimes the host goes for their lairs instead of a town.
+	var foe := _foe_lair(r, st.rally)
+	if foe != "" and w.rng.randf() < float(r.get("foe_chance", 0.4)):
+		var gf := w.factions.send(r.faction, "host", st.rally, foe, strength * w.factions.gear_bonus(l), "clear",
+			{ "members": strength, "warlord": st.warlord, "rising": r.id })
+		if not gf.is_empty():
+			l.members = float(l.members) - strength
+			st.hosts = int(st.hosts) + 1
+			w.event("host_marches", st.rally, r.get("text", {}).get("feud", "a host of %d %s marches on the %s at %s") % [int(strength), r.faction,
+				s.lairs[foe].faction, foe], { "faction": r.faction, "rising": r.id, "target": foe, "foe": s.lairs[foe].faction, "major": true })
+			return
 	var target := _next_town(st.rally, [])
 	if target == "":
 		return
@@ -180,6 +191,22 @@ func _host(r: Dictionary, st: Dictionary) -> void:
 		a.state = "away"
 	w.event("host_marches", st.rally, r.get("text", {}).get("host", "a host of %d %s marches on %s") % [int(strength), r.faction, target],
 		{ "faction": r.faction, "rising": r.id, "target": target, "major": true })
+
+
+## The nearest lair of one of the rising's foes, within reach (or "").
+func _foe_lair(r: Dictionary, from: String) -> String:
+	var foes: Array = r.get("foes", [])
+	if foes.is_empty():
+		return ""
+	var best := ""
+	var best_d := float(r.get("foe_reach", 3.0))
+	for p: String in s.lairs:
+		if foes.has(s.lairs[p].faction):
+			var d := w.map.days(from, p)
+			if d < best_d:
+				best_d = d
+				best = p
+	return best
 
 
 ## The nearest town not yet ruined and not yet visited by this host.
@@ -222,7 +249,7 @@ func host_goes_on(g: Dictionary, won: bool) -> bool:
 
 
 ## A band of a rising's people died (a lair cleared, raiders or a host beaten).
-func on_loss(f: String, g: Dictionary = {}) -> void:
+func on_loss(f: String, g: Dictionary = {}, by := "") -> void:
 	var r := _of_faction(f)
 	if r.is_empty() or not s.has("risings"):
 		return
@@ -230,7 +257,16 @@ func on_loss(f: String, g: Dictionary = {}) -> void:
 	st.deaths = int(st.deaths) + 1
 	st.fury = float(st.fury) + float(r.get("fury_per_death", 1.0))
 	if g.get("warlord", "") != "" and g.warlord == st.warlord:
+		var lord_name: String = w.agents.agent(st.warlord).get("name", st.warlord)
 		w.agents.kill(st.warlord, "fell with the host at %s" % g.at)
+		# Whoever beat the host slew the warlord: a feat (an agent, or the commander of the army that did it).
+		var killer := w.agents.agent(by)
+		if killer.is_empty():
+			for og: Dictionary in s.groups:
+				if og.get("faction", "") == by and og.get("at", "") == g.at and og.get("commander", "") != "":
+					killer = w.agents.agent(og.commander)
+		if not killer.is_empty():
+			w.renown.feat(killer, "warlord_slain", g.at, lord_name)
 		_break(r, st, g.at)
 
 

@@ -1,0 +1,118 @@
+extends SceneTree
+## Many runs of a world, each saved as data to compare (owner, 2026-12-08: "run like 10 simulations and hold the data").
+##   bash test_local.sh tests/batch.gd world=continent seeds=1,2,3 days=1095 players=100 out=/abs/folder
+## For each seed: the world with that seed, plus that many simulated players (tests/sim_players.gd), run for "days".
+## Writes <out>/run_<seed>.json: a monthly series (towns per side, people, prices, monsters, wars, players), totals of
+## every event kind and happening, feelings between nations, the best stories, epithets, what became of each player,
+## and the major chronicle. tools/run_batch.sh runs seeds in parallel; tools/batch_report.py makes the graphs page.
+
+
+func _init() -> void:
+	var world_name := "continent"
+	var seeds := [1]
+	var days := 1095
+	var players := 100
+	var out := "user://runs"
+	for arg: String in OS.get_cmdline_user_args():
+		var kv := arg.split("=")
+		match kv[0]:
+			"world": world_name = kv[1]
+			"seeds": seeds = Array(kv[1].split(",")).map(func(x): return int(x))
+			"days": days = int(kv[1])
+			"players": players = int(kv[1])
+			"out": out = kv[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	for sd: int in seeds:
+		_run(world_name, sd, days, players, out)
+	quit()
+
+
+func _load(world_name: String) -> Dictionary:
+	if world_name == "japan":
+		return LifeWorld.load_world_dir("res://japan_alife", true)
+	if DirAccess.dir_exists_absolute("res://worlds/" + world_name):
+		return LifeWorld.load_world_dir("res://worlds/" + world_name)
+	return LifeWorld.load_json("res://data/%s.json" % world_name)
+
+
+func _run(world_name: String, sd: int, days: int, players: int, out: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	var data := _load(world_name)
+	data.seed = sd
+	var w := LifeWorld.new(data)
+	var sim := SimPlayers.new(w, players)
+	var totals := {}
+	var what := {}
+	w.event_added.connect(func(e: Dictionary) -> void:
+		totals[e.kind] = int(totals.get(e.kind, 0)) + 1
+		if e.kind == "happening":
+			what[e.what] = int(what.get(e.what, 0)) + 1)
+	var series := []
+	var staple: String = data.get("people", {}).get("staple", "")
+	for d in days:
+		w.advance_days(1)
+		sim.day()
+		if d % 30 == 0 or d == days - 1:
+			series.append(_sample(w, sim, staple))
+	var res := {
+		"seed": sd, "world": world_name, "days": days, "players": players, "start": data.calendar.start, "end": w.date_string(),
+		"seconds": (Time.get_ticks_msec() - t0) / 1000.0, "feelings": w.s.get("feelings", {}), "series": series, "events": totals, "happenings": what,
+		"stories": w.stories.top(15).map(func(x): return { "kind": x.kind, "name": x.name, "score": x.score, "player": w.agents.agent(x.agent).get("sim_player", false) }),
+		"epithets": _epithets(w), "players_end": sim.summary(), "risings": w.s.get("risings", {}),
+		"towns_end": _towns(w), "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
+	}
+	var f := FileAccess.open(out.path_join("run_%d.json" % sd), FileAccess.WRITE)
+	f.store_string(JSON.stringify(res, " "))
+	f.close()
+	print("run %d: %s to %s in %.0f s" % [sd, data.calendar.start, w.date_string(), res.seconds])
+
+
+func _towns(w: LifeWorld) -> Dictionary:
+	var held := {}
+	for p: String in w.s.settlements:
+		var o: String = w.s.settlements[p].owner
+		held[o] = int(held.get(o, 0)) + 1
+	return held
+
+
+func _sample(w: LifeWorld, sim: SimPlayers, staple: String) -> Dictionary:
+	var pop := 0.0
+	for p: String in w.s.get("people", {}):
+		for c: String in w.s.people[p].pop:
+			pop += float(w.s.people[p].pop[c])
+	var price := 0.0
+	var n := 0
+	var unrest := 0.0
+	for p: String in w.s.settlements:
+		unrest += float(w.s.settlements[p].unrest)
+		if staple != "" and w.economy.has_market(p):
+			price += w.economy.price(p, staple) / w.economy.base_price(staple)
+			n += 1
+	var monsters := {}
+	for l: String in w.s.lairs:
+		var f: String = w.s.lairs[l].faction
+		monsters[f] = int(monsters.get(f, 0)) + 1
+	var fame := []
+	var alive := 0
+	for id: String in sim.ids:
+		if w.agents.alive(id):
+			alive += 1
+			fame.append(float(w.agents.agent(id).fame))
+	fame.sort()
+	var named := 0
+	for a: Dictionary in w.s.agents.values():
+		if a.state != "dead" and a.state != "faded":
+			named += 1
+	return { "date": w.date_string(), "day": w.day(), "towns": _towns(w), "pop": int(pop), "staple_price": snappedf(price / maxf(1, n), 0.01),
+		"unrest": snappedf(unrest / maxf(1, w.s.settlements.size()), 0.001), "lairs": monsters, "wars": w.s.wars.size(), "named": named,
+		"ruined": w.s.settlements.keys().filter(func(p): return w.factions.is_ruined(p)).size(),
+		"players_alive": alive, "players_fame_top": fame[-1] if not fame.is_empty() else 0.0,
+		"players_fame_median": fame[fame.size() / 2] if not fame.is_empty() else 0.0, "mobility": snappedf(float(w.s.get("mobility", 0.0)), 0.01) }
+
+
+func _epithets(w: LifeWorld) -> Array:
+	var out := []
+	for a: Dictionary in w.s.agents.values():
+		for e: Dictionary in a.get("epithets", []):
+			out.append({ "name": a.get("name", a.id), "epithet": e.text, "date": e.date, "player": a.get("sim_player", false), "alive": a.state != "dead" })
+	return out
