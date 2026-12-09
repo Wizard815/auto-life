@@ -47,6 +47,7 @@ func _init() -> void:
 	_happenings()
 	_meetings()
 	_talk()
+	_gossip()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -961,6 +962,51 @@ func _talk() -> void:
 	check(t.side() == w.factions.owner_of("kingsreach") and not t.same_side(), "sides: theirs and the player's")
 	check(t.job(99).is_empty() and not t.take_job(99), "no job past the end of the board")
 
+
+## Word of mouth: news is carried by people. Known where it happens, then only where someone takes it.
+func _gossip() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["gossip"] = { "seen_days": 0.5, "cool": 0.1, "forget_at": 0.1, "renown": 0.5 }
+	d.rules["flow_reach"] = 0.0   # no background trade here, so only the courier below carries news
+	for p: Dictionary in d.places:
+		if p.id in ["southport", "stonegate", "fenwick"]:
+			p.region = "coast"
+	var w := LifeWorld.new(d)
+	var e := w.event("raid", "kingsreach", "PLACEHOLDER raid on kingsreach", { "faction": "goblins" })
+	check(w.gossip.knows("kingsreach", e.id) and not w.gossip.knows("southport", e.id), "known where it happened, not yet far away")
+	check(w.news_at("kingsreach", 5).any(func(x): return x.id == e.id) and not w.news_at("southport", 5).any(func(x): return x.id == e.id),
+		"news_at follows the word, not road speed")
+	w.gossip.carry("kingsreach", "southport", "player_x", "player")
+	var r := w.gossip.rumour("southport", e.id)
+	check(not r.is_empty() and r.from == "kingsreach" and r.chain.size() == 2 and r.chain[1].kind == "player" and float(r.heat) < 1.0,
+		"a player took it there: who told whom is kept, and it is a little less hot (%s)" % [r.get("chain", [])])
+	var hero := w.agents.add_agent({ "id": "player_x", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	var t := LifeTalk.new(w, "", "player_x", "southport", "dock_hand")
+	check(t.heard_how(0) == "player" and t.heard_where(0) == "kingsreach" and t.heard_from(0).by_name == "PLACEHOLDER player", "a townsperson can say who brought the news")
+	# A deed is known where it was done; the word about it makes the doer known in other regions.
+	hero.fame = 20.0
+	var deed := w.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "player_x" })
+	check(w.renown.known_at(hero, "southport") == 0.0, "the far coast has not heard of the hero yet")
+	w.gossip.carry("kingsreach", "southport", "", "trade")
+	check(w.gossip.knows("southport", deed.id) and w.renown.known_at(hero, "southport") > 0.2, "trade carried the word, and with it the hero's name (%.2f)" % w.renown.known_at(hero, "southport"))
+	# A group carries what it heard along its road, stop by stop.
+	var heard_before := w.gossip.knows("ironford", e.id)
+	var g := w.factions.send("crown", "courier", "kingsreach", "millbrook", 2.0, "visit")
+	for i in 6:
+		w.advance_days(1)
+	var at_ironford := w.gossip.rumour("ironford", e.id)
+	check(not heard_before and not at_ironford.is_empty() and at_ironford.chain.any(func(c): return c.kind == "courier"),
+		"a group took it from stop to stop (%s)" % [at_ironford.get("chain", [])])
+	# Talk cools: ordinary rumours are forgotten, major ones stay as legends.
+	var big := w.event("town_taken", "kingsreach", "PLACEHOLDER kingsreach falls", { "major": true })
+	w.advance_days(60)
+	check(not w.gossip.knows("kingsreach", e.id) and w.gossip.knows("kingsreach", big.id), "old talk is forgotten, a great event is kept")
+	# The talk is in the save.
+	var b := LifeWorld.new(d)
+	b.from_bytes(w.to_bytes())
+	w.advance_days(30)
+	b.advance_days(30)
+	check(JSON.stringify(w.s.gossip, "", true, true) == JSON.stringify(b.s.gossip, "", true, true), "the same talk after a load")
 
 ## Feats are a list of what someone did; epithets are names earned by them.
 func _feats() -> void:

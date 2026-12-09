@@ -59,7 +59,7 @@ func _run(world_name: String, sd: int, days: int, players: int, out: String) -> 
 		"seconds": (Time.get_ticks_msec() - t0) / 1000.0, "feelings": w.s.get("feelings", {}), "series": series, "events": totals, "happenings": what,
 		"stories": w.stories.top(15).map(func(x): return { "kind": x.kind, "name": x.name, "score": x.score, "player": w.agents.agent(x.agent).get("sim_player", false) }),
 		"epithets": _epithets(w), "players_end": sim.summary(), "risings": w.s.get("risings", {}),
-		"towns_end": _towns(w), "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
+		"towns_end": _towns(w), "carriers": _carriers(w), "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
 	}
 	var f := FileAccess.open(out.path_join("run_%d.json" % sd), FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, " "))
@@ -103,11 +103,37 @@ func _sample(w: LifeWorld, sim: SimPlayers, staple: String) -> Dictionary:
 	for a: Dictionary in w.s.agents.values():
 		if a.state != "dead" and a.state != "faded":
 			named += 1
-	return { "date": w.date_string(), "day": w.day(), "towns": _towns(w), "pop": int(pop), "staple_price": snappedf(price / maxf(1, n), 0.01),
+	# Word of mouth (LifeGossip): rumours a town holds, and how far the last month's great events have got.
+	var talk := 0
+	var reach := 0.0
+	var greats := 0
+	if w.gossip.on():
+		for p: String in w.s.settlements:
+			talk += w.s.gossip.get(p, {}).size()
+		for e: Dictionary in w.s.events:
+			if e.get("major", false) and w.day() - int(e.day) <= 30 and str(e.get("place", "")) != "":
+				greats += 1
+				var knew := 0
+				for p: String in w.s.settlements:
+					if w.gossip.knows(p, e.id):
+						knew += 1
+				reach += float(knew) / maxf(1, w.s.settlements.size())
+	return { "talk": snappedf(float(talk) / maxf(1, w.s.settlements.size()), 0.1), "reach": snappedf(reach / maxf(1, greats), 0.001),
+		"date": w.date_string(), "day": w.day(), "towns": _towns(w), "pop": int(pop), "staple_price": snappedf(price / maxf(1, n), 0.01),
 		"unrest": snappedf(unrest / maxf(1, w.s.settlements.size()), 0.001), "lairs": monsters, "wars": w.s.wars.size(), "named": named,
 		"ruined": w.s.settlements.keys().filter(func(p): return w.factions.is_ruined(p)).size(),
 		"players_alive": alive, "players_fame_top": fame[-1] if not fame.is_empty() else 0.0,
 		"players_fame_median": fame[fame.size() / 2] if not fame.is_empty() else 0.0, "mobility": snappedf(float(w.s.get("mobility", 0.0)), 0.01) }
+
+
+## How the news held at the end got where it is: the last carrier of every rumour, by kind.
+func _carriers(w: LifeWorld) -> Dictionary:
+	var out := {}
+	for p: String in w.s.get("gossip", {}):
+		for r: Dictionary in w.s.gossip[p].values():
+			var k: String = r.chain[-1].kind
+			out[k] = int(out.get(k, 0)) + 1
+	return out
 
 
 func _epithets(w: LifeWorld) -> Array:

@@ -31,7 +31,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "contracts", "agents"]
+const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents"]
 
 var data: Dictionary
 var map: LifeMap
@@ -56,6 +56,7 @@ var risings: LifeRisings
 var stories: LifeStories
 var happenings: LifeHappenings
 var meetings: LifeMeetings
+var gossip: LifeGossip
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 
@@ -85,12 +86,13 @@ func _init(world_data: Dictionary) -> void:
 	stories = LifeStories.new(self)
 	happenings = LifeHappenings.new(self)
 	meetings = LifeMeetings.new(self)
+	gossip = LifeGossip.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, contracts, agents]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents]:
 		m.setup()
 
 
@@ -139,7 +141,7 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, contracts, agents]
+	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents]
 
 
 # --- Clock ----------------------------------------------------------------------
@@ -270,12 +272,16 @@ func event(kind: String, place: String, text: String, extra := {}) -> Dictionary
 		event_archived.emit(old)
 	if e.get("major", false):
 		history._chronicle(text, place, kind)
+	gossip.happened(e)
 	event_added.emit(e)
 	return e
 
 
-## Events that have reached a place by word of mouth (news moves at travel speed * rules.news_speed).
+## Events that have reached a place: carried there by people when the world has data "gossip" (LifeGossip),
+## else at travel speed * rules.news_speed.
 func news_at(place: String, max_age_days := 30.0) -> Array:
+	if gossip.on():
+		return gossip.news_at(place, max_age_days)
 	var out := []
 	var speed := rule("news_speed", 1.0)
 	for i in range(s.events.size() - 1, -1, -1):

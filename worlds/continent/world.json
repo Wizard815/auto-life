@@ -14467,6 +14467,49 @@
   "faces_per_place": 80,
   "famous_bonus": 0.02
  },
+ "gossip": {
+  "seen_days": 0.3,
+  "cool": 0.05,
+  "forget_at": 0.1,
+  "pass_at": 0.25,
+  "keep": 30,
+  "legends": 15,
+  "per_trip": 6,
+  "renown": 0.5,
+  "heat": {
+   "default": 1.0,
+   "major": 3.0,
+   "town_ruined": 4.0,
+   "town_taken": 3.0,
+   "war": 3.0,
+   "peace": 2.5,
+   "raid": 1.5,
+   "siege": 2.0,
+   "epithet": 2.0,
+   "feat": 1.5,
+   "birth": 0.4,
+   "marriage": 0.6,
+   "price_high": 0.7
+  },
+  "quiet": [
+   "price_normal",
+   "seal_granted",
+   "stopped",
+   "arrival",
+   "contract_posted",
+   "contract_taken",
+   "guards_sent",
+   "named"
+  ],
+  "carry": {
+   "default": 0.75,
+   "trade": 0.6,
+   "moved": 0.8,
+   "player": 0.9,
+   "caravan": 0.85,
+   "courier": 1.0
+  }
+ },
  "risings": [
   {
    "id": "troll_rising",

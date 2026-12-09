@@ -385,7 +385,7 @@ func _flows() -> void:
 			takes[g] = float(takes[g]) - qty
 			add_stock(from, g, -qty)
 			s.markets[to].incoming[g] = float(s.markets[to].incoming.get(g, 0.0)) + qty
-			s.shipments.append({ "to": to, "good": g, "qty": qty, "day": w.day() + int(ceil(days)) })
+			s.shipments.append({ "to": to, "good": g, "qty": qty, "day": w.day() + int(ceil(days)), "from": from, "left": w.day() })
 
 
 var _pairs_version := -1
@@ -412,6 +412,8 @@ func _deliver() -> void:
 		var m: Dictionary = s.markets[sh.to]
 		m.incoming[sh.good] = maxf(0.0, float(m.incoming.get(sh.good, 0.0)) - float(sh.qty))
 		add_stock(sh.to, sh.good, float(sh.qty))
+		if sh.has("from"):
+			w.gossip.traded(sh.from, sh.to, int(sh.left))
 	s.shipments = keep
 
 

@@ -899,6 +899,12 @@ world = {
          "effects": {"stock": {"*": 0.8}, "kill_chance": 0.03, "unrest": 0.2}, "spread": {"chance": 0.6, "reach": 0.4}}]
         if h["id"] not in {c["id"] for c in CATALOG}] + CATALOG,
     "meetings": {"name_at": 1.0, "forget_days": 90, "faces_per_place": 80, "famous_bonus": 0.02},
+    # Word of mouth (owner, 2026-12-09): news goes only where people carry it (armies, caravans, trade, movers, players).
+    "gossip": {"seen_days": 0.3, "cool": 0.05, "forget_at": 0.1, "pass_at": 0.25, "keep": 30, "legends": 15, "per_trip": 6, "renown": 0.5,
+               "heat": {"default": 1.0, "major": 3.0, "town_ruined": 4.0, "town_taken": 3.0, "war": 3.0, "peace": 2.5, "raid": 1.5,
+                        "siege": 2.0, "epithet": 2.0, "feat": 1.5, "birth": 0.4, "marriage": 0.6, "price_high": 0.7},
+               "quiet": ["price_normal", "seal_granted", "stopped", "arrival", "contract_posted", "contract_taken", "guards_sent", "named"],
+               "carry": {"default": 0.75, "trade": 0.6, "moved": 0.8, "player": 0.9, "caravan": 0.85, "courier": 1.0}},
     # Trolls are a smaller thing now (owner, 2026-12-08), and goblins are a second rising; the two feud.
     "risings": [{"id": "troll_rising", "faction": "trolls", "start": "1300-06-01", "from_kinds": ["cave"], "wake_chance": 0.025, "wake_boost": 0.3,
                  "band": [15, 30], "max_lairs": 6, "fury_per_death": 1, "unite_at": 5, "gather_share": 0.4, "rally_days": 25, "host_every": 50,

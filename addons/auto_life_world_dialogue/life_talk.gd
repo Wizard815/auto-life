@@ -16,6 +16,7 @@ extends RefCounted
 ##
 ## Reading (safe anywhere): their_name, player_name, player_title, their_titles, opinion, why, likes, hates, remembers,
 ##   known_here, renown_here, their_renown, side, same_side, enemies, standing, has_right, news_count, news,
+##   heard_from, heard_how, heard_where (who brought the news, with word of mouth),
 ##   changed_count, changed, job_count, job, fate_hold, fate_text, motive.
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
 ##   like, take_job, push_fate, tell_news.
@@ -182,6 +183,29 @@ func tell_news(i := 0) -> void:
 	var found := _news(i + 1)
 	if i < found.size():
 		told.append(found[i].id)
+
+
+## Who brought the i-th piece of news here (with word of mouth, LifeGossip): { kind, by, from, chain }.
+## kind is how it came ("saw" for those who were there, a group kind such as a caravan's, "trade", "moved",
+## "player"...), by the carrier's id when known, from the place they came from, chain every telling since it happened.
+## {} without word of mouth, or past the end.
+func heard_from(i := 0) -> Dictionary:
+	var found := _news(i + 1)
+	if i >= found.size() or not found[i].has("chain"):
+		return {}
+	var r: Dictionary = found[i]
+	var last: Dictionary = r.chain[-1]
+	var by_name := str(world.agents.agent(str(last.by)).get("name", ""))
+	return { "kind": last.kind, "by": last.by, "by_name": by_name, "from": r.from, "chain": r.chain }
+
+
+## How it came, for an if in the .dialogue file: talk.heard_how(0) == "trade".
+func heard_how(i := 0) -> String:
+	return str(heard_from(i).get("kind", ""))
+
+
+func heard_where(i := 0) -> String:
+	return str(heard_from(i).get("from", ""))
 
 
 func _since() -> int:

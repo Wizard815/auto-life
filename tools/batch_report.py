@@ -60,6 +60,8 @@ for r in runs:
         "lairs_cleared": ev.get("lair_cleared", 0), "happenings": ev.get("happening", 0), "named_by_meeting": ev.get("named", 0),
         "epithets": ev.get("epithet", 0), "defections": ev.get("defects", 0), "players_alive": len(alive),
         "players_with_post": sum(1 for p in ps if p["post"]), "players_with_epithet": sum(1 for p in ps if p["epithets"]),
+        "news_by_trade": r.get("carriers", {}).get("trade", 0), "news_by_groups": sum(v for k, v in r.get("carriers", {}).items() if k not in ("trade", "saw", "moved", "player")),
+        "news_seen": r.get("carriers", {}).get("saw", 0), "news_by_movers": r.get("carriers", {}).get("moved", 0),
         "top_player": best.get("name", ""), "top_player_fame": best.get("fame", 0), "top_player_role": best.get("role", ""),
     })
     for s in r["series"]:
@@ -70,6 +72,7 @@ for r in runs:
             "goblin_lairs": s["lairs"].get("goblins", 0), "biggest_share": share_m, "named": s["named"],
             "players_alive": s["players_alive"], "players_fame_top": round(s["players_fame_top"], 1),
             "players_fame_median": round(s["players_fame_median"], 1), "mobility": s["mobility"],
+            "rumours_per_town": s.get("talk", 0), "great_news_reach": s.get("reach", 0),
         })
     for k, n in sorted(r["happenings"].items()):
         hap_rows.append({"seed": r["seed"], "happening": k, "count": n})

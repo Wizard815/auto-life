@@ -15,6 +15,7 @@ Numbers are PROPOSED tuning, not canon.
 | `settings` | sliders `[{ id, label, min, max, step, default }]`: a slider with a rule's id replaces it; others are knobs that fields name (`aggression_knob`, ...) |
 | `dungeons`, `dungeon_rules` | see "Dungeons" below |
 | `rumours` | `{ max_age_days, headline_kinds }` |
+| `gossip` | word of mouth: news goes only where people carry it (section below) |
 | `rules` | tuning numbers (below) |
 | `contract_rules` | the response ladder's numbers (below) |
 | `diplomacy` | optional: `peace_after_days`, `peace_chance`, `war_chance` |
@@ -201,6 +202,12 @@ API: `world.happenings.happen(id, place)`, signal `happened(id, place)`. Event k
 `meetings`: `{ name_at: 1.0, forget_days: 90, faces_per_place: 40, famous_bonus: 0.02, kinds: { kind: { weight, fame, opinion, feat, major } } }` (defaults: talk 0.15, trade 0.25, quest 0.6, helped 1.0, fought_beside 1.2, saved 2.0, wronged 1.0).
 A face that got a name keeps it while someone keeps them in mind: meetings add to their `ties`, comrades fighting beside them add more (`world.meetings.bond(a, b)`, called for every named man in an army after a battle), and ties fade by `ties_fade` a week. Under `keep_at`, with no renown, post, family or notable item of their own, they go back into the crowd.
 `world.meetings.meet(by, place, kind, face, agent_id, class)`: a face (a game's key for someone in the crowd) builds up weight from meetings and becomes a named person at `name_at`, remembering who met them. A named person met gets memory, opinion both ways, renown (more when the one they met is famous there) and the kind's feat. Event `named`.
+
+## Word of mouth (`gossip`, `life_gossip.gd`)
+
+`gossip`: `{ seen_days: 0.3, cool: 0.05 (a day, applied weekly), forget_at: 0.1, pass_at: 0.25, keep: 30, legends: 15, per_trip: 6, trade_every: 3, renown: 0.5, chain: 6, heat: { default: 1.0, major: 3.0, kind: n }, quiet: [kinds], carry: { default: 0.75, trade, moved, player, <group kind>: n } }`. Without it, news reaches every place at road speed (`rules.news_speed`).
+With it, an event is known where it happened and within `seen_days`; after that, only where someone carries it. Each place keeps its own talk (up to `keep` rumours plus `legends` major ones kept for good); heat cools by `cool` a day and a rumour under `forget_at` is forgotten. Carriers: every group at each stop of its road (kind = the group's kind), background trade between markets (once every `trade_every` days per road, the talk as it was when the goods left), people moving house (`moved`), and the game: `world.gossip.carry(from, to, who, "player")`. A trip passes the `per_trip` newest rumours above `pass_at`, at heat × `carry[kind]`. Each rumour keeps its `chain` of tellings (`{ place, kind, by, day }`, the first is `saw` where it happened). A rumour about someone (`agent` or `by`) makes them known in that region (`renown_at`) up to heat × `renown`.
+`world.news_at` and `rumours_at` then read the place's talk. `world.gossip.talk_at(place)`, `knows(place, event_id)`, `rumour(place, event_id)`. LifeTalk: `talk.heard_how(i)`, `heard_where(i)`, `heard_from(i)`.
 
 ## Feats and epithets (`renown.feats`)
 

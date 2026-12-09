@@ -481,6 +481,7 @@ func _move_person(a: Dictionary, from: String, to: String) -> void:
 	s.notables[to].append(a.id)
 	a.at = to
 	a.home = to
+	w.gossip.carry(from, to, a.id, "moved")
 	var c: String = a["class"]
 	if s.people[from].pop.has(c):
 		s.people[from].pop[c] = maxf(0.0, float(s.people[from].pop[c]) - 1.0)

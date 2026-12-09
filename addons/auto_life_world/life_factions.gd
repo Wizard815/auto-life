@@ -267,8 +267,10 @@ func hourly() -> void:
 		if float(g.leg_left) > 0.0:
 			g.leg_left = float(g.leg_left) - 1.0
 			if float(g.leg_left) <= 0.0:
+				var was: String = g.at
 				g.at = g.path.pop_front()
 				g.changed = w.hour
+				w.gossip.group_moved(g, was, g.at)
 				# A checkpoint may stop a traveller without a seal (LifeSeals).
 				if w.seals.at_stop(g):
 					continue
