@@ -115,6 +115,10 @@ func _appoint(f: String) -> void:
 		if a.get("post", "") != "" and (a.faction != f) and a.get("post_of", "") == f:
 			_clear_post(a)
 	var lord := w.agents.lord_of(f)
+	var seat: String = w.factions.fdata(f).get("seat", "")
+	if seat != "" and w.factions.owner_of(seat) != f:
+		var towns := w.factions.settlements_of(f)
+		seat = towns[0] if not towns.is_empty() else ""
 	for p: Dictionary in posts_of(f):
 		var open := seats(f, p) - holders(f, p.id).size()
 		while open > 0:
@@ -126,9 +130,11 @@ func _appoint(f: String) -> void:
 				var need := float(p.get("needs", 0.0))
 				if p.has("classes") and not p.classes.has(a.get("class", "")):
 					need *= w.ambition.low_born_factor(f, float(p.get("low_born", 2.0)))
-				if float(a.fame) < need:
+				# The lord can only pick people whose name has reached the seat (renown known there).
+				var known := renown_at(a.id, seat) if seat != "" else float(a.fame)
+				if known < need:
 					continue
-				var score := float(a.fame) + float(a.traits.get("loyalty", 0.5)) * 5.0
+				var score := known + float(a.traits.get("loyalty", 0.5)) * 5.0
 				if lord != "":
 					score += w.agents.opinion(lord, a.id) / 10.0
 				if score > best_score:
@@ -210,6 +216,38 @@ func feat(a: Dictionary, kind: String, place := "", about := "") -> void:
 			w.event("epithet", place, "%s is called %s" % [a.get("name", a.id), a.epithets[-1].text], { "agent": a.id, "epithet": e.id,
 				"major": e.get("major", true) })
 			epithet_earned.emit(a.id, e.id)
+
+
+## A lair destroyed: not every kill is a feat. Against the odds (the lair at least "underdog" times as strong as the
+## ones who cleared it), a great lair (at least "great_lair" strong), or the last lair of its people in the region
+## ("exterminated": "bane of wolves") is. Kinds: cleared_against_odds, cleared_great_lair, exterminated.
+func lair_feats(a: Dictionary, place: String, faction: String, members: float, odds: float) -> void:
+	if a.is_empty():
+		return
+	var fc: Dictionary = _cfg().get("feats", {})
+	if odds >= float(fc.get("underdog", 0.8)):
+		feat(a, "cleared_against_odds", place, faction)
+	if members >= float(fc.get("great_lair", 80.0)):
+		feat(a, "cleared_great_lair", place, faction)
+	var region := w.map.region_of(place)
+	var left := false
+	for p: String in s.lairs:
+		if s.lairs[p].faction == faction and w.map.region_of(p) == region:
+			left = true
+			break
+	if not left:
+		feat(a, "exterminated", region, faction)
+
+
+## Raiders beaten off against the odds: one named person of the town stood out (a feat with the town's name).
+func held_town(place: String, raiders: String) -> void:
+	var here: Array = s.get("notables", {}).get(place, []).filter(func(id): return w.agents.alive(id) and w.agents.agent(id).role != "child")
+	if here.is_empty():
+		return
+	var a := w.agents.agent(here[w.rng.randi() % here.size()])
+	a.fame = float(a.fame) + float(_cfg().get("deeds", {}).get("held_town", 2.0))
+	heard_at(a, place)
+	feat(a, "held_the_town", place, raiders)
 
 
 ## Titles to show: noble ones (post, lordship) and epithets.
@@ -408,6 +446,10 @@ func after_battle(g: Dictionary, won: bool, men: float, place: String, foe: Dict
 		stood.append(a)
 		w.ambition.fought_under(a, g.get("commander", ""))
 		w.event("standout", place, "%s stands out at %s" % [a.get("name", a.id), place], { "agent": a.id, "faction": g.faction })
+	# Everyone named in the army fought beside the commander: it keeps met people in mind (LifeMeetings).
+	var cmd := w.agents.agent(g.get("commander", ""))
+	for id: String in g.named:
+		w.meetings.bond(cmd, w.agents.agent(id))
 	var c := w.agents.agent(g.get("commander", ""))
 	if not c.is_empty() and w.agents.alive(c.id) and won:
 		deed(c, "commander_win", "led the win at %s" % place)

@@ -7,11 +7,15 @@ extends LifeModule
 ## A meeting has a kind with a weight. Meeting someone from the crowd (a face the game keeps a key for: "the gate
 ## guard at the north gate") adds its weight to that face; a face whose weight reaches "name_at" becomes a named person, who
 ## remembers who met them. One big meeting (saved their life) names them at once; small ones (a chat, a trade) add up.
-## Faces nobody meets again are forgotten after "forget_days".
+## Faces nobody meets again are forgotten after "forget_days". A face that got a name keeps it only while someone
+## keeps them in mind: each meeting (or a named comrade fighting beside them, bond()) adds to their "ties", which fade
+## each week ("ties_fade"). With ties under "keep_at", and no renown, post, family or notable item of their own,
+## they go back into the crowd (the soldier you met once on a quest; the officer you keep meeting stays).
 ## Meeting a named person: both remember it, opinions move, and the kind's renown is a deed (more when the one they
 ## met is famous there), so an officer who fights beside a hero climbs toward the next empty seat (LifeRenown).
 ##
-## Data "meetings": { name_at: 1.0, forget_days: 90, faces_per_place: 40, famous_bonus: 0.02,
+## Data "meetings": { name_at: 1.0, forget_days: 90, faces_per_place: 40, famous_bonus: 0.02, ties_fade: 0.15 (share a week),
+##   keep_at: 0.3,
 ##   kinds: { kind: { weight, fame, opinion, remember: true } } }
 ## API: meet(by, place, kind, face := "", agent_id := "", cls := "") -> agent id or "" (still a face).
 ## Events: "named" when a face becomes a person (minor, unless the kind is "major").
@@ -86,7 +90,11 @@ func _face(by: String, place: String, kind: String, kd: Dictionary, face: String
 		a = w.agents.add_agent({ "id": "met_%d" % w.new_id(), "name": nm if nm != "" else "PLACEHOLDER face", "role": "commoner",
 			"faction": w.factions.owner_of(place), "home": place })
 	a.origin = "met"
+	a.ties = float(f.weight)
 	s.faced[face] = a.id
+	if not s.has("met_ids"):
+		s.met_ids = []
+	s.met_ids.append(a.id)
 	for who: String in f.by:
 		_touch(a, who, kind, kd, place)
 	var by_name: String = w.agents.agent(by).get("name", by)
@@ -98,6 +106,8 @@ func _face(by: String, place: String, kind: String, kd: Dictionary, face: String
 
 func _touch(a: Dictionary, by: String, kind: String, kd: Dictionary, place: String) -> void:
 	var by_a := w.agents.agent(by)
+	if a.get("origin", "") == "met":
+		a.ties = float(a.get("ties", 0.0)) + float(kd.get("weight", 0.2))
 	var by_name: String = by_a.get("name", by)
 	w.agents.remember(a, "%s: %s at %s" % [kind, by_name, place])
 	var op := float(kd.get("opinion", 0.0))
@@ -115,6 +125,37 @@ func _touch(a: Dictionary, by: String, kind: String, kd: Dictionary, place: Stri
 		w.ambition.house_gain(a, fame * bonus)
 	if kd.has("feat"):
 		w.renown.feat(a, kd.feat, place, by_name)
+
+
+## Two named people side by side (comrades, an officer and his soldier): it keeps a met person in mind.
+func bond(a: Dictionary, b: Dictionary, weight := 0.3) -> void:
+	for x: Dictionary in [a, b]:
+		if not x.is_empty() and x.get("origin", "") == "met":
+			x.ties = float(x.get("ties", 0.0)) + weight
+
+
+func daily() -> void:
+	if w.day() % 7 != 2 or not s.has("met_ids") or s.met_ids.is_empty():
+		return
+	var fade := float(_cfg().get("ties_fade", 0.15))
+	var keep := float(_cfg().get("keep_at", 0.3))
+	var still := []
+	for id: String in s.met_ids:
+		var a := w.agents.agent(id)
+		if a.is_empty() or a.state in ["dead", "faded"]:
+			continue
+		a.ties = float(a.get("ties", 0.0)) * (1.0 - fade)
+		var anchored: bool = float(a.fame) >= 1.0 or a.get("post", "") != "" or a.get("spouse", "") != "" \
+			or not a.get("children", []).is_empty() or w.items.holds_any(id)
+		if anchored:
+			continue   # they stand on their own now: no longer only a face someone met
+		if float(a.ties) < keep:
+			a.state = "faded"
+			if s.notables.has(a.home):
+				s.notables[a.home].erase(id)
+			continue
+		still.append(id)
+	s.met_ids = still
 
 
 ## Faces fade: keep a place's list short, dropping the oldest ones nobody met again.

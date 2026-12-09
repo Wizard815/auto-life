@@ -563,6 +563,9 @@ func _raid_market(g: Dictionary, place: String) -> Dictionary:
 		st.guards = r.b_left / maxf(0.01, might(st.owner))
 	if not r.a_wins:
 		w.event("raid_failed", place, "%s raiders are beaten off at %s" % [g.faction, place], { "faction": g.faction, "lair": g.home })
+		# Beaten off against the odds: someone of the town stood in the gap (a feat, not for every raid).
+		if guard > 0.0 and float(g.strength) * might(g.faction) >= guard * w.rule("held_odds", 0.8):
+			w.renown.held_town(place, g.faction)
 		return { "won": false, "left": r.a_left }
 	var loot := {}
 	var space := float(g.get("carry", 10))
@@ -652,11 +655,16 @@ func _clear_arrive(g: Dictionary) -> void:
 		w.contracts.clear_result(g, false, true)
 		go_home(g)
 		return
+	var odds := lair_strength(place) / maxf(0.01, float(g.strength) * might(g.faction))
 	var r := battle(float(g.strength) * might(g.faction), lair_strength(place))
 	var l: Dictionary = s.lairs[place]
 	if r.a_wins:
 		g.strength = r.a_left / might(g.faction)
+		var lf: String = l.faction
+		var members := float(l.members)
 		destroy_lair(place, g.agent if g.agent != "" else g.faction)
+		var hero: String = g.agent if g.agent != "" else str(g.get("commander", ""))
+		w.renown.lair_feats(w.agents.agent(hero), place, lf, members, odds)
 		w.contracts.clear_result(g, true, false)
 		if s.groups.has(g):
 			go_home(g)

@@ -2884,18 +2884,23 @@
     ],
     "power": 2,
     "magic": true
+   },
+   "trophy_blade": {
+    "power": 8,
+    "to_roles": []
    }
   }
  },
  "renown": {
   "deeds": {
-   "standout": 3,
-   "win": 1,
+   "standout": 2,
+   "win": 0.5,
    "commander_win": 2,
-   "commander_kill": 8,
-   "promoted": 0
+   "commander_kill": 6,
+   "promoted": 0,
+   "held_town": 2
   },
-  "fade_per_year": 0.2,
+  "fade_per_year": 0.3,
   "posts_every": 7,
   "soldiers_take": 4,
   "heard": {
@@ -2905,13 +2910,18 @@
    "min_fame": 1
   },
   "feats": {
+   "underdog": 0.8,
+   "great_lair": 80,
    "kinds": {
     "standout": 1,
-    "win": 0,
     "commander_win": 1,
     "commander_kill": 3,
-    "cleared": 2,
+    "cleared_against_odds": 2,
+    "cleared_great_lair": 2,
+    "exterminated": 3,
+    "held_the_town": 2,
     "warlord_slain": 4,
+    "trophy_blade": 2,
     "won_the_tourney": 2,
     "fought_beside_a_hero": 1,
     "helped_a_hero": 1,
@@ -2921,14 +2931,26 @@
     {
      "id": "lair_breaker",
      "text": "PLACEHOLDER the lair-breaker",
-     "feat": "cleared",
-     "count": 3
+     "feat": "cleared_against_odds",
+     "count": 2
+    },
+    {
+     "id": "bane",
+     "text": "PLACEHOLDER bane of %s",
+     "feat": "exterminated",
+     "count": 1
     },
     {
      "id": "frontiersman",
      "text": "PLACEHOLDER frontiersman",
-     "feat": "cleared",
-     "count": 8
+     "feat": "exterminated",
+     "count": 3
+    },
+    {
+     "id": "gatekeeper",
+     "text": "PLACEHOLDER the gatekeeper",
+     "feat": "held_the_town",
+     "count": 2
     },
     {
      "id": "knight_slayer",
@@ -2985,7 +3007,7 @@
     "title": "sergeant",
     "rank": 1,
     "per_town": 0.6,
-    "needs": 4,
+    "needs": 6,
     "classes": [
      "knight"
     ],
@@ -2996,7 +3018,7 @@
     "title": "captain",
     "rank": 2,
     "per_town": 0.25,
-    "needs": 12,
+    "needs": 15,
     "classes": [
      "knight"
     ],
@@ -3011,7 +3033,7 @@
     "rank": 3,
     "count": 1,
     "per_town": 0.05,
-    "needs": 30,
+    "needs": 35,
     "classes": [
      "knight"
     ],
@@ -3026,7 +3048,7 @@
     "title": "seneschal",
     "rank": 4,
     "count": 1,
-    "needs": 60,
+    "needs": 70,
     "classes": [
      "knight"
     ],
@@ -7321,6 +7343,10 @@
    ],
    "foe_chance": 0.4,
    "foe_reach": 2.5,
+   "fury_cap": 4,
+   "fury_cool": 0.003,
+   "wake_cooldown": 10,
+   "max_per_year": 12,
    "text": {
     "wake": "PLACEHOLDER %s come out of %s",
     "unite": "PLACEHOLDER the %s gather under %s at %s",
@@ -7337,8 +7363,12 @@
     "wild",
     "cave"
    ],
-   "wake_chance": 0.08,
+   "wake_chance": 0.05,
    "wake_boost": 0.3,
+   "fury_cap": 4,
+   "fury_cool": 0.003,
+   "wake_cooldown": 7,
+   "max_per_year": 20,
    "band": [
     25,
     45

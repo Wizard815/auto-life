@@ -337,12 +337,12 @@ func group_lost(g: Dictionary, by: String) -> void:
 func paid(id: String, amount: float, c: Dictionary) -> void:
 	var a := agent(id)
 	a.money = float(a.money) + amount
-	a.fame = float(a.fame) + 1.0 + float(c.needs) / 20.0
+	a.fame = float(a.fame) + w.rule("contract_fame", 0.5) + float(c.needs) / w.rule("contract_fame_per", 40.0)
 	a.deeds = int(a.deeds) + 1
 	a.power = float(a.power) * 1.05
 	remember(a, "cleared %s for %s, paid %d" % [c.target, c.town, int(amount)])
 	w.seals.on_service(a, w.factions.owner_of(c.town))
-	w.renown.feat(a, "cleared", c.target, c.get("faction", ""))
+
 	var lord := lord_of(w.factions.owner_of(c.town))
 	if lord != "":
 		add_opinion(lord, id, 10.0, "cleared %s" % c.target, 720)

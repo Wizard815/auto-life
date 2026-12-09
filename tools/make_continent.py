@@ -734,15 +734,24 @@ for r in F:
         F[r]["laws"] = [R.choice(["levy", "curfew", "war_tax", "witch_hunt", "hire_free_companies"])]
 items = {"max": 150, "kinds": {
     "blade": {"made_with": "weapons", "chance": 0.6, "to_roles": ["knight", "lord", "mercenary", "adventurer", "sellsword"], "power": 4},
-    "charm": {"made_by_class": "hedge_mage", "chance": 1.0, "to_roles": ["mystic", "adventurer", "lord"], "power": 2, "magic": True}}}
+    "charm": {"made_by_class": "hedge_mage", "chance": 1.0, "to_roles": ["mystic", "adventurer", "lord"], "power": 2, "magic": True},
+    # Made only by happenings (a smith forging a blade from a slain warlord's metal for the slayer).
+    "trophy_blade": {"power": 8, "to_roles": []}}}
 renown = {
-    "deeds": {"standout": 3, "win": 1, "commander_win": 2, "commander_kill": 8, "promoted": 0}, "fade_per_year": 0.2, "posts_every": 7, "soldiers_take": 4,
+    # Renown is harder to come by (owner, 2026-12-08): smaller deeds, faster fading, higher bars, and a lord only picks
+    # people whose name has reached the seat.
+    "deeds": {"standout": 2, "win": 0.5, "commander_win": 2, "commander_kill": 6, "promoted": 0, "held_town": 2}, "fade_per_year": 0.3, "posts_every": 7, "soldiers_take": 4,
     "heard": {"carry": 0.6, "rate": 0.5, "fade_per_week": 0.01, "min_fame": 1},
     # Feats and epithets (owner, 2026-12-08): the list of what someone did, and names earned by it. Texts are PLACEHOLDER.
-    "feats": {"kinds": {"standout": 1, "win": 0, "commander_win": 1, "commander_kill": 3, "cleared": 2, "warlord_slain": 4,
+    # Not every kill is a feat: against the odds, a great lair, the last of them in a region, holding a town.
+    "feats": {"underdog": 0.8, "great_lair": 80,
+              "kinds": {"standout": 1, "commander_win": 1, "commander_kill": 3, "cleared_against_odds": 2, "cleared_great_lair": 2,
+                        "exterminated": 3, "held_the_town": 2, "warlord_slain": 4, "trophy_blade": 2,
                         "won_the_tourney": 2, "fought_beside_a_hero": 1, "helped_a_hero": 1, "saved_by_a_hero": 1},
-              "epithets": [{"id": "lair_breaker", "text": "PLACEHOLDER the lair-breaker", "feat": "cleared", "count": 3},
-                           {"id": "frontiersman", "text": "PLACEHOLDER frontiersman", "feat": "cleared", "count": 8},
+              "epithets": [{"id": "lair_breaker", "text": "PLACEHOLDER the lair-breaker", "feat": "cleared_against_odds", "count": 2},
+                           {"id": "bane", "text": "PLACEHOLDER bane of %s", "feat": "exterminated", "count": 1},
+                           {"id": "frontiersman", "text": "PLACEHOLDER frontiersman", "feat": "exterminated", "count": 3},
+                           {"id": "gatekeeper", "text": "PLACEHOLDER the gatekeeper", "feat": "held_the_town", "count": 2},
                            {"id": "knight_slayer", "text": "PLACEHOLDER bane of %s", "feat": "commander_kill", "count": 1},
                            {"id": "warlord_slayer", "text": "PLACEHOLDER slayer of %s", "feat": "warlord_slain", "count": 1},
                            {"id": "champion", "text": "PLACEHOLDER champion of the lists", "feat": "won_the_tourney", "count": 2},
@@ -751,11 +760,11 @@ renown = {
     "command_bonus": 0.25, "standouts": {"per_100": 1.5, "max": 3, "win_factor": 1.5, "again": 0.5},
     "death": {"lose": 0.25, "win": 0.03, "commander_lose": 0.2}, "soldier_classes": {"knight": 0.4, "peasant": 0.5, "burgher": 0.1},
     "posts": [
-        {"id": "sergeant", "title": "sergeant", "rank": 1, "per_town": 0.6, "needs": 4, "classes": ["knight"], "low_born": 1.5},
-        {"id": "captain", "title": "captain", "rank": 2, "per_town": 0.25, "needs": 12, "classes": ["knight"], "low_born": 2.0, "command": True, "keeps": True, "power": 4},
-        {"id": "marshal", "title": "marshal", "rank": 3, "count": 1, "per_town": 0.05, "needs": 30, "classes": ["knight"], "low_born": 2.5, "command": True,
+        {"id": "sergeant", "title": "sergeant", "rank": 1, "per_town": 0.6, "needs": 6, "classes": ["knight"], "low_born": 1.5},
+        {"id": "captain", "title": "captain", "rank": 2, "per_town": 0.25, "needs": 15, "classes": ["knight"], "low_born": 2.0, "command": True, "keeps": True, "power": 4},
+        {"id": "marshal", "title": "marshal", "rank": 3, "count": 1, "per_town": 0.05, "needs": 35, "classes": ["knight"], "low_born": 2.5, "command": True,
          "keeps": True, "power": 6, "major": True},
-        {"id": "seneschal", "title": "seneschal", "rank": 4, "count": 1, "needs": 60, "classes": ["knight"], "low_born": 3.0, "command": True, "power": 8, "major": True}]}
+        {"id": "seneschal", "title": "seneschal", "rank": 4, "count": 1, "needs": 70, "classes": ["knight"], "low_born": 3.0, "command": True, "power": 8, "major": True}]}
 top_houses = dict(sorted(((h, round(v, 1)) for h, v in houses.items() if v >= 5), key=lambda x: -x[1])[:60])
 ambition = {
     "wake_days": 30, "min_fame": 3, "content": {"loyalty": 1.0, "opinion": 0.5, "post": 0.15, "losing": 0.3, "outshine": 0.3},
@@ -878,10 +887,12 @@ world = {
                  "band": [15, 30], "max_lairs": 6, "fury_per_death": 1, "unite_at": 5, "gather_share": 0.4, "rally_days": 25, "host_every": 50,
                  "host_share": 0.6, "rampage": 2, "rampage_reach": 1.0, "warlord": {"power": 80, "fame": 30},
                  "foes": ["goblins"], "foe_chance": 0.4, "foe_reach": 2.5,
+                 "fury_cap": 4, "fury_cool": 0.003, "wake_cooldown": 10, "max_per_year": 12,
                  "text": {"wake": "PLACEHOLDER %s come out of %s", "unite": "PLACEHOLDER the %s gather under %s at %s",
                           "host": "PLACEHOLDER a host of %d %s marches on %s", "feud": "PLACEHOLDER a host of %d %s marches on the %s at %s",
                           "broken": "PLACEHOLDER the %s host is broken"}},
-                {"id": "goblin_rising", "faction": "goblins", "start": "1300-05-01", "from_kinds": ["wild", "cave"], "wake_chance": 0.08, "wake_boost": 0.3,
+                {"id": "goblin_rising", "faction": "goblins", "start": "1300-05-01", "from_kinds": ["wild", "cave"], "wake_chance": 0.05, "wake_boost": 0.3,
+                 "fury_cap": 4, "fury_cool": 0.003, "wake_cooldown": 7, "max_per_year": 20,
                  "band": [25, 45], "max_lairs": 10, "fury_per_death": 1, "unite_at": 6, "gather_share": 0.5, "rally_days": 20, "host_every": 35,
                  "host_share": 0.6, "rampage": 2, "rampage_reach": 1.0, "warlord": {"power": 50, "fame": 20},
                  "foes": ["trolls"], "foe_chance": 0.35, "foe_reach": 2.5,

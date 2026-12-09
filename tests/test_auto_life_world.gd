@@ -47,6 +47,9 @@ func _init() -> void:
 	_happenings()
 	_meetings()
 	_feats()
+	_fading_faces()
+	_chains()
+	_lair_feats()
 	_japan()
 	_calendar_dates()
 	_calendar_speed()
@@ -943,6 +946,70 @@ func _feats() -> void:
 	check(a.epithets.any(func(e): return e.id == "frontier"), "three lairs cleared: an epithet")
 	w.renown.feat(a, "commander_kill", "the ford", "PLACEHOLDER the black knight")
 	check(w.renown.titles_of(a).has("PLACEHOLDER slayer of PLACEHOLDER the black knight") and w.events_of("epithet").size() == 2, "a great feat names its target (%s)" % [w.renown.titles_of(a)])
+
+
+## A face named on a quest fades back into the crowd if nobody keeps them in mind; an officer met often stays.
+func _fading_faces() -> void:
+	var w := LifeWorld.new(_renown_vale())
+	w.agents.add_agent({ "id": "player_f", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	var soldier := w.agents.agent(w.meetings.meet("player_f", "kingsreach", "saved", "quest_soldier"))
+	var officer := w.agents.agent(w.meetings.meet("player_f", "kingsreach", "saved", "quest_officer"))
+	soldier.fame = 0.0
+	officer.fame = 0.0
+	for week in 30:
+		if week % 2 == 0:
+			w.meetings.meet("player_f", "kingsreach", "talk", "", officer.id)
+		w.advance_days(7)
+	check(soldier.state == "faded" and officer.state != "faded", "the soldier met once fades back into the crowd; the officer met often keeps his name")
+	var w2 := LifeWorld.new(_renown_vale())
+	w2.agents.add_agent({ "id": "player_f", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	var s2 := w2.agents.agent(w2.meetings.meet("player_f", "kingsreach", "saved", "quest_soldier"))
+	var cap := _man(w2, "capt", { "loyalty": 0.5 }, 30.0)
+	s2.fame = 0.0
+	for week in 30:
+		w2.meetings.bond(cap, s2)
+		w2.advance_days(7)
+	check(s2.state != "faded", "a named comrade at his side keeps him named (NPCs do it too)")
+
+
+## A happening that comes from an event: a warlord slain, and a smith forges a blade for the slayer.
+func _chains() -> void:
+	var d := _renown_vale()
+	d.renown["feats"] = { "kinds": { "warlord_slain": 4, "trophy_blade": 2 } }
+	d["items"] = { "max": 50, "kinds": { "trophy_blade": { "power": 8, "to_roles": [] } } }
+	d["happenings"] = [
+		{ "id": "smith_forges", "on": { "event": "feat", "where": { "feat": "warlord_slain" }, "chance": 1.0 }, "text": "PLACEHOLDER a smith forges at %s",
+		  "subject": { "item": "trophy_blade", "fame": 5, "feat": "trophy_blade" }, "then": [{ "id": "victory_feast", "chance": 1.0, "days": 3 }] },
+		{ "id": "victory_feast", "per_year": 0.0, "text": "PLACEHOLDER a feast at %s", "effects": { "unrest": -0.2 } },
+		{ "id": "bread_riot", "per_year": 0.0, "requires": { "unrest_above": 0.5 }, "text": "PLACEHOLDER riot at %s", "effects": { "unrest": 0.1 } }]
+	var w := LifeWorld.new(d)
+	var hero := _man(w, "slayer", { "loyalty": 0.5 }, 10.0)
+	var power0 := float(hero.power)
+	w.renown.feat(hero, "warlord_slain", "kingsreach", "PLACEHOLDER the troll king")
+	check(w.events_of("happening").any(func(e): return e.what == "smith_forges" and e.subject == "slayer"), "a great feat sets off a happening about its hero")
+	check(float(hero.power) >= power0 + 8.0 and hero.feats.any(func(f): return f.kind == "trophy_blade"), "the smith's blade is theirs (power, a feat)")
+	w.advance_days(4)
+	check(w.events_of("happening").any(func(e): return e.what == "victory_feast"), "and a feast follows some days later")
+	w.s.settlements.kingsreach.unrest = 0.0
+	check(not w.happenings._fits(w.happenings._def("bread_riot"), "kingsreach"), "a happening that needs unrest doesn't come to a calm town")
+
+
+## Not every kill is a feat: against the odds, a great lair, or the last of them in the region.
+func _lair_feats() -> void:
+	var d := _renown_vale()
+	d.renown["feats"] = { "kinds": { "cleared_against_odds": 2, "exterminated": 3 }, "underdog": 0.8,
+		"epithets": [{ "id": "bane", "text": "PLACEHOLDER bane of %s", "feat": "exterminated", "count": 1 }] }
+	var w := LifeWorld.new(d)
+	var a := _man(w, "hunter", { "loyalty": 0.5 }, 0.0)
+	w.renown.lair_feats(a, "old_fort", "goblins", 20.0, 0.3)
+	check(not a.get("feats", []).any(func(f): return f.kind == "cleared_against_odds"), "an easy kill is no feat")
+	w.renown.lair_feats(a, "old_fort", "goblins", 20.0, 1.2)
+	check(a.feats.any(func(f): return f.kind == "cleared_against_odds"), "a kill against the odds is")
+	var goblin_lairs: Array = w.s.lairs.keys().filter(func(p): return w.s.lairs[p].faction == "goblins")
+	for p: String in goblin_lairs:
+		w.s.lairs.erase(p)
+	w.renown.lair_feats(a, "old_fort", "goblins", 20.0, 0.3)
+	check(a.epithets.any(func(e): return e.id == "bane"), "the last of them in the region: an epithet (%s)" % [w.renown.titles_of(a)])
 
 
 func _fate_vale(events: Array) -> Dictionary:

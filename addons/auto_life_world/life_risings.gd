@@ -18,7 +18,8 @@ extends LifeModule
 ##
 ## Data "risings": [{ id, faction, start ("y-m-d") or start_day, from_kinds: ["wild", "fort"] or from_places: [...],
 ##   wake_chance (per day), wake_boost (x per fury), band: [min, max], max_lairs, fury_per_death, unite_at,
-##   gather_share, rally_days, host_every, host_share, rampage, rampage_reach (days to the next town), foes (monster factions it feuds with: a host may go for their lairs), foe_chance, foe_reach, warlord: { power, role }, text: { wake, unite, host,
+##   gather_share, rally_days, host_every, host_share, rampage, rampage_reach (days to the next town), foes (monster factions it feuds with: a host may go for their lairs), foe_chance, foe_reach, fury_cap (most fury that
+##   speeds waking), fury_cool (share lost a day), wake_cooldown (days none wake after a band dies), max_per_year, warlord: { power, role }, text: { wake, unite, host,
 ##   broken } }]   Events: rising_wakes, rising_unites, host_marches, town_sacked (as town_ruined), rising_broken.
 
 signal rising_changed(id: String, what: String)
@@ -76,14 +77,23 @@ func daily() -> void:
 func _day(r: Dictionary, st: Dictionary) -> void:
 	var f: String = r.faction
 	var mine := lairs_of(f)
-	# 1. Waking: more bands, faster, the angrier they are.
-	var chance := float(r.get("wake_chance", 0.05)) * (1.0 + float(st.fury) * float(r.get("wake_boost", 0.3)))
-	if mine.size() < int(r.get("max_lairs", 12)) and w.rng.randf() < chance:
+	# 1. Waking: more bands, faster, the angrier they are, up to a point (fury_cap); none for a while after a band
+	# dies (wake_cooldown: the rest lie low), and at most max_per_year a year. Fury cools slowly when nothing happens.
+	st.fury = float(st.fury) * (1.0 - float(r.get("fury_cool", 0.0)))
+	var boost := minf(float(st.fury), float(r.get("fury_cap", 6.0))) * float(r.get("wake_boost", 0.3))
+	var chance := float(r.get("wake_chance", 0.05)) * (1.0 + boost)
+	var year := int(w.history.year())
+	if int(st.get("year", -1)) != year:
+		st.year = year
+		st.woken_year = 0
+	var room := int(st.woken_year) < int(r.get("max_per_year", 999999)) and w.day() >= int(st.get("quiet_until", -1))
+	if room and mine.size() < int(r.get("max_lairs", 12)) and w.rng.randf() < chance:
 		var place := _waking_place(r)
 		if place != "":
 			var band: Array = r.get("band", [20, 40])
 			w.factions.make_lair(place, f, float(w.rng.randi_range(int(band[0]), int(band[1]))), false)
 			st.woken = int(st.woken) + 1
+			st.woken_year = int(st.get("woken_year", 0)) + 1
 			w.event("rising_wakes", place, r.get("text", {}).get("wake", "%s wake at %s") % [f, place], { "faction": f, "rising": r.id })
 			mine.append(place)
 	# 2. Uniting.
@@ -256,6 +266,7 @@ func on_loss(f: String, g: Dictionary = {}, by := "") -> void:
 	var st: Dictionary = s.risings[r.id]
 	st.deaths = int(st.deaths) + 1
 	st.fury = float(st.fury) + float(r.get("fury_per_death", 1.0))
+	st.quiet_until = w.day() + int(r.get("wake_cooldown", 0))
 	if g.get("warlord", "") != "" and g.warlord == st.warlord:
 		var lord_name: String = w.agents.agent(st.warlord).get("name", st.warlord)
 		w.agents.kill(st.warlord, "fell with the host at %s" % g.at)

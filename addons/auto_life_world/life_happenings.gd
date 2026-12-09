@@ -12,7 +12,13 @@ extends LifeModule
 ##   effects: { unrest: +-, happy: { class or "*": +- }, pop: x (all classes), stock: { good or "*": x }, produce: { good: days of its
 ##              output added }, treasury: +-, guards: x, ruin_days: n, kill: n (named people), kill_chance: each named person,
 ##              fame: { amount, roles: [..] } (one person there wins renown: a tournament) },
-##   spread: { chance, reach (days) } (catches the towns around: fire, plague) }]
+##   spread: { chance, reach (days) } (catches the towns around: fire, plague),
+##   requires: { at_war, unrest_above, unrest_below, ruined, besieged, lair_within (days), staple_above (price ratio),
+##               has_law, min_size } (all must hold at the town),
+##   on: { event: kind, where: { field: value }, chance }   happens when such an event comes (at its place; the event's
+##               "agent", or "winner", is the SUBJECT: a warlord slain -> a smith forges a blade for the slayer),
+##   subject: { fame, feat, item (an item kind made and given to them), power },
+##   then: [{ id, chance, days }] (follow-ups: another happening there, some days later) }]
 ## Events: kind "happening" with "what" = id. API: happen(id, place) (the game or the script can cause one),
 ## signal happened(id, place).
 
@@ -25,15 +31,72 @@ func _defs() -> Array:
 
 func setup() -> void:
 	s.happened = {}
+	s.happen_queue = []
+	if not w.event_added.is_connected(_on_event):
+		w.event_added.connect(_on_event)
+
+
+func loaded() -> void:
+	if not w.event_added.is_connected(_on_event):
+		w.event_added.connect(_on_event)
+
+
+var _depth := 0
+
+
+## Happenings that come from what just happened ("on").
+func _on_event(e: Dictionary) -> void:
+	if _depth > 2 or _defs().is_empty():
+		return
+	for h: Dictionary in _defs():
+		var on: Dictionary = h.get("on", {})
+		if on.is_empty() or on.get("event", "") != e.kind:
+			continue
+		var ok := true
+		for k: String in on.get("where", {}):
+			if str(e.get(k, "")) != str(on.where[k]):
+				ok = false
+				break
+		if not ok or w.rng.randf() >= float(on.get("chance", 1.0)):
+			continue
+		var place: String = e.get("place", "")
+		if not s.settlements.has(place):
+			place = _nearest_town(place)
+		if place == "" or not _fits(h, place):
+			continue
+		_depth += 1
+		happen(h.id, place, "", str(e.get("agent", e.get("winner", ""))))
+		_depth -= 1
+
+
+func _nearest_town(place: String) -> String:
+	if place == "":
+		return ""
+	for near: Dictionary in w.map.within(place, 3.0):
+		if s.settlements.has(near.id):
+			return near.id
+	return ""
 
 
 func daily() -> void:
 	if _defs().is_empty():
 		return
+	if not s.has("happen_queue"):
+		s.happen_queue = []
+	# Follow-ups whose day has come.
+	var keep := []
+	for q: Dictionary in s.happen_queue:
+		if int(q.day) <= w.day():
+			happen(q.id, q.place, "", q.get("subject", ""))
+		else:
+			keep.append(q)
+	s.happen_queue = keep
 	var md := w.date_string().substr(w.date_string().length() - 5)
 	var season := w.season()
 	for h: Dictionary in _defs():
 		if h.has("seasons") and not h.seasons.has(season):
+			continue
+		if h.has("on"):
 			continue
 		if h.has("date"):
 			if h.date != md:
@@ -57,6 +120,8 @@ func _def(id: String) -> Dictionary:
 
 
 func _fits(h: Dictionary, p: String) -> bool:
+	if not _requires(h.get("requires", {}), p):
+		return false
 	var wh: Dictionary = h.get("where", {})
 	if wh.is_empty():
 		return true
@@ -76,6 +141,40 @@ func _fits(h: Dictionary, p: String) -> bool:
 	return true
 
 
+func _requires(rq: Dictionary, p: String) -> bool:
+	if rq.is_empty():
+		return true
+	var st: Dictionary = s.settlements[p]
+	var owner: String = st.owner
+	if rq.has("at_war") and w.factions.at_war(owner) != bool(rq.at_war):
+		return false
+	if rq.has("unrest_above") and float(st.unrest) <= float(rq.unrest_above):
+		return false
+	if rq.has("unrest_below") and float(st.unrest) >= float(rq.unrest_below):
+		return false
+	if rq.has("ruined") and w.factions.is_ruined(p) != bool(rq.ruined):
+		return false
+	if rq.has("besieged") and (st.get("besieged_by", "") != "") != bool(rq.besieged):
+		return false
+	if rq.has("has_law") and not w.laws.has_law(owner, rq.has_law):
+		return false
+	if rq.has("min_size") and float(data.settlements[p].get("size", 1.0)) < float(rq.min_size):
+		return false
+	if rq.has("lair_within"):
+		var found := false
+		for near: Dictionary in w.map.within(p, float(rq.lair_within)):
+			if s.lairs.has(near.id):
+				found = true
+				break
+		if not found:
+			return false
+	if rq.has("staple_above"):
+		var staple: String = data.get("people", {}).get("staple", "")
+		if staple == "" or not w.economy.has_market(p) or w.economy.price(p, staple) / w.economy.base_price(staple) <= float(rq.staple_above):
+			return false
+	return true
+
+
 func _coastal(p: String) -> bool:
 	for l: Dictionary in w.map._adj.get(p, []):
 		if str(l.get("by", "")).begins_with("sea"):
@@ -84,7 +183,7 @@ func _coastal(p: String) -> bool:
 
 
 ## Makes a happening happen at a place now (its effects, its news, and maybe its spread).
-func happen(id: String, place: String, spread_from := "") -> void:
+func happen(id: String, place: String, spread_from := "", subject := "") -> void:
 	var h := _def(id)
 	if h.is_empty() or not s.settlements.has(place):
 		return
@@ -147,9 +246,27 @@ func happen(id: String, place: String, spread_from := "") -> void:
 			w.renown.feat(a, str(fm.get("feat", "won_" + id)), place, id)
 			w.renown.heard_at(a, place)
 			winner = a.id
+	# The person it is about (the slayer the smith forges for, the hero the town feasts).
+	var sub: Dictionary = h.get("subject", {})
+	var who := w.agents.agent(subject)
+	if not sub.is_empty() and not who.is_empty() and w.agents.alive(subject):
+		if sub.has("fame"):
+			who.fame = float(who.fame) + float(sub.fame)
+			w.renown.heard_at(who, place)
+		if sub.has("power"):
+			who.power = float(who.power) + float(sub.power)
+		if sub.has("item") and w.data.get("items", {}).get("kinds", {}).has(sub.item):
+			var it := w.items.make(sub.item, place)
+			w.items.give(it.id, subject)
+		if sub.has("feat"):
+			w.renown.feat(who, sub.feat, place, id)
+		w.agents.remember(who, "%s at %s" % [id, place])
 	var text: String = h.get("text", "%s: " + id)
 	w.event("happening", place, text % place if text.contains("%s") else text, { "what": id, "killed": killed, "winner": winner,
-		"from": spread_from, "major": h.get("major", false) })
+		"from": spread_from, "subject": subject, "major": h.get("major", false) })
+	for t: Dictionary in h.get("then", []):
+		if w.rng.randf() < float(t.get("chance", 1.0)):
+			s.happen_queue.append({ "day": w.day() + int(t.get("days", 1)), "id": t.id, "place": place, "subject": subject })
 	happened.emit(id, place)
 	# Spread to the towns around (a fire, a plague).
 	var sp: Dictionary = h.get("spread", {})
