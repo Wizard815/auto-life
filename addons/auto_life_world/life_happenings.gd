@@ -15,8 +15,9 @@ extends LifeModule
 ##   spread: { chance, reach (days) } (catches the towns around: fire, plague),
 ##   requires: { at_war, unrest_above, unrest_below, ruined, besieged, lair_within (days), staple_above (price ratio),
 ##               has_law, min_size } (all must hold at the town),
-##   on: { event: kind, where: { field: value }, chance }   happens when such an event comes (at its place; the event's
-##               "agent", or "winner", is the SUBJECT: a warlord slain -> a smith forges a blade for the slayer),
+##   on: { event: kind, where: { field: value }, chance }   happens when such an event comes (at its place, or for an
+##               event with no place, at the seat of its "faction", "a" or "b"; the event's "agent", "winner" or the
+##               person "by" whom it was done is the SUBJECT: a warlord slain -> a smith forges a blade for the slayer),
 ##   subject: { fame, feat, item (an item kind made and given to them), power },
 ##   then: [{ id, chance, days }] (follow-ups: another happening there, some days later) }]
 ## Events: kind "happening" with "what" = id. API: happen(id, place) (the game or the script can cause one),
@@ -60,12 +61,23 @@ func _on_event(e: Dictionary) -> void:
 		if not ok or w.rng.randf() >= float(on.get("chance", 1.0)):
 			continue
 		var place: String = e.get("place", "")
+		# Events with no place (a war declared, a peace made, a fallen faction): at the seat of the side named.
+		if place == "":
+			for k in ["faction", "a", "b"]:
+				var f: String = str(e.get(k, ""))
+				var seat: String = w.factions.fdata(f).get("seat", "")
+				if seat != "" and s.settlements.has(seat):
+					place = seat
+					break
 		if not s.settlements.has(place):
 			place = _nearest_town(place)
 		if place == "" or not _fits(h, place):
 			continue
 		_depth += 1
-		happen(h.id, place, "", str(e.get("agent", e.get("winner", ""))))
+		var subject: String = str(e.get("agent", e.get("winner", "")))
+		if subject == "" and s.agents.has(str(e.get("by", ""))):
+			subject = str(e.by)   # a lair cleared by a hero: they are who it's about
+		happen(h.id, place, "", subject)
 		_depth -= 1
 
 

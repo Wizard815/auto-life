@@ -25,6 +25,9 @@ import os
 import random
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from happenings_catalog import HAPPENINGS as CATALOG  # noqa: E402  (500 happenings; tools/happenings_catalog.py)
+
 ARGS = sys.argv[1:]
 def arg(name, default):
     return ARGS[ARGS.index(name) + 1] if name in ARGS else default
@@ -747,7 +750,10 @@ renown = {
     "feats": {"underdog": 0.8, "great_lair": 80,
               "kinds": {"standout": 1, "commander_win": 1, "commander_kill": 3, "cleared_against_odds": 2, "cleared_great_lair": 2,
                         "exterminated": 3, "held_the_town": 2, "warlord_slain": 4, "trophy_blade": 2,
-                        "won_the_tourney": 2, "fought_beside_a_hero": 1, "helped_a_hero": 1, "saved_by_a_hero": 1},
+                        "won_the_tourney": 2, "fought_beside_a_hero": 1, "helped_a_hero": 1, "saved_by_a_hero": 1,
+                        # From the happenings catalog (tools/happenings_catalog.py).
+                        "freed_the_captives": 3, "saved_from_fire": 2, "won_the_duel": 1, "won_the_contest": 1, "hunted_the_beast": 2,
+                        "caught_the_outlaw": 1, "beat_off_raiders": 1, "masterwork_blade": 2},
               "epithets": [{"id": "lair_breaker", "text": "PLACEHOLDER the lair-breaker", "feat": "cleared_against_odds", "count": 2},
                            {"id": "bane", "text": "PLACEHOLDER bane of %s", "feat": "exterminated", "count": 1},
                            {"id": "frontiersman", "text": "PLACEHOLDER frontiersman", "feat": "exterminated", "count": 3},
@@ -756,7 +762,16 @@ renown = {
                            {"id": "warlord_slayer", "text": "PLACEHOLDER slayer of %s", "feat": "warlord_slain", "count": 1},
                            {"id": "champion", "text": "PLACEHOLDER champion of the lists", "feat": "won_the_tourney", "count": 2},
                            {"id": "veteran", "text": "PLACEHOLDER the steadfast", "feat": "standout", "count": 6},
-                           {"id": "hero_friend", "text": "PLACEHOLDER friend of heroes", "feat": "fought_beside_a_hero", "count": 3}]},
+                           {"id": "hero_friend", "text": "PLACEHOLDER friend of heroes", "feat": "fought_beside_a_hero", "count": 3},
+                           # From the happenings catalog: the owner's "saved the princess against the troll king" -> Troll Warden.
+                           {"id": "troll_warden", "text": "PLACEHOLDER the troll warden", "feat": "freed_the_captives", "count": 1},
+                           {"id": "fire_warden", "text": "PLACEHOLDER the fire walker", "feat": "saved_from_fire", "count": 2},
+                           {"id": "duelist", "text": "PLACEHOLDER the duelist", "feat": "won_the_duel", "count": 3},
+                           {"id": "marksman", "text": "PLACEHOLDER the sure-eyed", "feat": "won_the_contest", "count": 3},
+                           {"id": "beast_hunter", "text": "PLACEHOLDER the beast hunter", "feat": "hunted_the_beast", "count": 2},
+                           {"id": "thief_taker", "text": "PLACEHOLDER the thief taker", "feat": "caught_the_outlaw", "count": 3},
+                           {"id": "shield_of_the_town", "text": "PLACEHOLDER shield of the town", "feat": "beat_off_raiders", "count": 3},
+                           {"id": "master_forged", "text": "PLACEHOLDER bearer of the master blade", "feat": "masterwork_blade", "count": 1}]},
     "command_bonus": 0.25, "standouts": {"per_100": 1.5, "max": 3, "win_factor": 1.5, "again": 0.5},
     "death": {"lose": 0.25, "win": 0.03, "commander_lose": 0.2}, "soldier_classes": {"knight": 0.4, "peasant": 0.5, "burgher": 0.1},
     "posts": [
@@ -851,7 +866,8 @@ world = {
              "threshold": 0.5, "events": fates},
     "past": sorted(past, key=lambda p: p["year"]),
     # World happenings (owner, 2026-12-08): dated festivals and random troubles; all PROPOSED, texts PLACEHOLDER.
-    "happenings": [
+    # Plus the 500 of tools/happenings_catalog.py (the catalog wins on a shared id).
+    "happenings": [h for h in [
         {"id": "spring_fair", "date": "04-25", "where": {"min_size": 2}, "text": "PLACEHOLDER the spring fair at %s",
          "effects": {"unrest": -0.05, "treasury": 40, "happy": {"burgher": 0.05}}},
         {"id": "midsummer", "date": "06-21", "text": "PLACEHOLDER midsummer at %s", "effects": {"unrest": -0.1, "happy": {"*": 0.04}}},
@@ -880,7 +896,8 @@ world = {
         {"id": "riot_of_apprentices", "per_year": 0.05, "where": {"min_size": 3}, "text": "PLACEHOLDER apprentices riot in %s",
          "effects": {"unrest": 0.15, "guards": 0.9}},
         {"id": "quake", "per_year": 0.002, "text": "PLACEHOLDER the earth shakes at %s", "major": True,
-         "effects": {"stock": {"*": 0.8}, "kill_chance": 0.03, "unrest": 0.2}, "spread": {"chance": 0.6, "reach": 0.4}}],
+         "effects": {"stock": {"*": 0.8}, "kill_chance": 0.03, "unrest": 0.2}, "spread": {"chance": 0.6, "reach": 0.4}}]
+        if h["id"] not in {c["id"] for c in CATALOG}] + CATALOG,
     "meetings": {"name_at": 1.0, "forget_days": 90, "faces_per_place": 80, "famous_bonus": 0.02},
     # Trolls are a smaller thing now (owner, 2026-12-08), and goblins are a second rising; the two feud.
     "risings": [{"id": "troll_rising", "faction": "trolls", "start": "1300-06-01", "from_kinds": ["cave"], "wake_chance": 0.025, "wake_boost": 0.3,

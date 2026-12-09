@@ -177,6 +177,7 @@ A monster people (the faction, kind monster) that wakes all over the land:
 - At `unite_at` fury they unite: the biggest lair is the rally, a warlord (a named agent) rises there, and the other lairs send `gather_share` of their members.
 - After `rally_days`, and then every `host_every` days, the rally sends a host (`host_share` of it) at the nearest town. A host that wins sacks the town (it is ruined) and marches on to the next one within `rampage_reach` days, up to `rampage` more towns.
 - Beating the host the warlord marches with kills the warlord and breaks the rising (half its fury stays; it can unite again).
+Pacing: `fury_cap` (the most fury that speeds waking), `fury_cool` (share of fury lost a day), `wake_cooldown` (days none wake after a band dies), `max_per_year`.
 Feuds: `foes: [monster factions]`, `foe_chance`, `foe_reach`: a host may march on a foe's lair instead of a town (event `host_marches` with `foe`).
 API: `world.risings.state(id)` (`fury`, `deaths`, `woken`, `united`, `rally`, `warlord`, `hosts`, `sacked`), `lairs_of(faction)`, signal `rising_changed(id, what)`. Events: `rising_wakes`, `rising_unites`, `host_marches`, `town_ruined`, `rising_broken`.
 
@@ -188,16 +189,23 @@ Faction data `likes` / `hates`: `{ faction: 0..1 }`, or `diplomacy.feelings: { r
 
 `happenings`: `[{ id, text, major, date: "MM-DD" | per_year (+ by_size), seasons, where: { min_size, max_size, coast, kinds, owner_kinds, capitals }, effects, spread: { chance, reach } }]`.
 Effects: `unrest` (+-), `happy` (`{ class or "*": +- }`), `pop` (x), `stock` (`{ good or "*": x }`), `produce` (`{ good: days of its output }`), `treasury` (+-), `guards` (x), `ruin_days`, `kill` (named people), `kill_chance` (each named person), `fame: { amount, roles, feat }` (someone there wins renown and a feat: a tourney). A spreading happening (fire, plague, drought) catches the towns within `reach` days at `chance` each.
+More keys:
+- `requires`: `{ at_war, unrest_above, unrest_below, ruined, besieged, lair_within (days), staple_above (price ratio), has_law, min_size }`, all of which must hold at the town.
+- `on`: `{ event: kind, where: { field: value }, chance }`: the happening comes when such an event does, at its place (or the nearest town). The event's `agent` (or `winner`) is its subject. For example, a `feat` event with `feat: warlord_slain` sets off a smith forging a blade.
+- `subject`: `{ fame, feat, item (an item kind made and given to them), power }`, applied to the subject.
+- `then`: `[{ id, chance, days }]`: follow-ups at the same place some days later.
 API: `world.happenings.happen(id, place)`, signal `happened(id, place)`. Event kind `happening` with `what`.
 
 ## Meetings (`meetings`, `life_meetings.gd`)
 
 `meetings`: `{ name_at: 1.0, forget_days: 90, faces_per_place: 40, famous_bonus: 0.02, kinds: { kind: { weight, fame, opinion, feat, major } } }` (defaults: talk 0.15, trade 0.25, quest 0.6, helped 1.0, fought_beside 1.2, saved 2.0, wronged 1.0).
+A face that got a name keeps it while someone keeps them in mind: meetings add to their `ties`, comrades fighting beside them add more (`world.meetings.bond(a, b)`, called for every named man in an army after a battle), and ties fade by `ties_fade` a week. Under `keep_at`, with no renown, post, family or notable item of their own, they go back into the crowd.
 `world.meetings.meet(by, place, kind, face, agent_id, class)`: a face (a game's key for someone in the crowd) builds up weight from meetings and becomes a named person at `name_at`, remembering who met them. A named person met gets memory, opinion both ways, renown (more when the one they met is famous there) and the kind's feat. Event `named`.
 
 ## Feats and epithets (`renown.feats`)
 
-`renown.feats`: `{ kinds: { kind: tier }, keep: 40, epithets: [{ id, text ("%s" = what the feat was about), feat | tier, count, major }] }`. Every deed of a listed kind, and `world.renown.feat(agent, kind, place, about)` from anywhere (contracts cleared, warlords slain, tourneys won, meetings), adds to the person's `feats`; enough of them earn an epithet (`epithets`). `titles_of(agent)`: noble title plus epithets. Events `feat` (tier 2+), `epithet`; signal `epithet_earned`.
+`renown.feats`: `{ kinds: { kind: tier }, keep: 40, underdog: 0.8, great_lair: 80, epithets: [{ id, text ("%s" = what the feat was about), feat | tier, count, major }] }`. Every deed of a listed kind, and `world.renown.feat(agent, kind, place, about)` from anywhere (contracts cleared, warlords slain, tourneys won, meetings), adds to the person's `feats`; enough of them earn an epithet (`epithets`). `titles_of(agent)`: noble title plus epithets.
+Not every kill is a feat. A destroyed lair gives `cleared_against_odds` (the lair was at least `underdog` times as strong as those who cleared it), `cleared_great_lair` (at least `great_lair` strong) and `exterminated` (the last lair of that people in the region; about = the faction, so an epithet "bane of %s" names them). Raiders beaten off by a town against the odds (rule `held_odds`, 0.8) give one named person there `held_the_town`. Promotion goes by renown known at the lord's seat (`renown_at`), so a name has to reach the lord. Events `feat` (tier 2+), `epithet`; signal `epithet_earned`.
 
 ## Looking back (any world)
 

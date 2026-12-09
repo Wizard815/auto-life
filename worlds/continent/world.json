@@ -2925,7 +2925,15 @@
     "won_the_tourney": 2,
     "fought_beside_a_hero": 1,
     "helped_a_hero": 1,
-    "saved_by_a_hero": 1
+    "saved_by_a_hero": 1,
+    "freed_the_captives": 3,
+    "saved_from_fire": 2,
+    "won_the_duel": 1,
+    "won_the_contest": 1,
+    "hunted_the_beast": 2,
+    "caught_the_outlaw": 1,
+    "beat_off_raiders": 1,
+    "masterwork_blade": 2
    },
    "epithets": [
     {
@@ -2981,6 +2989,54 @@
      "text": "PLACEHOLDER friend of heroes",
      "feat": "fought_beside_a_hero",
      "count": 3
+    },
+    {
+     "id": "troll_warden",
+     "text": "PLACEHOLDER the troll warden",
+     "feat": "freed_the_captives",
+     "count": 1
+    },
+    {
+     "id": "fire_warden",
+     "text": "PLACEHOLDER the fire walker",
+     "feat": "saved_from_fire",
+     "count": 2
+    },
+    {
+     "id": "duelist",
+     "text": "PLACEHOLDER the duelist",
+     "feat": "won_the_duel",
+     "count": 3
+    },
+    {
+     "id": "marksman",
+     "text": "PLACEHOLDER the sure-eyed",
+     "feat": "won_the_contest",
+     "count": 3
+    },
+    {
+     "id": "beast_hunter",
+     "text": "PLACEHOLDER the beast hunter",
+     "feat": "hunted_the_beast",
+     "count": 2
+    },
+    {
+     "id": "thief_taker",
+     "text": "PLACEHOLDER the thief taker",
+     "feat": "caught_the_outlaw",
+     "count": 3
+    },
+    {
+     "id": "shield_of_the_town",
+     "text": "PLACEHOLDER shield of the town",
+     "feat": "beat_off_raiders",
+     "count": 3
+    },
+    {
+     "id": "master_forged",
+     "text": "PLACEHOLDER bearer of the master blade",
+     "feat": "masterwork_blade",
+     "count": 1
     }
    ]
   },
@@ -7302,6 +7358,7106 @@
    "spread": {
     "chance": 0.6,
     "reach": 0.4
+   }
+  },
+  {
+   "id": "new_year_court",
+   "text": "PLACEHOLDER the new year court at %s",
+   "date": "01-01",
+   "effects": {
+    "treasury": -30,
+    "unrest": -0.05,
+    "happy": {
+     "knight": 0.05
+    }
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "twelfth_night",
+   "text": "PLACEHOLDER twelfth night revels in %s",
+   "date": "01-06",
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "*": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "candle_feast",
+   "text": "PLACEHOLDER the candle feast in %s",
+   "date": "02-02",
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "clergy": 0.05
+    }
+   },
+   "where": {
+    "min_size": 1.5
+   }
+  },
+  {
+   "id": "carnival",
+   "text": "PLACEHOLDER the carnival before the fast in %s",
+   "date": "02-20",
+   "effects": {
+    "unrest": -0.06,
+    "stock": {
+     "ale": 0.8,
+     "wine": 0.9
+    },
+    "happy": {
+     "burgher": 0.04
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "rent_day",
+   "text": "PLACEHOLDER rent day in %s",
+   "date": "03-25",
+   "effects": {
+    "treasury": 25,
+    "happy": {
+     "peasant": -0.03
+    }
+   },
+   "where": {
+    "min_size": 1
+   }
+  },
+  {
+   "id": "spring_procession",
+   "text": "PLACEHOLDER the spring procession through %s",
+   "date": "04-10",
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "clergy": 0.04,
+     "peasant": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "may_day",
+   "text": "PLACEHOLDER may day dances in %s",
+   "date": "05-01",
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "peasant": 0.04
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "sheep_shearing",
+   "text": "PLACEHOLDER the sheep shearing at %s",
+   "date": "05-20",
+   "effects": {
+    "produce": {
+     "wool": 10
+    },
+    "happy": {
+     "peasant": 0.03
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ],
+    "max_size": 1.2
+   }
+  },
+  {
+   "id": "blessing_of_boats",
+   "text": "PLACEHOLDER the blessing of the boats at %s",
+   "date": "06-29",
+   "effects": {
+    "unrest": -0.03,
+    "produce": {
+     "fish": 5
+    },
+    "happy": {
+     "clergy": 0.03
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "hiring_fair",
+   "text": "PLACEHOLDER the hiring fair at %s",
+   "date": "07-25",
+   "effects": {
+    "treasury": 15,
+    "happy": {
+     "peasant": 0.03
+    }
+   },
+   "where": {
+    "min_size": 1.5
+   }
+  },
+  {
+   "id": "loaf_mass",
+   "text": "PLACEHOLDER the first loaf feast in %s",
+   "date": "08-01",
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "peasant": 0.03
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "great_pilgrimage",
+   "text": "PLACEHOLDER the great pilgrimage to %s",
+   "date": "08-15",
+   "effects": {
+    "treasury": 40,
+    "happy": {
+     "clergy": 0.06
+    },
+    "unrest": -0.03
+   },
+   "where": {
+    "capitals": true
+   },
+   "major": true
+  },
+  {
+   "id": "horse_fair",
+   "text": "PLACEHOLDER the horse fair at %s",
+   "date": "09-08",
+   "effects": {
+    "produce": {
+     "horses": 10
+    },
+    "treasury": 30,
+    "happy": {
+     "knight": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "hallows_eve",
+   "text": "PLACEHOLDER hallows eve fires in %s",
+   "date": "10-31",
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.04,
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "all_saints",
+   "text": "PLACEHOLDER the feast of all saints in %s",
+   "date": "11-01",
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "clergy": 0.05
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "martinmas_slaughter",
+   "text": "PLACEHOLDER the winter slaughter and feast in %s",
+   "date": "11-11",
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "peasant": 0.04
+    },
+    "stock": {
+     "salt": 0.85
+    }
+   },
+   "where": {
+    "min_size": 1
+   }
+  },
+  {
+   "id": "childrens_saint",
+   "text": "PLACEHOLDER the children's saint day in %s",
+   "date": "12-06",
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "*": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2,
+    "coast": true
+   }
+  },
+  {
+   "id": "saints_day",
+   "text": "PLACEHOLDER the town saint's day in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "*": 0.03
+    }
+   }
+  },
+  {
+   "id": "players_arrive",
+   "text": "PLACEHOLDER travelling players perform in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "burgher": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "relic_procession",
+   "text": "PLACEHOLDER a relic procession through %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "clergy": 0.05
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "small_joust",
+   "text": "PLACEHOLDER a small joust at %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -20,
+    "unrest": -0.03,
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "knight",
+      "soldier"
+     ],
+     "feat": "won_the_tourney"
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "archery_contest",
+   "text": "PLACEHOLDER an archery contest at %s",
+   "per_year": 0.0496,
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "effects": {
+    "unrest": -0.02,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "commoner",
+      "soldier",
+      "knight",
+      "adventurer"
+     ],
+     "feat": "won_the_contest"
+    }
+   }
+  },
+  {
+   "id": "wrestling_match",
+   "text": "PLACEHOLDER a wrestling match at %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "unrest": -0.01,
+    "fame": {
+     "amount": 0.5,
+     "roles": [
+      "commoner",
+      "soldier",
+      "knight",
+      "adventurer"
+     ],
+     "feat": "won_the_contest"
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "harvest_dance",
+   "text": "PLACEHOLDER a harvest dance in %s",
+   "per_year": 0.2407,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "peasant": 0.03
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "guild_feast",
+   "text": "PLACEHOLDER a guild feast in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "burgher": 0.04
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "bishop_visits",
+   "text": "PLACEHOLDER the bishop visits %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -15,
+    "happy": {
+     "clergy": 0.06
+    },
+    "unrest": -0.02
+   }
+  },
+  {
+   "id": "church_consecrated",
+   "text": "PLACEHOLDER a new church is consecrated in %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -40,
+    "happy": {
+     "clergy": 0.1,
+     "peasant": 0.03
+    }
+   },
+   "major": true
+  },
+  {
+   "id": "charter_day",
+   "text": "PLACEHOLDER the old charter is read out in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "burgher": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "mystery_play",
+   "text": "PLACEHOLDER a mystery play is staged in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "clergy": 0.03,
+     "burgher": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "minstrels_come",
+   "text": "PLACEHOLDER minstrels come to %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "bear_baiting",
+   "text": "PLACEHOLDER a bear baiting in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "peasant": 0.02,
+     "clergy": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "feast_of_fools",
+   "text": "PLACEHOLDER the feast of fools in %s",
+   "per_year": 0.0324,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "peasant": 0.04,
+     "clergy": -0.03
+    }
+   }
+  },
+  {
+   "id": "well_dressing",
+   "text": "PLACEHOLDER the wells are dressed in flowers in %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "peasant": 0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "peasant_wedding",
+   "text": "PLACEHOLDER a village wedding in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "peasant": 0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "burgher_wedding",
+   "text": "PLACEHOLDER a rich burgher's wedding in %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 10,
+    "happy": {
+     "burgher": 0.04
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "knightly_wedding",
+   "text": "PLACEHOLDER a knightly wedding in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "knight": 0.05
+    }
+   },
+   "where": {
+    "min_size": 1.5
+   }
+  },
+  {
+   "id": "elopement",
+   "text": "PLACEHOLDER a scandalous elopement from %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "burgher": -0.02
+    }
+   }
+  },
+  {
+   "id": "double_wedding",
+   "text": "PLACEHOLDER a double wedding in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "*": 0.03
+    }
+   }
+  },
+  {
+   "id": "wedding_brawl",
+   "text": "PLACEHOLDER a wedding ends in a brawl in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03
+   }
+  },
+  {
+   "id": "dowry_quarrel",
+   "text": "PLACEHOLDER a quarrel over a dowry in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "burgher": -0.02
+    }
+   }
+  },
+  {
+   "id": "twins_born",
+   "text": "PLACEHOLDER twins are born in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "triplets_born",
+   "text": "PLACEHOLDER triplets are born in %s",
+   "per_year": 0.002,
+   "effects": {
+    "pop": 1.002,
+    "unrest": -0.02,
+    "happy": {
+     "*": 0.03
+    }
+   }
+  },
+  {
+   "id": "many_christenings",
+   "text": "PLACEHOLDER a year of many christenings in %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "pop": 1.01,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "heir_born",
+   "text": "PLACEHOLDER an heir is born to the lord at %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.06,
+    "treasury": -20,
+    "happy": {
+     "*": 0.04
+    }
+   },
+   "where": {
+    "capitals": true
+   },
+   "major": true
+  },
+  {
+   "id": "famous_midwife",
+   "text": "PLACEHOLDER a famous midwife settles in %s",
+   "per_year": 0.008,
+   "effects": {
+    "pop": 1.005,
+    "happy": {
+     "peasant": 0.03
+    }
+   }
+  },
+  {
+   "id": "foundling",
+   "text": "PLACEHOLDER a foundling is left at the church in %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "clergy": 0.01
+    }
+   }
+  },
+  {
+   "id": "elder_funeral",
+   "text": "PLACEHOLDER a village elder is buried in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.0,
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "burgher_funeral",
+   "text": "PLACEHOLDER a rich burgher's funeral in %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 10,
+    "happy": {
+     "burgher": -0.02,
+     "clergy": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "great_funeral",
+   "text": "PLACEHOLDER a great funeral in %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -40,
+    "unrest": 0.03,
+    "happy": {
+     "*": -0.03
+    }
+   },
+   "where": {
+    "capitals": true
+   },
+   "major": true
+  },
+  {
+   "id": "beloved_priest_dies",
+   "text": "PLACEHOLDER the beloved old priest dies in %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "clergy": -0.06,
+     "peasant": -0.03
+    },
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "lords_feast",
+   "text": "PLACEHOLDER the lord holds a feast at %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -25,
+    "unrest": -0.04,
+    "happy": {
+     "knight": 0.04
+    }
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "neighbours_feast",
+   "text": "PLACEHOLDER neighbours feast together in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "returning_son",
+   "text": "PLACEHOLDER a long-lost son returns to %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "christening_feast",
+   "text": "PLACEHOLDER a great christening feast in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02,
+    "stock": {
+     "ale": 0.9
+    }
+   }
+  },
+  {
+   "id": "knights_duel",
+   "text": "PLACEHOLDER two knights duel at %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.01,
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "knight",
+      "soldier"
+     ],
+     "feat": "won_the_duel"
+    }
+   },
+   "where": {
+    "min_size": 1.5
+   }
+  },
+  {
+   "id": "duel_at_dawn",
+   "text": "PLACEHOLDER a duel at dawn outside %s",
+   "per_year": 0.008,
+   "effects": {
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "won_the_duel"
+    }
+   }
+  },
+  {
+   "id": "duel_to_the_death",
+   "text": "PLACEHOLDER a duel to the death at %s",
+   "per_year": 0.002,
+   "effects": {
+    "kill": 1,
+    "unrest": 0.02,
+    "fame": {
+     "amount": 2,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "won_the_duel"
+    }
+   }
+  },
+  {
+   "id": "judicial_combat",
+   "text": "PLACEHOLDER a trial by combat at %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": -0.02,
+    "fame": {
+     "amount": 2,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "won_the_duel"
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "family_feud",
+   "text": "PLACEHOLDER two families feud in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "*": -0.01
+    }
+   }
+  },
+  {
+   "id": "feud_ends",
+   "text": "PLACEHOLDER an old feud is settled in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "blood_feud",
+   "text": "PLACEHOLDER a blood feud claims a life in %s",
+   "per_year": 0.002,
+   "effects": {
+    "kill": 1,
+    "unrest": 0.06
+   }
+  },
+  {
+   "id": "boundary_quarrel",
+   "text": "PLACEHOLDER neighbours quarrel over a boundary stone in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.01
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "guild_rivalry",
+   "text": "PLACEHOLDER two guilds quarrel in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "burgher": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "tavern_brawl",
+   "text": "PLACEHOLDER a tavern brawl in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.01,
+    "stock": {
+     "ale": 0.95
+    }
+   }
+  },
+  {
+   "id": "village_scandal",
+   "text": "PLACEHOLDER a scandal sets tongues wagging in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "court_scandal",
+   "text": "PLACEHOLDER a scandal at court in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "knight": -0.03
+    }
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "pilgrims_return",
+   "text": "PLACEHOLDER pilgrims come home to %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "clergy": 0.03,
+     "peasant": 0.01
+    }
+   }
+  },
+  {
+   "id": "lost_heir_returns",
+   "text": "PLACEHOLDER a lost heir turns up in %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.05,
+    "happy": {
+     "knight": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "settlers_arrive",
+   "text": "PLACEHOLDER new settlers arrive in %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 1.01,
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "young_leave",
+   "text": "PLACEHOLDER the young leave for the towns from %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 0.99,
+    "happy": {
+     "peasant": -0.01
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "craftsmen_settle",
+   "text": "PLACEHOLDER craftsmen settle in %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 1.01,
+    "happy": {
+     "burgher": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "pickpockets",
+   "text": "PLACEHOLDER pickpockets work the crowds in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "burglary",
+   "text": "PLACEHOLDER a house is burgled in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "burgher": -0.02
+    }
+   }
+  },
+  {
+   "id": "horse_theft",
+   "text": "PLACEHOLDER horses are stolen from %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "horses": 0.9
+    },
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "cattle_rustling",
+   "text": "PLACEHOLDER cattle are rustled from %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "highway_robbery",
+   "text": "PLACEHOLDER travellers are robbed on the road near %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "stock": {
+     "cloth": 0.95,
+     "spices": 0.95
+    }
+   }
+  },
+  {
+   "id": "poaching",
+   "text": "PLACEHOLDER poachers are caught near %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "knight": -0.01
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "smugglers",
+   "text": "PLACEHOLDER smugglers land goods at %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -10,
+    "stock": {
+     "salt": 1.1,
+     "wine": 1.1
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "false_coin",
+   "text": "PLACEHOLDER false coin turns up in %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -25,
+    "unrest": 0.03,
+    "happy": {
+     "burgher": -0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "forged_letters",
+   "text": "PLACEHOLDER forged letters are found in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "arson",
+   "text": "PLACEHOLDER a barn is set alight in %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "grain": 0.9,
+     "timber": 0.9
+    },
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "kidnapping",
+   "text": "PLACEHOLDER a child is kidnapped from %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "*": -0.02
+    }
+   }
+  },
+  {
+   "id": "ransom_paid",
+   "text": "PLACEHOLDER a ransom is paid in %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -30,
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "extortion_ring",
+   "text": "PLACEHOLDER an extortion ring squeezes %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "burgher": -0.04
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "gang_war",
+   "text": "PLACEHOLDER gangs fight in the streets of %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.06,
+    "guards": 0.97
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "jailbreak",
+   "text": "PLACEHOLDER prisoners break out of the gaol in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "guards": 0.97
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "public_hanging",
+   "text": "PLACEHOLDER a hanging draws a crowd in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.01
+   }
+  },
+  {
+   "id": "thief_caught",
+   "text": "PLACEHOLDER a notorious thief is caught in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02,
+    "fame": {
+     "amount": 0.5,
+     "roles": [
+      "commoner",
+      "soldier",
+      "knight",
+      "adventurer"
+     ],
+     "feat": "caught_the_outlaw"
+    }
+   }
+  },
+  {
+   "id": "reeve_embezzles",
+   "text": "PLACEHOLDER the reeve is caught stealing in %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -30,
+    "unrest": 0.03
+   }
+  },
+  {
+   "id": "tax_collector_robbed",
+   "text": "PLACEHOLDER the tax collector is robbed near %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -40,
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "church_robbed",
+   "text": "PLACEHOLDER the church plate is stolen in %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "clergy": -0.05
+    },
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "grave_robbers",
+   "text": "PLACEHOLDER grave robbers dig in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "clergy": -0.03
+    }
+   }
+  },
+  {
+   "id": "fence_caught",
+   "text": "PLACEHOLDER a fence of stolen goods is caught in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.01,
+    "stock": {
+     "cloth": 1.05
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "brigands_about",
+   "text": "PLACEHOLDER brigands haunt the roads around %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.03,
+    "stock": {
+     "*": 0.97
+    }
+   },
+   "requires": {
+    "unrest_above": 0.4
+   }
+  },
+  {
+   "id": "looting_riot",
+   "text": "PLACEHOLDER a mob loots the market of %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.06,
+    "stock": {
+     "*": 0.85
+    },
+    "guards": 0.95
+   },
+   "requires": {
+    "unrest_above": 0.6
+   }
+  },
+  {
+   "id": "false_weights",
+   "text": "PLACEHOLDER a merchant's false weights are found in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "bribery_scandal",
+   "text": "PLACEHOLDER the bailiff is bribed in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "treasury": -10
+   }
+  },
+  {
+   "id": "alley_murder",
+   "text": "PLACEHOLDER a body is found in an alley in %s",
+   "per_year": 0.008,
+   "effects": {
+    "kill": 1,
+    "unrest": 0.04
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "poisoning",
+   "text": "PLACEHOLDER a poisoning in %s",
+   "per_year": 0.002,
+   "effects": {
+    "kill": 1,
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "cutpurse_gang",
+   "text": "PLACEHOLDER a gang of cutpurses works %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "wreckers",
+   "text": "PLACEHOLDER wreckers lure a ship onto the rocks near %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "spices": 1.1,
+     "wine": 1.1
+    },
+    "unrest": 0.02
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "pirates_raid",
+   "text": "PLACEHOLDER pirates raid the boats of %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "fish": 0.8,
+     "salt": 0.9
+    },
+    "unrest": 0.04,
+    "treasury": -20
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "outlaw_hanged",
+   "text": "PLACEHOLDER an outlaw is hanged at %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "lance": -0.02
+    }
+   }
+  },
+  {
+   "id": "sanctuary_seekers",
+   "text": "PLACEHOLDER a fugitive claims sanctuary in %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "clergy": 0.01
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "witch_accused",
+   "text": "PLACEHOLDER a woman is accused of witchcraft in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "hedge_mage": -0.05
+    }
+   },
+   "requires": {
+    "has_law": "witch_hunt"
+   }
+  },
+  {
+   "id": "debtors_flee",
+   "text": "PLACEHOLDER debtors flee by night from %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -10,
+    "happy": {
+     "burgher": -0.02
+    }
+   }
+  },
+  {
+   "id": "glut_of_grain",
+   "text": "PLACEHOLDER a glut of grain in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "grain": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_grain",
+   "text": "PLACEHOLDER a shortage of grain in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "grain": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_fish",
+   "text": "PLACEHOLDER a glut of fish in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "fish": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "shortage_of_fish",
+   "text": "PLACEHOLDER a shortage of fish in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "fish": 0.65
+    },
+    "unrest": 0.01
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "glut_of_salt",
+   "text": "PLACEHOLDER a glut of salt in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "salt": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_salt",
+   "text": "PLACEHOLDER a shortage of salt in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "salt": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_timber",
+   "text": "PLACEHOLDER a glut of timber in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "timber": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_timber",
+   "text": "PLACEHOLDER a shortage of timber in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "timber": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_iron",
+   "text": "PLACEHOLDER a glut of iron in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "iron": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_iron",
+   "text": "PLACEHOLDER a shortage of iron in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "iron": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_wool",
+   "text": "PLACEHOLDER a glut of wool in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "wool": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_wool",
+   "text": "PLACEHOLDER a shortage of wool in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "wool": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_cloth",
+   "text": "PLACEHOLDER a glut of cloth in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "cloth": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "shortage_of_cloth",
+   "text": "PLACEHOLDER a shortage of cloth in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "cloth": 0.65
+    },
+    "unrest": 0.01
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "glut_of_ale",
+   "text": "PLACEHOLDER a glut of ale in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "ale": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_ale",
+   "text": "PLACEHOLDER a shortage of ale in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "ale": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_wine",
+   "text": "PLACEHOLDER a glut of wine in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "wine": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_wine",
+   "text": "PLACEHOLDER a shortage of wine in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "wine": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_tools",
+   "text": "PLACEHOLDER a glut of tools in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "tools": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "shortage_of_tools",
+   "text": "PLACEHOLDER a shortage of tools in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "tools": 0.65
+    },
+    "unrest": 0.01
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "glut_of_weapons",
+   "text": "PLACEHOLDER a glut of weapons in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "weapons": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "shortage_of_weapons",
+   "text": "PLACEHOLDER a shortage of weapons in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "weapons": 0.65
+    },
+    "unrest": 0.01
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "glut_of_horses",
+   "text": "PLACEHOLDER a glut of horses in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "horses": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   }
+  },
+  {
+   "id": "shortage_of_horses",
+   "text": "PLACEHOLDER a shortage of horses in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "horses": 0.65
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "glut_of_spices",
+   "text": "PLACEHOLDER a glut of spices in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "spices": 12
+    },
+    "happy": {
+     "burgher": -0.01
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "shortage_of_spices",
+   "text": "PLACEHOLDER a shortage of spices in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "spices": 0.65
+    },
+    "unrest": 0.01
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "weavers_strike",
+   "text": "PLACEHOLDER the weavers strike in %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "cloth": 0.7
+    },
+    "unrest": 0.04,
+    "happy": {
+     "burgher": -0.03
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "smiths_strike",
+   "text": "PLACEHOLDER the smiths down tools in %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "tools": 0.7,
+     "weapons": 0.8
+    },
+    "unrest": 0.03
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "carters_strike",
+   "text": "PLACEHOLDER the carters refuse the roads from %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "*": 0.92
+    },
+    "unrest": 0.03
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "new_trade_route",
+   "text": "PLACEHOLDER a new trade route opens to %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": 30,
+    "happy": {
+     "burgher": 0.05
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "foreign_merchants",
+   "text": "PLACEHOLDER foreign merchants come to %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "spices": 8,
+     "cloth": 5
+    },
+    "treasury": 10
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "caravan_arrives",
+   "text": "PLACEHOLDER a rich caravan reaches %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "spices": 5,
+     "wine": 5,
+     "cloth": 5
+    },
+    "happy": {
+     "burgher": 0.02
+    }
+   }
+  },
+  {
+   "id": "caravan_lost",
+   "text": "PLACEHOLDER a caravan is lost on the road to %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "spices": 0.8,
+     "cloth": 0.9
+    },
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "market_brawl",
+   "text": "PLACEHOLDER a brawl breaks out on market day in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02
+   },
+   "where": {
+    "min_size": 1
+   }
+  },
+  {
+   "id": "fair_booms",
+   "text": "PLACEHOLDER the fair does great trade in %s",
+   "per_year": 0.0499,
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "effects": {
+    "treasury": 25,
+    "happy": {
+     "burgher": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "toll_quarrel",
+   "text": "PLACEHOLDER merchants quarrel over tolls at %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 10,
+    "happy": {
+     "burgher": -0.02
+    }
+   }
+  },
+  {
+   "id": "merchant_bankrupt",
+   "text": "PLACEHOLDER a great merchant goes bankrupt in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "burgher": -0.04
+    },
+    "treasury": -10
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "moneylender_flees",
+   "text": "PLACEHOLDER the moneylender flees %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -15,
+    "happy": {
+     "burgher": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "coin_debased",
+   "text": "PLACEHOLDER the coin is debased in %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": 60,
+    "unrest": 0.05,
+    "happy": {
+     "burgher": -0.05
+    }
+   },
+   "where": {
+    "capitals": true
+   },
+   "major": true
+  },
+  {
+   "id": "price_gougers",
+   "text": "PLACEHOLDER grain dealers gouge the poor in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.05,
+    "happy": {
+     "peasant": -0.03
+    }
+   },
+   "requires": {
+    "staple_above": 1.4
+   }
+  },
+  {
+   "id": "bread_dole",
+   "text": "PLACEHOLDER the lord gives out bread in %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -30,
+    "unrest": -0.06,
+    "happy": {
+     "peasant": 0.04
+    }
+   },
+   "requires": {
+    "staple_above": 1.5
+   }
+  },
+  {
+   "id": "hoarders_exposed",
+   "text": "PLACEHOLDER grain hoarders are exposed in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "grain": 6
+    },
+    "unrest": -0.02
+   },
+   "requires": {
+    "staple_above": 1.3
+   }
+  },
+  {
+   "id": "spice_ship",
+   "text": "PLACEHOLDER a spice ship docks at %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "spices": 15
+    },
+    "treasury": 15
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "salt_barges",
+   "text": "PLACEHOLDER salt barges arrive at %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "salt": 10
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "wine_fleet",
+   "text": "PLACEHOLDER the wine fleet reaches %s",
+   "per_year": 0.0161,
+   "seasons": [
+    "autumn",
+    "winter"
+   ],
+   "effects": {
+    "produce": {
+     "wine": 15
+    },
+    "happy": {
+     "burgher": 0.02
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "new_market_hall",
+   "text": "PLACEHOLDER a new market hall opens in %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -30,
+    "happy": {
+     "burgher": 0.06
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "peddlers_come",
+   "text": "PLACEHOLDER peddlers come through %s",
+   "per_year": 0.06,
+   "effects": {
+    "produce": {
+     "cloth": 2,
+     "herbs": 2
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "rich_iron_vein",
+   "text": "PLACEHOLDER a rich vein of iron is struck near %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "iron": 30
+    },
+    "treasury": 20,
+    "happy": {
+     "burgher": 0.02
+    }
+   }
+  },
+  {
+   "id": "silver_find",
+   "text": "PLACEHOLDER silver is found in the hills near %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": 80,
+    "unrest": 0.02
+   },
+   "major": true
+  },
+  {
+   "id": "new_salt_pans",
+   "text": "PLACEHOLDER new salt pans are dug at %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "salt": 20
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "great_felling",
+   "text": "PLACEHOLDER a great felling of timber near %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "produce": {
+     "timber": 15
+    }
+   }
+  },
+  {
+   "id": "charcoal_burners",
+   "text": "PLACEHOLDER the charcoal burners have a good year near %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "charcoal": 15
+    }
+   }
+  },
+  {
+   "id": "master_smith_arrives",
+   "text": "PLACEHOLDER a master smith settles in %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "tools": 10,
+     "weapons": 8
+    },
+    "happy": {
+     "burgher": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "workshop_fire",
+   "text": "PLACEHOLDER a workshop burns in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "tools": 0.85,
+     "cloth": 0.85
+    },
+    "unrest": 0.02
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "new_mill",
+   "text": "PLACEHOLDER a new mill is built in %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "grain": 10
+    },
+    "treasury": -15,
+    "happy": {
+     "peasant": 0.02
+    }
+   }
+  },
+  {
+   "id": "mill_breaks",
+   "text": "PLACEHOLDER the mill wheel breaks in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "grain": 0.92
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "new_looms",
+   "text": "PLACEHOLDER new looms are set up in %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "cloth": 15
+    },
+    "happy": {
+     "burgher": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "good_brew",
+   "text": "PLACEHOLDER the brewers have a fine batch in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "ale": 10
+    },
+    "unrest": -0.01
+   }
+  },
+  {
+   "id": "sour_ale",
+   "text": "PLACEHOLDER the ale goes sour in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "ale": 0.6
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "great_vintage",
+   "text": "PLACEHOLDER a great vintage near %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "produce": {
+     "wine": 20
+    },
+    "happy": {
+     "*": 0.01
+    }
+   }
+  },
+  {
+   "id": "sour_vintage",
+   "text": "PLACEHOLDER a sour vintage near %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "stock": {
+     "wine": 0.7
+    }
+   }
+  },
+  {
+   "id": "fine_wool_clip",
+   "text": "PLACEHOLDER a fine wool clip near %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "produce": {
+     "wool": 15
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "sheep_scab",
+   "text": "PLACEHOLDER scab runs through the flocks near %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "wool": 0.6
+    },
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "spread": {
+    "chance": 0.2,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "fine_foals",
+   "text": "PLACEHOLDER the mares foal well near %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "produce": {
+     "horses": 10
+    }
+   }
+  },
+  {
+   "id": "herb_gardens_bloom",
+   "text": "PLACEHOLDER the herb gardens bloom in %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "produce": {
+     "herbs": 12
+    },
+    "happy": {
+     "hedge_mage": 0.02
+    }
+   }
+  },
+  {
+   "id": "armour_order",
+   "text": "PLACEHOLDER the armourers fill a great order in %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "armor": 12
+    },
+    "treasury": 10
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "tannery_stink",
+   "text": "PLACEHOLDER the tannery stink angers %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "burgher": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "quarry_opens",
+   "text": "PLACEHOLDER a new quarry opens near %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": 20,
+    "happy": {
+     "peasant": 0.01
+    }
+   }
+  },
+  {
+   "id": "mine_flooded",
+   "text": "PLACEHOLDER the mine floods near %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "iron": 0.6
+    },
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "kiln_collapse",
+   "text": "PLACEHOLDER a kiln falls in at %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "charcoal": 0.8
+    }
+   }
+  },
+  {
+   "id": "rope_walk",
+   "text": "PLACEHOLDER a new rope walk opens at %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": 10,
+    "happy": {
+     "burgher": 0.01
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "shipwrights_busy",
+   "text": "PLACEHOLDER the shipwrights are busy at %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "timber": 0.85
+    },
+    "treasury": 10
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "dyers_new_colour",
+   "text": "PLACEHOLDER the dyers find a new colour in %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "cloth": 8
+    },
+    "treasury": 15
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "forge_burns_out",
+   "text": "PLACEHOLDER a forge burns out in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "tools": 0.9,
+     "weapons": 0.9
+    }
+   }
+  },
+  {
+   "id": "bellfounder_casts",
+   "text": "PLACEHOLDER a great bell is cast in %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -20,
+    "happy": {
+     "clergy": 0.05
+    },
+    "unrest": -0.02
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "fishing_fleet_haul",
+   "text": "PLACEHOLDER the fishing fleet brings a record haul to %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "fish": 15
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "smiths_rivalry",
+   "text": "PLACEHOLDER two smiths compete for a lord's favour in %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "weapons": 6
+    },
+    "happy": {
+     "knight": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "late_frost",
+   "text": "PLACEHOLDER a late frost bites the fields of %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.9,
+     "wine": 0.9
+    },
+    "happy": {
+     "peasant": -0.03
+    }
+   },
+   "spread": {
+    "chance": 0.25,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "hailstorm",
+   "text": "PLACEHOLDER hail flattens the crops of %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.85
+    },
+    "happy": {
+     "peasant": -0.03
+    },
+    "unrest": 0.02
+   }
+  },
+  {
+   "id": "locusts",
+   "text": "PLACEHOLDER locusts descend on %s",
+   "per_year": 0.0079,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.55,
+     "herbs": 0.6
+    },
+    "unrest": 0.08,
+    "happy": {
+     "peasant": -0.06
+    }
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   },
+   "major": true
+  },
+  {
+   "id": "endless_rain",
+   "text": "PLACEHOLDER rain without end rots the fields of %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.88
+    },
+    "unrest": 0.02
+   },
+   "spread": {
+    "chance": 0.25,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "dry_spring",
+   "text": "PLACEHOLDER a dry spring parches %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.92
+    },
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "spread": {
+    "chance": 0.25,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "heatwave",
+   "text": "PLACEHOLDER a heatwave bakes %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "ale": 0.85,
+     "fish": 0.9
+    },
+    "unrest": 0.02
+   },
+   "spread": {
+    "chance": 0.25,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "harsh_winter",
+   "text": "PLACEHOLDER a harsh winter grips %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.9,
+     "charcoal": 0.8,
+     "timber": 0.85
+    },
+    "pop": 0.997,
+    "unrest": 0.03
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "deep_snow",
+   "text": "PLACEHOLDER deep snow cuts off %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "*": 0.95
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "river_freezes",
+   "text": "PLACEHOLDER the river freezes at %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "fish": 0.8
+    },
+    "happy": {
+     "peasant": 0.01
+    }
+   }
+  },
+  {
+   "id": "mild_winter",
+   "text": "PLACEHOLDER a mild winter eases %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "peasant": 0.02
+    }
+   }
+  },
+  {
+   "id": "early_spring",
+   "text": "PLACEHOLDER spring comes early to %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "produce": {
+     "grain": 5
+    },
+    "happy": {
+     "peasant": 0.02
+    }
+   }
+  },
+  {
+   "id": "fair_summer",
+   "text": "PLACEHOLDER a fair summer warms %s",
+   "per_year": 0.238,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "happy": {
+     "peasant": 0.02
+    },
+    "unrest": -0.01
+   }
+  },
+  {
+   "id": "orchards_heavy",
+   "text": "PLACEHOLDER the orchards hang heavy around %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "produce": {
+     "ale": 5
+    },
+    "happy": {
+     "peasant": 0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "grain_blight",
+   "text": "PLACEHOLDER blight rots the grain of %s",
+   "per_year": 0.0317,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.75
+    },
+    "unrest": 0.04
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.5
+   }
+  },
+  {
+   "id": "cattle_murrain",
+   "text": "PLACEHOLDER murrain kills the cattle of %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "horses": 0.85
+    },
+    "happy": {
+     "peasant": -0.04
+    },
+    "unrest": 0.03
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.5
+   }
+  },
+  {
+   "id": "sheep_rot",
+   "text": "PLACEHOLDER the sheep rot in the wet fields of %s",
+   "per_year": 0.0161,
+   "seasons": [
+    "autumn",
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "wool": 0.7
+    }
+   }
+  },
+  {
+   "id": "fish_run",
+   "text": "PLACEHOLDER the fish run thick off %s",
+   "per_year": 0.0496,
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "effects": {
+    "produce": {
+     "fish": 12
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "fish_vanish",
+   "text": "PLACEHOLDER the fish vanish from the waters of %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "fish": 0.6
+    },
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "autumn_gales",
+   "text": "PLACEHOLDER autumn gales batter %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "stock": {
+     "fish": 0.85,
+     "timber": 0.95
+    },
+    "unrest": 0.01
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "crops_flattened",
+   "text": "PLACEHOLDER a gale flattens the crops of %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.92
+    }
+   }
+  },
+  {
+   "id": "barn_struck",
+   "text": "PLACEHOLDER lightning burns a barn in %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.95
+    }
+   }
+  },
+  {
+   "id": "church_struck",
+   "text": "PLACEHOLDER lightning strikes the church of %s",
+   "per_year": 0.0317,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "happy": {
+     "clergy": -0.03
+    },
+    "unrest": 0.02,
+    "treasury": -10
+   }
+  },
+  {
+   "id": "autumn_fogs",
+   "text": "PLACEHOLDER thick fogs settle over %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "unrest": 0.005
+   }
+  },
+  {
+   "id": "river_floods",
+   "text": "PLACEHOLDER the river bursts its banks at %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.88
+    },
+    "unrest": 0.03
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "wells_run_dry",
+   "text": "PLACEHOLDER the wells run dry in %s",
+   "per_year": 0.0317,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "*": -0.02
+    }
+   },
+   "requires": {
+    "min_size": 1.5
+   }
+  },
+  {
+   "id": "bees_swarm",
+   "text": "PLACEHOLDER the bees swarm well near %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "produce": {
+     "herbs": 5
+    },
+    "happy": {
+     "peasant": 0.01
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "good_hay",
+   "text": "PLACEHOLDER a good hay crop around %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "produce": {
+     "horses": 4
+    },
+    "happy": {
+     "peasant": 0.01
+    }
+   }
+  },
+  {
+   "id": "poor_hay",
+   "text": "PLACEHOLDER a poor hay crop around %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "horses": 0.9
+    }
+   }
+  },
+  {
+   "id": "bumper_crop",
+   "text": "PLACEHOLDER a bumper crop of grain around %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "produce": {
+     "grain": 25
+    },
+    "unrest": -0.03
+   }
+  },
+  {
+   "id": "rye_ergot",
+   "text": "PLACEHOLDER bad rye sickens the people of %s",
+   "per_year": 0.0321,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.9
+    },
+    "unrest": 0.03,
+    "happy": {
+     "peasant": -0.03
+    }
+   }
+  },
+  {
+   "id": "wolves_at_fold",
+   "text": "PLACEHOLDER wolves take the lambs of %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "wool": 0.95
+    },
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "rains_come_in_time",
+   "text": "PLACEHOLDER rain comes just in time for %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "peasant": 0.02
+    }
+   }
+  },
+  {
+   "id": "storks_return",
+   "text": "PLACEHOLDER the storks return to %s",
+   "per_year": 0.238,
+   "seasons": [
+    "spring"
+   ],
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "peasant": 0.01
+    }
+   }
+  },
+  {
+   "id": "ice_storm",
+   "text": "PLACEHOLDER an ice storm breaks the trees around %s",
+   "per_year": 0.0324,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "timber": 1.1,
+     "charcoal": 0.9
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "great_frost",
+   "text": "PLACEHOLDER the great frost grips %s",
+   "per_year": 0.0081,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "grain": 0.8,
+     "wine": 0.6,
+     "fish": 0.7
+    },
+    "pop": 0.99,
+    "unrest": 0.06
+   },
+   "spread": {
+    "chance": 0.35,
+    "reach": 0.5
+   },
+   "major": true
+  },
+  {
+   "id": "summer_fever",
+   "text": "PLACEHOLDER a summer fever runs through %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "pop": 0.997,
+    "happy": {
+     "*": -0.02
+    },
+    "unrest": 0.02
+   },
+   "spread": {
+    "chance": 0.2,
+    "reach": 0.3
+   }
+  },
+  {
+   "id": "bloody_flux",
+   "text": "PLACEHOLDER the bloody flux strikes %s",
+   "per_year": 0.008,
+   "effects": {
+    "pop": 0.99,
+    "unrest": 0.04,
+    "happy": {
+     "*": -0.03
+    }
+   },
+   "spread": {
+    "chance": 0.2,
+    "reach": 0.3
+   }
+  },
+  {
+   "id": "pox",
+   "text": "PLACEHOLDER the pox comes to %s",
+   "per_year": 0.008,
+   "effects": {
+    "pop": 0.992,
+    "unrest": 0.03,
+    "happy": {
+     "*": -0.03
+    }
+   },
+   "spread": {
+    "chance": 0.25,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "sweating_sickness",
+   "text": "PLACEHOLDER the sweating sickness strikes %s",
+   "per_year": 0.002,
+   "effects": {
+    "pop": 0.97,
+    "kill_chance": 0.03,
+    "unrest": 0.08
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.5
+   },
+   "major": true
+  },
+  {
+   "id": "winter_cough",
+   "text": "PLACEHOLDER a winter cough goes round %s",
+   "per_year": 0.2433,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "pop": 0.999,
+    "happy": {
+     "*": -0.01
+    }
+   }
+  },
+  {
+   "id": "lepers_seen",
+   "text": "PLACEHOLDER lepers are seen at the gate of %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "clergy": 0.01
+    }
+   }
+  },
+  {
+   "id": "childrens_fever",
+   "text": "PLACEHOLDER a children's fever runs through %s",
+   "per_year": 0.008,
+   "effects": {
+    "pop": 0.995,
+    "happy": {
+     "*": -0.04
+    }
+   },
+   "spread": {
+    "chance": 0.2,
+    "reach": 0.3
+   }
+  },
+  {
+   "id": "burning_sickness",
+   "text": "PLACEHOLDER the burning sickness takes hold in %s",
+   "per_year": 0.0321,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "pop": 0.995,
+    "unrest": 0.04,
+    "happy": {
+     "clergy": 0.02
+    }
+   }
+  },
+  {
+   "id": "great_pestilence",
+   "text": "PLACEHOLDER the great pestilence comes to %s",
+   "per_year": 0.001,
+   "effects": {
+    "pop": 0.93,
+    "kill_chance": 0.06,
+    "unrest": 0.2,
+    "happy": {
+     "*": -0.08
+    }
+   },
+   "spread": {
+    "chance": 0.4,
+    "reach": 0.6
+   },
+   "major": true
+  },
+  {
+   "id": "physician_arrives",
+   "text": "PLACEHOLDER a learned physician comes to %s",
+   "per_year": 0.008,
+   "effects": {
+    "pop": 1.003,
+    "happy": {
+     "*": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "plague_doctor",
+   "text": "PLACEHOLDER a plague doctor passes through %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "quarantine",
+   "text": "PLACEHOLDER the gates are shut for sickness in %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "*": 0.92
+    },
+    "unrest": 0.04
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "marsh_fever",
+   "text": "PLACEHOLDER marsh fever rises in %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "pop": 0.998,
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "bad_water",
+   "text": "PLACEHOLDER bad water sickens %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 0.998,
+    "unrest": 0.02
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "healing_spring",
+   "text": "PLACEHOLDER a healing spring is found near %s",
+   "per_year": 0.002,
+   "effects": {
+    "pop": 1.005,
+    "happy": {
+     "clergy": 0.04,
+     "hedge_mage": 0.04
+    }
+   }
+  },
+  {
+   "id": "teeth_rot",
+   "text": "PLACEHOLDER the scurvy comes to %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "happy": {
+     "*": -0.01
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "dancing_mania",
+   "text": "PLACEHOLDER the dancing mania seizes %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.06,
+    "happy": {
+     "clergy": -0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "herbalist_cures",
+   "text": "PLACEHOLDER a herbalist cures many in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "herbs": 0.8
+    },
+    "happy": {
+     "hedge_mage": 0.03,
+     "peasant": 0.02
+    }
+   }
+  },
+  {
+   "id": "great_storm",
+   "text": "PLACEHOLDER a great storm tears through %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "*": 0.9
+    },
+    "unrest": 0.04
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "landslide",
+   "text": "PLACEHOLDER a landslide buries part of %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "timber": 0.9
+    },
+    "kill_chance": 0.01,
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "sinkhole",
+   "text": "PLACEHOLDER the ground opens in %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "grain": 0.9
+    },
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "river_moves",
+   "text": "PLACEHOLDER the river changes its course at %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -30,
+    "unrest": 0.04,
+    "happy": {
+     "burgher": -0.03
+    }
+   }
+  },
+  {
+   "id": "dam_bursts",
+   "text": "PLACEHOLDER the millpond dam bursts at %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "grain": 0.8
+    },
+    "kill_chance": 0.01,
+    "unrest": 0.05
+   }
+  },
+  {
+   "id": "tidal_surge",
+   "text": "PLACEHOLDER a great tide floods %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "*": 0.8
+    },
+    "pop": 0.99,
+    "unrest": 0.08
+   },
+   "where": {
+    "coast": true
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   },
+   "major": true
+  },
+  {
+   "id": "wildfire",
+   "text": "PLACEHOLDER wildfire races through the woods near %s",
+   "per_year": 0.0317,
+   "seasons": [
+    "summer"
+   ],
+   "effects": {
+    "stock": {
+     "timber": 0.6,
+     "charcoal": 0.8
+    },
+    "unrest": 0.04
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "granary_falls",
+   "text": "PLACEHOLDER the granary collapses in %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "grain": 0.75
+    },
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "bridge_falls",
+   "text": "PLACEHOLDER the bridge falls at %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "*": 0.95
+    },
+    "treasury": -25,
+    "kill": 1
+   }
+  },
+  {
+   "id": "tower_falls",
+   "text": "PLACEHOLDER the church tower falls in %s",
+   "per_year": 0.002,
+   "effects": {
+    "happy": {
+     "clergy": -0.06
+    },
+    "treasury": -30,
+    "kill": 1
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "wall_breach",
+   "text": "PLACEHOLDER a stretch of the town wall collapses at %s",
+   "per_year": 0.002,
+   "effects": {
+    "guards": 0.85,
+    "treasury": -40,
+    "unrest": 0.05
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "mine_collapse",
+   "text": "PLACEHOLDER the mine falls in near %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "iron": 0.7
+    },
+    "kill_chance": 0.02,
+    "unrest": 0.05
+   }
+  },
+  {
+   "id": "fleet_wrecked",
+   "text": "PLACEHOLDER the fishing fleet is wrecked off %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "fish": 0.4
+    },
+    "pop": 0.99,
+    "unrest": 0.06
+   },
+   "where": {
+    "coast": true
+   },
+   "major": true
+  },
+  {
+   "id": "famine",
+   "text": "PLACEHOLDER famine stalks %s",
+   "per_year": 0.008,
+   "effects": {
+    "pop": 0.97,
+    "unrest": 0.1,
+    "happy": {
+     "*": -0.06
+    }
+   },
+   "requires": {
+    "staple_above": 2.0
+   },
+   "major": true
+  },
+  {
+   "id": "quarter_burns",
+   "text": "PLACEHOLDER a whole quarter burns in %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "*": 0.8
+    },
+    "kill_chance": 0.02,
+    "unrest": 0.08
+   },
+   "where": {
+    "min_size": 2.5
+   },
+   "major": true
+  },
+  {
+   "id": "hurricane",
+   "text": "PLACEHOLDER a terrible wind levels %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "*": 0.85
+    },
+    "kill_chance": 0.01,
+    "unrest": 0.06
+   },
+   "where": {
+    "coast": true
+   },
+   "spread": {
+    "chance": 0.3,
+    "reach": 0.4
+   },
+   "major": true
+  },
+  {
+   "id": "avalanche",
+   "text": "PLACEHOLDER an avalanche falls on %s",
+   "per_year": 0.0081,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "timber": 0.9
+    },
+    "kill_chance": 0.02,
+    "pop": 0.995
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "salt_marsh_flood",
+   "text": "PLACEHOLDER the sea breaks into the salt pans of %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "salt": 0.5
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "drowned_in_river",
+   "text": "PLACEHOLDER someone drowns in the river at %s",
+   "per_year": 0.008,
+   "effects": {
+    "kill": 1,
+    "happy": {
+     "*": -0.01
+    }
+   }
+  },
+  {
+   "id": "fell_from_horse",
+   "text": "PLACEHOLDER a rider falls badly at %s",
+   "per_year": 0.008,
+   "effects": {
+    "kill": 1
+   }
+  },
+  {
+   "id": "crushed_by_cart",
+   "text": "PLACEHOLDER a cart crushes a man in %s",
+   "per_year": 0.002,
+   "effects": {
+    "kill": 1
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "scaffold_fall",
+   "text": "PLACEHOLDER a mason falls from the scaffold in %s",
+   "per_year": 0.002,
+   "effects": {
+    "kill": 1
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "hunting_accident",
+   "text": "PLACEHOLDER a hunting accident near %s",
+   "per_year": 0.002,
+   "effects": {
+    "kill": 1,
+    "happy": {
+     "knight": -0.02
+    }
+   }
+  },
+  {
+   "id": "tourney_mishap",
+   "text": "PLACEHOLDER a knight is hurt in the lists at %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "knight": -0.02
+    }
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "cart_overturns",
+   "text": "PLACEHOLDER a loaded cart overturns at %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "ale": 0.95,
+     "grain": 0.97
+    }
+   }
+  },
+  {
+   "id": "boat_capsizes",
+   "text": "PLACEHOLDER a boat capsizes off %s",
+   "per_year": 0.008,
+   "effects": {
+    "kill": 1,
+    "stock": {
+     "fish": 0.95
+    }
+   },
+   "where": {
+    "coast": true
+   }
+  },
+  {
+   "id": "roof_falls",
+   "text": "PLACEHOLDER a roof falls in at %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "child_in_well",
+   "text": "PLACEHOLDER a child falls down a well in %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "*": -0.02
+    }
+   }
+  },
+  {
+   "id": "drunken_fall",
+   "text": "PLACEHOLDER a drunkard breaks his neck in %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "kill": 1
+   }
+  },
+  {
+   "id": "kicked_by_horse",
+   "text": "PLACEHOLDER a groom is kicked by a horse in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.0
+   }
+  },
+  {
+   "id": "mill_wheel_accident",
+   "text": "PLACEHOLDER a miller is caught in the wheel at %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "grain": 0.97
+    }
+   }
+  },
+  {
+   "id": "smithy_burns",
+   "text": "PLACEHOLDER a smithy catches fire in %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "tools": 0.92
+    }
+   }
+  },
+  {
+   "id": "lost_in_snow",
+   "text": "PLACEHOLDER a traveller is lost in the snow near %s",
+   "per_year": 0.0324,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "kill": 1
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "through_the_ice",
+   "text": "PLACEHOLDER skaters fall through the ice at %s",
+   "per_year": 0.0324,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "happy": {
+     "*": -0.02
+    }
+   }
+  },
+  {
+   "id": "bee_stings",
+   "text": "PLACEHOLDER a beekeeper is badly stung in %s",
+   "per_year": 0.0992,
+   "seasons": [
+    "summer"
+   ],
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "ox_gores",
+   "text": "PLACEHOLDER an ox gores a farmhand in %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "peasant": -0.01
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "ladder_fall",
+   "text": "PLACEHOLDER a thatcher falls from a ladder in %s",
+   "per_year": 0.025
+  },
+  {
+   "id": "chimney_fire",
+   "text": "PLACEHOLDER a chimney fire in %s",
+   "per_year": 0.2433,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "unrest": 0.005
+   }
+  },
+  {
+   "id": "stampede_at_fair",
+   "text": "PLACEHOLDER a stampede at the fair in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "*": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "woodcutter_hurt",
+   "text": "PLACEHOLDER a woodcutter is hurt by a falling tree near %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "timber": 0.98
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "cellar_collapse",
+   "text": "PLACEHOLDER a wine cellar collapses in %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "wine": 0.8
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "fireworks_mishap",
+   "text": "PLACEHOLDER fire arrows set roofs alight in %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "cloth": 0.9
+    },
+    "unrest": 0.02
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "runaway_horse",
+   "text": "PLACEHOLDER a runaway horse tramples the market of %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "cloth": 0.98
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "tannery_vat",
+   "text": "PLACEHOLDER a tanner drowns in his vat in %s",
+   "per_year": 0.008,
+   "effects": {
+    "kill": 1
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "new_tax",
+   "text": "PLACEHOLDER a new tax is levied on %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 40,
+    "unrest": 0.05,
+    "happy": {
+     "burgher": -0.03,
+     "peasant": -0.02
+    }
+   }
+  },
+  {
+   "id": "tax_revolt",
+   "text": "PLACEHOLDER a tax revolt breaks out in %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -30,
+    "unrest": 0.08,
+    "guards": 0.95
+   },
+   "requires": {
+    "unrest_above": 0.5
+   },
+   "major": true
+  },
+  {
+   "id": "petition_to_lord",
+   "text": "PLACEHOLDER a petition goes to the lord from %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02
+   }
+  },
+  {
+   "id": "charter_granted",
+   "text": "PLACEHOLDER a town charter is granted to %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -20,
+    "happy": {
+     "burgher": 0.08
+    },
+    "unrest": -0.05
+   },
+   "where": {
+    "min_size": 2
+   },
+   "major": true
+  },
+  {
+   "id": "council_elected",
+   "text": "PLACEHOLDER a new council is chosen in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "burgher": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "mayor_dismissed",
+   "text": "PLACEHOLDER the mayor is thrown out in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "burgher": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2.5
+   }
+  },
+  {
+   "id": "lord_visits",
+   "text": "PLACEHOLDER the lord visits %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -20,
+    "unrest": -0.03,
+    "happy": {
+     "knight": 0.02
+    }
+   }
+  },
+  {
+   "id": "royal_progress",
+   "text": "PLACEHOLDER the royal progress comes to %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -50,
+    "unrest": -0.06,
+    "happy": {
+     "*": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   },
+   "major": true
+  },
+  {
+   "id": "envoy_arrives",
+   "text": "PLACEHOLDER a foreign envoy arrives at %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -10,
+    "happy": {
+     "knight": 0.01
+    }
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "border_dispute",
+   "text": "PLACEHOLDER a border dispute flares at %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.04,
+    "guards": 1.05
+   }
+  },
+  {
+   "id": "curfew_enforced",
+   "text": "PLACEHOLDER the curfew is enforced hard in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "burgher": -0.02
+    }
+   },
+   "requires": {
+    "has_law": "curfew"
+   }
+  },
+  {
+   "id": "levy_called",
+   "text": "PLACEHOLDER the levy is called up in %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 0.995,
+    "guards": 1.1,
+    "happy": {
+     "peasant": -0.04
+    }
+   },
+   "requires": {
+    "has_law": "levy",
+    "at_war": true
+   }
+  },
+  {
+   "id": "war_tax_gathered",
+   "text": "PLACEHOLDER the war tax is gathered in %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 40,
+    "unrest": 0.04
+   },
+   "requires": {
+    "has_law": "war_tax"
+   }
+  },
+  {
+   "id": "tax_relief_thanks",
+   "text": "PLACEHOLDER the people thank their lord for tax relief in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "peasant": 0.03
+    }
+   },
+   "requires": {
+    "has_law": "tax_relief"
+   }
+  },
+  {
+   "id": "witch_trial",
+   "text": "PLACEHOLDER a witch trial is held in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "hedge_mage": -0.08,
+     "clergy": 0.02
+    }
+   },
+   "requires": {
+    "has_law": "witch_hunt"
+   }
+  },
+  {
+   "id": "sanctuary_refugees",
+   "text": "PLACEHOLDER hunted folk find sanctuary in %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 1.003,
+    "happy": {
+     "hedge_mage": 0.04
+    }
+   },
+   "requires": {
+    "has_law": "sanctuary"
+   }
+  },
+  {
+   "id": "free_company_hanged",
+   "text": "PLACEHOLDER a free company captain is hanged in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "lance": -0.06
+    }
+   },
+   "requires": {
+    "has_law": "ban_free_companies"
+   }
+  },
+  {
+   "id": "free_company_hired",
+   "text": "PLACEHOLDER a free company signs on in %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -30,
+    "guards": 1.1,
+    "happy": {
+     "lance": 0.05
+    }
+   },
+   "requires": {
+    "has_law": "hire_free_companies"
+   }
+  },
+  {
+   "id": "court_intrigue",
+   "text": "PLACEHOLDER intrigue swirls at the court of %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "knight": -0.02
+    }
+   },
+   "where": {
+    "capitals": true
+   }
+  },
+  {
+   "id": "plot_uncovered",
+   "text": "PLACEHOLDER a plot is uncovered in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.04,
+    "guards": 1.05
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "seditious_songs",
+   "text": "PLACEHOLDER seditious songs are sung in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.04
+   },
+   "requires": {
+    "unrest_above": 0.5
+   }
+  },
+  {
+   "id": "bishop_and_lord_quarrel",
+   "text": "PLACEHOLDER the bishop and the lord quarrel in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "clergy": -0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "guild_charter",
+   "text": "PLACEHOLDER a guild wins its charter in %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "burgher": 0.05
+    },
+    "treasury": 10
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "assizes",
+   "text": "PLACEHOLDER the judges hold court in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.02,
+    "treasury": 10
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "debts_forgiven",
+   "text": "PLACEHOLDER the lord forgives old debts in %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -20,
+    "unrest": -0.05,
+    "happy": {
+     "peasant": 0.04
+    }
+   }
+  },
+  {
+   "id": "unpopular_bailiff",
+   "text": "PLACEHOLDER a harsh bailiff is sent to %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.04,
+    "treasury": 10
+   }
+  },
+  {
+   "id": "good_bailiff",
+   "text": "PLACEHOLDER a fair bailiff is sent to %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.04
+   }
+  },
+  {
+   "id": "forest_law_enforced",
+   "text": "PLACEHOLDER the forest law is enforced around %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "peasant": -0.03
+    },
+    "treasury": 5
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "market_rights_granted",
+   "text": "PLACEHOLDER market rights are granted to %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": 15,
+    "happy": {
+     "burgher": 0.04
+    }
+   },
+   "where": {
+    "max_size": 1.5
+   }
+  },
+  {
+   "id": "monster_tribute",
+   "text": "PLACEHOLDER the monsters take their tribute from %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "grain": 0.85
+    },
+    "unrest": 0.05,
+    "happy": {
+     "*": -0.03
+    }
+   },
+   "where": {
+    "owner_kinds": [
+     "monster"
+    ]
+   }
+  },
+  {
+   "id": "bandit_tithe",
+   "text": "PLACEHOLDER the bandit lords squeeze %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -20,
+    "unrest": 0.04
+   },
+   "where": {
+    "owner_kinds": [
+     "bandit"
+    ]
+   }
+  },
+  {
+   "id": "free_city_assembly",
+   "text": "PLACEHOLDER the free city assembly meets in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.03,
+    "happy": {
+     "burgher": 0.03
+    }
+   },
+   "where": {
+    "owner_kinds": [
+     "free"
+    ]
+   }
+  },
+  {
+   "id": "unrest_speeches",
+   "text": "PLACEHOLDER a preacher stirs up the poor of %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "clergy": 0.01
+    }
+   },
+   "requires": {
+    "unrest_above": 0.4
+   }
+  },
+  {
+   "id": "calm_restored",
+   "text": "PLACEHOLDER the elders calm the streets of %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.06
+   },
+   "requires": {
+    "unrest_above": 0.6
+   }
+  },
+  {
+   "id": "deserters",
+   "text": "PLACEHOLDER deserters straggle into %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.03,
+    "guards": 0.97
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "veterans_home",
+   "text": "PLACEHOLDER veterans come home to %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 1.003,
+    "happy": {
+     "knight": 0.02
+    },
+    "unrest": 0.01
+   },
+   "requires": {
+    "at_war": false
+   }
+  },
+  {
+   "id": "mutiny",
+   "text": "PLACEHOLDER the garrison mutinies in %s",
+   "per_year": 0.008,
+   "effects": {
+    "guards": 0.8,
+    "unrest": 0.08
+   },
+   "requires": {
+    "at_war": true,
+    "unrest_above": 0.4
+   },
+   "major": true
+  },
+  {
+   "id": "pay_chest_lost",
+   "text": "PLACEHOLDER the soldiers' pay chest is lost near %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": -40,
+    "unrest": 0.03
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "recruits_drill",
+   "text": "PLACEHOLDER recruits drill in the fields of %s",
+   "per_year": 0.06,
+   "effects": {
+    "guards": 1.03,
+    "happy": {
+     "peasant": -0.01
+    }
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "camp_fever",
+   "text": "PLACEHOLDER camp fever spreads among the soldiers at %s",
+   "per_year": 0.008,
+   "effects": {
+    "guards": 0.9,
+    "pop": 0.997
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "war_widows",
+   "text": "PLACEHOLDER war widows mourn in %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "*": -0.03
+    },
+    "unrest": 0.02
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "requisition",
+   "text": "PLACEHOLDER the army requisitions supplies from %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "grain": 0.8,
+     "horses": 0.75
+    },
+    "unrest": 0.04
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "war_profiteers",
+   "text": "PLACEHOLDER war profiteers grow fat in %s",
+   "per_year": 0.025,
+   "effects": {
+    "produce": {
+     "weapons": 8,
+     "armor": 6
+    },
+    "treasury": 15,
+    "happy": {
+     "peasant": -0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "refugees_arrive",
+   "text": "PLACEHOLDER refugees from the war crowd into %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 1.01,
+    "unrest": 0.04,
+    "stock": {
+     "grain": 0.95
+    }
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "sentries_doubled",
+   "text": "PLACEHOLDER the sentries are doubled at %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 1.08,
+    "treasury": -10
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "spy_caught",
+   "text": "PLACEHOLDER a spy is caught in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "soldier",
+      "knight"
+     ],
+     "feat": "caught_the_outlaw"
+    }
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "false_alarm",
+   "text": "PLACEHOLDER a false alarm sets the beacons alight at %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "soldiers_billeted",
+   "text": "PLACEHOLDER soldiers are billeted on the people of %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 1.05,
+    "happy": {
+     "burgher": -0.03,
+     "peasant": -0.02
+    }
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "muster",
+   "text": "PLACEHOLDER the muster is held at %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 1.05,
+    "happy": {
+     "knight": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "knight_errant",
+   "text": "PLACEHOLDER a knight errant rides into %s",
+   "per_year": 0.008,
+   "effects": {
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "knight"
+     ]
+    },
+    "happy": {
+     "knight": 0.02
+    }
+   }
+  },
+  {
+   "id": "company_offers_service",
+   "text": "PLACEHOLDER a free company offers its swords at %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "lance": 0.03
+    }
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "sellswords_brawl",
+   "text": "PLACEHOLDER sellswords brawl in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.03,
+    "guards": 0.98,
+    "happy": {
+     "lance": -0.01
+    }
+   }
+  },
+  {
+   "id": "wounded_return",
+   "text": "PLACEHOLDER the wounded are carried back to %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "*": -0.02
+    }
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "garrison_reinforced",
+   "text": "PLACEHOLDER the garrison is reinforced at %s",
+   "per_year": 0.008,
+   "effects": {
+    "guards": 1.15,
+    "treasury": -20
+   },
+   "where": {
+    "min_size": 2
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "sortie",
+   "text": "PLACEHOLDER the defenders sally out from %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 0.95,
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "beat_off_raiders"
+    }
+   },
+   "requires": {
+    "besieged": true
+   }
+  },
+  {
+   "id": "siege_hunger",
+   "text": "PLACEHOLDER hunger grips besieged %s",
+   "per_year": 0.06,
+   "effects": {
+    "stock": {
+     "grain": 0.8
+    },
+    "unrest": 0.05,
+    "happy": {
+     "*": -0.03
+    }
+   },
+   "requires": {
+    "besieged": true
+   }
+  },
+  {
+   "id": "siege_sickness",
+   "text": "PLACEHOLDER sickness spreads in besieged %s",
+   "per_year": 0.025,
+   "effects": {
+    "pop": 0.99,
+    "unrest": 0.04
+   },
+   "requires": {
+    "besieged": true
+   }
+  },
+  {
+   "id": "walls_mended",
+   "text": "PLACEHOLDER the walls are mended at night in %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 1.05
+   },
+   "requires": {
+    "besieged": true
+   }
+  },
+  {
+   "id": "tunnel_found",
+   "text": "PLACEHOLDER a siege tunnel is found under %s",
+   "per_year": 0.008,
+   "effects": {
+    "guards": 1.05,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "soldier",
+      "knight"
+     ]
+    }
+   },
+   "requires": {
+    "besieged": true
+   }
+  },
+  {
+   "id": "old_soldier_tales",
+   "text": "PLACEHOLDER old soldiers tell war tales in %s",
+   "per_year": 0.06,
+   "effects": {
+    "happy": {
+     "knight": 0.01
+    }
+   },
+   "requires": {
+    "at_war": false
+   }
+  },
+  {
+   "id": "arms_practice",
+   "text": "PLACEHOLDER the townsmen practise arms in %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 1.03
+   },
+   "where": {
+    "min_size": 2
+   },
+   "requires": {
+    "at_war": false
+   }
+  },
+  {
+   "id": "horses_seized",
+   "text": "PLACEHOLDER the army seizes the horses of %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "horses": 0.6
+    },
+    "unrest": 0.03
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "war_prayers",
+   "text": "PLACEHOLDER prayers for victory in %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "clergy": 0.03
+    },
+    "unrest": -0.01
+   },
+   "requires": {
+    "at_war": true
+   }
+  },
+  {
+   "id": "tracks_seen",
+   "text": "PLACEHOLDER huge tracks are seen near %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.02
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "livestock_taken",
+   "text": "PLACEHOLDER livestock is taken by night near %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "horses": 0.95,
+     "wool": 0.95
+    },
+    "happy": {
+     "peasant": -0.03
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "woodcutters_vanish",
+   "text": "PLACEHOLDER woodcutters vanish in the woods near %s",
+   "per_year": 0.008,
+   "effects": {
+    "kill": 1,
+    "unrest": 0.04
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "howls_at_night",
+   "text": "PLACEHOLDER howls in the night frighten %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.01
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "bridge_toll_beast",
+   "text": "PLACEHOLDER something under the bridge demands a toll at %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "*": 0.97
+    },
+    "unrest": 0.03
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "goblin_thieves",
+   "text": "PLACEHOLDER small thieves raid the stores of %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "grain": 0.92,
+     "ale": 0.9
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "watch_raised",
+   "text": "PLACEHOLDER the village watch is raised in %s",
+   "per_year": 0.025,
+   "effects": {
+    "guards": 1.08,
+    "unrest": 0.01
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "monster_hunters",
+   "text": "PLACEHOLDER monster hunters come to %s",
+   "per_year": 0.008,
+   "effects": {
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "adventurer",
+      "mercenary",
+      "knight"
+     ],
+     "feat": "hunted_the_beast"
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "beast_slain",
+   "text": "PLACEHOLDER a great beast is slain near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.04,
+    "fame": {
+     "amount": 2,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword",
+      "commoner"
+     ],
+     "feat": "hunted_the_beast"
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "frightened_children",
+   "text": "PLACEHOLDER children see monsters near %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "travellers_attacked",
+   "text": "PLACEHOLDER travellers are mauled on the road to %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.03,
+    "stock": {
+     "cloth": 0.95
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "trappers_bounty",
+   "text": "PLACEHOLDER trappers claim a bounty at %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -10,
+    "fame": {
+     "amount": 0.5,
+     "roles": [
+      "commoner",
+      "adventurer"
+     ]
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "wyrm_shadow",
+   "text": "PLACEHOLDER a wyrm's shadow passes over %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.06,
+    "happy": {
+     "*": -0.03
+    }
+   },
+   "major": true
+  },
+  {
+   "id": "scorched_fields",
+   "text": "PLACEHOLDER fields are found scorched near %s",
+   "per_year": 0.002,
+   "effects": {
+    "stock": {
+     "grain": 0.8
+    },
+    "unrest": 0.05
+   }
+  },
+  {
+   "id": "barrow_lights",
+   "text": "PLACEHOLDER lights move on the barrows near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "clergy": -0.02,
+     "hedge_mage": 0.02
+    }
+   }
+  },
+  {
+   "id": "restless_dead",
+   "text": "PLACEHOLDER the dead do not rest in %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.05,
+    "happy": {
+     "clergy": -0.04
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "cultists_seen",
+   "text": "PLACEHOLDER hooded cultists are seen near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "shepherd_missing",
+   "text": "PLACEHOLDER a shepherd goes missing near %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "stock": {
+     "wool": 0.97
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "wolves_circle",
+   "text": "PLACEHOLDER wolves circle the fold at %s",
+   "per_year": 0.1014,
+   "seasons": [
+    "winter"
+   ],
+   "effects": {
+    "stock": {
+     "wool": 0.96
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "bear_in_orchard",
+   "text": "PLACEHOLDER a bear raids the orchards of %s",
+   "per_year": 0.1003,
+   "seasons": [
+    "autumn"
+   ],
+   "effects": {
+    "happy": {
+     "peasant": -0.01
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "bounty_posted",
+   "text": "PLACEHOLDER a bounty on monsters is posted in %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": -15,
+    "happy": {
+     "lance": 0.02
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "bones_found",
+   "text": "PLACEHOLDER gnawed bones are found near %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "caves_rumble",
+   "text": "PLACEHOLDER the caves rumble near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02
+   },
+   "requires": {
+    "lair_within": 0.3
+   }
+  },
+  {
+   "id": "beast_on_the_road",
+   "text": "PLACEHOLDER a beast blocks the road out of %s",
+   "per_year": 0.025,
+   "effects": {
+    "stock": {
+     "*": 0.97
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "monster_ransom",
+   "text": "PLACEHOLDER the monsters demand a ransom from %s",
+   "per_year": 0.002,
+   "effects": {
+    "treasury": -40,
+    "unrest": 0.05
+   },
+   "requires": {
+    "lair_within": 0.3
+   }
+  },
+  {
+   "id": "brave_lad_goes",
+   "text": "PLACEHOLDER a brave lad goes to fight the monsters near %s",
+   "per_year": 0.008,
+   "effects": {
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "commoner"
+     ],
+     "feat": "hunted_the_beast"
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "charms_against_beasts",
+   "text": "PLACEHOLDER charms against beasts sell well in %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "hedge_mage": 0.03
+    },
+    "produce": {
+     "herbs": 2
+    }
+   },
+   "requires": {
+    "lair_within": 0.5
+   }
+  },
+  {
+   "id": "goblin_market",
+   "text": "PLACEHOLDER goblins trade strange goods at %s",
+   "per_year": 0.008,
+   "effects": {
+    "produce": {
+     "iron": 4,
+     "herbs": 3
+    },
+    "happy": {
+     "clergy": -0.02
+    }
+   },
+   "requires": {
+    "lair_within": 0.4
+   }
+  },
+  {
+   "id": "troll_stones",
+   "text": "PLACEHOLDER boulders are thrown down on %s",
+   "per_year": 0.008,
+   "effects": {
+    "stock": {
+     "timber": 0.95
+    },
+    "unrest": 0.03
+   },
+   "requires": {
+    "lair_within": 0.4
+   }
+  },
+  {
+   "id": "old_coins_found",
+   "text": "PLACEHOLDER old coins are ploughed up near %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 15,
+    "happy": {
+     "peasant": 0.02
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "barrow_opened",
+   "text": "PLACEHOLDER an old barrow is opened near %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": 20,
+    "unrest": 0.03,
+    "happy": {
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "standing_stone_hums",
+   "text": "PLACEHOLDER the standing stone hums near %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "hedge_mage": 0.04
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "ruin_explorers",
+   "text": "PLACEHOLDER explorers set out for the ruins near %s",
+   "per_year": 0.008,
+   "effects": {
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "adventurer"
+     ]
+    }
+   }
+  },
+  {
+   "id": "relic_pilgrims",
+   "text": "PLACEHOLDER pilgrims come to see the relic of %s",
+   "per_year": 0.025,
+   "effects": {
+    "treasury": 15,
+    "happy": {
+     "clergy": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "reliquary_stolen",
+   "text": "PLACEHOLDER the reliquary is stolen from %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "clergy": -0.06
+    },
+    "unrest": 0.04
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "old_map_found",
+   "text": "PLACEHOLDER an old map is found in %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "hedge_mage": 0.02
+    }
+   }
+  },
+  {
+   "id": "ancient_well",
+   "text": "PLACEHOLDER an ancient well is found under %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "*": 0.01
+    }
+   }
+  },
+  {
+   "id": "haunted_tower",
+   "text": "PLACEHOLDER the old tower is said to be haunted near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.01
+    }
+   }
+  },
+  {
+   "id": "ghost_sightings",
+   "text": "PLACEHOLDER a ghost is seen in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "clergy": 0.01
+    }
+   }
+  },
+  {
+   "id": "buried_sword",
+   "text": "PLACEHOLDER an ancient sword is dug up near %s",
+   "per_year": 0.002,
+   "effects": {
+    "fame": {
+     "amount": 2,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ]
+    },
+    "happy": {
+     "knight": 0.02
+    }
+   }
+  },
+  {
+   "id": "old_road_found",
+   "text": "PLACEHOLDER an old paved road is found under %s",
+   "per_year": 0.008,
+   "effects": {
+    "treasury": 10
+   }
+  },
+  {
+   "id": "carved_stones",
+   "text": "PLACEHOLDER carved stones are found near %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "hedge_mage": 0.02,
+     "clergy": -0.01
+    }
+   }
+  },
+  {
+   "id": "crypt_opened",
+   "text": "PLACEHOLDER a sealed crypt is opened in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "clergy": 0.02
+    }
+   },
+   "where": {
+    "min_size": 2
+   }
+  },
+  {
+   "id": "relic_miracle",
+   "text": "PLACEHOLDER the relic works a miracle in %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": -0.06,
+    "happy": {
+     "clergy": 0.08,
+     "*": 0.03
+    }
+   },
+   "where": {
+    "min_size": 2
+   },
+   "major": true
+  },
+  {
+   "id": "old_battlefield",
+   "text": "PLACEHOLDER an old battlefield gives up bones near %s",
+   "per_year": 0.025,
+   "effects": {
+    "happy": {
+     "clergy": 0.01
+    }
+   },
+   "where": {
+    "kinds": [
+     "village"
+    ]
+   }
+  },
+  {
+   "id": "lost_chapel",
+   "text": "PLACEHOLDER a lost chapel is found in the woods near %s",
+   "per_year": 0.008,
+   "effects": {
+    "happy": {
+     "clergy": 0.04
+    }
+   }
+  },
+  {
+   "id": "treasure_seekers",
+   "text": "PLACEHOLDER treasure seekers dig around %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "treasury": 5
+   }
+  },
+  {
+   "id": "comet_seen",
+   "text": "PLACEHOLDER a comet hangs over %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.03,
+    "happy": {
+     "hedge_mage": 0.04,
+     "clergy": -0.03
+    }
+   }
+  },
+  {
+   "id": "eclipse",
+   "text": "PLACEHOLDER the sun goes dark over %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "hedge_mage": 0.05,
+     "clergy": 0.04
+    }
+   }
+  },
+  {
+   "id": "two_headed_calf",
+   "text": "PLACEHOLDER a two-headed calf is born in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "hedge_mage": 0.03,
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "blood_rain",
+   "text": "PLACEHOLDER red rain falls on %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "hedge_mage": 0.03,
+     "clergy": 0.03
+    }
+   }
+  },
+  {
+   "id": "strange_lights",
+   "text": "PLACEHOLDER strange lights are seen over %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.03,
+     "clergy": -0.01
+    }
+   }
+  },
+  {
+   "id": "bells_ring_alone",
+   "text": "PLACEHOLDER the bells ring by themselves in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "hedge_mage": -0.02,
+     "clergy": 0.04
+    }
+   }
+  },
+  {
+   "id": "weeping_statue",
+   "text": "PLACEHOLDER a statue weeps in %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "hedge_mage": -0.02,
+     "clergy": 0.06
+    }
+   }
+  },
+  {
+   "id": "white_stag",
+   "text": "PLACEHOLDER a white stag is seen near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "hedge_mage": 0.04,
+     "clergy": 0.02
+    }
+   }
+  },
+  {
+   "id": "ravens_gather",
+   "text": "PLACEHOLDER ravens gather over %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.02,
+     "clergy": -0.01
+    }
+   }
+  },
+  {
+   "id": "fish_rain",
+   "text": "PLACEHOLDER fish fall from the sky on %s",
+   "per_year": 0.002,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "hedge_mage": 0.03,
+     "clergy": 0.01
+    }
+   }
+  },
+  {
+   "id": "falling_star",
+   "text": "PLACEHOLDER a falling star lands near %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.0,
+    "happy": {
+     "hedge_mage": 0.04,
+     "clergy": 0.0
+    }
+   }
+  },
+  {
+   "id": "northern_lights",
+   "text": "PLACEHOLDER the sky burns green over %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.03,
+     "clergy": 0.02
+    }
+   }
+  },
+  {
+   "id": "owls_by_day",
+   "text": "PLACEHOLDER owls hunt by day near %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.02,
+     "clergy": -0.01
+    }
+   }
+  },
+  {
+   "id": "mage_foretells",
+   "text": "PLACEHOLDER a hedge mage foretells good times in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "hedge_mage": 0.04,
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "mage_foretells_doom",
+   "text": "PLACEHOLDER a hedge mage foretells doom in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "hedge_mage": 0.02,
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "hedge_mage_cure",
+   "text": "PLACEHOLDER a hedge mage cures a lord's child in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "hedge_mage": 0.06,
+     "clergy": -0.03
+    }
+   }
+  },
+  {
+   "id": "hedge_mage_blamed",
+   "text": "PLACEHOLDER a hedge mage is blamed for bad luck in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "hedge_mage": -0.06,
+     "clergy": 0.02
+    }
+   }
+  },
+  {
+   "id": "love_charms",
+   "text": "PLACEHOLDER love charms sell well in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.0,
+    "happy": {
+     "hedge_mage": 0.03,
+     "clergy": -0.01
+    }
+   }
+  },
+  {
+   "id": "prophetic_dream",
+   "text": "PLACEHOLDER a girl dreams of the future in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.02,
+     "clergy": 0.02
+    }
+   }
+  },
+  {
+   "id": "holy_spring",
+   "text": "PLACEHOLDER a holy spring bursts out near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "hedge_mage": 0.01,
+     "clergy": 0.06
+    }
+   }
+  },
+  {
+   "id": "saint_vision",
+   "text": "PLACEHOLDER a saint appears to a shepherd near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": -0.01,
+    "happy": {
+     "hedge_mage": -0.01,
+     "clergy": 0.06
+    }
+   }
+  },
+  {
+   "id": "milk_sours",
+   "text": "PLACEHOLDER all the milk sours at once in %s",
+   "per_year": 0.06,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.02,
+     "clergy": 0.0
+    }
+   }
+  },
+  {
+   "id": "black_dog",
+   "text": "PLACEHOLDER a great black dog haunts the lanes of %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.02,
+    "happy": {
+     "hedge_mage": 0.01,
+     "clergy": -0.01
+    }
+   }
+  },
+  {
+   "id": "crop_circle",
+   "text": "PLACEHOLDER the grain is found laid down in rings near %s",
+   "per_year": 0.008,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.04,
+     "clergy": -0.02
+    }
+   }
+  },
+  {
+   "id": "candle_will_not_light",
+   "text": "PLACEHOLDER the altar candles will not light in %s",
+   "per_year": 0.025,
+   "effects": {
+    "unrest": 0.01,
+    "happy": {
+     "hedge_mage": 0.01,
+     "clergy": -0.04
+    }
+   }
+  },
+  {
+   "id": "warlord_metal_forged",
+   "text": "PLACEHOLDER a smith forges the warlord's metal into a blade for the slayer at %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "warlord_slain"
+    },
+    "chance": 0.6
+   },
+   "effects": {
+    "treasury": -10
+   },
+   "subject": {
+    "item": "trophy_blade",
+    "feat": "trophy_blade",
+    "fame": 2
+   },
+   "then": [
+    {
+     "id": "victory_feast",
+     "chance": 1.0,
+     "days": 10
+    },
+    {
+     "id": "smith_famous",
+     "chance": 0.5,
+     "days": 20
+    }
+   ]
+  },
+  {
+   "id": "victory_feast",
+   "text": "PLACEHOLDER a victory feast for the slayer in %s",
+   "effects": {
+    "unrest": -0.06,
+    "treasury": -25,
+    "happy": {
+     "*": 0.04
+    }
+   },
+   "subject": {
+    "fame": 2
+   }
+  },
+  {
+   "id": "smith_famous",
+   "text": "PLACEHOLDER the smith who forged the blade grows famous in %s",
+   "effects": {
+    "produce": {
+     "weapons": 8
+    },
+    "happy": {
+     "burgher": 0.02
+    }
+   }
+  },
+  {
+   "id": "captives_freed",
+   "text": "PLACEHOLDER captives held by the warlord come home to %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "warlord_slain"
+    },
+    "chance": 0.5
+   },
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "*": 0.03
+    }
+   },
+   "subject": {
+    "feat": "freed_the_captives",
+    "fame": 3
+   },
+   "then": [
+    {
+     "id": "rescue_wedding",
+     "chance": 0.3,
+     "days": 30
+    }
+   ]
+  },
+  {
+   "id": "rescue_wedding",
+   "text": "PLACEHOLDER the rescued maiden weds in %s",
+   "effects": {
+    "unrest": -0.04,
+    "treasury": -15,
+    "happy": {
+     "*": 0.03
+    }
+   },
+   "subject": {
+    "fame": 1
+   }
+  },
+  {
+   "id": "blade_masterwork",
+   "text": "PLACEHOLDER a master smith refines the trophy metal further in %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "trophy_blade"
+    },
+    "chance": 0.3
+   },
+   "effects": {
+    "treasury": -5
+   },
+   "subject": {
+    "feat": "masterwork_blade",
+    "power": 3,
+    "fame": 1
+   }
+  },
+  {
+   "id": "enemy_armour_reforged",
+   "text": "PLACEHOLDER a slain captain's armour is reforged for the victor in %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "commander_kill"
+    },
+    "chance": 0.2
+   },
+   "subject": {
+    "item": "blade",
+    "power": 1
+   }
+  },
+  {
+   "id": "tourney_champion_feted",
+   "text": "PLACEHOLDER the tourney champion is feted in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "tourney"
+    }
+   },
+   "effects": {
+    "unrest": -0.02
+   },
+   "subject": {
+    "fame": 1
+   },
+   "then": [
+    {
+     "id": "champion_courts",
+     "chance": 0.3,
+     "days": 15
+    }
+   ]
+  },
+  {
+   "id": "champion_courts",
+   "text": "PLACEHOLDER the champion courts a lady of %s",
+   "effects": {
+    "happy": {
+     "knight": 0.02
+    }
+   },
+   "subject": {
+    "fame": 0.5
+   }
+  },
+  {
+   "id": "hunters_feast",
+   "text": "PLACEHOLDER a feast for the hunters who rid the land of a whole brood near %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "exterminated"
+    }
+   },
+   "effects": {
+    "unrest": -0.05
+   },
+   "subject": {
+    "fame": 2
+   }
+  },
+  {
+   "id": "ballad_of_the_hero",
+   "text": "PLACEHOLDER a ballad is sung about a new hero in %s",
+   "on": {
+    "event": "epithet",
+    "chance": 0.5
+   },
+   "effects": {
+    "unrest": -0.01
+   },
+   "subject": {
+    "fame": 1
+   }
+  },
+  {
+   "id": "lair_breakers_cheered",
+   "text": "PLACEHOLDER the town cheers the lair breakers in %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "cleared_against_odds"
+    }
+   },
+   "effects": {
+    "unrest": -0.04
+   },
+   "subject": {
+    "fame": 1
+   }
+  },
+  {
+   "id": "gate_heroes_toasted",
+   "text": "PLACEHOLDER the defenders of the gate are toasted in %s",
+   "on": {
+    "event": "feat",
+    "where": {
+     "feat": "held_the_town"
+    }
+   },
+   "effects": {
+    "unrest": -0.03
+   },
+   "subject": {
+    "fame": 1
+   }
+  },
+  {
+   "id": "sack_of_the_town",
+   "text": "PLACEHOLDER the victors loot %s",
+   "on": {
+    "event": "town_taken",
+    "where": {
+     "how": "storm"
+    }
+   },
+   "effects": {
+    "stock": {
+     "*": 0.75
+    },
+    "treasury": -60,
+    "unrest": 0.1,
+    "happy": {
+     "*": -0.05
+    }
+   },
+   "then": [
+    {
+     "id": "refugees_flee",
+     "chance": 0.8,
+     "days": 2
+    },
+    {
+     "id": "looters_hanged",
+     "chance": 0.3,
+     "days": 10
+    }
+   ],
+   "major": true
+  },
+  {
+   "id": "refugees_flee",
+   "text": "PLACEHOLDER refugees stream out of %s",
+   "effects": {
+    "pop": 0.99,
+    "unrest": 0.04
+   },
+   "spread": {
+    "chance": 0.2,
+    "reach": 0.4
+   }
+  },
+  {
+   "id": "looters_hanged",
+   "text": "PLACEHOLDER looters are hanged in %s",
+   "effects": {
+    "unrest": -0.03,
+    "guards": 1.05
+   }
+  },
+  {
+   "id": "new_masters_oath",
+   "text": "PLACEHOLDER the people swear to their new masters in %s",
+   "on": {
+    "event": "town_taken",
+    "where": {
+     "how": "surrender"
+    }
+   },
+   "effects": {
+    "unrest": 0.04
+   },
+   "then": [
+    {
+     "id": "old_loyalists_plot",
+     "chance": 0.3,
+     "days": 40
+    }
+   ]
+  },
+  {
+   "id": "old_loyalists_plot",
+   "text": "PLACEHOLDER old loyalists plot in %s",
+   "effects": {
+    "unrest": 0.05,
+    "guards": 0.97
+   }
+  },
+  {
+   "id": "ruin_refugees",
+   "text": "PLACEHOLDER the survivors scatter from ruined %s",
+   "on": {
+    "event": "town_ruined"
+   },
+   "effects": {
+    "unrest": 0.05
+   },
+   "then": [
+    {
+     "id": "rebuilding_begins",
+     "chance": 0.8,
+     "days": 120
+    }
+   ]
+  },
+  {
+   "id": "rebuilding_begins",
+   "text": "PLACEHOLDER the rebuilding begins in %s",
+   "effects": {
+    "unrest": -0.05,
+    "treasury": -30,
+    "stock": {
+     "timber": 0.8
+    }
+   },
+   "then": [
+    {
+     "id": "rebuilt_feast",
+     "chance": 0.7,
+     "days": 90
+    }
+   ]
+  },
+  {
+   "id": "rebuilt_feast",
+   "text": "PLACEHOLDER a feast for the rebuilding of %s",
+   "effects": {
+    "unrest": -0.06,
+    "happy": {
+     "*": 0.04
+    }
+   }
+  },
+  {
+   "id": "siege_bells",
+   "text": "PLACEHOLDER the bells ring the alarm in besieged %s",
+   "on": {
+    "event": "siege",
+    "chance": 0.7
+   },
+   "effects": {
+    "stock": {
+     "grain": 0.95
+    },
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "siege_lifted_feast",
+   "text": "PLACEHOLDER the siege is lifted, a feast in %s",
+   "on": {
+    "event": "siege_failed"
+   },
+   "effects": {
+    "unrest": -0.08,
+    "happy": {
+     "*": 0.04
+    },
+    "treasury": -20
+   },
+   "then": [
+    {
+     "id": "siege_veterans_honoured",
+     "chance": 0.5,
+     "days": 7
+    }
+   ]
+  },
+  {
+   "id": "siege_veterans_honoured",
+   "text": "PLACEHOLDER the siege veterans are honoured in %s",
+   "effects": {
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "held_the_town"
+    }
+   }
+  },
+  {
+   "id": "raid_mourning",
+   "text": "PLACEHOLDER the dead of the raid are mourned in %s",
+   "on": {
+    "event": "raid",
+    "chance": 0.15
+   },
+   "effects": {
+    "happy": {
+     "*": -0.03
+    },
+    "unrest": 0.03
+   },
+   "then": [
+    {
+     "id": "raid_vengeance_oath",
+     "chance": 0.3,
+     "days": 3
+    }
+   ]
+  },
+  {
+   "id": "raid_vengeance_oath",
+   "text": "PLACEHOLDER young men swear vengeance on the raiders in %s",
+   "effects": {
+    "guards": 1.08,
+    "unrest": 0.02
+   },
+   "then": [
+    {
+     "id": "vengeance_party",
+     "chance": 0.4,
+     "days": 10
+    }
+   ]
+  },
+  {
+   "id": "vengeance_party",
+   "text": "PLACEHOLDER a vengeance party rides out of %s",
+   "effects": {
+    "guards": 0.97,
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "hunted_the_beast"
+    }
+   }
+  },
+  {
+   "id": "raiders_beaten_feast",
+   "text": "PLACEHOLDER the defenders who beat off the raiders are feted in %s",
+   "on": {
+    "event": "raid_failed",
+    "chance": 0.6
+   },
+   "effects": {
+    "unrest": -0.04,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword",
+      "commoner"
+     ],
+     "feat": "beat_off_raiders"
+    }
+   }
+  },
+  {
+   "id": "lair_cleared_feast",
+   "text": "PLACEHOLDER a feast for the clearing of the lair near %s",
+   "on": {
+    "event": "lair_cleared",
+    "chance": 0.7
+   },
+   "effects": {
+    "unrest": -0.05,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "troll_hoard_shared",
+   "text": "PLACEHOLDER the troll hoard is shared out in %s",
+   "on": {
+    "event": "lair_cleared",
+    "where": {
+     "faction": "trolls"
+    }
+   },
+   "effects": {
+    "treasury": 40,
+    "produce": {
+     "iron": 8
+    }
+   }
+  },
+  {
+   "id": "goblin_loot_sold",
+   "text": "PLACEHOLDER goblin loot is sold off in %s",
+   "on": {
+    "event": "lair_cleared",
+    "where": {
+     "faction": "goblins"
+    }
+   },
+   "effects": {
+    "treasury": 20,
+    "produce": {
+     "tools": 4
+    }
+   }
+  },
+  {
+   "id": "barrow_cleansed",
+   "text": "PLACEHOLDER priests cleanse the barrow near %s",
+   "on": {
+    "event": "lair_cleared",
+    "where": {
+     "faction": "barrow_dead"
+    }
+   },
+   "effects": {
+    "happy": {
+     "clergy": 0.05
+    },
+    "unrest": -0.03
+   }
+  },
+  {
+   "id": "wyrm_scales_sold",
+   "text": "PLACEHOLDER the wyrm's scales are sold in %s",
+   "on": {
+    "event": "lair_cleared",
+    "where": {
+     "faction": "wyrm"
+    }
+   },
+   "effects": {
+    "produce": {
+     "wyrm_scales": 20
+    },
+    "treasury": 50
+   },
+   "major": true
+  },
+  {
+   "id": "new_lair_fear",
+   "text": "PLACEHOLDER fear of a new lair grips %s",
+   "on": {
+    "event": "lair_founded",
+    "chance": 0.6
+   },
+   "effects": {
+    "unrest": 0.04,
+    "guards": 1.05
+   }
+  },
+  {
+   "id": "villagers_flee_rising",
+   "text": "PLACEHOLDER villagers flee the monsters around %s",
+   "on": {
+    "event": "rising_wakes"
+   },
+   "effects": {
+    "pop": 0.99,
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "panic_buying",
+   "text": "PLACEHOLDER people hoard food in %s",
+   "on": {
+    "event": "rising_unites"
+   },
+   "effects": {
+    "stock": {
+     "grain": 0.8,
+     "salt": 0.85
+    },
+    "unrest": 0.05
+   }
+  },
+  {
+   "id": "muster_against_host",
+   "text": "PLACEHOLDER the men muster against the host in %s",
+   "on": {
+    "event": "host_marches"
+   },
+   "effects": {
+    "guards": 1.15,
+    "treasury": -20
+   }
+  },
+  {
+   "id": "deliverance_thanks",
+   "text": "PLACEHOLDER thanks are given for deliverance in %s",
+   "on": {
+    "event": "rising_broken"
+   },
+   "effects": {
+    "unrest": -0.08,
+    "happy": {
+     "*": 0.05
+    }
+   },
+   "then": [
+    {
+     "id": "deliverance_fair",
+     "chance": 0.5,
+     "days": 30
+    }
+   ]
+  },
+  {
+   "id": "deliverance_fair",
+   "text": "PLACEHOLDER a fair for the deliverance of %s",
+   "effects": {
+    "treasury": 30,
+    "unrest": -0.04
+   }
+  },
+  {
+   "id": "funeral_procession",
+   "text": "PLACEHOLDER a long funeral procession in %s",
+   "on": {
+    "event": "death",
+    "chance": 0.25
+   },
+   "effects": {
+    "happy": {
+     "*": -0.01
+    }
+   }
+  },
+  {
+   "id": "wedding_feast",
+   "text": "PLACEHOLDER a wedding feast in %s",
+   "on": {
+    "event": "marriage",
+    "chance": 0.5
+   },
+   "effects": {
+    "unrest": -0.02,
+    "stock": {
+     "ale": 0.95
+    }
+   }
+  },
+  {
+   "id": "christening",
+   "text": "PLACEHOLDER a christening in %s",
+   "on": {
+    "event": "birth",
+    "chance": 0.5
+   },
+   "effects": {
+    "happy": {
+     "clergy": 0.01
+    }
+   }
+  },
+  {
+   "id": "standout_toasted",
+   "text": "PLACEHOLDER a brave soldier is toasted in %s",
+   "on": {
+    "event": "standout",
+    "chance": 0.5
+   },
+   "subject": {
+    "fame": 0.5
+   }
+  },
+  {
+   "id": "promotion_feast",
+   "text": "PLACEHOLDER a feast for a new officer in %s",
+   "on": {
+    "event": "promoted",
+    "chance": 0.5
+   },
+   "effects": {
+    "unrest": -0.01
+   },
+   "subject": {
+    "fame": 0.5
+   }
+  },
+  {
+   "id": "defector_cursed",
+   "text": "PLACEHOLDER a turncoat is cursed in %s",
+   "on": {
+    "event": "defects",
+    "chance": 0.7
+   },
+   "effects": {
+    "unrest": 0.03
+   }
+  },
+  {
+   "id": "new_house_feast",
+   "text": "PLACEHOLDER a new house is proclaimed in %s",
+   "on": {
+    "event": "founds"
+   },
+   "effects": {
+    "treasury": -20,
+    "unrest": 0.03
+   },
+   "subject": {
+    "fame": 2
+   }
+  },
+  {
+   "id": "usurper_purge",
+   "text": "PLACEHOLDER the usurper purges his rivals in %s",
+   "on": {
+    "event": "usurps",
+    "chance": 0.3
+   },
+   "effects": {
+    "kill": 1,
+    "unrest": 0.06
+   },
+   "major": true
+  },
+  {
+   "id": "outlaw_bounty",
+   "text": "PLACEHOLDER a bounty is set on a new outlaw in %s",
+   "on": {
+    "event": "outlaw",
+    "chance": 0.5
+   },
+   "effects": {
+    "treasury": -5
+   },
+   "then": [
+    {
+     "id": "outlaw_caught",
+     "chance": 0.4,
+     "days": 30
+    }
+   ]
+  },
+  {
+   "id": "outlaw_caught",
+   "text": "PLACEHOLDER the outlaw is caught in %s",
+   "effects": {
+    "unrest": -0.02,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "commoner",
+      "soldier",
+      "knight",
+      "adventurer"
+     ],
+     "feat": "caught_the_outlaw"
+    }
+   }
+  },
+  {
+   "id": "law_proclaimed",
+   "text": "PLACEHOLDER the new law is cried in the square of %s",
+   "on": {
+    "event": "law_passed"
+   },
+   "effects": {
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "witch_burnings",
+   "text": "PLACEHOLDER witch hunters arrive in %s",
+   "on": {
+    "event": "law_passed",
+    "where": {
+     "law": "witch_hunt"
+    }
+   },
+   "effects": {
+    "happy": {
+     "hedge_mage": -0.1,
+     "clergy": 0.03
+    },
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "tax_relief_cheers",
+   "text": "PLACEHOLDER the people cheer the tax relief in %s",
+   "on": {
+    "event": "law_passed",
+    "where": {
+     "law": "tax_relief"
+    }
+   },
+   "effects": {
+    "unrest": -0.05,
+    "happy": {
+     "peasant": 0.04
+    }
+   }
+  },
+  {
+   "id": "levy_grumbling",
+   "text": "PLACEHOLDER the peasants grumble at the levy in %s",
+   "on": {
+    "event": "law_passed",
+    "where": {
+     "law": "levy"
+    }
+   },
+   "effects": {
+    "unrest": 0.04,
+    "happy": {
+     "peasant": -0.03
+    }
+   }
+  },
+  {
+   "id": "lances_leave",
+   "text": "PLACEHOLDER the free lances ride out of %s",
+   "on": {
+    "event": "law_passed",
+    "where": {
+     "law": "ban_free_companies"
+    }
+   },
+   "effects": {
+    "guards": 0.95,
+    "happy": {
+     "lance": -0.05
+    }
+   }
+  },
+  {
+   "id": "mages_gather",
+   "text": "PLACEHOLDER hedge mages gather in %s",
+   "on": {
+    "event": "law_passed",
+    "where": {
+     "law": "sanctuary"
+    }
+   },
+   "effects": {
+    "happy": {
+     "hedge_mage": 0.06
+    }
+   }
+  },
+  {
+   "id": "bread_queue",
+   "text": "PLACEHOLDER long queues for bread in %s",
+   "on": {
+    "event": "price_high",
+    "where": {
+     "good": "grain"
+    },
+    "chance": 0.3
+   },
+   "effects": {
+    "unrest": 0.04
+   },
+   "then": [
+    {
+     "id": "bread_riot_small",
+     "chance": 0.2,
+     "days": 5
+    }
+   ]
+  },
+  {
+   "id": "bread_riot_small",
+   "text": "PLACEHOLDER the bread queue turns into a riot in %s",
+   "effects": {
+    "unrest": 0.06,
+    "stock": {
+     "grain": 0.9
+    },
+    "guards": 0.97
+   }
+  },
+  {
+   "id": "riot_aftermath",
+   "text": "PLACEHOLDER the riot is put down in %s",
+   "on": {
+    "event": "riot"
+   },
+   "effects": {
+    "guards": 0.95,
+    "unrest": -0.03
+   },
+   "then": [
+    {
+     "id": "riot_hangings",
+     "chance": 0.4,
+     "days": 7
+    }
+   ]
+  },
+  {
+   "id": "riot_hangings",
+   "text": "PLACEHOLDER the ringleaders are hanged in %s",
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "peasant": -0.03
+    }
+   }
+  },
+  {
+   "id": "watch_doubled",
+   "text": "PLACEHOLDER the watch is doubled in %s",
+   "on": {
+    "event": "crime",
+    "chance": 0.15
+   },
+   "effects": {
+    "guards": 1.05,
+    "treasury": -5
+   }
+  },
+  {
+   "id": "relic_mourning",
+   "text": "PLACEHOLDER the loss of the relic is mourned in %s",
+   "on": {
+    "event": "relic_captured"
+   },
+   "effects": {
+    "happy": {
+     "clergy": -0.05
+    },
+    "unrest": 0.04
+   }
+  },
+  {
+   "id": "omen_preaching",
+   "text": "PLACEHOLDER preachers read the signs in %s",
+   "on": {
+    "event": "omen",
+    "chance": 0.7
+   },
+   "effects": {
+    "happy": {
+     "clergy": 0.02,
+     "hedge_mage": 0.02
+    },
+    "unrest": 0.01
+   }
+  },
+  {
+   "id": "plague_dead_buried",
+   "text": "PLACEHOLDER the plague dead are buried outside %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "plague"
+    }
+   },
+   "effects": {
+    "happy": {
+     "clergy": 0.02
+    }
+   },
+   "then": [
+    {
+     "id": "feast_of_thanks",
+     "chance": 0.8,
+     "days": 120
+    }
+   ]
+  },
+  {
+   "id": "feast_of_thanks",
+   "text": "PLACEHOLDER a feast of thanks for the end of the plague in %s",
+   "effects": {
+    "unrest": -0.08,
+    "happy": {
+     "*": 0.05
+    }
+   }
+  },
+  {
+   "id": "pestilence_thanks",
+   "text": "PLACEHOLDER the survivors give thanks in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "great_pestilence"
+    }
+   },
+   "effects": {
+    "unrest": -0.05
+   },
+   "then": [
+    {
+     "id": "feast_of_thanks",
+     "chance": 0.8,
+     "days": 150
+    }
+   ]
+  },
+  {
+   "id": "fire_hero",
+   "text": "PLACEHOLDER a hero pulls people from the fire in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "town_fire"
+    },
+    "chance": 0.3
+   },
+   "effects": {
+    "fame": {
+     "amount": 1.5,
+     "roles": [
+      "commoner",
+      "soldier",
+      "knight",
+      "adventurer"
+     ],
+     "feat": "saved_from_fire"
+    }
+   }
+  },
+  {
+   "id": "fire_inquiry",
+   "text": "PLACEHOLDER an inquiry into the fire in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "town_fire"
+    },
+    "chance": 0.4
+   },
+   "then": [
+    {
+     "id": "arsonist_hanged",
+     "chance": 0.3,
+     "days": 10
+    }
+   ]
+  },
+  {
+   "id": "arsonist_hanged",
+   "text": "PLACEHOLDER an arsonist is hanged in %s",
+   "effects": {
+    "unrest": -0.03
+   }
+  },
+  {
+   "id": "great_fire_rebuilding",
+   "text": "PLACEHOLDER the rebuilding after the great fire begins in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "great_fire"
+    }
+   },
+   "effects": {
+    "treasury": -40,
+    "stock": {
+     "timber": 0.7
+    }
+   },
+   "then": [
+    {
+     "id": "rebuilt_feast",
+     "chance": 0.7,
+     "days": 100
+    }
+   ]
+  },
+  {
+   "id": "flood_cleanup",
+   "text": "PLACEHOLDER the mud is dug out after the flood in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "flood"
+    }
+   },
+   "effects": {
+    "unrest": -0.02
+   }
+  },
+  {
+   "id": "rain_procession",
+   "text": "PLACEHOLDER a procession prays for rain in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "drought"
+    },
+    "chance": 0.5
+   },
+   "effects": {
+    "happy": {
+     "clergy": 0.03
+    }
+   },
+   "then": [
+    {
+     "id": "rains_answer",
+     "chance": 0.5,
+     "days": 15
+    }
+   ]
+  },
+  {
+   "id": "rains_answer",
+   "text": "PLACEHOLDER the rains answer the prayers of %s",
+   "effects": {
+    "unrest": -0.04,
+    "happy": {
+     "clergy": 0.04,
+     "peasant": 0.03
+    }
+   }
+  },
+  {
+   "id": "harvest_surplus_sold",
+   "text": "PLACEHOLDER the surplus harvest is sold off in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "good_harvest"
+    },
+    "chance": 0.5
+   },
+   "effects": {
+    "treasury": 20
+   }
+  },
+  {
+   "id": "grain_hoarders",
+   "text": "PLACEHOLDER grain hoarders profit in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "poor_harvest"
+    },
+    "chance": 0.4
+   },
+   "effects": {
+    "unrest": 0.04,
+    "stock": {
+     "grain": 0.9
+    }
+   },
+   "then": [
+    {
+     "id": "bread_riot_small",
+     "chance": 0.3,
+     "days": 20
+    }
+   ]
+  },
+  {
+   "id": "famine_fear",
+   "text": "PLACEHOLDER fear of famine grips %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "locusts"
+    }
+   },
+   "effects": {
+    "unrest": 0.05,
+    "stock": {
+     "grain": 0.9
+    }
+   }
+  },
+  {
+   "id": "murder_hunt",
+   "text": "PLACEHOLDER the hunt for the murderer in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "murder"
+    },
+    "chance": 0.7
+   },
+   "effects": {
+    "unrest": 0.01
+   },
+   "then": [
+    {
+     "id": "murderer_hanged",
+     "chance": 0.5,
+     "days": 12
+    }
+   ]
+  },
+  {
+   "id": "murderer_hanged",
+   "text": "PLACEHOLDER the murderer is hanged in %s",
+   "effects": {
+    "unrest": -0.03,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "commoner",
+      "soldier",
+      "knight",
+      "adventurer"
+     ],
+     "feat": "caught_the_outlaw"
+    }
+   }
+  },
+  {
+   "id": "midsummer_romance",
+   "text": "PLACEHOLDER a midsummer romance in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "midsummer"
+    },
+    "chance": 0.03
+   },
+   "then": [
+    {
+     "id": "midsummer_wedding",
+     "chance": 0.5,
+     "days": 60
+    }
+   ]
+  },
+  {
+   "id": "midsummer_wedding",
+   "text": "PLACEHOLDER the midsummer lovers wed in %s",
+   "effects": {
+    "unrest": -0.02,
+    "happy": {
+     "*": 0.02
+    }
+   }
+  },
+  {
+   "id": "famine_relief",
+   "text": "PLACEHOLDER the lord sends grain to %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "famine"
+    },
+    "chance": 0.5
+   },
+   "effects": {
+    "produce": {
+     "grain": 15
+    },
+    "treasury": -40,
+    "unrest": -0.05
+   }
+  },
+  {
+   "id": "bandit_hunt",
+   "text": "PLACEHOLDER a band is sent to hunt the brigands near %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "brigands_about"
+    },
+    "chance": 0.3
+   },
+   "effects": {
+    "guards": 0.98,
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "knight",
+      "soldier",
+      "mercenary",
+      "adventurer",
+      "sellsword"
+     ],
+     "feat": "caught_the_outlaw"
+    }
+   }
+  },
+  {
+   "id": "knights_duel_rematch",
+   "text": "PLACEHOLDER a rematch is demanded in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "knights_duel"
+    },
+    "chance": 0.2
+   },
+   "then": [
+    {
+     "id": "rematch_fought",
+     "chance": 1.0,
+     "days": 14
+    }
+   ]
+  },
+  {
+   "id": "rematch_fought",
+   "text": "PLACEHOLDER the rematch is fought at %s",
+   "effects": {
+    "fame": {
+     "amount": 1,
+     "roles": [
+      "knight",
+      "soldier"
+     ],
+     "feat": "won_the_duel"
+    }
+   }
+  },
+  {
+   "id": "heir_christened",
+   "text": "PLACEHOLDER the heir is christened in %s",
+   "on": {
+    "event": "happening",
+    "where": {
+     "what": "heir_born"
+    }
+   },
+   "effects": {
+    "treasury": -20,
+    "unrest": -0.03,
+    "happy": {
+     "clergy": 0.04
+    }
+   },
+   "then": [
+    {
+     "id": "heir_feast",
+     "chance": 1.0,
+     "days": 3
+    }
+   ]
+  },
+  {
+   "id": "heir_feast",
+   "text": "PLACEHOLDER a feast for the heir in %s",
+   "effects": {
+    "unrest": -0.04,
+    "stock": {
+     "ale": 0.85,
+     "wine": 0.85
+    }
    }
   }
  ],
