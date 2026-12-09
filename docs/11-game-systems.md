@@ -79,7 +79,7 @@ LifeTalk methods map straight onto the add-on: `opinion()` → `world.agents.opi
 
 | Folder | Needs in the game | Size | Order |
 |---|---|---|---|
-| `auto_life_world_dialogue` (LifeTalk) | Dialogue Manager | ~150 lines | 1st |
+| `auto_life_world_dialogue` (LifeTalk) | Dialogue Manager | ~260 lines | **Built 2026-12-09** |
 | `auto_life_world_quests` (LifeQuests) | QuestSystem 2 | ~120 lines | 2nd |
 | `auto_life_world_loot` (LifeLoot) | GLoot | ~100 lines | 3rd |
 

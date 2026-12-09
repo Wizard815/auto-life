@@ -179,7 +179,7 @@ Event lines in the code are test text, and names in the data are PLACEHOLDER, ap
 
 ## Optional bridges and the demo
 
-Two small add-ons, each optional (the main add-on never needs them):
+Three small add-ons, each optional (the main add-on never needs them):
 
 - **`addons/auto_life_world_limbo/`** (needs [LimboAI](https://github.com/limbonaut/limboai) 1.8+): when a player is near, the game shows an A-Life person and a behaviour tree runs them.
   - `LifeBrain` fills the tree's blackboard from the person's A-Life record each time it thinks. That covers their motives, danger at their place, how known they and the player are there, whether they hold a pass, and the A-Life world itself.
@@ -188,8 +188,12 @@ Two small add-ons, each optional (the main add-on never needs them):
 - **`addons/auto_life_world_console/`** (uses [Limbo Console](https://github.com/limbonaut/limbo_console) when it's there; works without it):
   - Commands: `al_date`, `al_advance`, `al_town`, `al_who`, `al_stories`, `al_since`, `al_fates`, `al_push`, `al_risings`, `al_heard`, `al_seal`.
   - Each is also a plain method returning text, so a game's debug screen can use it.
+- **`addons/auto_life_world_dialogue/`** (for [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) 4.x; has none of its code): `LifeTalk`, one per conversation, is passed to Dialogue Manager as extra game state (`talk.states()`).
+  - `.dialogue` lines read the living world: `talk.opinion()`, `talk.why()`, `talk.remembers()`, `talk.known_here()`, `talk.player_title()`, `talk.has_right("trade")`, `talk.news(0)`, `talk.changed(0)` (what happened here since the player was last here), `talk.job(0)`, `talk.fate_text()`.
+  - And change it: `do talk.meet("talk")` (a face from the crowd gets a name after enough talks), `talk.feat(kind)`, `talk.like(15, why)`, `talk.remember(text)`, `talk.take_job(0)`, `talk.push_fate(id, amount)`.
+  - Run the changes where the world lives (the server); clients only show lines. Every word comes from the game's `.dialogue` files or the world data.
 
-**The demo** (`demo/`): the random continent running live, with one shown townsperson driven by `LifeTrees.townsperson()`, and the console (press ` to open it).
+**The demo** (`demo/`): the random continent running live, with one shown townsperson driven by `LifeTrees.townsperson()`, a sample talk (`demo/dialogue/townsperson.dialogue`, all PLACEHOLDER), and the console (press ` to open it).
 - `bash demo/setup.sh` builds a runnable copy in `~/.cache/auto-life-demo` and opens it. `bash demo/setup.sh check` runs the headless checks instead.
-- LimboAI and Limbo Console are MIT-licensed third-party code. They are not in this repo: `setup.sh` copies them in from the owner's AssetLibrary, or from `ASSETS=/path`.
+- LimboAI, Limbo Console and Dialogue Manager are MIT-licensed third-party code. They are not in this repo: `setup.sh` copies them in from the owner's AssetLibrary, or from `ASSETS=/path`.
 

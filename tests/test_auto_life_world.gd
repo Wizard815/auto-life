@@ -46,6 +46,7 @@ func _init() -> void:
 	_feud()
 	_happenings()
 	_meetings()
+	_talk()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -929,6 +930,36 @@ func _meetings() -> void:
 	check(float(officer.fame) > 12.0 and w.agents.opinion("low_officer", "player_x") > 0.0, "fighting beside a famous hero is worth renown (%.1f)" % float(officer.fame))
 	w.renown._appoint("crown")
 	check(officer.get("post", "") != "", "and an officer can be promoted for it (%s)" % officer.get("post", "-"))
+
+## Talking (the Dialogue Manager bridge, LifeTalk): lines read the living world, and the talk changes it.
+func _talk() -> void:
+	var d := _renown_vale()
+	d.renown["feats"] = { "kinds": { "kept_word": 1 } }
+	var w := LifeWorld.new(d)
+	var hero := w.agents.add_agent({ "id": "player_x", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	hero.fame = 60.0
+	var t := LifeTalk.new(w, "", "player_x", "kingsreach", "smith")
+	check(t.states()[0].talk == t and t.their_name() == "" and t.opinion() == 0.0, "a face has no name and no opinion yet")
+	var got := false
+	for i in 10:
+		got = t.meet("talk") or got
+	check(got and t.agent_id != "" and t.their_name() != "", "talking enough gives the face a name, and the talk goes on with that person")
+	t.like(30.0, "PLACEHOLDER gift")
+	check(t.likes() and t.why() == "PLACEHOLDER gift" and t.remembers(), "opinion, the reason behind it, and memory (%.0f, %s)" % [t.opinion(), t.why()])
+	check(t.known_here() and t.renown_here() > 50.0, "the player is known in their home town")
+	w.event("raid", "kingsreach", "PLACEHOLDER raid on the town", { "faction": "goblins" })
+	var n := t.news_count()
+	var heard := range(n).map(func(i): return t.news(i))
+	check(heard.any(func(x): return str(x).contains("PLACEHOLDER raid")), "news that reached the town (%s)" % [heard])
+	t.tell_news(0)
+	check(t.news_count() == n - 1, "told news is not told again")
+	check(t.changed_count() >= 1 and t.changed(0) != "", "what changed here since the player was last here")
+	t.feat("kept_word")
+	check(hero.get("feats", []).any(func(f): return f.kind == "kept_word" and f.about == t.their_name()), "a feat for the player, about the one they spoke to")
+	t.remember("PLACEHOLDER promise")
+	check(w.agents.agent(t.agent_id).memory.any(func(m): return str(m).contains("PLACEHOLDER promise")), "they remember what the game tells them to")
+	check(t.side() == w.factions.owner_of("kingsreach") and not t.same_side(), "sides: theirs and the player's")
+	check(t.job(99).is_empty() and not t.take_job(99), "no job past the end of the board")
 
 
 ## Feats are a list of what someone did; epithets are names earned by them.

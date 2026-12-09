@@ -1,0 +1,30 @@
+# Demo talk for the Auto-Life Dialogue Manager bridge (LifeTalk). Every line here is PLACEHOLDER: the game writes its own.
+~ start
+do talk.meet("talk")
+if talk.hates()
+	{{talk.their_name()}}: PLACEHOLDER go away ({{talk.why()}})
+	=> END
+elif talk.likes()
+	{{talk.their_name()}}: PLACEHOLDER good to see you again, {{talk.player_name()}}
+elif talk.known_here()
+	{{talk.their_name()}}: PLACEHOLDER I have heard of you, {{talk.player_title()}}
+else
+	{{talk.their_name()}}: PLACEHOLDER hello stranger
+- PLACEHOLDER what news? [if talk.news_count() > 0] => news
+- PLACEHOLDER any work? [if talk.job_count() > 0] => work
+- PLACEHOLDER a gift for you
+	do talk.like(15, "PLACEHOLDER gift")
+	{{talk.their_name()}}: PLACEHOLDER thank you
+- PLACEHOLDER farewell => END
+
+~ news
+{{talk.their_name()}}: {{talk.news(0)}}
+do talk.tell_news(0)
+=> END
+
+~ work
+{{talk.their_name()}}: PLACEHOLDER the board offers {{talk.job(0).reward}} against {{talk.job(0).target}}
+- PLACEHOLDER I'll take it
+	do talk.take_job(0)
+- PLACEHOLDER not now
+=> END

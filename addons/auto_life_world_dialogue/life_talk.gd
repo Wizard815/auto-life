@@ -1,0 +1,272 @@
+class_name LifeTalk
+extends RefCounted
+## Bridge between Auto-Life World and Dialogue Manager (optional: needs Dialogue Manager 4.x in the game; the main
+## add-on never needs it, and this file has no Dialogue Manager code in it). One LifeTalk per conversation: who
+## talks (a named person, or a face from the crowd), to which player, where. Pass states() to Dialogue Manager as the
+## extra game states, and the .dialogue file can read the living world and change it:
+##
+##   ~ start
+##   if talk.opinion() > 20
+##       {{talk.their_name()}}: PLACEHOLDER warm greeting
+##   elif talk.known_here()
+##       {{talk.their_name()}}: PLACEHOLDER I have heard of you, {{talk.player_title()}}
+##   - PLACEHOLDER what news? [if talk.news_count() > 0] => news
+##   - PLACEHOLDER any work? [if talk.job_count() > 0] => jobs
+##   do talk.meet("talk")
+##
+## Reading (safe anywhere): their_name, player_name, player_title, their_titles, opinion, why, likes, hates, remembers,
+##   known_here, renown_here, their_renown, side, same_side, enemies, standing, has_right, news_count, news,
+##   changed_count, changed, job_count, job, fate_hold, fate_text, motive.
+## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
+##   like, take_job, push_fate, tell_news.
+## A face (crowd member, given a key by the game) becomes a named person after enough meetings; meet() returns true
+## then and agent_id holds their new id, so the next talk is with that person.
+## Words: every line the player sees comes from the game's .dialogue files or the world's data, never from here.
+
+signal named(agent_id: String)
+
+var world: LifeWorld
+var agent_id := ""     ## the named person talking ("" while they are a face)
+var face := ""         ## the face key, for someone from the crowd ("the north gate guard")
+var player_id := ""    ## the player's character id (an agent, or any id the game uses for the player)
+var place := ""        ## where they talk
+var since_day := -1    ## for changed(): the day the player was last here (-1: a month ago)
+var told: Array = []   ## event ids already told in this talk (news() skips them)
+
+
+func _init(w: LifeWorld = null, who := "", player := "", at := "", face_key := "") -> void:
+	world = w
+	agent_id = who
+	player_id = player
+	face = face_key
+	place = at
+	if place == "" and w != null:
+		place = w.agents.agent(who).get("at", w.agents.agent(player).get("at", ""))
+
+
+## What to hand to Dialogue Manager: lines can say talk.opinion() or just opinion().
+func states() -> Array:
+	return [{ "talk": self }, self]
+
+
+func _a() -> Dictionary:
+	return world.agents.agent(agent_id) if agent_id != "" else {}
+
+
+func _p() -> Dictionary:
+	return world.agents.agent(player_id)
+
+
+# --- Who --------------------------------------------------------------------------------
+
+func their_name() -> String:
+	return str(_a().get("name", ""))
+
+
+func player_name() -> String:
+	return str(_p().get("name", player_id))
+
+
+## The player's best-known title or epithet here ("" if none).
+func player_title() -> String:
+	var t := world.renown.titles_of(_p())
+	return str(t[-1]) if not t.is_empty() else ""
+
+
+func their_titles() -> String:
+	return ", ".join(world.renown.titles_of(_a()))
+
+
+## Their strongest want right now: wealth, glory, safety, duty or revenge ("" for a face).
+func motive() -> String:
+	if _a().is_empty():
+		return ""
+	var m := world.agents.motives(agent_id)
+	var top := ""
+	for k: String in m:
+		if top == "" or float(m[k]) > float(m[top]):
+			top = k
+	return top
+
+
+# --- What they think of the player --------------------------------------------------------
+
+func opinion() -> float:
+	return world.agents.opinion(agent_id, player_id) if agent_id != "" else 0.0
+
+
+## The biggest reason behind their opinion ("" if none): "why does he hate me?".
+func why() -> String:
+	var best := {}
+	for r: Dictionary in world.agents.opinion_reasons(agent_id, player_id):
+		if best.is_empty() or absf(float(r.value)) > absf(float(best.value)):
+			best = r
+	return str(best.get("why", ""))
+
+
+func likes(at_least := 20.0) -> bool:
+	return opinion() >= at_least
+
+
+func hates(at_most := -20.0) -> bool:
+	return opinion() <= at_most
+
+
+## Have they dealt with this player before (a memory, or an opinion)?
+func remembers() -> bool:
+	var a := _a()
+	if a.is_empty():
+		return false
+	var nm := player_name()
+	return not world.agents.opinion_reasons(agent_id, player_id).is_empty() or a.get("memory", []).any(func(m): return str(m).contains(nm))
+
+
+## The player's renown as the people here know it (word spreads region by region).
+func renown_here() -> float:
+	return world.renown.renown_at(player_id, place)
+
+
+func known_here(at_least := 5.0) -> bool:
+	return renown_here() >= at_least
+
+
+func their_renown() -> float:
+	return world.renown.renown_at(agent_id, place) if agent_id != "" else 0.0
+
+
+# --- Sides ------------------------------------------------------------------------------
+
+## Their side (for a face: whoever holds this place).
+func side() -> String:
+	return str(_a().get("faction", world.factions.owner_of(place)))
+
+
+func same_side() -> bool:
+	return side() != "" and side() == str(_p().get("faction", ""))
+
+
+## Their side and the player's are at war.
+func enemies() -> bool:
+	var ps := str(_p().get("faction", ""))
+	return ps != "" and side() != "" and world.factions.hostile(side(), ps)
+
+
+## The player's standing with their side (reputation from deeds and contracts).
+func standing() -> float:
+	return world.reputation_of(player_id, side())
+
+
+## Does the player hold a seal with this right ("trade", "pass"...), from their side or (any_side) from anyone?
+func has_right(right: String, any_side := false) -> bool:
+	return world.seals.has_right(_p(), right, "" if any_side else side())
+
+
+# --- News and what changed ---------------------------------------------------------------
+
+func _news(n: int) -> Array:
+	return world.rumours_at(place, n, false, told)
+
+
+## How many pieces of news (not yet told in this talk) have reached this place.
+func news_count(n := 5) -> int:
+	return _news(n).size()
+
+
+## The i-th piece of news here, as a line ("" if none). tell_news(i) marks it told.
+func news(i := 0) -> String:
+	var found := _news(i + 1)
+	return world.rumour_line(found[i]) if i < found.size() else ""
+
+
+func tell_news(i := 0) -> void:
+	var found := _news(i + 1)
+	if i < found.size():
+		told.append(found[i].id)
+
+
+func _since() -> int:
+	return since_day if since_day >= 0 else maxi(0, world.day() - 30)
+
+
+## What happened around here since the player was last here.
+func changed_count() -> int:
+	return world.history.story_at(place, _since()).size()
+
+
+func changed(i := 0) -> String:
+	var lines := world.history.story_at(place, _since())
+	return "%s: %s" % [lines[i].date, lines[i].text] if i < lines.size() else ""
+
+
+# --- Work --------------------------------------------------------------------------------
+
+func _jobs() -> Array:
+	var out := world.contracts.contracts_at(place)
+	out.sort_custom(func(x, y): return float(x.reward) > float(y.reward))
+	return out
+
+
+func job_count() -> int:
+	return _jobs().size()
+
+
+## The i-th job on this town's board: "target, side, reward" for the game's own line to word.
+func job(i := 0) -> Dictionary:
+	var j := _jobs()
+	return { "id": j[i].id, "target": j[i].target, "side": j[i].faction, "reward": int(j[i].reward) } if i < j.size() else {}
+
+
+func take_job(i := 0) -> bool:
+	var j := _jobs()
+	return i < j.size() and world.contracts.accept(j[i].id, player_id)
+
+
+# --- Fate ---------------------------------------------------------------------------------
+
+## How sure a fated event still is (0..1), -1 if none.
+func fate_hold(id: String) -> float:
+	return world.fate.hold(id)
+
+
+## The text of the surest waiting fate of this tier or above ("" if none): an old woman's warning.
+func fate_text(tier := "") -> String:
+	var best := {}
+	for f: Dictionary in world.fate.fates():
+		if f.state == "waiting" and (tier == "" or f.tier == tier) and (best.is_empty() or float(f.hold) > float(best.hold)):
+			best = f
+	return str(best.get("text", ""))
+
+
+func push_fate(id: String, amount: float, why := "") -> void:
+	world.fate.push(id, amount, player_id, why)
+
+
+# --- Changing the world ------------------------------------------------------------------------
+
+## The talk itself is a meeting (talk, trade, quest, helped, saved, wronged, or the game's own kinds). A face that
+## gets a name returns true, and agent_id becomes theirs.
+func meet(kind := "talk") -> bool:
+	var was := agent_id
+	var id := world.meetings.meet(player_id, place, kind, face if agent_id == "" else "", agent_id)
+	if id != "" and was == "":
+		agent_id = id
+		named.emit(id)
+		return true
+	return false
+
+
+## A feat for the player (the game's feat kinds from data "renown.feats.kinds"), about the one they talk to.
+func feat(kind: String) -> void:
+	world.renown.feat(_p(), kind, place, their_name())
+
+
+## They remember something about the player (the game's words).
+func remember(text: String) -> void:
+	if not _a().is_empty():
+		world.agents.remember(_a(), text)
+
+
+## Their opinion of the player moves (a gift, an insult, a promise kept), for days.
+func like(value: float, why_text := "", days := 365) -> void:
+	if agent_id != "":
+		world.agents.add_opinion(agent_id, player_id, value, why_text, days)

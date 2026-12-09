@@ -11,10 +11,11 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 LimboConsole="*res://addons/limbo_console/limbo_console.gd"
+DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/limbo_console/plugin.cfg")
+enabled=PackedStringArray("res://addons/limbo_console/plugin.cfg", "res://addons/dialogue_manager/plugin.cfg")
 
 [input]
 

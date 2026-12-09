@@ -3,6 +3,7 @@
 ## Showing a person near the player (LimboAI) and a debug console
 
 - Far from players, people live as A-Life records. Near one, show them and give them a `LifeBrain` (in `addons/auto_life_world_limbo/`, needs LimboAI): `brain.setup(world, agent_id, LifeTrees.townsperson(), player_agent_id)`, then `brain.think(delta)` every so often. Build your own trees in LimboAI's editor from the `BTLife*` tasks.
+- Talking to someone (Dialogue Manager): `var talk := LifeTalk.new(world, agent_id_or_empty, player_id, place, face_key)`, then `DialogueManager.show_dialogue_balloon(res, "start", talk.states())`. Keep the talk while the conversation lasts: it remembers which news it has told. Set `talk.since_day` to the day the player was last here for `changed()`. If `talk.meet()` names a face, store `talk.agent_id` for next time (`named` signal).
 - `LifeConsole.new().attach(world)` adds `al_*` commands to Limbo Console. Without it, call its `text_*` methods from your own debug screen.
 
 ## Add it

@@ -52,5 +52,30 @@ func _init() -> void:
 	check(not c.text_stories(5).is_empty() and not c.text_since(town, 0).is_empty(), "al_stories, al_since")
 	check(c.text_seal("npc_1", "charter", w.factions.owner_of(town)).contains("now holds"), "al_seal")
 	print("console attached to Limbo Console: ", c.attach(w))
+	_dialogue.call_deferred(w, town)
+
+
+## Dialogue Manager runs the demo talk (dialogue/townsperson.dialogue) against the living world through LifeTalk.
+func _dialogue(w: LifeWorld, town: String) -> void:
+	var dm: Node = root.get_node_or_null("DialogueManager")
+	var res: Resource = load("res://dialogue/townsperson.dialogue")
+	if dm == null or res == null:
+		print("Dialogue Manager not in the project: talk check skipped")
+	else:
+		w.event("raid", town, "PLACEHOLDER demo raid", { "faction": "outlaws" })
+		var talk := LifeTalk.new(w, "", "player_1", town, "PLACEHOLDER baker")
+		var line: Variant = await dm.get_next_dialogue_line(res, "start", talk.states())
+		check(line != null and talk.agent_id == "" and line.text.contains("I have heard of you"), "a face who has heard of the player greets them (%s)" % (line.text if line else "none"))
+		var picks: Array = line.responses.map(func(r): return r.text) if line else []
+		check(picks.any(func(x): return x.contains("what news")), "the news choice shows, because news reached the town (%s)" % [picks])
+		var news_id: String = line.responses.filter(func(r): return r.text.contains("what news"))[0].next_id
+		line = await dm.get_next_dialogue_line(res, news_id, talk.states())
+		check(line != null and line.text.contains("PLACEHOLDER demo raid"), "and they tell it (%s)" % (line.text if line else "none"))
+		for i in 8:
+			talk.meet("talk")
+		line = await dm.get_next_dialogue_line(res, "start", talk.states())
+		var gift: String = line.responses.filter(func(r): return r.text.contains("gift"))[0].next_id
+		line = await dm.get_next_dialogue_line(res, gift, talk.states())
+		check(talk.agent_id != "" and line.character == talk.their_name() and talk.likes(), "the face got a name, and a gift in the dialogue moves their opinion in the world (%.0f)" % talk.opinion())
 	print("bridges: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
