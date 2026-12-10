@@ -29,6 +29,7 @@ func _init() -> void:
 	_smart_goblins()
 	_ported()
 	_dungeons_v2()
+	_dungeons_tamed()
 	_relics()
 	_relic_rules()
 	_people()
@@ -231,6 +232,74 @@ func _dungeon_vale(dungeons: Array, rules := {}) -> Dictionary:
 		{ "id": "spoil_c", "kind": "buff", "weight": 1, "min_rank": "C" }]
 	data.dungeons = dungeons
 	return data
+
+
+## Tamed regions (owner via the dungeons chat, 2026-12-10): no new dungeons and no boss rebirth in a tamed region; a
+## walking boss from elsewhere can still take over an empty one; a cleared ancient dungeon can be sealed for good.
+func _dungeons_tamed() -> void:
+	var dd := _dungeon_vale([{ "id": "old", "place": "deepcut", "type": "ancient", "rank": "C", "break_days": 400, "rebirth_days": 3,
+		"monsters": { "faction": "beasts", "size": 3 } }], { "rebirth_block": { "relic_states": ["attuned"], "when": "all" } })
+	for p: Dictionary in dd.places:
+		p.region = "east" if p.id in ["wilds", "old_fort", "deepcut"] else "vale"
+	dd.relics = [{ "id": "heart_a", "place": "wilds", "state": "known" }, { "id": "heart_b", "place": "old_fort", "state": "known" },
+		{ "id": "heart_c", "place": "kingsreach", "state": "known" }]
+	var w := LifeWorld.new(dd)
+	var att := ["attuned"]
+	check(not w.dungeons.region_tamed("east", att), "no Heart attuned: the region is wild")
+	w.relics.set_state("heart_a", "attuned", "crown")
+	check(not w.dungeons.region_tamed("east", att, "all") and w.dungeons.region_tamed("east", att, "any"), "one of two attuned: tamed only with \"any\"")
+	w.relics.set_state("heart_b", "attuned", "crown")
+	check(w.dungeons.region_tamed("east", att) and not w.dungeons.region_tamed("vale", att) and not w.dungeons.region_tamed("nowhere", att),
+		"both attuned: tamed; another region, or one with no Heart, is not")
+	# No rebirth in a tamed region: the empty dungeon stays empty, until the region is wild again.
+	w.dungeons.beat_boss("old", "hero")
+	var d := w.dungeons.dungeon("old")
+	w.advance_days(6)
+	check(not d.boss_alive and d.state == "open", "beaten in a tamed region: no new boss is born, it stands empty")
+	w.relics.set_state("heart_b", "known", "crown")
+	w.advance_days(1)
+	check(d.boss_alive, "the region is wild again: a boss is born")
+	# A maker that blocks by region makes nothing in a tamed region.
+	var md := dd.duplicate(true)
+	md.dungeons = []
+	md.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 1, "first_day": 1, "max": 5, "break_days": 30,
+		"places": ["old_fort", "wilds", "deepcut"], "monsters": { "faction": "beasts", "size": 3 }, "block_relic_states": ["attuned"], "block_by": "region" } }
+	for r: Dictionary in md.relics:
+		r.state = "attuned"
+	var wm := LifeWorld.new(md)
+	wm.advance_days(8)
+	var made: int = wm.s.dungeons.values().filter(func(x): return x.made_by == "mother").size()
+	md.relics[1].state = "known"
+	var wm2 := LifeWorld.new(md)
+	wm2.advance_days(8)
+	var made2: int = wm2.s.dungeons.values().filter(func(x): return x.made_by == "mother").size()
+	check(made == 0 and made2 > 0, "a tamed region makes no dungeons; with one Heart not attuned, it does again (%d, %d)" % [made, made2])
+	# A walking boss from elsewhere takes over the empty dungeon (wander_claims), across the region border.
+	var wd := _dungeon_vale([{ "id": "empty", "place": "deepcut", "type": "ancient", "rank": "C", "break_days": 400, "monsters": { "faction": "beasts", "size": 3 } },
+		{ "id": "walker", "place": "old_fort", "type": "ancient", "rank": "C", "break_days": 400, "monsters": { "faction": "beasts", "size": 3 } }],
+		{ "wander_claims": true, "walk_range": 9.0, "rebirth_block": { "relic_states": ["attuned"] } })
+	for p: Dictionary in wd.places:
+		p.region = "east" if p.id == "deepcut" else "vale"
+	wd.relics = [{ "id": "heart", "place": "deepcut", "state": "attuned" }]
+	var ww := LifeWorld.new(wd)
+	ww.dungeons.beat_boss("empty", "hero")
+	var e := ww.dungeons.dungeon("empty")
+	var boss: String = ww.dungeons.dungeon("walker").claim.holder
+	ww.dungeons._boss_walks(ww.dungeons.dungeon("walker"))
+	check(e.boss_alive and e.claim.holder == boss and ww.dungeons.dungeon("walker").claim.holder == "",
+		"a boss from another region walks over and takes the empty dungeon: it can break again")
+	# Sealing: only a cleared ancient dungeon; a sealed one never comes back.
+	var sd := _dungeon_vale([{ "id": "a", "place": "deepcut", "type": "ancient", "rank": "C", "break_days": 400, "rebirth_days": 1, "monsters": { "faction": "beasts", "size": 3 } },
+		{ "id": "m", "place": "old_fort", "type": "mana", "rank": "C", "break_days": 400, "monsters": { "faction": "beasts", "size": 3 } }])
+	var ws := LifeWorld.new(sd)
+	var sealed := []
+	ws.dungeons.dungeon_changed.connect(func(id, what, _d): if what == "sealed": sealed.append(id))
+	check(not ws.dungeons.seal("a", "hero"), "a dungeon with its boss can't be sealed")
+	ws.dungeons.beat_boss("a", "hero")
+	check(not ws.dungeons.seal("m", "hero") and ws.dungeons.seal("a", "hero") and ws.dungeons.dungeon("a").state == "gone" and sealed == ["a"],
+		"a cleared ancient dungeon is sealed (a mana one can't be)")
+	ws.advance_days(5)
+	check(ws.dungeons.dungeon("a").state == "gone" and not ws.dungeons.dungeon("a").boss_alive, "a sealed dungeon never comes back")
 
 
 func _dungeons_v2() -> void:

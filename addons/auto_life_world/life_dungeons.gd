@@ -17,17 +17,28 @@ extends LifeModule
 ## claimed, claim_moved, boss_beaten, spoil, cleared_floor, crumbling, gone, reborn, moved_in, healing, healed.
 ## Healing (dungeon_rules.heal): an ancient dungeon near a relic in one of heal.relic_states slowly heals and closes
 ## (gone) after heal.days, empty_factor times faster with no boss; a relic in heal.stop_states nearby pauses it.
+## Tamed regions (owner, 2026-12-10, via the dungeons chat: "once that hearts regions is tamed they will stop spawning.
+## Mana dungeons will stop spawns and same with bosses but they can still wander from elsewhere and capture a dungeon and
+## cause a dungeon break. so an ancient dungeon needs to still be checked and or sealed after clearing it."): a region is
+## tamed when its relics are in the given states (all of them, or any one: "tame_when"); a region with no relic never is.
+## A maker with block_by "region" makes nothing in a tamed region; with dungeon_rules.rebirth_block no boss is born again
+## in an empty ancient dungeon of a tamed region (it stays empty), but monsters from elsewhere can still move in
+## (move_in) and, with dungeon_rules.wander_claims, a walking boss takes over an empty ancient dungeon within walk_range
+## (across region borders) before it makes new ground. seal(id, by): a cleared ancient dungeon (open, no boss, no
+## holder) is closed for good: sealed, then gone. One left unsealed stays open to wanderers.
 ## The add-on holds ids and numbers only: names, item text and real effects are the game's data.
 ##
 ## Data: "dungeons": [{ id, place, type, rank, floors, tags, break_days, rebirth_days, boss_name, monsters: { faction, size } }]
 ##       "dungeon_rules": { ranks, floors, speed, boss, break_knob, break_days, leak_at (or v1 warn_fraction),
 ##                          leak_chance, leak_size, leak_max, leak_wait_hours, breaks, after_break, flood_days,
 ##                          flood_groups, clear_drop, rebirth_days, crumble_hours, move_in_chance, move_in_range,
-##                          claim_kinds, heal: { relic_states, range, days, empty_factor, stop_states } }
+##                          claim_kinds, heal: { relic_states, range, days, empty_factor, stop_states },
+##                          rebirth_block: { relic_states, when: "all" | "any" }, wander_claims: false, walk_range }
 ##       "spoils": [{ id, kind, weight, ranks, min_rank, tags, effects }]   (or dungeon_rules.spoils)
 ##       faction "nest": { per_dungeon, wait_hours, kind }
 ##       faction "makes_dungeons": { every_days, every_knob, first_day, max, max_knob, max_range, places, rank, break_days,
-##                                  rebirth_days, monsters, block_relic_states, block_range }
+##                                  rebirth_days, monsters, block_relic_states, block_range, block_by: "range" | "region",
+##                                  tame_when: "all" | "any" }
 ##       (break_days / rebirth_days / rank can be a list to pick from)
 
 signal dungeon_changed(id: String, what: String, detail: String)
@@ -324,7 +335,8 @@ func hourly() -> void:
 			"open":
 				if d.boss_alive and claim_kinds().has(d.claim.kind):
 					_neglect(d, knob)
-				elif not d.boss_alive and d.type == "ancient" and int(d.reborn_at) >= 0 and w.hour >= int(d.reborn_at):
+				elif not d.boss_alive and d.type == "ancient" and int(d.reborn_at) >= 0 and w.hour >= int(d.reborn_at) \
+						and not _rebirth_blocked(d):
 					d.life = int(d.life) + 1
 					_set_claim(d, _boss_id(d), "boss")
 					_tell(d, "reborn", "dungeon_reborn", "a new boss was born in the dungeon near %s" % d.place, d.claim.holder)
@@ -439,6 +451,22 @@ func _boss_walks(d: Dictionary) -> void:
 	var free := _near(d).filter(func(id): return _open_ground(id) and at(id).is_empty())
 	_set_claim(d, "", "")
 	_start_rebirth(d)
+	# With wander_claims: an empty ancient dungeon in reach (any region, tamed or not) is taken over first.
+	if _rules().get("wander_claims", false):
+		var reach := float(_rules().get("walk_range", float(_rules().get("move_in_range", 2.0)) * 2.0))
+		var empty := []
+		for n: Dictionary in w.map.within(d.place, reach):
+			for e: Dictionary in at(n.id):
+				if e.id != d.id and e.type == "ancient" and e.state == "open" and not e.boss_alive and str(e.claim.holder) == "":
+					empty.append(e)
+		if not empty.is_empty():
+			var e: Dictionary = empty[w.rng.randi() % empty.size()]
+			e.monsters = d.monsters.duplicate()
+			e.reborn_at = -1
+			_set_claim(e, boss, "boss")
+			_tell(e, "claimed", "dungeon_claimed", "the boss of the dungeon near %s takes over the empty dungeon near %s" % [d.place, e.place], boss,
+				{ "from_dungeon": d.id })
+			return
 	if free.is_empty():
 		return
 	var to: String = free[w.rng.randi() % free.size()]
@@ -560,6 +588,44 @@ func _nest(f: String, nest: Dictionary) -> void:
 			{ "wait_hours": float(nest.get("wait_hours", 24.0)) })
 
 
+## A region is tamed when its relics are in these states: "all" of them (default) or "any" one. No relic: never tamed.
+func region_tamed(region: String, states: Array, when := "all") -> bool:
+	if region == "" or states.is_empty():
+		return false
+	var n := 0
+	var tamed := 0
+	for id: String in s.relics:
+		if w.map.region_of(w.relics.place_of(id)) != region:
+			continue
+		n += 1
+		if states.has(s.relics[id].state):
+			tamed += 1
+	if n == 0:
+		return false
+	return tamed > 0 if when == "any" else tamed == n
+
+
+## No boss is born again while the dungeon's region is tamed (dungeon_rules.rebirth_block).
+func _rebirth_blocked(d: Dictionary) -> bool:
+	var rb: Dictionary = _rules().get("rebirth_block", {})
+	return not rb.is_empty() and region_tamed(w.map.region_of(d.place), rb.get("relic_states", []), str(rb.get("when", "all")))
+
+
+## Seals a cleared ancient dungeon for good (open, no boss, no one holding it): sealed, then gone. Who may seal is the
+## game's to decide. Returns false when it can't be sealed.
+func seal(id: String, by := "") -> bool:
+	var d: Dictionary = s.dungeons.get(id, {})
+	if d.is_empty() or d.type != "ancient" or d.state != "open" or d.boss_alive or str(d.claim.get("holder", "")) != "":
+		return false
+	d.state = "gone"
+	d.reborn_at = -1
+	d.flood_until = -1
+	d.sealed_by = by
+	_tell(d, "sealed", "dungeon_sealed", "the dungeon near %s is sealed" % d.place, by, { "by": by })
+	_tell(d, "gone", "dungeon_gone", "the dungeon near %s is gone" % d.place)
+	return true
+
+
 ## True when a relic in one of these states is within reach days of the place.
 func relic_near(place: String, states: Array, reach: float) -> bool:
 	for id: String in s.relics:
@@ -592,7 +658,10 @@ func _maker(f: String, m: Dictionary) -> void:
 		return
 	var block: Array = m.get("block_relic_states", [])
 	var block_range := float(m.get("block_range", _rules().get("heal", {}).get("range", w.rule("nest_range", 1.5))))
-	var free: Array = m.get("places", []).filter(func(p): return at(p).is_empty() and not (not block.is_empty() and relic_near(p, block, block_range)))
+	var by_region := str(m.get("block_by", "range")) == "region"
+	var when := str(m.get("tame_when", "all"))
+	var free: Array = m.get("places", []).filter(func(p): return at(p).is_empty() and not (not block.is_empty() and \
+		(region_tamed(w.map.region_of(p), block, when) if by_region else relic_near(p, block, block_range))))
 	if free.is_empty():
 		return
 	var place: String = free[w.rng.randi() % free.size()]
