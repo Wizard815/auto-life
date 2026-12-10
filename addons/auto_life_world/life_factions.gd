@@ -932,8 +932,8 @@ func _diplomacy_daily() -> void:
 		var days := w.day() - int(s.war_since[key])
 		var warmth := 1.0 + (like(pair[0], pair[1]) + like(pair[1], pair[0])) - (hate(pair[0], pair[1]) + hate(pair[1], pair[0]))
 		if days > int(dip.get("peace_after_days", 60)) and w.rng.randf() < float(dip.get("peace_chance", 0.01)) * (days / 60.0) * maxf(0.1, warmth):
-			make_peace(pair[0], pair[1])
-			s.war_since.erase(key)
+			if make_peace(pair[0], pair[1]):
+				s.war_since.erase(key)
 	for f: String in s.factions:
 		var foes: Array = fdata(f).get("rivals", []).duplicate()
 		for h: String in s.get("feelings", {}).get(f, {}).get("hates", {}):

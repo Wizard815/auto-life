@@ -346,6 +346,8 @@ func betray(a: Dictionary, town: String) -> void:
 	if to == "":
 		defect(a)
 		return
+	if not w.allows("defect", { "agent": a.id, "from": f, "town": town, "to": to }):
+		return
 	var fol := followers(a)
 	var men := _retinue(a, f, fol.size())
 	s.factions[to].pool = float(s.factions[to].pool) + men
@@ -367,6 +369,9 @@ func found(a: Dictionary, town: String) -> String:
 		return ""
 	var house: String = a.get("house", a.get("name", a.id).split(" ")[0])
 	var id := "house_%s_%d" % [house.to_lower().replace(" ", "_"), w.new_id()]
+	# Founding starts a war with the old lord: if that war may not happen, neither does the founding.
+	if not w.allows("war", { "a": id, "b": f }):
+		return ""
 	var fd: Dictionary = w.factions.fdata(f).duplicate(true)
 	for k in ["laws", "refuses", "rivals", "plan", "seeks_relics", "neutral"]:
 		fd.erase(k)

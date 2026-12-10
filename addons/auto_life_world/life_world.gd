@@ -195,8 +195,11 @@ func add_gate(gate: Callable) -> void:
 
 
 ## May this happen? Actions asked today: "war" { a, b }, "peace" { a, b }, "ruin" { place, by }, "death" { agent, why },
-## "marry" { a, b } (agent ids), "pass_law" { faction, law, forced }, "defect" { agent, from }, "found" { agent, from,
-## town }, "happening" { id, place, tags }. With no gates the answer is always yes.
+## "marry" { a, b } (agent ids), "pass_law" { faction, law, forced }, "defect" { agent, from } (a keeper handing
+## over their town also has town and to), "found" { agent, from, town } (a blood claim raising a fallen realm also has
+## faction and blood: true), "happening" { id, place, tags }. With no gates the answer is always yes.
+## A "no" is asked before anything changes, so a refused act leaves no half-done state behind: a founding or blood rise
+## whose war is refused does not happen, and a refused death gives nobody the feat for it.
 func allows(action: String, ctx: Dictionary) -> bool:
 	for g: Callable in _gates:
 		if not g.call(action, ctx):
