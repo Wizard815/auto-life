@@ -305,7 +305,12 @@ def new_realm(year, house=None, kind="realm"):
     h = house or new_house()
     realms[rid] = {"id": rid, "house": h, "ruler": person(h, year - R.randint(18, 45)), "founded": year, "alive": True,
                    "might": round(R.uniform(0.9, 1.25), 2), "ambition": R.uniform(0.3, 1.0), "kind": kind, "fell": None, "capital": ""}
+    crown(rid, year, "founded")
     return rid
+# Every reign, for the lineage book (bookkeeping only: no random numbers, so the world stays as it was).
+reigns = []            # [{realm, person, from, how}]
+def crown(r, y, how):
+    reigns.append({"realm": r, "person": realms[r]["ruler"], "from": y, "how": how})
 def towns_of(r):
     return [t for t, o in owner.items() if o == r]
 def note(y, text, place="", kind="history", major=True):
@@ -393,10 +398,12 @@ for y in range(START + 1, END + 1):
             roll = R.random()
             if rr["kind"] in ("order", "league"):
                 rr["ruler"] = person(new_house() if R.random() < 0.5 else rr["house"], y - R.randint(30, 55))
+                crown(r, y, "chosen")
             elif roll < 0.1:
                 h = new_house()
                 rr["house"] = h
                 rr["ruler"] = person(h, y - R.randint(25, 45), "male")
+                crown(r, y, "usurp")
                 houses[h] += 20
                 note(y, "%d: %s dies without a strong heir; %s of a vassal house takes %s" % (y, dead, rr["ruler"]["name"], r), rr["capital"], "usurp")
             elif roll < 0.25 and len(mine) >= 5:
@@ -408,11 +415,13 @@ for y in range(START + 1, END + 1):
                     tlog[t].append((y, "%d: %s passes to %s when %s is divided" % (y, t, nr, r)))
                 realms[nr]["capital"] = max(cut, key=lambda t: tid[t]["size"])
                 rr["ruler"] = person(rr["house"], y - R.randint(16, 40))
+                crown(r, y, "succession")
                 wars[(r, nr)] = y if R.random() < 0.5 else wars.get((r, nr), None)
                 wars = {k: v for k, v in wars.items() if v is not None}
                 note(y, "%d: on the death of %s, %s is divided; %s is founded from its far half" % (y, dead, r, nr), rr["capital"], "partition")
             else:
                 rr["ruler"] = person(rr["house"], y - R.randint(14, 40))
+                crown(r, y, "succession")
                 note(y, "%d: %s dies; %s rules %s" % (y, dead, rr["ruler"]["name"], r), rr["capital"], "succession", major=False)
         houses[rr["house"]] = houses.get(rr["house"], 0.0) + 0.05 * len(mine)
         # Too big to hold: a far province rises under a rebel lord.
@@ -931,9 +940,9 @@ world = {
                                    "ambition": ["town_taken", "war", "epithet", "rising_unites"]},
                         "sides": {"kinds": ["war", "town_taken", "siege", "raid", "clash", "town_ruined", "feat", "epithet"], "own": 0.4, "enemy": -0.4},
                         "personal_like": 0.25},
-               # Step 3.2 (owner L44): nameless deeds can be claimed by the real doer, or by impostors who may be found out.
+               # Step 3.2 (owner L44): nameless deeds can be claimed by the real doer, or by impostors who may be found out (about 2.4 years on average; sooner while the real doer is near).
                "claims": {"chance": 0.08, "boast": 1.0, "impostor": 0.02, "kinds": ["feat", "epithet", "lair_cleared"], "fame": 3.0,
-                          "expose": 0.03, "expose_doer": 0.3,
+                          "expose": 0.008, "expose_doer": 0.15,
                           "text": {"claimed": "PLACEHOLDER %s is known as the one who did it, in %s",
                                    "exposed": "PLACEHOLDER %s is found out as a false claimant; it was %s"}}},
     # Personality (owner L43: general traits like the Sims, plus talkative, honest/liar, pious, kind/cruel, curious, proud).
@@ -988,6 +997,182 @@ world["past"].append({"year": _troll_year, "text": "%d: trolls come out of the c
                       "place": "", "kind": "monsters"})
 world["past"].sort(key=lambda p: p["year"])
 world["rumours"]["headline_kinds"] += ["rising_unites", "host_marches", "rising_broken"]
+
+# --- Lineage: the past's rulers become real ancestors (lineage book, owner L45) ------------------------------------------
+# The people of the 500-year past who matter to the living: each start lord's line back up to GEN_BACK generations
+# (rulers of realms from the reign record, made-up forebears where the record is silent), and a few younger children
+# ("cadets") of the old houses, whose children can turn up among the named people. Its own random stream, after
+# everything else, so the rest of the world is exactly as it was. Ranks: a realm's ruler; a castle (a town lordship);
+# a fief (land). Texts are PLACEHOLDER.
+LR = random.Random(SEED * 13 + 5)
+GEN_BACK = 6
+def lgiven(gender):
+    return (LR.choice(ON) + LR.choice(MID if LR.random() < 0.4 else [""]) + LR.choice(MALE_END if gender == "male" else FEMALE_END)).capitalize()
+by_realm = {}
+for rg in reigns:
+    by_realm.setdefault(rg["realm"], []).append(rg)
+for r, lst in by_realm.items():
+    for i, rg in enumerate(lst):
+        rg["to"] = lst[i + 1]["from"] if i + 1 < len(lst) else (realms[r]["fell"] or END)
+reign_of = {}
+heads = {}             # house -> its rulers' reigns
+for rg in reigns:
+    reign_of.setdefault(id(rg["person"]), rg)
+    heads.setdefault(rg["person"]["house"], []).append(rg)
+anc = {}               # record id -> record
+rec_p = {}             # record or agent id -> the person dict
+pid = {}               # id(person dict) -> record or agent id
+def seat_of(r):
+    c = realms[r]["capital"]
+    return c if c else min(town_ids, key=lambda t: tid[t]["founded"])
+def rank_of(rg):
+    r = rg["realm"]
+    if realms[r]["kind"] == "realm":
+        return {"rank": "realm", "of": r, "title": "PLACEHOLDER ruler of %s" % r}
+    return {"rank": "castle", "of": seat_of(r), "title": "PLACEHOLDER head of %s" % r}
+def record(P, held=None, died=None):
+    if id(P) in pid:
+        return pid[id(P)]
+    rid = "anc_%s_%d" % (P["house"].lower(), len(anc) + 1)
+    rg = reign_of.get(id(P))
+    rec = {"id": rid, "name": P["name"], "house": P["house"], "gender": P["gender"], "born": P["born"], "parents": []}
+    if rg:
+        rec["held"] = rank_of(rg)
+        rec["died"] = rg["to"] if rg["to"] < END else END - LR.randint(1, 10)
+        rec["fame"] = round(min(60.0, 5 + (rg["to"] - rg["from"]) * 0.8), 1)
+    else:
+        rec["died"] = died if died else min(END - 1, P["born"] + LR.randint(35, 70))
+        if held:
+            rec["held"] = held
+            rec["fame"] = 3.0 if held["rank"] == "castle" else 1.0
+    anc[rid] = rec
+    pid[id(P)] = rid
+    rec_p[rid] = P
+    return rid
+def made_up(house, born, held=None, gender="male"):
+    return {"name": "%s %s" % (lgiven(gender), house), "house": house, "gender": gender, "born": born, "made_up": held}
+def parent_of(P):
+    """The record id of P's parent (made now), or None."""
+    b, house = P["born"], P["house"]
+    rg = reign_of.get(id(P))
+    near = [q for q in heads.get(house, []) if q["person"] is not P and 16 <= b - q["person"]["born"] <= 50]
+    if near:
+        near.sort(key=lambda q: (0 if rg and q["realm"] == rg["realm"] and q["from"] <= rg["from"] else 1, abs(b - q["person"]["born"] - 28)))
+        return record(near[0]["person"])
+    older = [q for q in heads.get(house, []) if 50 < b - q["person"]["born"] <= 150]   # beyond about 5 generations, forgotten
+    if older:
+        q = max(older, key=lambda q: q["person"]["born"])
+        gap = b - q["person"]["born"]
+        n = max(1, round(gap / 28) - 1)
+        up = record(q["person"])
+        seat = seat_of(q["realm"])
+        for k in range(1, n + 1):
+            held = {"rank": "castle" if k == 1 else "fief", "of": seat, "title": "PLACEHOLDER lord of %s" % seat if k == 1 else "PLACEHOLDER landholder"}
+            m = made_up(house, q["person"]["born"] + round(gap * k / (n + 1)), held)
+            rid = record(m, held)
+            anc[rid]["parents"] = [up]
+            up = rid
+        return up
+    # A house with no ruler before: a vassal house (a castle for founders of a realm, else land).
+    founder = rg is not None and realms[rg["realm"]]["kind"] == "realm"
+    seat = seat_of(rg["realm"]) if rg else P.get("home", town_ids[0])
+    held = {"rank": "castle" if founder else "fief", "of": seat, "title": "PLACEHOLDER lord of %s" % seat if founder else "PLACEHOLDER landholder"}
+    m = made_up(house, b - LR.randint(22, 38), held)
+    m["made_up_root"] = 1
+    return record(m, held)
+def expand(start):
+    """Breadth first from [(id, depth)]: give each record its parents, up to GEN_BACK generations from a living person."""
+    todo, seen = list(start), set()
+    while todo:
+        x, d = todo.pop(0)
+        if x in seen or d >= GEN_BACK:
+            continue
+        seen.add(x)
+        P = rec_p[x]
+        if x in anc and anc[x]["parents"]:
+            todo += [(p, d + 1) for p in anc[x]["parents"]]
+            continue
+        if P.get("made_up_root", 0) >= 2:
+            continue   # a made-up house's line ends after two
+        par = parent_of(P)
+        if par is None:
+            continue
+        if P.get("made_up_root"):
+            rec_p[par]["made_up_root"] = P["made_up_root"] + 1
+        if x in anc:
+            anc[x]["parents"] = [par]
+        else:
+            parents_of_agent[x] = [par]
+        todo.append((par, d + 1))
+parents_of_agent = {}
+start = []
+by_id = {a["id"]: a for a in agents}
+for r in alive + pretenders:
+    lid = F[r]["lord"]
+    pid[id(realms[r]["ruler"])] = lid
+    rec_p[lid] = realms[r]["ruler"]
+    start.append((lid, 0))
+for a in agents:
+    if a["id"] in rec_p:
+        continue
+    if a["role"] == "heir":
+        parents_of_agent[a["id"]] = [F[a["faction"]]["lord"]]
+        continue
+    rec_p[a["id"]] = {"name": a["name"], "house": a["house"], "gender": a["gender"], "born": a["born"], "home": a["home"]}
+    start.append((a["id"], 0))
+expand(start)
+# Cadets: younger children of old rulers born 1175-1240, whose own children may be among the named people of 1300.
+cadets = {}
+cad_start = []
+for house in sorted(top_houses):
+    for rg in heads.get(house, []):
+        P = rg["person"]
+        if not (END - 125 <= P["born"] <= END - 60):
+            continue
+        par = record(P)
+        for _ in range(LR.randint(1, 2)):
+            g = "male" if LR.random() < 0.55 else "female"
+            c = made_up(house, P["born"] + LR.randint(20, 38), None, g)
+            cid = record(c, None, min(END - 1, c["born"] + LR.randint(30, 70)))
+            anc[cid]["parents"] = [par]
+            cadets.setdefault(house, []).append(cid)
+        cad_start.append((par, 1))
+expand(cad_start)
+for a in agents:
+    if a["id"] in parents_of_agent:
+        a["parents"] = parents_of_agent[a["id"]]
+lineage = {
+    # Ranks a line can hold, greatest last. generations: how long blood remembers it; posts_up_to: posts it counts as
+    # well born for (renown post ranks); need: x the renown such a post needs; bonus: added to the pick; found: x the
+    # renown a keeper needs to found a house at a town the line held; usurp: x renown when claiming a realm.
+    "ranks": [{"id": "fief", "value": 1, "label": "PLACEHOLDER landed line", "generations": 2, "posts_up_to": 1, "need": 0.85, "bonus": 1},
+              {"id": "castle", "value": 2, "label": "PLACEHOLDER castle line", "generations": 3, "posts_up_to": 3, "need": 0.8, "bonus": 3,
+               "found": 0.6, "usurp": 1.2},
+              {"id": "realm", "value": 3, "label": "PLACEHOLDER royal line", "generations": 5, "posts_up_to": 4, "need": 0.75, "bonus": 5,
+               "found": 0.5, "usurp": 1.5}],
+    "held": {"ruler": "realm", "roles": {"lord": "castle"}, "posts": {"sergeant": "fief", "captain": "castle", "marshal": "castle", "seneschal": "castle"}},
+    "own": 1.5, "kin_heir": True,
+    "rise": {"every_days": 30, "chance": 0.05, "unrest": 0.4, "fame": 0, "adult_age": 16, "pool": 40},
+    "book": {"after_years": 30, "every_days": 365, "keep_fame": 15, "record_fame": 1},
+    "famous": {"per_rank": 10},
+    "cadets": {"chance": 0.35, "houses": cadets},
+    "texts": {"heir": "PLACEHOLDER %s, of the blood, takes up %s", "seat": "PLACEHOLDER %s holds %s as their forebears did",
+              "rise": "PLACEHOLDER %s raises the banner of %s at %s by right of blood"},
+    "ancestors": sorted(anc.values(), key=lambda x: (x["born"], x["id"])),
+}
+for x in lineage["ancestors"]:
+    if not x["parents"]:
+        del x["parents"]
+world["lineage"] = lineage
+deep = {}
+def depth_of(x, seen=()):
+    if x in deep:
+        return deep[x]
+    ps = anc[x].get("parents", []) if x in anc else parents_of_agent.get(x, [])
+    deep[x] = 1 + max([depth_of(p) for p in ps], default=-1) if ps else 0
+    return deep[x]
+print("lineage: %d ancestor records, %d cadets of %d houses, deepest start line %d generations" % (
+    len(anc), sum(len(v) for v in cadets.values()), len(cadets), max(depth_of(a["id"]) for a in agents)))
 
 # --- Write: world.json + regions/*.json ----------------------------------------------------------------------------------
 os.makedirs(os.path.join(OUT, "regions"), exist_ok=True)

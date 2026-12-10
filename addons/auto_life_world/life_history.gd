@@ -349,6 +349,7 @@ func set_lord(f: String, id: String) -> void:
 	var a := w.agents.agent(id)
 	if not a.is_empty():
 		a.title = "lord of " + f
+		w.lineage.on_lord(a, f)
 	w.event("new_lord", a.get("at", ""), "%s now leads %s" % [a.get("name", id), f], { "faction": f, "agent": id, "major": true })
 
 
@@ -363,10 +364,13 @@ func on_death(a: Dictionary) -> void:
 	if usurper != "":
 		heir = usurper
 	if heir == "" or not w.agents.alive(heir):
+		heir = w.lineage.blood_heir(f, a)   # the nearest living blood of the realm (data "lineage")
+	if heir == "" or not w.agents.alive(heir):
 		s.gen_count = int(s.gen_count) + 1
 		var heir_name := w.random_name("male")
 		var h := w.agents.add_agent({ "id": "%s_heir_%d" % [a.id, s.gen_count], "name": heir_name if heir_name != "" else "PLACEHOLDER heir of %s" % a.get("name", a.id),
 			"role": "lord", "faction": f, "home": a.home, "born": year() - 20 })
+		w.lineage.made_heir(h, a)
 		heir = h.id
 	set_lord(f, heir)
 

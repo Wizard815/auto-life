@@ -135,7 +135,9 @@ func daily() -> void:
 		for id: String in s.wake:
 			_put(id, int(s.wake[id]))
 		_due_built = true
-		_scan(day, base)
+		# The first day of a world scans; after a load, only on the usual scan day (or the future would change).
+		if day == 0 or day % 7 == 1:
+			_scan(day, base)
 	elif day % 7 == 1:
 		_scan(day, base)
 	# Only the people whose wake day it is (step 4: most people do nothing on most days).
@@ -225,7 +227,7 @@ func act(a: Dictionary) -> void:
 	if town != "" and c < float(b.get("below", 0.2)) and w.factions.at_war(f) and float(t.get("honor", 0.5)) <= float(b.get("honor_max", 0.4)) \
 			and w.rng.randf() < float(b.get("chance", 0.4)) * float(t.get("ambition", 0.5)) * (0.5 + mob):
 		var fo: Dictionary = _cfg().get("found", {})
-		if float(a.fame) >= float(fo.get("fame", 80.0)) and mob >= float(fo.get("mobility", 0.5)) and w.rng.randf() < float(fo.get("chance", 0.5)):
+		if float(a.fame) >= float(fo.get("fame", 80.0)) * w.lineage.found_factor(a, town) and mob >= float(fo.get("mobility", 0.5)) and w.rng.randf() < float(fo.get("chance", 0.5)):
 			found(a, town)
 		else:
 			betray(a, town)
@@ -450,14 +452,18 @@ func claim(f: String, heir: String) -> String:
 	var heir_fame := 0.0 if h.is_empty() or not w.agents.alive(heir) else float(h.fame)
 	var heir_young: bool = not h.is_empty() and w.history.year() - int(h.get("born", 0)) < 16
 	var best := {}
+	var best_v := 0.0
 	for a: Dictionary in w.renown.members(f):
 		if not w.renown._commands(f, a) or float(a.traits.get("ambition", 0.5)) < float(cl.get("ambition", 0.6)):
 			continue
-		if best.is_empty() or float(a.fame) > float(best.fame):
+		# Blood (data "lineage"): a line that held a realm, above all this one, weighs with renown.
+		var v := float(a.fame) * w.lineage.usurp_factor(a, f)
+		if best.is_empty() or v > best_v:
 			best = a
+			best_v = v
 	if best.is_empty():
 		return ""
-	var weak := h.is_empty() or heir_young or float(best.fame) >= maxf(1.0, heir_fame) * float(cl.get("fame_ratio", 2.0))
+	var weak := h.is_empty() or heir_young or best_v >= maxf(1.0, heir_fame) * float(cl.get("fame_ratio", 2.0))
 	if not weak or w.rng.randf() > float(cl.get("chance", 0.5)) * mobility_of(f) * 2.0:
 		return ""
 	w.renown._clear_post(best)
@@ -500,9 +506,15 @@ func on_post(a: Dictionary, f: String, p: Dictionary) -> void:
 		for t: String in w.factions.settlements_of(f):
 			if keeper(t) == "" and (pick == "" or t == a.home):
 				pick = t
+		# Blood (data "lineage"): the town their line held, if it has no keeper.
+		var seat := w.lineage.seat_for(a, w.factions.settlements_of(f))
+		if seat != "":
+			pick = seat
 		if pick != "":
 			s.keepers[pick] = a.id
 			w.agents.remember(a, "keeps %s" % pick)
+			if seat != "":
+				w.lineage.seated(a, seat)
 
 
 ## Someone eligible was passed over for a seat.

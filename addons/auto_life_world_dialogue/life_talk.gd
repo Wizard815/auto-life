@@ -19,7 +19,8 @@ extends RefCounted
 ##   heard_from, heard_how, heard_where (who brought the news, with word of mouth), as_told, told_wrong (the news as
 ##   people here tell it, which may have drifted from the truth), tale_count, tale (the songs sung here),
 ##   changed_count, changed, job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
-##   chemistry (personality), unclaimed_here (the player's deeds told here without their name).
+##   chemistry (personality), unclaimed_here (the player's deeds told here without their name), their_line,
+##   line_at_least, famous_ancestor, kin (the lineage book).
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
 ##   like, take_job, push_fate, tell_news, claim_here (the player says it was them).
 ## A face (crowd member, given a key by the game) becomes a named person after enough meetings; meet() returns true
@@ -103,6 +104,42 @@ func has_trait(id: String) -> bool:
 
 func player_has_trait(id: String) -> bool:
 	return world.personality.has(_p(), id)
+
+
+## Their line's greatest rank as the data's label ("PLACEHOLDER royal line"; "" for a face, no blood or no lineage data).
+func their_line() -> String:
+	var r := world.lineage.line_rank(agent_id) if agent_id != "" and world.lineage.on() else ""
+	return world.lineage.rank_label(r) if r != "" else ""
+
+
+## True when their line reaches at least this rank id ("castle": a castle or a realm).
+func line_at_least(rank: String) -> bool:
+	if agent_id == "" or not world.lineage.on():
+		return false
+	return world.lineage.rank_value(world.lineage.line_rank(agent_id)) >= world.lineage.rank_value(rank)
+
+
+## The name of their most famous ancestor ("" if none is known).
+func famous_ancestor() -> String:
+	if agent_id == "" or not world.lineage.on():
+		return ""
+	var id := world.lineage.famous_ancestor(agent_id)
+	return str(world.lineage.person(id).get("name", "")) if id != "" else ""
+
+
+## True when the player and they share an ancestor within this many generations (kin).
+func kin(depth := 4) -> bool:
+	if agent_id == "" or player_id == "" or not world.lineage.on():
+		return false
+	var mine := {}
+	for x: Dictionary in world.lineage.ancestors(agent_id, depth):
+		mine[x.id] = true
+	if mine.has(player_id):
+		return true
+	for x: Dictionary in world.lineage.ancestors(player_id, depth):
+		if mine.has(x.id) or x.id == agent_id:
+			return true
+	return false
 
 
 ## How well they and the player get on by personality alone (an opinion offset: shared traits warm, opposites cool).

@@ -51,6 +51,9 @@ func _init() -> void:
 	_gossip_drift()
 	_gossip_lore()
 	_personality()
+	_lineage()
+	_lineage_claims()
+	_lineage_book()
 	_claims()
 	_feats()
 	_fading_faces()
@@ -1261,6 +1264,191 @@ func _personality() -> void:
 
 ## Nameless deeds: a lost name leaves the renown unclaimed; the real doer can claim it; an impostor can take it and
 ## be found out.
+# --- The lineage book (life_lineage.gd) -----------------------------------------------------------
+
+func _lineage_data(over := {}) -> Dictionary:
+	var d := _ambition_vale()
+	d.renown.posts[1]["classes"] = ["PLACEHOLDER noble"]
+	d.renown.posts[1]["low_born"] = 3.0
+	d["lineage"] = {
+		"ranks": [{ "id": "fief", "value": 1, "label": "PLACEHOLDER landed line", "generations": 2, "posts_up_to": 1, "need": 0.8, "bonus": 1 },
+			{ "id": "castle", "value": 2, "label": "PLACEHOLDER castle line", "generations": 3, "posts_up_to": 2, "need": 0.8, "bonus": 3, "found": 0.5, "usurp": 1.2 },
+			{ "id": "realm", "value": 3, "label": "PLACEHOLDER royal line", "generations": 4, "posts_up_to": 2, "need": 0.7, "bonus": 5, "found": 0.5, "usurp": 1.5 }],
+		"held": { "ruler": "realm", "roles": { "lord": "castle" }, "posts": { "sergeant": "fief", "captain": "castle" } },
+		"own": 1.5, "kin_heir": true,
+		"rise": { "every_days": 0, "chance": 1.0, "unrest": 0.4, "fame": 0, "adult_age": 16, "pool": 40 },
+		"book": { "after_years": 5, "every_days": 0, "keep_fame": 15, "record_fame": 1 },
+		"famous": { "per_rank": 10 },
+		"cadets": { "chance": 1.0, "houses": { "PLACEHOLDER Old": ["anc_cadet"] } },
+		"texts": { "heir": "PLACEHOLDER %s takes up %s", "seat": "PLACEHOLDER %s holds %s", "rise": "PLACEHOLDER %s raises %s at %s" },
+		"ancestors": [
+			{ "id": "anc_king", "name": "PLACEHOLDER old king", "house": "PLACEHOLDER Old", "born": 1100, "died": 1160, "fame": 40,
+				"held": { "rank": "realm", "of": "rebels", "title": "PLACEHOLDER king" } },
+			{ "id": "anc_lord", "name": "PLACEHOLDER old lord", "house": "PLACEHOLDER Old", "born": 1130, "died": 1190, "parents": ["anc_king"],
+				"held": { "rank": "castle", "of": "ironford", "title": "PLACEHOLDER lord of ironford" } },
+			{ "id": "anc_cadet", "name": "PLACEHOLDER cadet", "house": "PLACEHOLDER Old", "born": 1160, "died": 1220, "parents": ["anc_lord"] }] }
+	return LifeWorld.merge_data(d, over)
+
+
+## A person of the old blood, made to order: a child of the cadet.
+func _scion(w: LifeWorld, id: String, fame := 0.0) -> Dictionary:
+	var a := _man(w, id, { "loyalty": 0.6, "ambition": 0.9 }, fame)
+	a.parents = ["anc_cadet"]
+	a.born = w.history.year() - 30
+	return a
+
+
+## Ancestry: who descends from whom, through the data's ancestors; what a line held; nothing without the data.
+func _lineage() -> void:
+	var off := LifeWorld.new(_ambition_vale())
+	check(not off.lineage.on() and not off.s.has("lineage") and not off.agents.agent("king").has("held"), "no lineage data: no book, nothing noted")
+	var w := LifeWorld.new(_lineage_data())
+	check(w.s.has("lineage") and w.agents.agent("king").held.rank == "realm" and w.agents.agent("king").held.of == "crown",
+		"the lord of a realm at the start held the realm")
+	check(w.agents.agent("reeve").held.rank == "castle" and w.agents.agent("reeve").held.of == "millbrook", "a lesser lord at the start held their town")
+	var x := _scion(w, "scion")
+	var anc := w.lineage.ancestors("scion", 5)
+	check(anc.size() == 3 and anc[0].id == "anc_cadet" and anc[0].gens == 1 and anc[2].id == "anc_king" and anc[2].gens == 3,
+		"ancestors, nearest first, from the data's past (%s)" % [anc.map(func(a): return a.id)])
+	check(w.lineage.descends_from("scion", "anc_king") and not w.lineage.descends_from("anc_king", "scion"), "descends_from goes up the line only")
+	check(w.lineage.line_rank("scion") == "realm" and w.lineage.line("scion").of == "rebels" and w.lineage.rank_label("realm") == "PLACEHOLDER royal line",
+		"the line's greatest rank within its generations: a realm three generations back")
+	var c := w.lineage.claim_on("scion", "ironford")
+	check(c.rank == "castle" and c.gens == 2, "and a castle two generations back")
+	var kid := _man(w, "kid", {}, 0.0)
+	kid.parents = ["scion"]
+	var kid2 := _man(w, "kid2", {}, 0.0)
+	kid2.parents = ["kid"]
+	check(w.lineage.line_rank("kid") == "realm" and w.lineage.claim_on("kid", "ironford").gens == 3 and w.lineage.line_rank("kid2") == "", "a realm is remembered four generations, a castle three: one generation further, neither")
+	check(w.lineage.famous_ancestor("scion") == "anc_king", "the most famous ancestor is the old king")
+	var t := LifeTalk.new(w, "scion", "kid", "kingsreach")
+	check(t.their_line() == "PLACEHOLDER royal line" and t.line_at_least("castle") and t.famous_ancestor() == "PLACEHOLDER old king" and t.kin(),
+		"talk reads the line, the famous ancestor and kinship")
+	check(LifeTalk.new(off, "king", "", "kingsreach").their_line() == "", "talk without lineage data: no line")
+	# What people hold is noted as it happens: a post, a lordship.
+	var sarge := _man(w, "sarge", {}, 0.0)
+	w.renown._give_post(sarge, "crown", w.renown.posts_of("crown")[1])
+	check(sarge.held.rank == "fief", "a post held is a rank of the line")
+	w.history.set_lord("rebels", "sarge")
+	check(sarge.held.rank == "realm" and sarge.held.of == "rebels", "becoming lord of a realm is the greatest rank")
+	var son := _man(w, "son", {}, 0.0)
+	son.parents = ["sarge"]
+	check(w.lineage.line_rank("son") == "realm", "and the child has it in the blood")
+	# Cadets: someone named from the crowd with an old house's name may be a child of one of its cadets.
+	var p := _man(w, "named", {}, 0.0)
+	p.house = "PLACEHOLDER Old"
+	p.born = 1190
+	var q := _man(w, "named_late", {}, 0.0)
+	q.house = "PLACEHOLDER Old"
+	q.born = 1300
+	w.lineage.on_promote(p)
+	w.lineage.on_promote(q)
+	check(p.get("parents", []) == ["anc_cadet"] and q.get("parents", []).is_empty(), "someone named with an old house's name, born when it fits, is a cadet's child")
+
+
+## Blood claims (L45): posts, seats, founding, usurping, heirs, and the rising of a fallen realm's blood.
+func _lineage_claims() -> void:
+	var w := LifeWorld.new(_lineage_data())
+	var serf := _man(w, "serf", { "loyalty": 0.5 }, 9.0)
+	var noble := _scion(w, "noble", 6.0)
+	noble.traits.loyalty = 0.5
+	check(not w.lineage.post_help(noble, { "rank": 2 }).is_empty() and w.lineage.post_help(serf, { "rank": 2 }).is_empty(), "blood helps toward a post up to its rank")
+	w.renown._appoint("crown")
+	check(noble.get("post", "") == "sergeant" and serf.get("post", "") != "sergeant",
+		"well born: a sergeant's seat (needs 5, x3 for the low born) goes to the old blood, not the more renowned commoner")
+	# Usurping: a little less renown, but royal blood.
+	w = LifeWorld.new(_lineage_data())
+	var gen := _man(w, "gen", { "loyalty": 0.6, "ambition": 0.9 }, 50.0)
+	var scion := _scion(w, "pretender", 40.0)
+	check(is_equal_approx(w.lineage.usurp_factor(scion, "crown"), 1.5) and is_equal_approx(w.lineage.usurp_factor(scion, "rebels"), 2.25)
+		and w.lineage.usurp_factor(gen, "crown") == 1.0, "royal blood weighs with renown, more for its own realm")
+	w.renown._appoint("crown")
+	w.s.mobility = 0.9
+	if scion.get("post", "") == "captain" or gen.get("post", "") == "captain":
+		var cap: Dictionary = scion if scion.get("post", "") == "captain" else gen
+		var other: Dictionary = gen if cap == scion else scion
+		other.post = "captain"
+		other.rank = 2
+		other.post_of = "crown"
+	w.agents.kill("king", "PLACEHOLDER test")
+	check(w.agents.lord_of("crown") == "pretender", "the blood wins a claim over a slightly more renowned commander (%s)" % w.agents.lord_of("crown"))
+	# Heirs: a realm's lord dies with no heir; the nearest living blood takes it.
+	w = LifeWorld.new(_lineage_data())
+	var kin := _scion(w, "kin")
+	kin.faction = "free"
+	w.agents.kill("jarl", "PLACEHOLDER test")
+	check(w.agents.lord_of("rebels") == "kin" and kin.faction == "rebels" and w.events_of("blood_heir").size() == 1, "the realm's blood is its heir")
+	w.agents.kill("kin", "PLACEHOLDER test")
+	var made := w.agents.lord_of("rebels")
+	check(made != "" and w.agents.agent(made).parents == ["kin"] and w.lineage.descends_from(made, "anc_king"), "with no blood left, the made-up heir is the dead lord's child")
+	# Seats and founding: a keeping post goes to the town the line held, and founding there needs less renown.
+	w = LifeWorld.new(_lineage_data())
+	var keeper := _scion(w, "keeper", 20.0)
+	w.renown._give_post(keeper, "crown", w.renown.posts_of("crown")[0])
+	check(w.ambition.keeper("ironford") == "keeper" and w.events_of("blood_seat").size() == 1, "a keeper keeps the town their line held")
+	check(is_equal_approx(w.lineage.found_factor(keeper, "ironford"), 0.5) and w.lineage.found_factor(keeper, "kingsreach") == 1.0, "founding a house where the line held a castle needs half the renown")
+	check(keeper.held.rank == "castle" and keeper.held.of == "ironford", "keeping a town is a castle rank of that town")
+	# A fallen realm's blood raises its banner in a restless town loyal to it.
+	w = LifeWorld.new(_lineage_data())
+	w.factions.change_owner("stonegate", "crown", "storm")
+	w.factions.change_owner("fenwick", "crown", "storm")
+	w.s.factions.rebels.alive = false
+	w.s.settlements.stonegate.unrest = 0.9
+	w.agents.kill("jarl", "PLACEHOLDER test")
+	var claimant := w.lineage.claimant("rebels")
+	check(claimant != "" and claimant == w.agents.lord_of("rebels"), "a fallen realm keeps a claimant of its blood (%s)" % claimant)
+	w.lineage._rises(w.lineage._cfg().rise)
+	check(w.s.factions.rebels.alive and w.factions.owner_of("stonegate") == "rebels" and w.factions.enemies_of("rebels").has("crown")
+		and w.events_of("blood_rises").size() == 1, "the blood raises its banner where the town is loyal and restless: the realm lives again")
+	check(w.agents.lord_of("rebels") == claimant, "with the claimant as its lord")
+
+
+## The book: the long dead leave the agent list for compact records, unless something still points at them.
+func _lineage_book() -> void:
+	var w := LifeWorld.new(_lineage_data({ "lineage": { "book": { "after_years": 0 } } }))
+	var dad := _man(w, "dad", {}, 2.0)
+	var kid := _man(w, "child", {}, 0.0)
+	kid.parents = ["dad"]
+	dad.children = ["child"]
+	var nobody := _man(w, "nobody", {}, 0.0)
+	var keeper := _man(w, "old_keeper", {}, 0.0)
+	var famous := _man(w, "famous", {}, 30.0)
+	for a: Dictionary in [dad, nobody, keeper, famous]:
+		w.agents.kill(a.id, "PLACEHOLDER test")
+		a.died = "0001-01-01"
+	w.s.keepers["millbrook"] = "old_keeper"
+	w.agents.kill("reeve", "PLACEHOLDER test")
+	w.agents.agent("reeve").died = "0001-01-01"
+	var before := var_to_bytes(w.s.agents).size()
+	var n := w.lineage.archive()
+	check(n == 2 and not w.s.agents.has("dad") and not w.s.agents.has("nobody"), "the long dead leave the agent list (%d)" % n)
+	check(w.s.lineage.book.has("dad") and not w.s.lineage.book.has("nobody"), "a parent is kept in the book; a nobody with no children leaves no trace")
+	check(w.s.agents.has("old_keeper") and w.s.agents.has("famous") and w.s.agents.has("reeve"), "kept: someone still named in the world, the very renowned, people from the data")
+	check(w.lineage.ancestors("child", 2).size() == 1 and w.lineage.person("dad").name == "PLACEHOLDER dad" and int(w.lineage.person("dad").died) == 1,
+		"the child's ancestry still reads through the book")
+	check(var_to_bytes(w.s.agents).size() < before, "the agent list is smaller")
+	# Save and load: the same future, the book included.
+	w = LifeWorld.new(_lineage_data({ "lineage": { "rise": { "every_days": 10 }, "book": { "every_days": 30 } } }))
+	w.advance_days(40)
+	var w2 := LifeWorld.new(_lineage_data({ "lineage": { "rise": { "every_days": 10 }, "book": { "every_days": 30 } } }))
+	w2.from_bytes(w.to_bytes())
+	w.advance_days(60)
+	w2.advance_days(60)
+	check(JSON.stringify(w.to_dict(), "", true, true) == JSON.stringify(w2.to_dict(), "", true, true), "lineage: the same world after save and load")
+	# (This also needed LifeAmbition to scan for newly eligible people on its usual day after a load, not on the first.)
+	# The continent: its past's rulers are the ancestors of the people at the start.
+	var d := LifeWorld.load_world_dir("res://worlds/continent")
+	var c := LifeWorld.new(d)
+	var lords: Array = c.s.agents.values().filter(func(a): return a.role == "lord")
+	check(not lords.is_empty() and lords.all(func(a): return not a.get("parents", []).is_empty()), "every lord on the continent has parents from the past")
+	var deep := 0
+	var royal := 0
+	for a: Dictionary in lords:
+		deep = maxi(deep, c.lineage.ancestors(a.id, 12).reduce(func(m, x): return maxi(m, int(x.gens)), 0))
+		if c.lineage.line_rank(a.id) == "realm":
+			royal += 1
+	check(deep >= 4 and royal >= 10, "lines go back %d generations; %d lords are of royal blood" % [deep, royal])
+
 func _claims() -> void:
 	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
 	d.rules["flow_reach"] = 0.0

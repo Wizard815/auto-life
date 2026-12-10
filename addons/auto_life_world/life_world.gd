@@ -17,6 +17,7 @@ extends RefCounted
 ##   laws       each kingdom's laws (tax, crime, class flows, bans), passed and repealed by its lord
 ##   people     every town's population as classes with needs; named people promoted from them, with families
 ##   items      notable items (blades, charms) with owners and histories
+##   lineage    the lineage book: who descends from whom, the long dead kept compactly, blood claims
 ## Also here: world-settings sliders, reputation per actor, rumours, a change list per region for servers.
 ##
 ## Event lines are test text (PLACEHOLDER): the game writes the real words.
@@ -31,7 +32,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality"]
+const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage"]
 
 var data: Dictionary
 var map: LifeMap
@@ -58,6 +59,7 @@ var happenings: LifeHappenings
 var meetings: LifeMeetings
 var gossip: LifeGossip
 var personality: LifePersonality
+var lineage: LifeLineage
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 
@@ -89,12 +91,13 @@ func _init(world_data: Dictionary) -> void:
 	meetings = LifeMeetings.new(self)
 	gossip = LifeGossip.new(self)
 	personality = LifePersonality.new(self)
+	lineage = LifeLineage.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage]:
 		m.setup()
 
 
@@ -143,7 +146,7 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality]
+	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage]
 
 
 # --- Clock ----------------------------------------------------------------------

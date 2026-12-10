@@ -1379,7 +1379,10 @@
     "bravery": 0.87,
     "greed": 0.79
    },
-   "heir": "sevel_rinilell"
+   "heir": "sevel_rinilell",
+   "parents": [
+    "anc_rinilell_1"
+   ]
   },
   {
    "id": "sevel_rinilell",
@@ -1389,7 +1392,10 @@
    "home": "orburg",
    "born": 1286,
    "gender": "male",
-   "house": "Rinilell"
+   "house": "Rinilell",
+   "parents": [
+    "coris_rinilell"
+   ]
   },
   {
    "id": "zelald_caelorard",
@@ -1406,7 +1412,10 @@
     "honor": 0.35,
     "bravery": 0.59,
     "greed": 0.29
-   }
+   },
+   "parents": [
+    "anc_caelorard_23"
+   ]
   },
   {
    "id": "caelbert_hedilow",
@@ -1423,7 +1432,10 @@
     "honor": 0.6,
     "bravery": 0.88,
     "greed": 0.52
-   }
+   },
+   "parents": [
+    "anc_hedilow_27"
+   ]
   },
   {
    "id": "fenald_mars",
@@ -1440,7 +1452,10 @@
     "honor": 0.3,
     "bravery": 0.33,
     "greed": 0.27
-   }
+   },
+   "parents": [
+    "anc_mars_28"
+   ]
   },
   {
    "id": "rosard_quenaey",
@@ -1457,7 +1472,10 @@
     "honor": 0.18,
     "bravery": 0.67,
     "greed": 0.21
-   }
+   },
+   "parents": [
+    "anc_quenaey_2"
+   ]
   },
   {
    "id": "garwen_zeladey",
@@ -1474,7 +1492,10 @@
     "honor": 0.16,
     "bravery": 0.19,
     "greed": 0.94
-   }
+   },
+   "parents": [
+    "anc_zeladey_29"
+   ]
   },
   {
    "id": "garald_garen",
@@ -1491,7 +1512,10 @@
     "honor": 0.64,
     "bravery": 0.31,
     "greed": 0.51
-   }
+   },
+   "parents": [
+    "anc_garen_30"
+   ]
   },
   {
    "id": "garelle_rosolow",
@@ -1508,7 +1532,10 @@
     "honor": 0.74,
     "bravery": 0.37,
     "greed": 0.13
-   }
+   },
+   "parents": [
+    "anc_rosolow_34"
+   ]
   },
   {
    "id": "orus_ulell",
@@ -1526,7 +1553,10 @@
     "bravery": 0.78,
     "greed": 0.67
    },
-   "heir": "draas_ulell"
+   "heir": "draas_ulell",
+   "parents": [
+    "anc_ulell_3"
+   ]
   },
   {
    "id": "draas_ulell",
@@ -1536,7 +1566,10 @@
    "home": "belos",
    "born": 1288,
    "gender": "male",
-   "house": "Ulell"
+   "house": "Ulell",
+   "parents": [
+    "orus_ulell"
+   ]
   },
   {
    "id": "dunald_draell",
@@ -1553,7 +1586,10 @@
     "honor": 0.64,
     "bravery": 0.39,
     "greed": 0.54
-   }
+   },
+   "parents": [
+    "anc_draell_35"
+   ]
   },
   {
    "id": "rinelle_orarard",
@@ -1570,7 +1606,10 @@
     "honor": 0.16,
     "bravery": 0.66,
     "greed": 0.87
-   }
+   },
+   "parents": [
+    "anc_orarard_36"
+   ]
   },
   {
    "id": "alel_rosell",
@@ -1587,7 +1626,10 @@
     "honor": 0.58,
     "bravery": 0.53,
     "greed": 0.24
-   }
+   },
+   "parents": [
+    "anc_rosell_37"
+   ]
   },
   {
    "id": "iswin_halorey",
@@ -1604,7 +1646,10 @@
     "honor": 0.35,
     "bravery": 0.19,
     "greed": 0.69
-   }
+   },
+   "parents": [
+    "anc_halorey_4"
+   ]
   },
   {
    "id": "garunn_garor",
@@ -1621,7 +1666,10 @@
     "honor": 0.9,
     "bravery": 0.35,
     "greed": 0.93
-   }
+   },
+   "parents": [
+    "anc_garor_38"
+   ]
   },
   {
    "id": "eriel_fenoling",
@@ -1638,7 +1686,10 @@
     "honor": 0.24,
     "bravery": 0.79,
     "greed": 0.81
-   }
+   },
+   "parents": [
+    "anc_fenoling_39"
+   ]
   },
   {
    "id": "quenbert_hedey",
@@ -1655,7 +1706,10 @@
     "honor": 0.11,
     "bravery": 0.14,
     "greed": 0.22
-   }
+   },
+   "parents": [
+    "anc_hedey_44"
+   ]
   },
   {
    "id": "karor_garorard",
@@ -1672,7 +1726,10 @@
     "honor": 0.73,
     "bravery": 0.93,
     "greed": 0.9
-   }
+   },
+   "parents": [
+    "anc_garorard_5"
+   ]
   },
   {
    "id": "casric_elevey",
@@ -1689,7 +1746,10 @@
     "honor": 0.68,
     "bravery": 0.44,
     "greed": 0.73
-   }
+   },
+   "parents": [
+    "anc_elevey_45"
+   ]
   },
   {
    "id": "toren_jorev",
@@ -1706,7 +1766,10 @@
     "honor": 0.48,
     "bravery": 0.16,
     "greed": 0.59
-   }
+   },
+   "parents": [
+    "anc_jorev_46"
+   ]
   },
   {
    "id": "valelle_wenow",
@@ -1723,7 +1786,10 @@
     "honor": 0.43,
     "bravery": 0.7,
     "greed": 0.35
-   }
+   },
+   "parents": [
+    "anc_wenow_47"
+   ]
   },
   {
    "id": "wynra_venarard",
@@ -1741,7 +1807,10 @@
     "bravery": 0.49,
     "greed": 0.72
    },
-   "heir": "rosulf_venarard"
+   "heir": "rosulf_venarard",
+   "parents": [
+    "anc_venarard_6"
+   ]
   },
   {
    "id": "rosulf_venarard",
@@ -1751,7 +1820,10 @@
    "home": "lanach",
    "born": 1289,
    "gender": "male",
-   "house": "Venarard"
+   "house": "Venarard",
+   "parents": [
+    "wynra_venarard"
+   ]
   },
   {
    "id": "pelys_duning",
@@ -1768,7 +1840,10 @@
     "honor": 0.26,
     "bravery": 0.66,
     "greed": 0.57
-   }
+   },
+   "parents": [
+    "anc_duning_48"
+   ]
   },
   {
    "id": "garo_garaow",
@@ -1785,7 +1860,10 @@
     "honor": 0.21,
     "bravery": 0.49,
     "greed": 0.71
-   }
+   },
+   "parents": [
+    "anc_garaow_50"
+   ]
   },
   {
    "id": "hedan_salow",
@@ -1802,7 +1880,10 @@
     "honor": 0.18,
     "bravery": 0.68,
     "greed": 0.38
-   }
+   },
+   "parents": [
+    "anc_salow_54"
+   ]
   },
   {
    "id": "ursulf_ulaell",
@@ -1820,7 +1901,10 @@
     "bravery": 0.72,
     "greed": 0.72
    },
-   "heir": "rosmund_ulaell"
+   "heir": "rosmund_ulaell",
+   "parents": [
+    "anc_ulaell_7"
+   ]
   },
   {
    "id": "rosmund_ulaell",
@@ -1830,7 +1914,10 @@
    "home": "rinford",
    "born": 1288,
    "gender": "male",
-   "house": "Ulaell"
+   "house": "Ulaell",
+   "parents": [
+    "ursulf_ulaell"
+   ]
   },
   {
    "id": "corild_corell",
@@ -1847,7 +1934,10 @@
     "honor": 0.33,
     "bravery": 0.79,
     "greed": 0.15
-   }
+   },
+   "parents": [
+    "anc_corell_56"
+   ]
   },
   {
    "id": "karald_aunell",
@@ -1864,7 +1954,10 @@
     "honor": 0.34,
     "bravery": 0.13,
     "greed": 0.23
-   }
+   },
+   "parents": [
+    "anc_aunell_57"
+   ]
   },
   {
    "id": "elra_ardan",
@@ -1881,7 +1974,10 @@
     "honor": 0.14,
     "bravery": 0.23,
     "greed": 0.13
-   }
+   },
+   "parents": [
+    "anc_ardan_58"
+   ]
   },
   {
    "id": "rinis_isarell",
@@ -1899,7 +1995,10 @@
     "bravery": 0.41,
     "greed": 0.69
    },
-   "heir": "corric_isarell"
+   "heir": "corric_isarell",
+   "parents": [
+    "anc_isarell_8"
+   ]
   },
   {
    "id": "corric_isarell",
@@ -1909,7 +2008,10 @@
    "home": "sevania",
    "born": 1294,
    "gender": "male",
-   "house": "Isarell"
+   "house": "Isarell",
+   "parents": [
+    "rinis_isarell"
+   ]
   },
   {
    "id": "ursild_erieney",
@@ -1926,7 +2028,10 @@
     "honor": 0.81,
     "bravery": 0.22,
     "greed": 0.76
-   }
+   },
+   "parents": [
+    "anc_erieney_61"
+   ]
   },
   {
    "id": "nerga_saliey",
@@ -1943,7 +2048,10 @@
     "honor": 0.39,
     "bravery": 0.12,
     "greed": 0.24
-   }
+   },
+   "parents": [
+    "anc_saliey_62"
+   ]
   },
   {
    "id": "praunn_kelading",
@@ -1960,7 +2068,10 @@
     "honor": 0.49,
     "bravery": 0.21,
     "greed": 0.38
-   }
+   },
+   "parents": [
+    "anc_kelading_67"
+   ]
   },
   {
    "id": "belas_aunow",
@@ -1978,7 +2089,10 @@
     "bravery": 0.89,
     "greed": 0.44
    },
-   "heir": "yrunn_aunow"
+   "heir": "yrunn_aunow",
+   "parents": [
+    "anc_aunow_9"
+   ]
   },
   {
    "id": "yrunn_aunow",
@@ -1988,7 +2102,10 @@
    "home": "keledale",
    "born": 1290,
    "gender": "female",
-   "house": "Aunow"
+   "house": "Aunow",
+   "parents": [
+    "belas_aunow"
+   ]
   },
   {
    "id": "hedas_isiey",
@@ -2005,7 +2122,10 @@
     "honor": 0.19,
     "bravery": 0.72,
     "greed": 0.84
-   }
+   },
+   "parents": [
+    "anc_isiey_68"
+   ]
   },
   {
    "id": "orald_laning",
@@ -2022,7 +2142,10 @@
     "honor": 0.45,
     "bravery": 0.27,
     "greed": 0.81
-   }
+   },
+   "parents": [
+    "anc_laning_69"
+   ]
   },
   {
    "id": "dunan_kelading",
@@ -2039,7 +2162,10 @@
     "honor": 0.75,
     "bravery": 0.2,
     "greed": 0.86
-   }
+   },
+   "parents": [
+    "anc_kelading_73"
+   ]
   },
   {
    "id": "venelle_noring",
@@ -2057,7 +2183,10 @@
     "bravery": 0.58,
     "greed": 0.37
    },
-   "heir": "isine_noring"
+   "heir": "isine_noring",
+   "parents": [
+    "anc_noring_10"
+   ]
   },
   {
    "id": "isine_noring",
@@ -2067,7 +2196,10 @@
    "home": "sevey",
    "born": 1285,
    "gender": "female",
-   "house": "Noring"
+   "house": "Noring",
+   "parents": [
+    "venelle_noring"
+   ]
   },
   {
    "id": "haline_noraring",
@@ -2084,7 +2216,10 @@
     "honor": 0.92,
     "bravery": 0.7,
     "greed": 0.55
-   }
+   },
+   "parents": [
+    "anc_noraring_74"
+   ]
   },
   {
    "id": "ursan_ardeard",
@@ -2102,7 +2237,10 @@
     "bravery": 0.42,
     "greed": 0.75
    },
-   "heir": "dunric_ardeard"
+   "heir": "dunric_ardeard",
+   "parents": [
+    "anc_ardeard_11"
+   ]
   },
   {
    "id": "dunric_ardeard",
@@ -2112,7 +2250,10 @@
    "home": "ursholm",
    "born": 1283,
    "gender": "male",
-   "house": "Ardeard"
+   "house": "Ardeard",
+   "parents": [
+    "ursan_ardeard"
+   ]
   },
   {
    "id": "breor_erieney",
@@ -2129,7 +2270,10 @@
     "honor": 0.47,
     "bravery": 0.92,
     "greed": 0.71
-   }
+   },
+   "parents": [
+    "anc_erieney_77"
+   ]
   },
   {
    "id": "rosel_fenarow",
@@ -2147,7 +2291,10 @@
     "bravery": 0.26,
     "greed": 0.61
    },
-   "heir": "tormund_fenarow"
+   "heir": "tormund_fenarow",
+   "parents": [
+    "anc_fenarow_12"
+   ]
   },
   {
    "id": "tormund_fenarow",
@@ -2157,7 +2304,10 @@
    "home": "rinance",
    "born": 1281,
    "gender": "male",
-   "house": "Fenarow"
+   "house": "Fenarow",
+   "parents": [
+    "rosel_fenarow"
+   ]
   },
   {
    "id": "brawen_alaow",
@@ -2175,7 +2325,10 @@
     "bravery": 0.28,
     "greed": 0.34
    },
-   "heir": "ithus_alaow"
+   "heir": "ithus_alaow",
+   "parents": [
+    "anc_alaow_13"
+   ]
   },
   {
    "id": "ithus_alaow",
@@ -2185,7 +2338,10 @@
    "home": "aley",
    "born": 1289,
    "gender": "male",
-   "house": "Alaow"
+   "house": "Alaow",
+   "parents": [
+    "brawen_alaow"
+   ]
   },
   {
    "id": "wynwin_mors",
@@ -2203,7 +2359,10 @@
     "bravery": 0.81,
     "greed": 0.48
    },
-   "heir": "essild_mors"
+   "heir": "essild_mors",
+   "parents": [
+    "anc_mors_14"
+   ]
   },
   {
    "id": "essild_mors",
@@ -2213,7 +2372,10 @@
    "home": "",
    "born": 1283,
    "gender": "female",
-   "house": "Mors"
+   "house": "Mors",
+   "parents": [
+    "wynwin_mors"
+   ]
   },
   {
    "id": "morus_jorow",
@@ -2231,7 +2393,10 @@
     "bravery": 0.86,
     "greed": 0.73
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_jorow_15"
+   ]
   },
   {
    "id": "ululf_wenoling",
@@ -2249,7 +2414,10 @@
     "bravery": 0.34,
     "greed": 0.37
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_wenoling_16"
+   ]
   },
   {
    "id": "ursbert_morard",
@@ -2267,7 +2435,10 @@
     "bravery": 0.21,
     "greed": 0.69
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_morard_17"
+   ]
   },
   {
    "id": "sevric_seviell",
@@ -2285,7 +2456,10 @@
     "bravery": 0.35,
     "greed": 0.52
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_seviell_18"
+   ]
   },
   {
    "id": "breas_marolard",
@@ -2303,7 +2477,10 @@
     "bravery": 0.25,
     "greed": 0.74
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_marolard_19"
+   ]
   },
   {
    "id": "caelas_keladow",
@@ -2321,7 +2498,10 @@
     "bravery": 0.24,
     "greed": 0.23
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_keladow_20"
+   ]
   },
   {
    "id": "breo_torey",
@@ -2339,7 +2519,10 @@
     "bravery": 0.85,
     "greed": 0.57
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_torey_21"
+   ]
   },
   {
    "id": "fenelle_rosell",
@@ -2357,7 +2540,10 @@
     "bravery": 0.4,
     "greed": 0.54
    },
-   "title": "pretender"
+   "title": "pretender",
+   "parents": [
+    "anc_rosell_22"
+   ]
   }
  ],
  "script": [],
@@ -14684,8 +14870,8 @@
     "lair_cleared"
    ],
    "fame": 3.0,
-   "expose": 0.03,
-   "expose_doer": 0.3,
+   "expose": 0.008,
+   "expose_doer": 0.15,
    "text": {
     "claimed": "PLACEHOLDER %s is known as the one who did it, in %s",
     "exposed": "PLACEHOLDER %s is found out as a false claimant; it was %s"
@@ -15039,5 +15225,4268 @@
     "broken": "PLACEHOLDER the %s warband scatters"
    }
   }
- ]
+ ],
+ "lineage": {
+  "ranks": [
+   {
+    "id": "fief",
+    "value": 1,
+    "label": "PLACEHOLDER landed line",
+    "generations": 2,
+    "posts_up_to": 1,
+    "need": 0.85,
+    "bonus": 1
+   },
+   {
+    "id": "castle",
+    "value": 2,
+    "label": "PLACEHOLDER castle line",
+    "generations": 3,
+    "posts_up_to": 3,
+    "need": 0.8,
+    "bonus": 3,
+    "found": 0.6,
+    "usurp": 1.2
+   },
+   {
+    "id": "realm",
+    "value": 3,
+    "label": "PLACEHOLDER royal line",
+    "generations": 5,
+    "posts_up_to": 4,
+    "need": 0.75,
+    "bonus": 5,
+    "found": 0.5,
+    "usurp": 1.5
+   }
+  ],
+  "held": {
+   "ruler": "realm",
+   "roles": {
+    "lord": "castle"
+   },
+   "posts": {
+    "sergeant": "fief",
+    "captain": "castle",
+    "marshal": "castle",
+    "seneschal": "castle"
+   }
+  },
+  "own": 1.5,
+  "kin_heir": true,
+  "rise": {
+   "every_days": 30,
+   "chance": 0.05,
+   "unrest": 0.4,
+   "fame": 0,
+   "adult_age": 16,
+   "pool": 40
+  },
+  "book": {
+   "after_years": 30,
+   "every_days": 365,
+   "keep_fame": 15,
+   "record_fame": 1
+  },
+  "famous": {
+   "per_rank": 10
+  },
+  "cadets": {
+   "chance": 0.35,
+   "houses": {
+    "Aunow": [
+     "anc_aunow_171",
+     "anc_aunow_172",
+     "anc_aunow_173"
+    ],
+    "Breeow": [
+     "anc_breeow_175",
+     "anc_breeow_177"
+    ],
+    "Draey": [
+     "anc_draey_179",
+     "anc_draey_180"
+    ],
+    "Fenarow": [
+     "anc_fenarow_181"
+    ],
+    "Garaow": [
+     "anc_garaow_182",
+     "anc_garaow_184"
+    ],
+    "Garorard": [
+     "anc_garorard_185",
+     "anc_garorard_186"
+    ],
+    "Halorey": [
+     "anc_halorey_187",
+     "anc_halorey_188",
+     "anc_halorey_189"
+    ],
+    "Noring": [
+     "anc_noring_191",
+     "anc_noring_192",
+     "anc_noring_193",
+     "anc_noring_195",
+     "anc_noring_196"
+    ],
+    "Quenaey": [
+     "anc_quenaey_197",
+     "anc_quenaey_198"
+    ],
+    "Rinilell": [
+     "anc_rinilell_199",
+     "anc_rinilell_200",
+     "anc_rinilell_202",
+     "anc_rinilell_203"
+    ],
+    "Rosell": [
+     "anc_rosell_204",
+     "anc_rosell_205",
+     "anc_rosell_207",
+     "anc_rosell_208",
+     "anc_rosell_209",
+     "anc_rosell_210"
+    ],
+    "Sevadard": [
+     "anc_sevadard_212",
+     "anc_sevadard_214",
+     "anc_sevadard_216",
+     "anc_sevadard_217"
+    ],
+    "Sevorard": [
+     "anc_sevorard_219"
+    ],
+    "Talow": [
+     "anc_talow_221",
+     "anc_talow_223",
+     "anc_talow_224"
+    ],
+    "Ulaell": [
+     "anc_ulaell_226",
+     "anc_ulaell_227",
+     "anc_ulaell_228",
+     "anc_ulaell_230",
+     "anc_ulaell_231"
+    ],
+    "Ulell": [
+     "anc_ulell_232",
+     "anc_ulell_234",
+     "anc_ulell_235",
+     "anc_ulell_237",
+     "anc_ulell_238",
+     "anc_ulell_240",
+     "anc_ulell_241"
+    ],
+    "Venarard": [
+     "anc_venarard_242",
+     "anc_venarard_244",
+     "anc_venarard_246",
+     "anc_venarard_247"
+    ]
+   }
+  },
+  "texts": {
+   "heir": "PLACEHOLDER %s, of the blood, takes up %s",
+   "seat": "PLACEHOLDER %s holds %s as their forebears did",
+   "rise": "PLACEHOLDER %s raises the banner of %s at %s by right of blood"
+  },
+  "ancestors": [
+   {
+    "id": "anc_venarard_270",
+    "name": "Quenien Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1033,
+    "died": 1096,
+    "held": {
+     "rank": "castle",
+     "of": "lanach",
+     "title": "PLACEHOLDER lord of lanach"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_ulaell_268",
+    "name": "Osald Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1036,
+    "died": 1085,
+    "held": {
+     "rank": "castle",
+     "of": "rinford",
+     "title": "PLACEHOLDER lord of rinford"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_talow_267",
+    "name": "Belia Talow",
+    "house": "Talow",
+    "gender": "female",
+    "born": 1044,
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1101,
+    "fame": 33.0
+   },
+   {
+    "id": "anc_ulell_269",
+    "name": "Garric Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1049,
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1105,
+    "fame": 6.6
+   },
+   {
+    "id": "anc_garaow_266",
+    "name": "Sevus Garaow",
+    "house": "Garaow",
+    "gender": "male",
+    "born": 1060,
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1115,
+    "fame": 37.8
+   },
+   {
+    "id": "anc_sevadard_263",
+    "name": "Halwin Sevadard",
+    "house": "Sevadard",
+    "gender": "male",
+    "born": 1063,
+    "died": 1104,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_venarard_163",
+    "name": "Caso Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1068,
+    "parents": [
+     "anc_venarard_270"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1118,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_salow_169",
+    "name": "Valwin Salow",
+    "house": "Salow",
+    "gender": "male",
+    "born": 1072,
+    "died": 1128,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulell_142",
+    "name": "Norwin Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1073,
+    "parents": [
+     "anc_ulell_269"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1128,
+    "fame": 23.4
+   },
+   {
+    "id": "anc_ulaell_265",
+    "name": "Alis Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1074,
+    "parents": [
+     "anc_ulaell_268"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1111,
+    "fame": 5.8
+   },
+   {
+    "id": "anc_kelading_170",
+    "name": "Ardiwin Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1078,
+    "died": 1132,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_talow_264",
+    "name": "Alelle Talow",
+    "house": "Talow",
+    "gender": "female",
+    "born": 1079,
+    "parents": [
+     "anc_talow_267"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1126,
+    "fame": 25.0
+   },
+   {
+    "id": "anc_erieney_162",
+    "name": "Ursric Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1084,
+    "died": 1154,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_aunell_112",
+    "name": "Draus Aunell",
+    "house": "Aunell",
+    "gender": "male",
+    "born": 1085,
+    "held": {
+     "rank": "realm",
+     "of": "ulica",
+     "title": "PLACEHOLDER ruler of ulica"
+    },
+    "died": 1124,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_garaow_168",
+    "name": "Rinwin Garaow",
+    "house": "Garaow",
+    "gender": "male",
+    "born": 1086,
+    "parents": [
+     "anc_garaow_266"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1136,
+    "fame": 20.2
+   },
+   {
+    "id": "anc_hedey_167",
+    "name": "Yrilel Hedey",
+    "house": "Hedey",
+    "gender": "male",
+    "born": 1087,
+    "died": 1127,
+    "held": {
+     "rank": "castle",
+     "of": "belton",
+     "title": "PLACEHOLDER lord of belton"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_sevadard_261",
+    "name": "Salien Sevadard",
+    "house": "Sevadard",
+    "gender": "male",
+    "born": 1087,
+    "parents": [
+     "anc_sevadard_263"
+    ],
+    "died": 1152,
+    "held": {
+     "rank": "castle",
+     "of": "nerevwick",
+     "title": "PLACEHOLDER lord of nerevwick"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_hedilow_165",
+    "name": "Fenenard Hedilow",
+    "house": "Hedilow",
+    "gender": "male",
+    "born": 1089,
+    "died": 1133,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_rosolow_166",
+    "name": "Salabert Rosolow",
+    "house": "Rosolow",
+    "gender": "male",
+    "born": 1096,
+    "died": 1143,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulaell_164",
+    "name": "Neren Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1096,
+    "parents": [
+     "anc_ulaell_265"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1134,
+    "fame": 23.4
+   },
+   {
+    "id": "anc_venarard_155",
+    "name": "Wenulf Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1097,
+    "parents": [
+     "anc_venarard_163"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1155,
+    "fame": 34.6
+   },
+   {
+    "id": "anc_ulell_143",
+    "name": "Kelald Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1099,
+    "parents": [
+     "anc_ulell_142"
+    ],
+    "died": 1157,
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER lord of belos"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_salow_161",
+    "name": "Casen Salow",
+    "house": "Salow",
+    "gender": "male",
+    "born": 1103,
+    "parents": [
+     "anc_salow_169"
+    ],
+    "died": 1162,
+    "held": {
+     "rank": "castle",
+     "of": "urseholm",
+     "title": "PLACEHOLDER lord of urseholm"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_talow_262",
+    "name": "Lanald Talow",
+    "house": "Talow",
+    "gender": "male",
+    "born": 1104,
+    "parents": [
+     "anc_talow_264"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1142,
+    "fame": 7.4
+   },
+   {
+    "id": "anc_noring_157",
+    "name": "Doraden Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1107,
+    "died": 1144,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_breeow_260",
+    "name": "Belevard Breeow",
+    "house": "Breeow",
+    "gender": "male",
+    "born": 1109,
+    "died": 1170,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_kelading_63",
+    "name": "Kelor Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1109,
+    "parents": [
+     "anc_kelading_170"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1159,
+    "fame": 9.8
+   },
+   {
+    "id": "anc_rosell_150",
+    "name": "Alor Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1110,
+    "died": 1153,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garaow_160",
+    "name": "Ardga Garaow",
+    "house": "Garaow",
+    "gender": "female",
+    "born": 1112,
+    "parents": [
+     "anc_garaow_168"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1150,
+    "fame": 16.2
+   },
+   {
+    "id": "anc_aunell_113",
+    "name": "Belarald Aunell",
+    "house": "Aunell",
+    "gender": "male",
+    "born": 1113,
+    "parents": [
+     "anc_aunell_112"
+    ],
+    "died": 1152,
+    "held": {
+     "rank": "castle",
+     "of": "jorum",
+     "title": "PLACEHOLDER lord of jorum"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_halorey_145",
+    "name": "Braarel Halorey",
+    "house": "Halorey",
+    "gender": "male",
+    "born": 1114,
+    "died": 1159,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_hedey_40",
+    "name": "Belild Hedey",
+    "house": "Hedey",
+    "gender": "female",
+    "born": 1116,
+    "parents": [
+     "anc_hedey_167"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "ardeth",
+     "title": "PLACEHOLDER ruler of ardeth"
+    },
+    "died": 1149,
+    "fame": 7.4
+   },
+   {
+    "id": "anc_quenaey_154",
+    "name": "Rinulf Quenaey",
+    "house": "Quenaey",
+    "gender": "male",
+    "born": 1116,
+    "died": 1164,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_sevadard_257",
+    "name": "Essbert Sevadard",
+    "house": "Sevadard",
+    "gender": "male",
+    "born": 1117,
+    "parents": [
+     "anc_sevadard_261"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "aunia",
+     "title": "PLACEHOLDER ruler of aunia"
+    },
+    "died": 1176,
+    "fame": 19.4
+   },
+   {
+    "id": "anc_erieney_153",
+    "name": "Belel Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1119,
+    "parents": [
+     "anc_erieney_162"
+    ],
+    "died": 1172,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_hedilow_158",
+    "name": "Kareel Hedilow",
+    "house": "Hedilow",
+    "gender": "male",
+    "born": 1124,
+    "parents": [
+     "anc_hedilow_165"
+    ],
+    "died": 1191,
+    "held": {
+     "rank": "castle",
+     "of": "valgard",
+     "title": "PLACEHOLDER lord of valgard"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_rinilell_140",
+    "name": "Falevo Rinilell",
+    "house": "Rinilell",
+    "gender": "male",
+    "born": 1124,
+    "died": 1185,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulaell_156",
+    "name": "Sevbert Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1125,
+    "parents": [
+     "anc_ulaell_164"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1167,
+    "fame": 10.6
+   },
+   {
+    "id": "anc_ulell_144",
+    "name": "Ursenulf Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1126,
+    "parents": [
+     "anc_ulell_143"
+    ],
+    "died": 1168,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_talow_259",
+    "name": "Elas Talow",
+    "house": "Talow",
+    "gender": "male",
+    "born": 1128,
+    "parents": [
+     "anc_talow_262"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1175,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_rosolow_159",
+    "name": "Praanulf Rosolow",
+    "house": "Rosolow",
+    "gender": "male",
+    "born": 1129,
+    "parents": [
+     "anc_rosolow_166"
+    ],
+    "died": 1169,
+    "held": {
+     "rank": "castle",
+     "of": "keledale",
+     "title": "PLACEHOLDER lord of keledale"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_aunow_148",
+    "name": "Ulric Aunow",
+    "house": "Aunow",
+    "gender": "male",
+    "born": 1130,
+    "died": 1168,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garaow_151",
+    "name": "Dununn Garaow",
+    "house": "Garaow",
+    "gender": "female",
+    "born": 1131,
+    "parents": [
+     "anc_garaow_160"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1189,
+    "fame": 36.2
+   },
+   {
+    "id": "anc_venarard_146",
+    "name": "Eribert Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1135,
+    "parents": [
+     "anc_venarard_155"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1182,
+    "fame": 26.6
+   },
+   {
+    "id": "anc_kelading_64",
+    "name": "Torevbert Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1136,
+    "parents": [
+     "anc_kelading_63"
+    ],
+    "died": 1183,
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER lord of belos"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_kelading_70",
+    "name": "Yrric Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1136,
+    "parents": [
+     "anc_kelading_63"
+    ],
+    "died": 1191,
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER lord of belos"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_breeow_255",
+    "name": "Wynbert Breeow",
+    "house": "Breeow",
+    "gender": "male",
+    "born": 1138,
+    "parents": [
+     "anc_breeow_260"
+    ],
+    "died": 1187,
+    "held": {
+     "rank": "castle",
+     "of": "sevania",
+     "title": "PLACEHOLDER lord of sevania"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_salow_51",
+    "name": "Nerwin Salow",
+    "house": "Salow",
+    "gender": "male",
+    "born": 1139,
+    "parents": [
+     "anc_salow_161"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "elane",
+     "title": "PLACEHOLDER ruler of elane"
+    },
+    "died": 1206,
+    "fame": 33.0
+   },
+   {
+    "id": "anc_aunell_114",
+    "name": "Dunenard Aunell",
+    "house": "Aunell",
+    "gender": "male",
+    "born": 1141,
+    "parents": [
+     "anc_aunell_113"
+    ],
+    "died": 1189,
+    "held": {
+     "rank": "fief",
+     "of": "jorum",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_rosell_136",
+    "name": "Valor Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1141,
+    "parents": [
+     "anc_rosell_150"
+    ],
+    "died": 1181,
+    "held": {
+     "rank": "castle",
+     "of": "sevia",
+     "title": "PLACEHOLDER lord of sevia"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_hedey_41",
+    "name": "Zelulf Hedey",
+    "house": "Hedey",
+    "gender": "male",
+    "born": 1143,
+    "parents": [
+     "anc_hedey_40"
+    ],
+    "died": 1197,
+    "held": {
+     "rank": "castle",
+     "of": "belton",
+     "title": "PLACEHOLDER lord of belton"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_noring_149",
+    "name": "Falmund Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1144,
+    "parents": [
+     "anc_noring_157"
+    ],
+    "died": 1191,
+    "held": {
+     "rank": "castle",
+     "of": "sevey",
+     "title": "PLACEHOLDER lord of sevey"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_ulaell_147",
+    "name": "Wenan Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1144,
+    "parents": [
+     "anc_ulaell_156"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1200,
+    "fame": 31.4
+   },
+   {
+    "id": "anc_caelorard_137",
+    "name": "Alard Caelorard",
+    "house": "Caelorard",
+    "gender": "male",
+    "born": 1147,
+    "died": 1214,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_quenaey_141",
+    "name": "Yror Quenaey",
+    "house": "Quenaey",
+    "gender": "male",
+    "born": 1147,
+    "parents": [
+     "anc_quenaey_154"
+    ],
+    "died": 1190,
+    "held": {
+     "rank": "castle",
+     "of": "urseholm",
+     "title": "PLACEHOLDER lord of urseholm"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_rinilell_122",
+    "name": "Ardmund Rinilell",
+    "house": "Rinilell",
+    "gender": "male",
+    "born": 1147,
+    "parents": [
+     "anc_rinilell_140"
+    ],
+    "died": 1206,
+    "held": {
+     "rank": "castle",
+     "of": "orburg",
+     "title": "PLACEHOLDER lord of orburg"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_halorey_125",
+    "name": "Peloulf Halorey",
+    "house": "Halorey",
+    "gender": "male",
+    "born": 1149,
+    "parents": [
+     "anc_halorey_145"
+    ],
+    "died": 1210,
+    "held": {
+     "rank": "castle",
+     "of": "kelolia",
+     "title": "PLACEHOLDER lord of kelolia"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_torey_135",
+    "name": "Erianulf Torey",
+    "house": "Torey",
+    "gender": "male",
+    "born": 1149,
+    "died": 1204,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_erieney_59",
+    "name": "Braric Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1150,
+    "parents": [
+     "anc_erieney_153"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1193,
+    "fame": 9.0
+   },
+   {
+    "id": "anc_keladow_134",
+    "name": "Nerel Keladow",
+    "house": "Keladow",
+    "gender": "male",
+    "born": 1151,
+    "died": 1198,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulell_124",
+    "name": "Halunn Ulell",
+    "house": "Ulell",
+    "gender": "female",
+    "born": 1152,
+    "parents": [
+     "anc_ulell_144"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1216,
+    "fame": 13.8
+   },
+   {
+    "id": "anc_talow_254",
+    "name": "Rosald Talow",
+    "house": "Talow",
+    "gender": "male",
+    "born": 1154,
+    "parents": [
+     "anc_talow_259"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1202,
+    "fame": 16.2
+   },
+   {
+    "id": "anc_garaow_250",
+    "name": "Prawen Garaow",
+    "house": "Garaow",
+    "gender": "female",
+    "born": 1155,
+    "parents": [
+     "anc_garaow_151"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "rinand",
+     "title": "PLACEHOLDER ruler of rinand"
+    },
+    "died": 1204,
+    "fame": 14.6
+   },
+   {
+    "id": "anc_aunow_130",
+    "name": "Essor Aunow",
+    "house": "Aunow",
+    "gender": "male",
+    "born": 1156,
+    "parents": [
+     "anc_aunow_148"
+    ],
+    "died": 1205,
+    "held": {
+     "rank": "castle",
+     "of": "keledale",
+     "title": "PLACEHOLDER lord of keledale"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_talow_253",
+    "name": "Drais Talow",
+    "house": "Talow",
+    "gender": "female",
+    "born": 1156,
+    "parents": [
+     "anc_talow_259"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1188,
+    "fame": 15.4
+   },
+   {
+    "id": "anc_sevadard_251",
+    "name": "Ulald Sevadard",
+    "house": "Sevadard",
+    "gender": "male",
+    "born": 1158,
+    "parents": [
+     "anc_sevadard_257"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "aunia",
+     "title": "PLACEHOLDER ruler of aunia"
+    },
+    "died": 1216,
+    "fame": 37.0
+   },
+   {
+    "id": "anc_corell_152",
+    "name": "Talric Corell",
+    "house": "Corell",
+    "gender": "male",
+    "born": 1159,
+    "died": 1215,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_hedilow_24",
+    "name": "Zelga Hedilow",
+    "house": "Hedilow",
+    "gender": "female",
+    "born": 1161,
+    "parents": [
+     "anc_hedilow_158"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "elmark",
+     "title": "PLACEHOLDER ruler of elmark"
+    },
+    "died": 1187,
+    "fame": 5.8
+   },
+   {
+    "id": "anc_kelading_71",
+    "name": "Karmund Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1163,
+    "parents": [
+     "anc_kelading_70"
+    ],
+    "died": 1218,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garaow_138",
+    "name": "Doris Garaow",
+    "house": "Garaow",
+    "gender": "female",
+    "born": 1164,
+    "parents": [
+     "anc_garaow_151"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1213,
+    "fame": 24.2
+   },
+   {
+    "id": "anc_kelading_65",
+    "name": "Ursel Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1164,
+    "parents": [
+     "anc_kelading_64"
+    ],
+    "died": 1206,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_rosolow_31",
+    "name": "Hedald Rosolow",
+    "house": "Rosolow",
+    "gender": "male",
+    "born": 1166,
+    "parents": [
+     "anc_rosolow_159"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "eriane",
+     "title": "PLACEHOLDER ruler of eriane"
+    },
+    "died": 1220,
+    "fame": 24.2
+   },
+   {
+    "id": "anc_venarard_127",
+    "name": "Brewin Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1166,
+    "parents": [
+     "anc_venarard_146"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1209,
+    "fame": 24.2
+   },
+   {
+    "id": "anc_draey_256",
+    "name": "Garor Draey",
+    "house": "Draey",
+    "gender": "male",
+    "born": 1168,
+    "died": 1203,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_noring_131",
+    "name": "Alald Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1169,
+    "parents": [
+     "anc_noring_149"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "venar",
+     "title": "PLACEHOLDER ruler of venar"
+    },
+    "died": 1228,
+    "fame": 29.8
+   },
+   {
+    "id": "anc_wenoling_133",
+    "name": "Pelabert Wenoling",
+    "house": "Wenoling",
+    "gender": "male",
+    "born": 1169,
+    "died": 1210,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_aunell_115",
+    "name": "Karen Aunell",
+    "house": "Aunell",
+    "gender": "male",
+    "born": 1170,
+    "parents": [
+     "anc_aunell_114"
+    ],
+    "died": 1225,
+    "held": {
+     "rank": "fief",
+     "of": "jorum",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_mars_101",
+    "name": "Faloen Mars",
+    "house": "Mars",
+    "gender": "male",
+    "born": 1170,
+    "died": 1214,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_salow_52",
+    "name": "Joruan Salow",
+    "house": "Salow",
+    "gender": "male",
+    "born": 1170,
+    "parents": [
+     "anc_salow_51"
+    ],
+    "died": 1211,
+    "held": {
+     "rank": "castle",
+     "of": "urseholm",
+     "title": "PLACEHOLDER lord of urseholm"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_breeow_248",
+    "name": "Noren Breeow",
+    "house": "Breeow",
+    "gender": "male",
+    "born": 1171,
+    "parents": [
+     "anc_breeow_255"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "talica",
+     "title": "PLACEHOLDER ruler of talica"
+    },
+    "died": 1236,
+    "fame": 23.4
+   },
+   {
+    "id": "anc_hedey_42",
+    "name": "Iso Hedey",
+    "house": "Hedey",
+    "gender": "male",
+    "born": 1171,
+    "parents": [
+     "anc_hedey_41"
+    ],
+    "died": 1240,
+    "held": {
+     "rank": "fief",
+     "of": "belton",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_sevorard_258",
+    "name": "Braulf Sevorard",
+    "house": "Sevorard",
+    "gender": "male",
+    "born": 1172,
+    "died": 1229,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_fenarow_132",
+    "name": "Isevulf Fenarow",
+    "house": "Fenarow",
+    "gender": "male",
+    "born": 1174,
+    "died": 1227,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_quenaey_123",
+    "name": "Hedo Quenaey",
+    "house": "Quenaey",
+    "gender": "male",
+    "born": 1174,
+    "parents": [
+     "anc_quenaey_141"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "elane",
+     "title": "PLACEHOLDER ruler of elane"
+    },
+    "died": 1230,
+    "fame": 24.2
+   },
+   {
+    "id": "anc_rosell_99",
+    "name": "Valan Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1174,
+    "parents": [
+     "anc_rosell_136"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "bremark",
+     "title": "PLACEHOLDER ruler of bremark"
+    },
+    "died": 1240,
+    "fame": 36.2
+   },
+   {
+    "id": "anc_ulaell_128",
+    "name": "Praga Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1174,
+    "parents": [
+     "anc_ulaell_147"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1226,
+    "fame": 25.8
+   },
+   {
+    "id": "anc_erieney_75",
+    "name": "Corevald Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1176,
+    "parents": [
+     "anc_erieney_59"
+    ],
+    "died": 1245,
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER lord of belos"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_wenow_110",
+    "name": "Braiald Wenow",
+    "house": "Wenow",
+    "gender": "male",
+    "born": 1176,
+    "died": 1230,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garorard_126",
+    "name": "Caeloror Garorard",
+    "house": "Garorard",
+    "gender": "male",
+    "born": 1177,
+    "died": 1235,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_torey_98",
+    "name": "Ithenor Torey",
+    "house": "Torey",
+    "gender": "male",
+    "born": 1177,
+    "parents": [
+     "anc_torey_135"
+    ],
+    "died": 1226,
+    "held": {
+     "rank": "castle",
+     "of": "aley",
+     "title": "PLACEHOLDER lord of aley"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_ulell_80",
+    "name": "Garus Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1177,
+    "parents": [
+     "anc_ulell_124"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1241,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_caelorard_100",
+    "name": "Coren Caelorard",
+    "house": "Caelorard",
+    "gender": "male",
+    "born": 1178,
+    "parents": [
+     "anc_caelorard_137"
+    ],
+    "died": 1217,
+    "held": {
+     "rank": "castle",
+     "of": "valgard",
+     "title": "PLACEHOLDER lord of valgard"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_rinilell_78",
+    "name": "Wenen Rinilell",
+    "house": "Rinilell",
+    "gender": "male",
+    "born": 1178,
+    "parents": [
+     "anc_rinilell_122"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "osen",
+     "title": "PLACEHOLDER ruler of osen"
+    },
+    "died": 1220,
+    "fame": 5.8
+   },
+   {
+    "id": "anc_elevey_108",
+    "name": "Fenel Elevey",
+    "house": "Elevey",
+    "gender": "male",
+    "born": 1179,
+    "died": 1246,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_isarell_129",
+    "name": "Aunor Isarell",
+    "house": "Isarell",
+    "gender": "male",
+    "born": 1179,
+    "died": 1242,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_keladow_97",
+    "name": "Ardald Keladow",
+    "house": "Keladow",
+    "gender": "male",
+    "born": 1179,
+    "parents": [
+     "anc_keladow_134"
+    ],
+    "died": 1248,
+    "held": {
+     "rank": "castle",
+     "of": "noreia",
+     "title": "PLACEHOLDER lord of noreia"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_aunow_86",
+    "name": "Wenard Aunow",
+    "house": "Aunow",
+    "gender": "male",
+    "born": 1181,
+    "parents": [
+     "anc_aunow_130"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "eriane",
+     "title": "PLACEHOLDER ruler of eriane"
+    },
+    "died": 1232,
+    "fame": 14.6
+   },
+   {
+    "id": "anc_erieney_60",
+    "name": "Toranel Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1182,
+    "parents": [
+     "anc_erieney_59"
+    ],
+    "died": 1234,
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER lord of belos"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_talow_222",
+    "name": "Belric Talow",
+    "house": "Talow",
+    "gender": "male",
+    "born": 1182,
+    "parents": [
+     "anc_talow_254"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1205,
+    "fame": 5.0
+   },
+   {
+    "id": "anc_ulaell_225",
+    "name": "Maran Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1182,
+    "parents": [
+     "anc_ulaell_147"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "orand",
+     "title": "PLACEHOLDER ruler of orand"
+    },
+    "died": 1236,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_halorey_81",
+    "name": "Lormund Halorey",
+    "house": "Halorey",
+    "gender": "male",
+    "born": 1183,
+    "parents": [
+     "anc_halorey_125"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1238,
+    "fame": 17.8
+   },
+   {
+    "id": "anc_garaow_183",
+    "name": "Drara Garaow",
+    "house": "Garaow",
+    "gender": "female",
+    "born": 1186,
+    "parents": [
+     "anc_garaow_250"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "rinand",
+     "title": "PLACEHOLDER ruler of rinand"
+    },
+    "died": 1232,
+    "fame": 12.2
+   },
+   {
+    "id": "anc_garaow_49",
+    "name": "Osmund Garaow",
+    "house": "Garaow",
+    "gender": "male",
+    "born": 1186,
+    "parents": [
+     "anc_garaow_138"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1222,
+    "fame": 12.2
+   },
+   {
+    "id": "anc_hedilow_25",
+    "name": "Hedas Hedilow",
+    "house": "Hedilow",
+    "gender": "male",
+    "born": 1186,
+    "parents": [
+     "anc_hedilow_24"
+    ],
+    "died": 1256,
+    "held": {
+     "rank": "castle",
+     "of": "valgard",
+     "title": "PLACEHOLDER lord of valgard"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_saliey_118",
+    "name": "Karel Saliey",
+    "house": "Saliey",
+    "gender": "male",
+    "born": 1186,
+    "died": 1251,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_seviell_95",
+    "name": "Marald Seviell",
+    "house": "Seviell",
+    "gender": "male",
+    "born": 1186,
+    "died": 1252,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_alaow_90",
+    "name": "Toroel Alaow",
+    "house": "Alaow",
+    "gender": "male",
+    "born": 1187,
+    "died": 1236,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_corell_139",
+    "name": "Itheulf Corell",
+    "house": "Corell",
+    "gender": "male",
+    "born": 1187,
+    "parents": [
+     "anc_corell_152"
+    ],
+    "died": 1246,
+    "held": {
+     "rank": "castle",
+     "of": "valoach",
+     "title": "PLACEHOLDER lord of valoach"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_talow_220",
+    "name": "Kelel Talow",
+    "house": "Talow",
+    "gender": "male",
+    "born": 1188,
+    "parents": [
+     "anc_talow_253"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "toreth",
+     "title": "PLACEHOLDER ruler of toreth"
+    },
+    "died": 1205,
+    "fame": 7.4
+   },
+   {
+    "id": "anc_ulell_233",
+    "name": "Halbert Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1188,
+    "parents": [
+     "anc_ulell_124"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1248,
+    "fame": 10.6
+   },
+   {
+    "id": "anc_draell_104",
+    "name": "Sevan Draell",
+    "house": "Draell",
+    "gender": "male",
+    "born": 1189,
+    "died": 1258,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_kelading_72",
+    "name": "Halmund Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1189,
+    "parents": [
+     "anc_kelading_71"
+    ],
+    "died": 1230,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_venarard_243",
+    "name": "Neras Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1190,
+    "parents": [
+     "anc_venarard_127"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "torand",
+     "title": "PLACEHOLDER ruler of torand"
+    },
+    "died": 1222,
+    "fame": 7.4
+   },
+   {
+    "id": "anc_venarard_83",
+    "name": "Morelle Venarard",
+    "house": "Venarard",
+    "gender": "female",
+    "born": 1190,
+    "parents": [
+     "anc_venarard_127"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1219,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_kelading_66",
+    "name": "Falo Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1191,
+    "parents": [
+     "anc_kelading_65"
+    ],
+    "died": 1255,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_rosolow_32",
+    "name": "Eriard Rosolow",
+    "house": "Rosolow",
+    "gender": "male",
+    "born": 1192,
+    "parents": [
+     "anc_rosolow_31"
+    ],
+    "died": 1245,
+    "held": {
+     "rank": "castle",
+     "of": "keledale",
+     "title": "PLACEHOLDER lord of keledale"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_laning_120",
+    "name": "Talanbert Laning",
+    "house": "Laning",
+    "gender": "male",
+    "born": 1193,
+    "died": 1241,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ardeard_88",
+    "name": "Toreard Ardeard",
+    "house": "Ardeard",
+    "gender": "male",
+    "born": 1195,
+    "died": 1257,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_isiey_119",
+    "name": "Valomund Isiey",
+    "house": "Isiey",
+    "gender": "male",
+    "born": 1196,
+    "died": 1259,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_sevadard_211",
+    "name": "Sevine Sevadard",
+    "house": "Sevadard",
+    "gender": "female",
+    "born": 1196,
+    "parents": [
+     "anc_sevadard_251"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "aunia",
+     "title": "PLACEHOLDER ruler of aunia"
+    },
+    "died": 1218,
+    "fame": 6.6
+   },
+   {
+    "id": "anc_ulaell_84",
+    "name": "Belald Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1196,
+    "parents": [
+     "anc_ulaell_128"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1257,
+    "fame": 29.8
+   },
+   {
+    "id": "anc_wenoling_93",
+    "name": "Draadmund Wenoling",
+    "house": "Wenoling",
+    "gender": "male",
+    "born": 1196,
+    "parents": [
+     "anc_wenoling_133"
+    ],
+    "died": 1247,
+    "held": {
+     "rank": "castle",
+     "of": "yraris",
+     "title": "PLACEHOLDER lord of yraris"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_fenarow_89",
+    "name": "Zelas Fenarow",
+    "house": "Fenarow",
+    "gender": "male",
+    "born": 1197,
+    "parents": [
+     "anc_fenarow_132"
+    ],
+    "died": 1259,
+    "held": {
+     "rank": "castle",
+     "of": "rinance",
+     "title": "PLACEHOLDER lord of rinance"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_fenoling_107",
+    "name": "Alolus Fenoling",
+    "house": "Fenoling",
+    "gender": "male",
+    "born": 1197,
+    "died": 1246,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_noraring_121",
+    "name": "Corarbert Noraring",
+    "house": "Noraring",
+    "gender": "male",
+    "born": 1197,
+    "died": 1242,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_sevorard_252",
+    "name": "Maras Sevorard",
+    "house": "Sevorard",
+    "gender": "male",
+    "born": 1197,
+    "parents": [
+     "anc_sevorard_258"
+    ],
+    "died": 1249,
+    "held": {
+     "rank": "castle",
+     "of": "ursholm",
+     "title": "PLACEHOLDER lord of ursholm"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_aunell_116",
+    "name": "Halen Aunell",
+    "house": "Aunell",
+    "gender": "male",
+    "born": 1198,
+    "parents": [
+     "anc_aunell_115"
+    ],
+    "died": 1265,
+    "held": {
+     "rank": "fief",
+     "of": "jorum",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_hedey_43",
+    "name": "Pelias Hedey",
+    "house": "Hedey",
+    "gender": "male",
+    "born": 1198,
+    "parents": [
+     "anc_hedey_42"
+    ],
+    "died": 1268,
+    "held": {
+     "rank": "fief",
+     "of": "belton",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_orarard_105",
+    "name": "Oren Orarard",
+    "house": "Orarard",
+    "gender": "male",
+    "born": 1198,
+    "died": 1233,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_duning_111",
+    "name": "Bremund Duning",
+    "house": "Duning",
+    "gender": "male",
+    "born": 1199,
+    "died": 1265,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_jorow_92",
+    "name": "Rosewin Jorow",
+    "house": "Jorow",
+    "gender": "male",
+    "born": 1199,
+    "died": 1255,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_rinilell_199",
+    "name": "Peluine Rinilell",
+    "house": "Rinilell",
+    "gender": "female",
+    "born": 1199,
+    "parents": [
+     "anc_rinilell_78"
+    ],
+    "died": 1254
+   },
+   {
+    "id": "anc_rinilell_201",
+    "name": "Iselle Rinilell",
+    "house": "Rinilell",
+    "gender": "female",
+    "born": 1199,
+    "parents": [
+     "anc_rinilell_78"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "osen",
+     "title": "PLACEHOLDER ruler of osen"
+    },
+    "died": 1238,
+    "fame": 19.4
+   },
+   {
+    "id": "anc_sevadard_213",
+    "name": "Karild Sevadard",
+    "house": "Sevadard",
+    "gender": "female",
+    "born": 1199,
+    "parents": [
+     "anc_sevadard_251"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "aunia",
+     "title": "PLACEHOLDER ruler of aunia"
+    },
+    "died": 1246,
+    "fame": 27.4
+   },
+   {
+    "id": "anc_draey_249",
+    "name": "Nerwin Draey",
+    "house": "Draey",
+    "gender": "male",
+    "born": 1200,
+    "parents": [
+     "anc_draey_256"
+    ],
+    "died": 1246,
+    "held": {
+     "rank": "castle",
+     "of": "nerevis",
+     "title": "PLACEHOLDER lord of nerevis"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_jorev_109",
+    "name": "Wynoras Jorev",
+    "house": "Jorev",
+    "gender": "male",
+    "born": 1200,
+    "died": 1251,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_noring_87",
+    "name": "Coria Noring",
+    "house": "Noring",
+    "gender": "female",
+    "born": 1200,
+    "parents": [
+     "anc_noring_131"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "venar",
+     "title": "PLACEHOLDER ruler of venar"
+    },
+    "died": 1240,
+    "fame": 5.8
+   },
+   {
+    "id": "anc_rosell_22",
+    "name": "Elric Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1201,
+    "parents": [
+     "anc_rosell_99"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "bremark",
+     "title": "PLACEHOLDER ruler of bremark"
+    },
+    "died": 1256,
+    "fame": 17.8
+   },
+   {
+    "id": "anc_salow_53",
+    "name": "Pelo Salow",
+    "house": "Salow",
+    "gender": "male",
+    "born": 1201,
+    "parents": [
+     "anc_salow_52"
+    ],
+    "died": 1264,
+    "held": {
+     "rank": "fief",
+     "of": "urseholm",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_venarard_245",
+    "name": "Yrwen Venarard",
+    "house": "Venarard",
+    "gender": "female",
+    "born": 1201,
+    "parents": [
+     "anc_venarard_127"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1239,
+    "fame": 21.0
+   },
+   {
+    "id": "anc_aunow_172",
+    "name": "Lanarwin Aunow",
+    "house": "Aunow",
+    "gender": "male",
+    "born": 1202,
+    "parents": [
+     "anc_aunow_86"
+    ],
+    "died": 1260
+   },
+   {
+    "id": "anc_morard_94",
+    "name": "Wenus Morard",
+    "house": "Morard",
+    "gender": "male",
+    "born": 1202,
+    "died": 1251,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_erieney_76",
+    "name": "Quenadas Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1203,
+    "parents": [
+     "anc_erieney_75"
+    ],
+    "died": 1254,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garen_103",
+    "name": "Joraen Garen",
+    "house": "Garen",
+    "gender": "male",
+    "born": 1203,
+    "died": 1240,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_halorey_187",
+    "name": "Saluild Halorey",
+    "house": "Halorey",
+    "gender": "female",
+    "born": 1203,
+    "parents": [
+     "anc_halorey_81"
+    ],
+    "died": 1239
+   },
+   {
+    "id": "anc_marolard_96",
+    "name": "Lormund Marolard",
+    "house": "Marolard",
+    "gender": "male",
+    "born": 1203,
+    "died": 1244,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_talow_224",
+    "name": "Eluga Talow",
+    "house": "Talow",
+    "gender": "female",
+    "born": 1203,
+    "parents": [
+     "anc_talow_222"
+    ],
+    "died": 1239
+   },
+   {
+    "id": "anc_ulell_236",
+    "name": "Karelle Ulell",
+    "house": "Ulell",
+    "gender": "female",
+    "born": 1203,
+    "parents": [
+     "anc_ulell_80"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1257,
+    "fame": 12.2
+   },
+   {
+    "id": "anc_mars_28",
+    "name": "Quenoulf Mars",
+    "house": "Mars",
+    "gender": "male",
+    "born": 1204,
+    "parents": [
+     "anc_mars_101"
+    ],
+    "died": 1248,
+    "held": {
+     "rank": "fief",
+     "of": "aunford",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_mors_91",
+    "name": "Neraald Mors",
+    "house": "Mors",
+    "gender": "male",
+    "born": 1204,
+    "died": 1240,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_breeow_174",
+    "name": "Corga Breeow",
+    "house": "Breeow",
+    "gender": "female",
+    "born": 1206,
+    "parents": [
+     "anc_breeow_248"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "talica",
+     "title": "PLACEHOLDER ruler of talica"
+    },
+    "died": 1257,
+    "fame": 21.8
+   },
+   {
+    "id": "anc_garaow_182",
+    "name": "Ulard Garaow",
+    "house": "Garaow",
+    "gender": "male",
+    "born": 1206,
+    "parents": [
+     "anc_garaow_49"
+    ],
+    "died": 1257
+   },
+   {
+    "id": "anc_torey_21",
+    "name": "Sevo Torey",
+    "house": "Torey",
+    "gender": "male",
+    "born": 1206,
+    "parents": [
+     "anc_torey_98"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "wynand",
+     "title": "PLACEHOLDER ruler of wynand"
+    },
+    "died": 1260,
+    "fame": 25.8
+   },
+   {
+    "id": "anc_halorey_4",
+    "name": "Rinric Halorey",
+    "house": "Halorey",
+    "gender": "male",
+    "born": 1207,
+    "parents": [
+     "anc_halorey_81"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "alor",
+     "title": "PLACEHOLDER ruler of alor"
+    },
+    "died": 1265,
+    "fame": 26.6
+   },
+   {
+    "id": "anc_isarell_85",
+    "name": "Zelilric Isarell",
+    "house": "Isarell",
+    "gender": "male",
+    "born": 1207,
+    "parents": [
+     "anc_isarell_129"
+    ],
+    "died": 1274,
+    "held": {
+     "rank": "castle",
+     "of": "sevania",
+     "title": "PLACEHOLDER lord of sevania"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_noring_194",
+    "name": "Erias Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1207,
+    "parents": [
+     "anc_noring_131"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "venar",
+     "title": "PLACEHOLDER ruler of venar"
+    },
+    "died": 1248,
+    "fame": 11.4
+   },
+   {
+    "id": "anc_ulaell_229",
+    "name": "Fenel Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1207,
+    "parents": [
+     "anc_ulaell_225"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "orand",
+     "title": "PLACEHOLDER ruler of orand"
+    },
+    "died": 1269,
+    "fame": 31.4
+   },
+   {
+    "id": "anc_ulell_3",
+    "name": "Marga Ulell",
+    "house": "Ulell",
+    "gender": "female",
+    "born": 1207,
+    "parents": [
+     "anc_ulell_80"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1260,
+    "fame": 7.4
+   },
+   {
+    "id": "anc_ulell_232",
+    "name": "Zelulf Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1208,
+    "parents": [
+     "anc_ulell_80"
+    ],
+    "died": 1262
+   },
+   {
+    "id": "anc_elevey_45",
+    "name": "Corevulf Elevey",
+    "house": "Elevey",
+    "gender": "male",
+    "born": 1209,
+    "parents": [
+     "anc_elevey_108"
+    ],
+    "died": 1244,
+    "held": {
+     "rank": "fief",
+     "of": "nerevwick",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garorard_82",
+    "name": "Corean Garorard",
+    "house": "Garorard",
+    "gender": "male",
+    "born": 1209,
+    "parents": [
+     "anc_garorard_126"
+    ],
+    "died": 1272,
+    "held": {
+     "rank": "castle",
+     "of": "nerevwick",
+     "title": "PLACEHOLDER lord of nerevwick"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_noring_190",
+    "name": "Ardmund Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1209,
+    "parents": [
+     "anc_noring_131"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "venar",
+     "title": "PLACEHOLDER ruler of venar"
+    },
+    "died": 1239,
+    "fame": 13.8
+   },
+   {
+    "id": "anc_wenow_47",
+    "name": "Alas Wenow",
+    "house": "Wenow",
+    "gender": "male",
+    "born": 1209,
+    "parents": [
+     "anc_wenow_110"
+    ],
+    "died": 1272,
+    "held": {
+     "rank": "fief",
+     "of": "dunwick",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_zeladey_102",
+    "name": "Norbert Zeladey",
+    "house": "Zeladey",
+    "gender": "male",
+    "born": 1210,
+    "died": 1264,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ardan_117",
+    "name": "Venwin Ardan",
+    "house": "Ardan",
+    "gender": "male",
+    "born": 1211,
+    "died": 1272,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_hedilow_26",
+    "name": "Jorulf Hedilow",
+    "house": "Hedilow",
+    "gender": "male",
+    "born": 1211,
+    "parents": [
+     "anc_hedilow_25"
+    ],
+    "died": 1268,
+    "held": {
+     "rank": "fief",
+     "of": "valgard",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_keladow_20",
+    "name": "Queneth Keladow",
+    "house": "Keladow",
+    "gender": "female",
+    "born": 1211,
+    "parents": [
+     "anc_keladow_97"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "halar",
+     "title": "PLACEHOLDER ruler of halar"
+    },
+    "died": 1273,
+    "fame": 31.4
+   },
+   {
+    "id": "anc_venarard_244",
+    "name": "Eriulf Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1211,
+    "parents": [
+     "anc_venarard_243"
+    ],
+    "died": 1244
+   },
+   {
+    "id": "anc_venarard_6",
+    "name": "Dorga Venarard",
+    "house": "Venarard",
+    "gender": "female",
+    "born": 1211,
+    "parents": [
+     "anc_venarard_83"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "uland",
+     "title": "PLACEHOLDER ruler of uland"
+    },
+    "died": 1263,
+    "fame": 24.2
+   },
+   {
+    "id": "anc_rinilell_200",
+    "name": "Zelan Rinilell",
+    "house": "Rinilell",
+    "gender": "male",
+    "born": 1212,
+    "parents": [
+     "anc_rinilell_78"
+    ],
+    "died": 1279
+   },
+   {
+    "id": "anc_caelorard_23",
+    "name": "Rinine Caelorard",
+    "house": "Caelorard",
+    "gender": "female",
+    "born": 1213,
+    "parents": [
+     "anc_caelorard_100"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "quenand",
+     "title": "PLACEHOLDER ruler of quenand"
+    },
+    "died": 1235,
+    "fame": 5.8
+   },
+   {
+    "id": "anc_corell_55",
+    "name": "Rosor Corell",
+    "house": "Corell",
+    "gender": "male",
+    "born": 1213,
+    "parents": [
+     "anc_corell_139"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "garmark",
+     "title": "PLACEHOLDER ruler of garmark"
+    },
+    "died": 1238,
+    "fame": 6.6
+   },
+   {
+    "id": "anc_rinilell_1",
+    "name": "Morga Rinilell",
+    "house": "Rinilell",
+    "gender": "female",
+    "born": 1213,
+    "parents": [
+     "anc_rinilell_78"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "osen",
+     "title": "PLACEHOLDER ruler of osen"
+    },
+    "died": 1274,
+    "fame": 33.8
+   },
+   {
+    "id": "anc_erieney_61",
+    "name": "Osan Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1214,
+    "parents": [
+     "anc_erieney_60"
+    ],
+    "died": 1254,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_quenaey_79",
+    "name": "Eria Quenaey",
+    "house": "Quenaey",
+    "gender": "female",
+    "born": 1214,
+    "parents": [
+     "anc_quenaey_123"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "elane",
+     "title": "PLACEHOLDER ruler of elane"
+    },
+    "died": 1268,
+    "fame": 35.4
+   },
+   {
+    "id": "anc_saliey_62",
+    "name": "Breado Saliey",
+    "house": "Saliey",
+    "gender": "male",
+    "born": 1214,
+    "parents": [
+     "anc_saliey_118"
+    ],
+    "died": 1257,
+    "held": {
+     "rank": "fief",
+     "of": "sevania",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_venarard_242",
+    "name": "Karoa Venarard",
+    "house": "Venarard",
+    "gender": "female",
+    "born": 1214,
+    "parents": [
+     "anc_venarard_83"
+    ],
+    "died": 1268
+   },
+   {
+    "id": "anc_seviell_18",
+    "name": "Rinen Seviell",
+    "house": "Seviell",
+    "gender": "male",
+    "born": 1215,
+    "parents": [
+     "anc_seviell_95"
+    ],
+    "died": 1265,
+    "held": {
+     "rank": "castle",
+     "of": "nerevis",
+     "title": "PLACEHOLDER lord of nerevis"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_talow_223",
+    "name": "Talelle Talow",
+    "house": "Talow",
+    "gender": "female",
+    "born": 1215,
+    "parents": [
+     "anc_talow_222"
+    ],
+    "died": 1262
+   },
+   {
+    "id": "anc_garor_106",
+    "name": "Coreel Garor",
+    "house": "Garor",
+    "gender": "male",
+    "born": 1216,
+    "died": 1269,
+    "held": {
+     "rank": "fief",
+     "of": "kelolia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_kelading_73",
+    "name": "Torwin Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1216,
+    "parents": [
+     "anc_kelading_72"
+    ],
+    "died": 1257,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_aunow_9",
+    "name": "Essys Aunow",
+    "house": "Aunow",
+    "gender": "female",
+    "born": 1217,
+    "parents": [
+     "anc_aunow_86"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "eriane",
+     "title": "PLACEHOLDER ruler of eriane"
+    },
+    "died": 1276,
+    "fame": 40.2
+   },
+   {
+    "id": "anc_garaow_184",
+    "name": "Lanas Garaow",
+    "house": "Garaow",
+    "gender": "male",
+    "born": 1217,
+    "parents": [
+     "anc_garaow_183"
+    ],
+    "died": 1286
+   },
+   {
+    "id": "anc_laning_69",
+    "name": "Oran Laning",
+    "house": "Laning",
+    "gender": "male",
+    "born": 1217,
+    "parents": [
+     "anc_laning_120"
+    ],
+    "died": 1257,
+    "held": {
+     "rank": "fief",
+     "of": "valoach",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garaow_50",
+    "name": "Elio Garaow",
+    "house": "Garaow",
+    "gender": "male",
+    "born": 1218,
+    "parents": [
+     "anc_garaow_49"
+    ],
+    "died": 1258,
+    "held": {
+     "rank": "castle",
+     "of": "kelolia",
+     "title": "PLACEHOLDER lord of kelolia"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_rosolow_33",
+    "name": "Loreas Rosolow",
+    "house": "Rosolow",
+    "gender": "male",
+    "born": 1218,
+    "parents": [
+     "anc_rosolow_32"
+    ],
+    "died": 1286,
+    "held": {
+     "rank": "fief",
+     "of": "keledale",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulell_235",
+    "name": "Zelwin Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1218,
+    "parents": [
+     "anc_ulell_233"
+    ],
+    "died": 1279
+   },
+   {
+    "id": "anc_aunow_171",
+    "name": "Joror Aunow",
+    "house": "Aunow",
+    "gender": "male",
+    "born": 1219,
+    "parents": [
+     "anc_aunow_86"
+    ],
+    "died": 1268
+   },
+   {
+    "id": "anc_kelading_67",
+    "name": "Orus Kelading",
+    "house": "Kelading",
+    "gender": "male",
+    "born": 1219,
+    "parents": [
+     "anc_kelading_66"
+    ],
+    "died": 1260,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulaell_226",
+    "name": "Veniine Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1219,
+    "parents": [
+     "anc_ulaell_225"
+    ],
+    "died": 1274
+   },
+   {
+    "id": "anc_ulaell_227",
+    "name": "Dorine Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1219,
+    "parents": [
+     "anc_ulaell_84"
+    ],
+    "died": 1249
+   },
+   {
+    "id": "anc_sevadard_215",
+    "name": "Ursra Sevadard",
+    "house": "Sevadard",
+    "gender": "female",
+    "born": 1220,
+    "parents": [
+     "anc_sevadard_211"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "aunia",
+     "title": "PLACEHOLDER ruler of aunia"
+    },
+    "died": 1275,
+    "fame": 28.2
+   },
+   {
+    "id": "anc_talow_221",
+    "name": "Falas Talow",
+    "house": "Talow",
+    "gender": "male",
+    "born": 1220,
+    "parents": [
+     "anc_talow_220"
+    ],
+    "died": 1252
+   },
+   {
+    "id": "anc_ardeard_11",
+    "name": "Drael Ardeard",
+    "house": "Ardeard",
+    "gender": "male",
+    "born": 1221,
+    "parents": [
+     "anc_ardeard_88"
+    ],
+    "died": 1275,
+    "held": {
+     "rank": "castle",
+     "of": "ursholm",
+     "title": "PLACEHOLDER lord of ursholm"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_draell_35",
+    "name": "Isarric Draell",
+    "house": "Draell",
+    "gender": "male",
+    "born": 1221,
+    "parents": [
+     "anc_draell_104"
+    ],
+    "died": 1262,
+    "held": {
+     "rank": "fief",
+     "of": "vengard",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_noraring_74",
+    "name": "Hedio Noraring",
+    "house": "Noraring",
+    "gender": "male",
+    "born": 1221,
+    "parents": [
+     "anc_noraring_121"
+    ],
+    "died": 1290,
+    "held": {
+     "rank": "fief",
+     "of": "joreton",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulell_234",
+    "name": "Eriald Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1221,
+    "parents": [
+     "anc_ulell_233"
+    ],
+    "died": 1281
+   },
+   {
+    "id": "anc_wenoling_16",
+    "name": "Fenas Wenoling",
+    "house": "Wenoling",
+    "gender": "male",
+    "born": 1221,
+    "parents": [
+     "anc_wenoling_93"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "quenia",
+     "title": "PLACEHOLDER ruler of quenia"
+    },
+    "died": 1272,
+    "fame": 9.8
+   },
+   {
+    "id": "anc_alaow_13",
+    "name": "Essus Alaow",
+    "house": "Alaow",
+    "gender": "male",
+    "born": 1222,
+    "parents": [
+     "anc_alaow_90"
+    ],
+    "died": 1283,
+    "held": {
+     "rank": "castle",
+     "of": "aley",
+     "title": "PLACEHOLDER lord of aley"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_noring_193",
+    "name": "Sevowen Noring",
+    "house": "Noring",
+    "gender": "female",
+    "born": 1223,
+    "parents": [
+     "anc_noring_87"
+    ],
+    "died": 1286
+   },
+   {
+    "id": "anc_noring_10",
+    "name": "Hedulf Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1224,
+    "parents": [
+     "anc_noring_87"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "venar",
+     "title": "PLACEHOLDER ruler of venar"
+    },
+    "died": 1282,
+    "fame": 32.2
+   },
+   {
+    "id": "anc_sevorard_218",
+    "name": "Belwin Sevorard",
+    "house": "Sevorard",
+    "gender": "male",
+    "born": 1225,
+    "parents": [
+     "anc_sevorard_252"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "orand",
+     "title": "PLACEHOLDER ruler of orand"
+    },
+    "died": 1281,
+    "fame": 14.6
+   },
+   {
+    "id": "anc_aunell_57",
+    "name": "Loras Aunell",
+    "house": "Aunell",
+    "gender": "male",
+    "born": 1226,
+    "parents": [
+     "anc_aunell_116"
+    ],
+    "died": 1291,
+    "held": {
+     "rank": "fief",
+     "of": "yriford",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_hedey_44",
+    "name": "Ulo Hedey",
+    "house": "Hedey",
+    "gender": "male",
+    "born": 1226,
+    "parents": [
+     "anc_hedey_43"
+    ],
+    "died": 1284,
+    "held": {
+     "rank": "fief",
+     "of": "belton",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_duning_48",
+    "name": "Rosbert Duning",
+    "house": "Duning",
+    "gender": "male",
+    "born": 1227,
+    "parents": [
+     "anc_duning_111"
+    ],
+    "died": 1290,
+    "held": {
+     "rank": "fief",
+     "of": "caelormore",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_fenoling_39",
+    "name": "Ulmund Fenoling",
+    "house": "Fenoling",
+    "gender": "male",
+    "born": 1227,
+    "parents": [
+     "anc_fenoling_107"
+    ],
+    "died": 1269,
+    "held": {
+     "rank": "fief",
+     "of": "zelis",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_fenarow_12",
+    "name": "Esso Fenarow",
+    "house": "Fenarow",
+    "gender": "male",
+    "born": 1228,
+    "parents": [
+     "anc_fenarow_89"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "belor",
+     "title": "PLACEHOLDER ruler of belor"
+    },
+    "died": 1275,
+    "fame": 12.2
+   },
+   {
+    "id": "anc_mors_14",
+    "name": "Caelard Mors",
+    "house": "Mors",
+    "gender": "male",
+    "born": 1228,
+    "parents": [
+     "anc_mors_91"
+    ],
+    "died": 1263,
+    "held": {
+     "rank": "fief",
+     "of": "aunenburg",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_orarard_36",
+    "name": "Valbert Orarard",
+    "house": "Orarard",
+    "gender": "male",
+    "born": 1228,
+    "parents": [
+     "anc_orarard_105"
+    ],
+    "died": 1265,
+    "held": {
+     "rank": "fief",
+     "of": "morstead",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulaell_228",
+    "name": "Yraelle Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1228,
+    "parents": [
+     "anc_ulaell_84"
+    ],
+    "died": 1272
+   },
+   {
+    "id": "anc_ulell_238",
+    "name": "Dorunn Ulell",
+    "house": "Ulell",
+    "gender": "female",
+    "born": 1228,
+    "parents": [
+     "anc_ulell_3"
+    ],
+    "died": 1295
+   },
+   {
+    "id": "anc_halorey_188",
+    "name": "Aunwin Halorey",
+    "house": "Halorey",
+    "gender": "male",
+    "born": 1229,
+    "parents": [
+     "anc_halorey_4"
+    ],
+    "died": 1274
+   },
+   {
+    "id": "anc_rinilell_202",
+    "name": "Alolan Rinilell",
+    "house": "Rinilell",
+    "gender": "male",
+    "born": 1229,
+    "parents": [
+     "anc_rinilell_201"
+    ],
+    "died": 1269
+   },
+   {
+    "id": "anc_rosell_37",
+    "name": "Jorwin Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1229,
+    "parents": [
+     "anc_rosell_22"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "bremark",
+     "title": "PLACEHOLDER ruler of bremark"
+    },
+    "died": 1278,
+    "fame": 17.0
+   },
+   {
+    "id": "anc_erieney_77",
+    "name": "Ursald Erieney",
+    "house": "Erieney",
+    "gender": "male",
+    "born": 1230,
+    "parents": [
+     "anc_erieney_76"
+    ],
+    "died": 1275,
+    "held": {
+     "rank": "fief",
+     "of": "belos",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulaell_7",
+    "name": "Dorus Ulaell",
+    "house": "Ulaell",
+    "gender": "male",
+    "born": 1230,
+    "parents": [
+     "anc_ulaell_84"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "falmark",
+     "title": "PLACEHOLDER ruler of falmark"
+    },
+    "died": 1281,
+    "fame": 24.2
+   },
+   {
+    "id": "anc_draey_178",
+    "name": "Karus Draey",
+    "house": "Draey",
+    "gender": "male",
+    "born": 1231,
+    "parents": [
+     "anc_draey_249"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "oren",
+     "title": "PLACEHOLDER ruler of oren"
+    },
+    "died": 1289,
+    "fame": 29.8
+   },
+   {
+    "id": "anc_halorey_189",
+    "name": "Yraneth Halorey",
+    "house": "Halorey",
+    "gender": "female",
+    "born": 1231,
+    "parents": [
+     "anc_halorey_4"
+    ],
+    "died": 1289
+   },
+   {
+    "id": "anc_rosell_205",
+    "name": "Aunor Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1231,
+    "parents": [
+     "anc_rosell_22"
+    ],
+    "died": 1290
+   },
+   {
+    "id": "anc_venarard_246",
+    "name": "Quenio Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1231,
+    "parents": [
+     "anc_venarard_245"
+    ],
+    "died": 1288
+   },
+   {
+    "id": "anc_venarard_247",
+    "name": "Wenbert Venarard",
+    "house": "Venarard",
+    "gender": "male",
+    "born": 1231,
+    "parents": [
+     "anc_venarard_6"
+    ],
+    "died": 1263
+   },
+   {
+    "id": "anc_sevadard_214",
+    "name": "Rosga Sevadard",
+    "house": "Sevadard",
+    "gender": "female",
+    "born": 1232,
+    "parents": [
+     "anc_sevadard_213"
+    ],
+    "died": 1288
+   },
+   {
+    "id": "anc_isiey_68",
+    "name": "Doren Isiey",
+    "house": "Isiey",
+    "gender": "male",
+    "born": 1233,
+    "parents": [
+     "anc_isiey_119"
+    ],
+    "died": 1290,
+    "held": {
+     "rank": "fief",
+     "of": "nerevis",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_jorev_46",
+    "name": "Caelric Jorev",
+    "house": "Jorev",
+    "gender": "male",
+    "born": 1233,
+    "parents": [
+     "anc_jorev_109"
+    ],
+    "died": 1280,
+    "held": {
+     "rank": "fief",
+     "of": "marevance",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_salow_54",
+    "name": "Alric Salow",
+    "house": "Salow",
+    "gender": "male",
+    "born": 1233,
+    "parents": [
+     "anc_salow_53"
+    ],
+    "died": 1278,
+    "held": {
+     "rank": "fief",
+     "of": "urseholm",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_sevadard_212",
+    "name": "Peleys Sevadard",
+    "house": "Sevadard",
+    "gender": "female",
+    "born": 1233,
+    "parents": [
+     "anc_sevadard_211"
+    ],
+    "died": 1283
+   },
+   {
+    "id": "anc_ulell_237",
+    "name": "Ursunn Ulell",
+    "house": "Ulell",
+    "gender": "female",
+    "born": 1233,
+    "parents": [
+     "anc_ulell_236"
+    ],
+    "died": 1286
+   },
+   {
+    "id": "anc_breeow_175",
+    "name": "Jorel Breeow",
+    "house": "Breeow",
+    "gender": "male",
+    "born": 1235,
+    "parents": [
+     "anc_breeow_174"
+    ],
+    "died": 1280
+   },
+   {
+    "id": "anc_garen_30",
+    "name": "Noro Garen",
+    "house": "Garen",
+    "gender": "male",
+    "born": 1235,
+    "parents": [
+     "anc_garen_103"
+    ],
+    "died": 1270,
+    "held": {
+     "rank": "fief",
+     "of": "osance",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_garorard_5",
+    "name": "Osas Garorard",
+    "house": "Garorard",
+    "gender": "male",
+    "born": 1235,
+    "parents": [
+     "anc_garorard_82"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "aunia",
+     "title": "PLACEHOLDER ruler of aunia"
+    },
+    "died": 1294,
+    "fame": 20.2
+   },
+   {
+    "id": "anc_rosell_204",
+    "name": "Aunwen Rosell",
+    "house": "Rosell",
+    "gender": "female",
+    "born": 1235,
+    "parents": [
+     "anc_rosell_22"
+    ],
+    "died": 1297
+   },
+   {
+    "id": "anc_rosell_206",
+    "name": "Hedwin Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1235,
+    "parents": [
+     "anc_rosell_22"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "bremark",
+     "title": "PLACEHOLDER ruler of bremark"
+    },
+    "died": 1263,
+    "fame": 10.6
+   },
+   {
+    "id": "anc_ulell_239",
+    "name": "Wynen Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1235,
+    "parents": [
+     "anc_ulell_3"
+    ],
+    "held": {
+     "rank": "castle",
+     "of": "belos",
+     "title": "PLACEHOLDER head of noror"
+    },
+    "died": 1284,
+    "fame": 11.4
+   },
+   {
+    "id": "anc_hedilow_27",
+    "name": "Lanorwin Hedilow",
+    "house": "Hedilow",
+    "gender": "male",
+    "born": 1236,
+    "parents": [
+     "anc_hedilow_26"
+    ],
+    "died": 1299,
+    "held": {
+     "rank": "fief",
+     "of": "valgard",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_noring_191",
+    "name": "Casunn Noring",
+    "house": "Noring",
+    "gender": "female",
+    "born": 1236,
+    "parents": [
+     "anc_noring_190"
+    ],
+    "died": 1297
+   },
+   {
+    "id": "anc_rinilell_203",
+    "name": "Doramund Rinilell",
+    "house": "Rinilell",
+    "gender": "male",
+    "born": 1236,
+    "parents": [
+     "anc_rinilell_1"
+    ],
+    "died": 1286
+   },
+   {
+    "id": "anc_ardan_58",
+    "name": "Talbert Ardan",
+    "house": "Ardan",
+    "gender": "male",
+    "born": 1237,
+    "parents": [
+     "anc_ardan_117"
+    ],
+    "died": 1292,
+    "held": {
+     "rank": "fief",
+     "of": "marstead",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_jorow_15",
+    "name": "Lormund Jorow",
+    "house": "Jorow",
+    "gender": "male",
+    "born": 1237,
+    "parents": [
+     "anc_jorow_92"
+    ],
+    "died": 1292,
+    "held": {
+     "rank": "castle",
+     "of": "ithilheim",
+     "title": "PLACEHOLDER lord of ithilheim"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_morard_17",
+    "name": "Ithwin Morard",
+    "house": "Morard",
+    "gender": "male",
+    "born": 1237,
+    "parents": [
+     "anc_morard_94"
+    ],
+    "died": 1292,
+    "held": {
+     "rank": "castle",
+     "of": "sevia",
+     "title": "PLACEHOLDER lord of sevia"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_aunow_173",
+    "name": "Dunric Aunow",
+    "house": "Aunow",
+    "gender": "male",
+    "born": 1239,
+    "parents": [
+     "anc_aunow_9"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_breeow_176",
+    "name": "Yran Breeow",
+    "house": "Breeow",
+    "gender": "male",
+    "born": 1240,
+    "parents": [
+     "anc_breeow_174"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "talica",
+     "title": "PLACEHOLDER ruler of talica"
+    },
+    "died": 1287,
+    "fame": 12.2
+   },
+   {
+    "id": "anc_noring_192",
+    "name": "Rosulf Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1240,
+    "parents": [
+     "anc_noring_190"
+    ],
+    "died": 1273
+   },
+   {
+    "id": "anc_corell_56",
+    "name": "Ursric Corell",
+    "house": "Corell",
+    "gender": "male",
+    "born": 1241,
+    "parents": [
+     "anc_corell_55"
+    ],
+    "died": 1299,
+    "held": {
+     "rank": "castle",
+     "of": "valoach",
+     "title": "PLACEHOLDER lord of valoach"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_marolard_19",
+    "name": "Braard Marolard",
+    "house": "Marolard",
+    "gender": "male",
+    "born": 1241,
+    "parents": [
+     "anc_marolard_96"
+    ],
+    "died": 1286,
+    "held": {
+     "rank": "castle",
+     "of": "ithilheim",
+     "title": "PLACEHOLDER lord of ithilheim"
+    },
+    "fame": 3.0
+   },
+   {
+    "id": "anc_garor_38",
+    "name": "Nermund Garor",
+    "house": "Garor",
+    "gender": "male",
+    "born": 1242,
+    "parents": [
+     "anc_garor_106"
+    ],
+    "died": 1280,
+    "held": {
+     "rank": "fief",
+     "of": "itholford",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_quenaey_197",
+    "name": "Kelarunn Quenaey",
+    "house": "Quenaey",
+    "gender": "female",
+    "born": 1242,
+    "parents": [
+     "anc_quenaey_79"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_zeladey_29",
+    "name": "Karo Zeladey",
+    "house": "Zeladey",
+    "gender": "male",
+    "born": 1242,
+    "parents": [
+     "anc_zeladey_102"
+    ],
+    "died": 1299,
+    "held": {
+     "rank": "fief",
+     "of": "sevia",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_isarell_8",
+    "name": "Norald Isarell",
+    "house": "Isarell",
+    "gender": "male",
+    "born": 1243,
+    "parents": [
+     "anc_isarell_85"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "talica",
+     "title": "PLACEHOLDER ruler of talica"
+    },
+    "died": 1293,
+    "fame": 9.8
+   },
+   {
+    "id": "anc_noring_195",
+    "name": "Jorel Noring",
+    "house": "Noring",
+    "gender": "male",
+    "born": 1245,
+    "parents": [
+     "anc_noring_194"
+    ],
+    "died": 1295
+   },
+   {
+    "id": "anc_rosolow_34",
+    "name": "Falwin Rosolow",
+    "house": "Rosolow",
+    "gender": "male",
+    "born": 1245,
+    "parents": [
+     "anc_rosolow_33"
+    ],
+    "died": 1299,
+    "held": {
+     "rank": "fief",
+     "of": "keledale",
+     "title": "PLACEHOLDER landholder"
+    },
+    "fame": 1.0
+   },
+   {
+    "id": "anc_ulaell_230",
+    "name": "Torilwen Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1245,
+    "parents": [
+     "anc_ulaell_229"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_quenaey_2",
+    "name": "Ithan Quenaey",
+    "house": "Quenaey",
+    "gender": "male",
+    "born": 1247,
+    "parents": [
+     "anc_quenaey_79"
+    ],
+    "held": {
+     "rank": "realm",
+     "of": "elane",
+     "title": "PLACEHOLDER ruler of elane"
+    },
+    "died": 1278,
+    "fame": 13.0
+   },
+   {
+    "id": "anc_sevadard_216",
+    "name": "Aleno Sevadard",
+    "house": "Sevadard",
+    "gender": "male",
+    "born": 1248,
+    "parents": [
+     "anc_sevadard_215"
+    ],
+    "died": 1283
+   },
+   {
+    "id": "anc_sevadard_217",
+    "name": "Ulbert Sevadard",
+    "house": "Sevadard",
+    "gender": "male",
+    "born": 1249,
+    "parents": [
+     "anc_sevadard_215"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_quenaey_198",
+    "name": "Moria Quenaey",
+    "house": "Quenaey",
+    "gender": "female",
+    "born": 1250,
+    "parents": [
+     "anc_quenaey_79"
+    ],
+    "died": 1283
+   },
+   {
+    "id": "anc_sevorard_219",
+    "name": "Falevmund Sevorard",
+    "house": "Sevorard",
+    "gender": "male",
+    "born": 1250,
+    "parents": [
+     "anc_sevorard_218"
+    ],
+    "died": 1293
+   },
+   {
+    "id": "anc_fenarow_181",
+    "name": "Wenild Fenarow",
+    "house": "Fenarow",
+    "gender": "female",
+    "born": 1252,
+    "parents": [
+     "anc_fenarow_12"
+    ],
+    "died": 1289
+   },
+   {
+    "id": "anc_rosell_209",
+    "name": "Sevel Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1252,
+    "parents": [
+     "anc_rosell_37"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_rosell_210",
+    "name": "Weno Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1252,
+    "parents": [
+     "anc_rosell_37"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_rosell_208",
+    "name": "Norevmund Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1258,
+    "parents": [
+     "anc_rosell_206"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_garorard_186",
+    "name": "Noras Garorard",
+    "house": "Garorard",
+    "gender": "male",
+    "born": 1260,
+    "parents": [
+     "anc_garorard_5"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_noring_196",
+    "name": "Ardia Noring",
+    "house": "Noring",
+    "gender": "female",
+    "born": 1261,
+    "parents": [
+     "anc_noring_10"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_ulell_240",
+    "name": "Venbert Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1261,
+    "parents": [
+     "anc_ulell_239"
+    ],
+    "died": 1297
+   },
+   {
+    "id": "anc_ulaell_231",
+    "name": "Pelarys Ulaell",
+    "house": "Ulaell",
+    "gender": "female",
+    "born": 1264,
+    "parents": [
+     "anc_ulaell_7"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_rosell_207",
+    "name": "Isor Rosell",
+    "house": "Rosell",
+    "gender": "male",
+    "born": 1266,
+    "parents": [
+     "anc_rosell_206"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_draey_179",
+    "name": "Quenric Draey",
+    "house": "Draey",
+    "gender": "male",
+    "born": 1268,
+    "parents": [
+     "anc_draey_178"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_draey_180",
+    "name": "Neren Draey",
+    "house": "Draey",
+    "gender": "male",
+    "born": 1268,
+    "parents": [
+     "anc_draey_178"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_garorard_185",
+    "name": "Brael Garorard",
+    "house": "Garorard",
+    "gender": "male",
+    "born": 1268,
+    "parents": [
+     "anc_garorard_5"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_breeow_177",
+    "name": "Brauunn Breeow",
+    "house": "Breeow",
+    "gender": "female",
+    "born": 1270,
+    "parents": [
+     "anc_breeow_176"
+    ],
+    "died": 1299
+   },
+   {
+    "id": "anc_ulell_241",
+    "name": "Ursaran Ulell",
+    "house": "Ulell",
+    "gender": "male",
+    "born": 1272,
+    "parents": [
+     "orus_ulell"
+    ],
+    "died": 1299
+   }
+  ]
+ }
 }

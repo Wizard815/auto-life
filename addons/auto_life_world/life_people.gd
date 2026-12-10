@@ -266,6 +266,8 @@ func promote(p: String, cls: String, faction := "", house := "", born := -1) -> 
 		"faction": faction if faction != "" else (s.settlements[p].owner if _classes().get(cls, {}).get("serves", false) else "free"),
 		"home": p, "gender": gender, "house": house if house != "" else surname, "spouse": "", "children": [], "parents": [],
 		"born": born if born >= 0 else w.history.year() - w.rng.randi_range(16, 45), "money": 20.0, "power": float(_classes().get(cls, {}).get("power", 3.0)) })
+	if house == "":
+		w.lineage.on_promote(a)   # of an old house's blood, maybe (data "lineage")
 	s.notables[p].append(id)
 	return a
 

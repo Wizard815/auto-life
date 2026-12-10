@@ -71,6 +71,7 @@ for r in runs:
         "deed_reach": r.get("folklore", {}).get("deed_reach", ""), "top10_regions": r.get("folklore", {}).get("top10_regions", ""),
         "deeds_claimed": ev.get("deed_claimed", 0), "false_claims": r.get("folklore", {}).get("false_claims_made", 0),
         "impostors_exposed": ev.get("impostor_exposed", 0), "people_with_unclaimed": r.get("folklore", {}).get("people_with_unclaimed", 0),
+        "blood_rises": ev.get("blood_rises", 0), "blood_heirs": ev.get("blood_heir", 0), "blood_seats": ev.get("blood_seat", 0),
         "top_player": best.get("name", ""), "top_player_fame": best.get("fame", 0), "top_player_role": best.get("role", ""),
     })
     for s in r["series"]:

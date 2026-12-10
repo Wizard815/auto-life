@@ -119,6 +119,7 @@ func _appoint(f: String) -> void:
 	if seat != "" and w.factions.owner_of(seat) != f:
 		var towns := w.factions.settlements_of(f)
 		seat = towns[0] if not towns.is_empty() else ""
+	var blood_on := w.lineage.on()
 	for p: Dictionary in posts_of(f):
 		var open := seats(f, p) - holders(f, p.id).size()
 		while open > 0:
@@ -128,13 +129,19 @@ func _appoint(f: String) -> void:
 				if int(a.get("rank", 0)) >= int(p.rank) or a.state == "away":
 					continue
 				var need := float(p.get("needs", 0.0))
-				if p.has("classes") and not p.classes.has(a.get("class", "")):
+				# Blood (data "lineage"): a line great enough for this post counts as well born, needs less and is preferred.
+				var blood := w.lineage.post_help(a, p) if blood_on else {}
+				if p.has("classes") and not p.classes.has(a.get("class", "")) and blood.is_empty():
 					need *= w.ambition.low_born_factor(f, float(p.get("low_born", 2.0)))
+				if not blood.is_empty():
+					need *= float(blood.need)
 				# The lord can only pick people whose name has reached the seat (renown known there).
 				var known := renown_at(a.id, seat) if seat != "" else float(a.fame)
 				if known < need:
 					continue
 				var score := known + float(a.traits.get("loyalty", 0.5)) * 5.0
+				if not blood.is_empty():
+					score += float(blood.bonus)
 				if lord != "":
 					score += w.agents.opinion(lord, a.id) / 10.0
 				if score > best_score:
@@ -165,6 +172,7 @@ func _give_post(a: Dictionary, f: String, p: Dictionary) -> void:
 	w.event("promoted", a.at, text, { "agent": a.id, "faction": f, "post": p.id, "class": a.get("class", ""),
 		"major": p.get("major", false) })
 	w.ambition.on_post(a, f, p)
+	w.lineage.on_post(a, f, p)
 	w.seals.on_post(a, f)
 	promoted.emit(a.id, p.id)
 
