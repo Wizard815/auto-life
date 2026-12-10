@@ -473,6 +473,7 @@ func _flows() -> void:
 			besieged[p] = true
 	var enemies := {}
 	var owners := {}
+	var hidden_on := w.hidden.on()
 	for id: String in s.markets:
 		owners[id] = w.factions.owner_of(id)
 	for pair: Array in _pairs:
@@ -482,6 +483,8 @@ func _flows() -> void:
 		var takes: Dictionary = snap_room[to]
 		if sells.is_empty() or takes.is_empty() or besieged.has(from) or besieged.has(to):
 			continue
+		if hidden_on and not w.hidden.trade_open(from, to):
+			continue   # porters and carts don't know the way to a hidden place
 		var oa: String = owners[from]
 		var ob: String = owners[to]
 		if oa != ob and oa != "" and ob != "":

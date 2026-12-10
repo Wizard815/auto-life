@@ -20,9 +20,9 @@ extends RefCounted
 ##   people here tell it, which may have drifted from the truth), tale_count, tale (the songs sung here),
 ##   changed_count, changed, job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
 ##   chemistry (personality), unclaimed_here (the player's deeds told here without their name), their_line,
-##   line_at_least, famous_ancestor, kin (the lineage book).
+##   line_at_least, famous_ancestor, kin (the lineage book), hint_count, hint, knows_hidden, guide_fee (hidden places).
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
-##   like, take_job, push_fate, tell_news, claim_here (the player says it was them).
+##   like, take_job, push_fate, tell_news, claim_here (the player says it was them), show_way, hire_guide.
 ## A face (crowd member, given a key by the game) becomes a named person after enough meetings; meet() returns true
 ## then and agent_id holds their new id, so the next talk is with that person.
 ## Words: every line the player sees comes from the game's .dialogue files or the world's data, never from here.
@@ -296,6 +296,54 @@ func unclaimed_here() -> float:
 ## The player says it was them: the deeds told here without a name are theirs again. Returns the renown that came back.
 func claim_here() -> float:
 	return world.gossip.claim(player_id, world.map.region_of(place))
+
+
+# --- Hidden places (LifeHidden) ----------------------------------------------------------------
+
+## How many hidden places people here know are nearby (not where they are).
+func hint_count() -> int:
+	return world.hidden.hints_at(place).size()
+
+
+## The i-th hint, as the data words it ("something lies north of here"); never the place's name.
+func hint(i := 0) -> String:
+	var h := world.hidden.hints_at(place)
+	return str(h[i].text) if i < h.size() else ""
+
+
+func _way_known() -> String:
+	for h: Dictionary in world.hidden.hints_at(place):
+		if world.hidden.knows_way(agent_id, h.place) and not world.hidden.knows_way(player_id, h.place):
+			return h.place
+	return ""
+
+
+## Do they know the way to a hidden place near here that the player doesn't know yet?
+func knows_hidden() -> bool:
+	return agent_id != "" and _way_known() != ""
+
+
+## They tell the player the way (the game decides when they are willing: talk.likes(), a gift, a quest).
+func show_way() -> bool:
+	var hp := _way_known()
+	return hp != "" and world.hidden.learn(player_id, hp, agent_id)
+
+
+## What they would ask to guide the player there (0 if they can't).
+func guide_fee() -> float:
+	var hp := _way_known()
+	if hp == "":
+		return 0.0
+	for g: Dictionary in world.hidden.guides(hp):
+		if g.id == agent_id:
+			return float(g.fee)
+	return 0.0
+
+
+## The player hires them: the way is the player's when they get there (now: at once, for games that skip the walk).
+func hire_guide(now := false) -> bool:
+	var hp := _way_known()
+	return hp != "" and world.hidden.hire(player_id, hp, agent_id, now)
 
 
 ## How many tales (songs about old events) are sung here.

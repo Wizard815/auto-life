@@ -55,6 +55,8 @@ func _init() -> void:
 	_lineage_claims()
 	_lineage_book()
 	_claims()
+	_hidden()
+	_extensions()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -1499,6 +1501,88 @@ func _claims() -> void:
 	var b := LifeWorld.new(d)
 	b.from_bytes(w2.to_bytes())
 	check(JSON.stringify(b.s.get("false_claims", [])) == JSON.stringify(w2.s.get("false_claims", [])) and JSON.stringify(b.s.agents.cheat) == JSON.stringify(w2.s.agents.cheat), "claims are in the save")
+
+
+## Hidden places (owner L60): nearby towns know something is near; a few know the way; players learn it, hire a guide,
+## search or stumble on it; merchants and porters only go there if they know the way.
+func _hidden() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["hidden"] = { "search": 1.0, "stumble": 0.0, "teach": 0.0, "hint": "PLACEHOLDER %s, %s of here",
+		"text": { "found": "PLACEHOLDER %s finds %s" },
+		"places": { "fenwick": { "near_days": 1.5, "know_way": 2, "roles": ["merchant", "mercenary", "adventurer", "lord", "commoner"] } } }
+	var w := LifeWorld.new(d)
+	check(w.hidden.is_hidden("fenwick") and not w.hidden.is_hidden("stonegate"), "fenwick is hidden, stonegate is not")
+	var near := w.hidden.hints_at("stonegate")
+	check(near.size() == 1 and near[0].place == "fenwick" and near[0].direction == "east" and w.hidden.hints_at("kingsreach").is_empty(),
+		"stonegate, a day off, knows something lies east; kingsreach, four days off, knows nothing (%s)" % [near])
+	check(not w.hidden.trade_open("stonegate", "fenwick") and w.hidden.trade_open("stonegate", "kingsreach"), "porters and carts don't go to a hidden place")
+	var learned := []
+	w.hidden.way_learned.connect(func(who: String, pl: String, from: String, how: String) -> void: learned.append(how))
+	var guide := w.agents.add_agent({ "id": "guide", "name": "PLACEHOLDER guide", "role": "merchant", "faction": "free", "home": "stonegate" })
+	w.s.hidden.fenwick.way.append("guide")
+	var stranger := w.agents.add_agent({ "id": "stranger", "name": "PLACEHOLDER stranger", "role": "merchant", "faction": "free", "home": "stonegate" })
+	check(w.hidden.may_trade(guide, "fenwick") and not w.hidden.may_trade(stranger, "fenwick") and w.hidden.may_trade(stranger, "kingsreach"),
+		"only a merchant who knows the way can trade there")
+	w.agents.add_agent({ "id": "hero", "name": "PLACEHOLDER hero", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	var t := LifeTalk.new(w, "guide", "hero", "stonegate")
+	check(t.hint_count() == 1 and t.hint(0) == "PLACEHOLDER %s, east of here" % w.map.region_of("fenwick") and t.knows_hidden() and t.guide_fee() > 0.0,
+		"LifeTalk: the hint, and a guide who knows the way (fee %.0f)" % t.guide_fee())
+	check(not w.hidden.visible_to("fenwick", "hero") and t.show_way() and w.hidden.visible_to("fenwick", "hero") and not t.knows_hidden(),
+		"the guide shows the hero the way: now it is on the hero's map")
+	var t2 := LifeTalk.new(w, "guide", "hero2", "stonegate")
+	check(t2.hire_guide(true) and w.hidden.found_by("fenwick").has("hero2") and w.events_of("hidden_found").size() == 1, "hired as a guide: hero2 is taken there")
+	check(w.hidden.search("hero3", "stonegate") == "fenwick" and w.hidden.search("hero3", "kingsreach") == "", "searching near the hint finds it; far away, nothing")
+	check(w.hidden.learn("party_1", "fenwick", "hero") and w.hidden.knows_way("party_1", "fenwick") and w.hidden.known_by("fenwick").has("party_1"),
+		"a party learns it from a player who knows it")
+	check(learned.has("told") and learned.has("guided") and learned.has("searched"), "every way of learning is signalled (%s)" % [learned])
+	d.hidden.places.fenwick["difficulty"] = 1.0
+	check(w.hidden.difficulty("fenwick") == 1.0 and w.hidden.search("hero4", "stonegate") == "", "a place too hard to find by searching")
+	d.hidden.places.fenwick.erase("difficulty")
+	w.hidden.set_hidden("fenwick", false)
+	check(not w.hidden.is_hidden("fenwick") and w.hidden.trade_open("stonegate", "fenwick") and w.hidden.visible_to("fenwick", "anyone"), "shown to all (an override)")
+	w.hidden.set_hidden("fenwick", true)
+	w.hidden.set_hidden("millbrook", true)
+	check(w.hidden.is_hidden("fenwick") and w.hidden.is_hidden("millbrook"), "hidden again, and another place hidden by the game")
+	w.hidden.set_hidden("millbrook", false)
+	# Knowledge spreads slowly; hints travel as news.
+	d.hidden["teach"] = 1.0
+	d.hidden["hint_news"] = 1.0
+	w.hidden.loaded()
+	var before := w.hidden.knowers("fenwick").size()
+	w.agents.add_agent({ "id": "listener", "name": "PLACEHOLDER listener", "role": "commoner", "faction": "free", "home": "stonegate" })
+	if not w.s.has("notables"):
+		w.s.notables = {}
+	if not w.s.notables.has("stonegate"):
+		w.s.notables.stonegate = []
+	w.s.notables.stonegate.append("listener")
+	w.s.notables.stonegate.append("guide")
+	w.advance_days(8)
+	check(w.hidden.knowers("fenwick").size() > before and w.events_of("hidden_hint").size() >= 1, "someone who knows teaches another; a hint goes round as news (%d -> %d)" % [before, w.hidden.knowers("fenwick").size()])
+	var b := LifeWorld.new(d)
+	b.from_bytes(w.to_bytes())
+	check(JSON.stringify(b.s.hidden) == JSON.stringify(w.s.hidden) and b.hidden.knows_way("party_1", "fenwick"), "hidden places and who knows them are in the save")
+	# Without data, nothing changes.
+	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	check(not plain.hidden.on() and not plain.s.has("hidden") and plain.hidden.trade_open("a", "b"), "no hidden data: the module is off")
+
+
+class _CountDays:
+	extends LifeModule
+	func setup() -> void:
+		s.counted = 0
+	func daily() -> void:
+		s.counted = int(s.counted) + 1
+
+
+## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.
+func _extensions() -> void:
+	var w := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	w.add_module("counter", _CountDays.new(w))
+	w.advance_days(3)
+	check(int(w.s.counted) == 3 and w.has_module("counter") and not w.has_module("nothing") and w.module("counter") != null, "an extra module runs each day and lives in the save")
+	check(w.allows("war", {}), "no gate: everything is allowed")
+	w.add_gate(func(action: String, ctx: Dictionary) -> bool: return action != "war" or ctx.get("a", "") != "crown")
+	check(not w.allows("war", { "a": "crown" }) and w.allows("war", { "a": "goblins" }) and w.allows("peace", {}), "a gate can say no")
 
 
 ## Feats are a list of what someone did; epithets are names earned by them.

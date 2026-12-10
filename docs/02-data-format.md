@@ -17,6 +17,7 @@ Numbers are PROPOSED tuning, not canon.
 | `rumours` | `{ max_age_days, headline_kinds }` |
 | `gossip` | word of mouth: news goes only where people carry it (section below) |
 | `personality` | named personality traits per person (section "Personality" below) |
+| `hidden` | hidden places: hinted nearby, the way known to a few (section "Hidden places" below) |
 | `lineage` | the lineage book: ancestry, the long dead kept compactly, blood claims (section "Lineage" below) |
 | `rules` | tuning numbers (below) |
 | `contract_rules` | the response ladder's numbers (below) |
@@ -237,6 +238,33 @@ LifeTalk: `talk.as_told(i)` → `{ who, who_name, at, scale, tale, kind, true_wh
   - rise: every `rise.every_days`, a fallen kingdom's claimant (its lord, else the nearest and eldest of its blood) may raise its banner in a town of another kingdom that is loyal to it (settlement `loyal_to`) or that the line held, with at least `rise.unrest` unrest; chance `rise.chance` x unrest x (0.5 + ambition) x (0.5 + mobility). The realm lives again with them as lord, at war with the old holder (event `blood_rises`).
 - **The book.** Every `book.every_days`, people dead at least `book.after_years` years leave `s.agents` for `s.lineage.book` (a compact record: name, house, gender, born, died, parents, fame, held, epithets, faction), unless they came from the data, have `keep_fame` renown or more, or anything else in the state still names them (a lord's seat, a keeper, an item, a contract, a rising, a living spouse or heir; word of mouth reads the missing safely). Only people with children, a rank or `record_fame` renown get a record; the rest leave no trace. Their per-person state (`wake`, `heard`, `reputation`) goes with them.
 - API: `world.lineage.person(id)`, `parents_of(id)`, `ancestors(id, depth)` (`[{ id, name, gens, held }]`, nearest first), `descends_from(id, ancestor_id)`, `line(id)` / `line_rank(id)` / `rank_label(rank)`, `claims(id)`, `claim_on(id, of)`, `blood(id, of)`, `famous_ancestor(id)`, `claimant(faction)`, `archive()`; signal `blood_claim(agent_id, what, of)`. Texts (`texts`) are PLACEHOLDER. LifeTalk: `talk.their_line()`, `line_at_least(rank)`, `famous_ancestor()`, `kin(depth)`.
+
+## Hidden places (`hidden`, `life_hidden.gd`)
+
+Owner L60: towns close by know something is near; a few people (a merchant who has been there) know the way; players
+can learn it, hire a guide, search for it, or stumble on it. `hidden`: `{ near_days: 1.5, know_way: 2, roles: [roles of
+the people who may know the way], teach: 0.02, guide_fee: 40.0, search: 0.25, search_days: 1.0, stumble: 0.02,
+difficulty: 0.0, trade: false, hint_news: 0.0, hint: "%s ... %s" (region, direction), text: { found, learned, hint },
+places: { <place id>: { the same keys, per place } } }`; a place in the map can also carry `hidden: true` (or the keys).
+A hidden place lives like any other, but `world.hidden.is_hidden(place)` tells the game not to show it, and
+`visible_to(place, who)` says when it may. Towns within `near_days` give a hint (`hints_at(place)`: region and direction,
+never the name). At the start `know_way` named people of nearby towns with the listed roles know the way; each week a
+knower may teach a named person where they are (`teach`), and with `hint_news` a hint is told as news at a nearby town so
+word of mouth carries it. The sim's merchants trade there only if they know the way; background trade doesn't reach it
+unless `trade`. Finding: `learn(who, place, from)`, `tell(from, to, place)`, `guides(place, at)` and `hire(who, place,
+guide, now)`, `search(who, at)` (chance `search` x (1 - `difficulty`) near a hint), `stumble(who, at)`; `found(who,
+place, how)`. `who` is any id: a person, a player, a party. `known_by(place)`, `knowers(place)`, `found_by(place)`,
+`set_hidden(place, hidden)` (an override for the game or a GM). State: `s.hidden[place] = { way: [ids], found: { id: { day,
+how } }, off }`. Signals `place_found`, `way_learned` (every way of learning), `hidden_changed`; events `hidden_found`,
+`way_learned`, `hidden_hint` when their `text` is set. LifeTalk: `hint_count()`, `hint(i)`, `knows_hidden()`,
+`show_way()`, `guide_fee()`, `hire_guide(now)`.
+
+## Extensions (shared with Auto-Life-Mod)
+
+`world.add_module(name, module)`: an extra LifeModule from a game or a mod (setup at once, daily after the built-in
+ones, hourly if it has one, loaded on load; state in `s`). `world.has_module(name)`: its data section is there or it was
+added. `world.add_gate(callable)` and `world.allows(action, ctx)`: a gate may say no to an action (`gate.call(action, ctx)
+-> bool`); with no gate everything is allowed, exactly as before.
 
 ## Feats and epithets (`renown.feats`)
 

@@ -1174,6 +1174,24 @@ def depth_of(x, seen=()):
 print("lineage: %d ancestor records, %d cadets of %d houses, deepest start line %d generations" % (
     len(anc), sum(len(v) for v in cadets.values()), len(cadets), max(depth_of(a["id"]) for a in agents)))
 
+# --- Hidden places (Auto-Life LifeHidden, owner L60): the three most out-of-the-way villages (fewest roads, then farthest
+# from any town), picked by rule with no dice, so the rest of the world is unchanged. Nearby towns get a hint; a few
+# merchants and hunters know the way; players learn it, hire a guide, search, or stumble on it. Numbers PROPOSED.
+_deg = {}
+for l in links:
+    for e in (l["a"], l["b"]):
+        _deg[e] = _deg.get(e, 0) + 1
+_seats = {f.get("seat", "") for f in world["factions"].values()}
+_town_ids = [p["id"] for p in places if p["kind"] == "town"]
+_villages = [p["id"] for p in places if p["kind"] == "village" and p["id"] not in _seats]
+_hidden = sorted(_villages, key=lambda v: (_deg.get(v, 0), -min(dist(v, tw) for tw in _town_ids), v))[:3]
+world["hidden"] = {"near_days": 1.5, "know_way": 2, "roles": ["merchant", "adventurer", "mercenary", "commoner"], "teach": 0.02,
+                   "guide_fee": 40.0, "search": 0.25, "search_days": 1.0, "stumble": 0.02, "trade": False, "hint_news": 0.05,
+                   "hint": "PLACEHOLDER talk in %s of something %s of here",
+                   "text": {"found": "PLACEHOLDER %s finds the hidden place %s", "hint": "PLACEHOLDER talk of something %s of %s"},
+                   "places": {v: {} for v in _hidden}}
+print("hidden places:", ", ".join(_hidden))
+
 # --- Write: world.json + regions/*.json ----------------------------------------------------------------------------------
 os.makedirs(os.path.join(OUT, "regions"), exist_ok=True)
 for f in os.listdir(os.path.join(OUT, "regions")):

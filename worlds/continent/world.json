@@ -19488,5 +19488,32 @@
     "died": 1299
    }
   ]
+ },
+ "hidden": {
+  "near_days": 1.5,
+  "know_way": 2,
+  "roles": [
+   "merchant",
+   "adventurer",
+   "mercenary",
+   "commoner"
+  ],
+  "teach": 0.02,
+  "guide_fee": 40.0,
+  "search": 0.25,
+  "search_days": 1.0,
+  "stumble": 0.02,
+  "trade": false,
+  "hint_news": 0.05,
+  "hint": "PLACEHOLDER talk in %s of something %s of here",
+  "text": {
+   "found": "PLACEHOLDER %s finds the hidden place %s",
+   "hint": "PLACEHOLDER talk of something %s of %s"
+  },
+  "places": {
+   "praford": {},
+   "isholm": {},
+   "sevos": {}
+  }
  }
 }

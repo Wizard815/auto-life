@@ -18,6 +18,7 @@ extends RefCounted
 ##   people     every town's population as classes with needs; named people promoted from them, with families
 ##   items      notable items (blades, charms) with owners and histories
 ##   lineage    the lineage book: who descends from whom, the long dead kept compactly, blood claims
+##   hidden     hidden places: known nearby only by hints, the way known to a few; found by asking, guides, searching
 ## Also here: world-settings sliders, reputation per actor, rumours, a change list per region for servers.
 ##
 ## Event lines are test text (PLACEHOLDER): the game writes the real words.
@@ -32,7 +33,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage"]
+const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden"]
 
 var data: Dictionary
 var map: LifeMap
@@ -60,6 +61,7 @@ var meetings: LifeMeetings
 var gossip: LifeGossip
 var personality: LifePersonality
 var lineage: LifeLineage
+var hidden: LifeHidden
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 
@@ -92,12 +94,13 @@ func _init(world_data: Dictionary) -> void:
 	gossip = LifeGossip.new(self)
 	personality = LifePersonality.new(self)
 	lineage = LifeLineage.new(self)
+	hidden = LifeHidden.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden]:
 		m.setup()
 
 
@@ -146,7 +149,49 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage]
+	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden] + _extra
+
+
+# --- Extensions: extra modules and gates (shared with Auto-Life-Mod, 2026-12-10) ------------------
+
+## Extra modules a game or a mod adds (after the built-in ones): they get setup (at once, if the world is already made),
+## daily (after the built-in ORDER), hourly (if they have one), and loaded(); their state lives in s like the rest.
+## Add them before from_bytes() when loading a save that has their state.
+var _extra: Array = []
+var _extra_names := {}
+var _gates: Array = []
+
+
+func add_module(module_name: String, m: LifeModule) -> void:
+	if _extra_names.has(module_name):
+		return
+	_extra.append(m)
+	_extra_names[module_name] = m
+	m.s = s
+	m.data = data
+	m.setup()
+
+
+func module(module_name: String) -> LifeModule:
+	return _extra_names.get(module_name, get(module_name) if ORDER.has(module_name) else null)
+
+
+## Is this module in use: its data section is there, or it was added with add_module().
+func has_module(module_name: String) -> bool:
+	return data.has(module_name) or _extra_names.has(module_name)
+
+
+## A gate says yes or no to an action before it happens: gate.call(action: String, ctx: Dictionary) -> bool. With no
+## gate everything is allowed, so a world without gates runs exactly as before.
+func add_gate(gate: Callable) -> void:
+	_gates.append(gate)
+
+
+func allows(action: String, ctx := {}) -> bool:
+	for g: Callable in _gates:
+		if not bool(g.call(action, ctx)):
+			return false
+	return true
 
 
 # --- Clock ----------------------------------------------------------------------
@@ -186,6 +231,9 @@ func advance(hours: int) -> void:
 				m.daily()
 		dungeons.hourly()
 		factions.hourly()
+		for m: LifeModule in _extra:
+			if m.has_method("hourly"):
+				m.call("hourly")
 		s.hour = int(s.hour) + 1
 
 

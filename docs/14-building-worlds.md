@@ -100,7 +100,7 @@ The sim's positions and the game's 3D world must agree, or a caravan walks throu
 These are Auto-Life modules like the others. Each is off unless the world's data has its section; a world without them
 runs bit for bit the same (checked with `tests/fingerprint.gd`).
 
-### 6a. Hidden places
+### 6a. Hidden places (built 2026-12-10: `life_hidden.gd`, data `hidden`; docs/02)
 
 Owner, 2026-12-10, about the Ainu kotans: "some settlements of them are hidden and not really known unless by a local
 ... hide some of it till players go looking ... they still can find enough info on them to know where to look."

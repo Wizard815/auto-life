@@ -196,8 +196,8 @@ func _merchant(a: Dictionary) -> void:
 	var buyers := []
 	if not sells.is_empty():
 		for near: Dictionary in dests:
-			if near.id != here and not rooms.get(near.id, {}).is_empty():
-				buyers.append(near)
+			if near.id != here and not rooms.get(near.id, {}).is_empty() and w.hidden.may_trade(a, near.id):
+				buyers.append(near)   # a hidden place only for those who know the way
 	for g: String in sells:
 		var buy := float(prices[g])
 		var can := minf(float(sells[g]), minf(cap, float(a.money) / maxf(0.01, buy)))
