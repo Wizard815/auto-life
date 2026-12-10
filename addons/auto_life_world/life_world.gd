@@ -64,6 +64,11 @@ var lineage: LifeLineage
 var hidden: LifeHidden
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
+## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
+var extra: Dictionary = {}
+var _extra_list: Array = []
+## Gates an add-on put in (add_gate): each is asked by allows() before a big decision.
+var _gates: Array[Callable] = []
 
 
 func _init(world_data: Dictionary) -> void:
@@ -149,47 +154,55 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden] + _extra
+	var out: Array = [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden]
+	if not _extra_list.is_empty():
+		out.append_array(_extra_list)
+	return out
 
 
-# --- Extensions: extra modules and gates (shared with Auto-Life-Mod, 2026-12-10) ------------------
+# --- Add-ons ----------------------------------------------------------------------
+# An add-on (a world kit, a game's own rules) can put in modules of its own and gates on big decisions. With none,
+# the world runs exactly as before.
 
-## Extra modules a game or a mod adds (after the built-in ones): they get setup (at once, if the world is already made),
-## daily (after the built-in ORDER), hourly (if they have one), and loaded(); their state lives in s like the rest.
-## Add them before from_bytes() when loading a save that has their state.
-var _extra: Array = []
-var _extra_names := {}
-var _gates: Array = []
-
-
+## Puts in a module of an add-on's: it is set up now, runs daily and hourly after the built-in ones, keeps its state
+## in w.s like the rest, and is told loaded() after a load. Add it again (same name) after making a world from a save.
 func add_module(module_name: String, m: LifeModule) -> void:
-	if _extra_names.has(module_name):
-		return
-	_extra.append(m)
-	_extra_names[module_name] = m
-	m.s = s
-	m.data = data
+	if extra.has(module_name):
+		_extra_list.erase(extra[module_name])
+	extra[module_name] = m
+	_extra_list.append(m)
 	m.setup()
 
 
+## An add-on's module by name, or null.
 func module(module_name: String) -> LifeModule:
-	return _extra_names.get(module_name, get(module_name) if ORDER.has(module_name) else null)
+	return extra.get(module_name)
 
 
-## Is this module in use: its data section is there, or it was added with add_module().
+## True when a module is in use in this world: an add-on put it in, or the world data has its section (a built-in
+## module with no data does nothing). "core" is always there.
 func has_module(module_name: String) -> bool:
-	return data.has(module_name) or _extra_names.has(module_name)
+	if module_name == "core" or extra.has(module_name):
+		return true
+	var v = data.get(module_name)
+	if v == null:
+		return false
+	if v is Dictionary or v is Array:
+		return not v.is_empty()
+	return true
 
 
-## A gate says yes or no to an action before it happens: gate.call(action: String, ctx: Dictionary) -> bool. With no
-## gate everything is allowed, so a world without gates runs exactly as before.
+## Puts in a gate: gate.call(action, ctx) -> bool, asked before a big decision. Any gate saying false stops it.
 func add_gate(gate: Callable) -> void:
 	_gates.append(gate)
 
 
-func allows(action: String, ctx := {}) -> bool:
+## May this happen? Actions asked today: "war" { a, b }, "peace" { a, b }, "ruin" { place, by }, "death" { agent, why },
+## "marry" { a, b } (agent ids), "pass_law" { faction, law, forced }, "defect" { agent, from }, "found" { agent, from,
+## town }, "happening" { id, place, tags }. With no gates the answer is always yes.
+func allows(action: String, ctx: Dictionary) -> bool:
 	for g: Callable in _gates:
-		if not bool(g.call(action, ctx)):
+		if not g.call(action, ctx):
 			return false
 	return true
 
@@ -231,9 +244,8 @@ func advance(hours: int) -> void:
 				m.daily()
 		dungeons.hourly()
 		factions.hourly()
-		for m: LifeModule in _extra:
-			if m.has_method("hourly"):
-				m.call("hourly")
+		for m: LifeModule in _extra_list:
+			m.hourly()
 		s.hour = int(s.hour) + 1
 
 

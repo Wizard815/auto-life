@@ -380,6 +380,8 @@ func kill(id: String, why: String) -> void:
 	var a := agent(id)
 	if a.is_empty() or a.state == "dead":
 		return
+	if not w.allows("death", { "agent": id, "why": why }):
+		return
 	a.state = "dead"
 	a.died = w.date_string()
 	remember(a, why)

@@ -227,6 +227,8 @@ func happen(id: String, place: String, spread_from := "", subject := "") -> void
 	var key := "%s|%s" % [id, place]
 	if int(s.happened.get(key, -999)) == w.day():
 		return
+	if not w.allows("happening", { "id": id, "place": place, "tags": h.get("tags", []) }):
+		return
 	s.happened[key] = w.day()
 	var fx: Dictionary = h.get("effects", {})
 	var st: Dictionary = s.settlements[place]
