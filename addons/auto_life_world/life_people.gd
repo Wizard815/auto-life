@@ -390,6 +390,8 @@ func _family(p: String, a: Dictionary, age: int, dt: float, n: Dictionary, ww: L
 			partner = promote(p, a["class"], a.faction if a.faction != "free" else "", "", int(a.born) + ww.rng.randi_range(-5, 5))
 			if not partner.is_empty():
 				partner.gender = "female" if a.gender == "male" else "male"
+		if not partner.is_empty() and not ww._gates.is_empty() and not ww.allows("marry", { "a": a.id, "b": partner.id }):
+			partner = {}
 		if not partner.is_empty():
 			a.spouse = partner.id
 			partner.spouse = a.id

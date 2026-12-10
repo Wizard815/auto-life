@@ -62,6 +62,11 @@ var personality: LifePersonality
 var lineage: LifeLineage
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
+## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
+var extra: Dictionary = {}
+var _extra_list: Array = []
+## Gates an add-on put in (add_gate): each is asked by allows() before a big decision.
+var _gates: Array[Callable] = []
 
 
 func _init(world_data: Dictionary) -> void:
@@ -146,7 +151,57 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	return [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage]
+	var out: Array = [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage]
+	if not _extra_list.is_empty():
+		out.append_array(_extra_list)
+	return out
+
+
+# --- Add-ons ----------------------------------------------------------------------
+# An add-on (a world kit, a game's own rules) can put in modules of its own and gates on big decisions. With none,
+# the world runs exactly as before.
+
+## Puts in a module of an add-on's: it is set up now, runs daily and hourly after the built-in ones, keeps its state
+## in w.s like the rest, and is told loaded() after a load. Add it again (same name) after making a world from a save.
+func add_module(module_name: String, m: LifeModule) -> void:
+	if extra.has(module_name):
+		_extra_list.erase(extra[module_name])
+	extra[module_name] = m
+	_extra_list.append(m)
+	m.setup()
+
+
+## An add-on's module by name, or null.
+func module(module_name: String) -> LifeModule:
+	return extra.get(module_name)
+
+
+## True when a module is in use in this world: an add-on put it in, or the world data has its section (a built-in
+## module with no data does nothing). "core" is always there.
+func has_module(module_name: String) -> bool:
+	if module_name == "core" or extra.has(module_name):
+		return true
+	var v = data.get(module_name)
+	if v == null:
+		return false
+	if v is Dictionary or v is Array:
+		return not v.is_empty()
+	return true
+
+
+## Puts in a gate: gate.call(action, ctx) -> bool, asked before a big decision. Any gate saying false stops it.
+func add_gate(gate: Callable) -> void:
+	_gates.append(gate)
+
+
+## May this happen? Actions asked today: "war" { a, b }, "peace" { a, b }, "ruin" { place, by }, "death" { agent, why },
+## "marry" { a, b } (agent ids), "pass_law" { faction, law, forced }, "defect" { agent, from }, "found" { agent, from,
+## town }, "happening" { id, place, tags }. With no gates the answer is always yes.
+func allows(action: String, ctx: Dictionary) -> bool:
+	for g: Callable in _gates:
+		if not g.call(action, ctx):
+			return false
+	return true
 
 
 # --- Clock ----------------------------------------------------------------------
@@ -186,6 +241,8 @@ func advance(hours: int) -> void:
 				m.daily()
 		dungeons.hourly()
 		factions.hourly()
+		for m: LifeModule in _extra_list:
+			m.hourly()
 		s.hour = int(s.hour) + 1
 
 

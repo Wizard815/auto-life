@@ -595,6 +595,8 @@ func is_ruined(place: String) -> bool:
 
 
 func ruin(place: String, by: String) -> void:
+	if not w.allows("ruin", { "place": place, "by": by }):
+		return
 	var st: Dictionary = s.settlements[place]
 	var days := int(data.settlements[place].get("rebuild_days", w.rule("rebuild_days", 180)))
 	st.ruined_until = w.day() + days
@@ -946,22 +948,28 @@ func _diplomacy_daily() -> void:
 				declare_war(f, r)
 
 
-func declare_war(a: String, b: String) -> void:
+func declare_war(a: String, b: String) -> bool:
+	if not w.allows("war", { "a": a, "b": b }):
+		return false
 	if not enemies_of(a).has(b):
 		s.wars.append([a, b])
 		s.war_since = s.get("war_since", {})
 		s.war_since["%s|%s" % [a, b]] = w.day()
 		w.economy._use_day = -1
 		w.event("war", "", "%s and %s go to war" % [a, b], { "a": a, "b": b, "major": true })
+	return true
 
 
-func make_peace(a: String, b: String) -> void:
+func make_peace(a: String, b: String) -> bool:
+	if not w.allows("peace", { "a": a, "b": b }):
+		return false
 	s.wars = s.wars.filter(func(p): return not (p.has(a) and p.has(b)))
 	if s.has("war_since"):
 		s.war_since.erase("%s|%s" % [a, b])
 		s.war_since.erase("%s|%s" % [b, a])
 	w.economy._use_day = -1
 	w.event("peace", "", "%s and %s make peace" % [a, b], { "a": a, "b": b, "major": true })
+	return true
 
 
 func daily() -> void:

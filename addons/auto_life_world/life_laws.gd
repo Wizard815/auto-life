@@ -150,6 +150,8 @@ func _decide(f: String) -> void:
 	for id: String in _defs():
 		if mine.has(id) or w.factions.fdata(f).get("refuses", []).has(id):
 			continue
+		if not w._gates.is_empty() and not w.allows("pass_law", { "faction": f, "law": id, "forced": false }):
+			continue
 		var sc := _score(f, id, sit) + w.rng.randf_range(-0.1, 0.1)
 		if sc > best_score:
 			best = id
@@ -167,6 +169,8 @@ func _decide(f: String) -> void:
 func enact(f: String, id: String, text := "") -> void:
 	var mine: Array = s.laws.get(f, []).duplicate()
 	if mine.has(id):
+		return
+	if not w.allows("pass_law", { "faction": f, "law": id, "forced": true }):
 		return
 	for other in _defs().get(id, {}).get("opposes", []):
 		mine.erase(other)

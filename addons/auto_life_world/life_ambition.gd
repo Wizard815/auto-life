@@ -295,6 +295,8 @@ func _retinue(a: Dictionary, f: String, n_followers: int) -> float:
 
 func defect(a: Dictionary) -> void:
 	var f: String = a.faction
+	if not w.allows("defect", { "agent": a.id, "from": f }):
+		return
 	var to := ""
 	var best := -1.0
 	for e: String in w.factions.enemies_of(f):
@@ -361,6 +363,8 @@ func betray(a: Dictionary, town: String) -> void:
 ## The low overthrows the high: keeps the town and starts a faction of their own there, at war with the old lord.
 func found(a: Dictionary, town: String) -> String:
 	var f: String = a.faction
+	if not w.allows("found", { "agent": a.id, "from": f, "town": town }):
+		return ""
 	var house: String = a.get("house", a.get("name", a.id).split(" ")[0])
 	var id := "house_%s_%d" % [house.to_lower().replace(" ", "_"), w.new_id()]
 	var fd: Dictionary = w.factions.fdata(f).duplicate(true)
