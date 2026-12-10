@@ -111,6 +111,12 @@ func _touch(a: Dictionary, by: String, kind: String, kd: Dictionary, place: Stri
 	var by_name: String = by_a.get("name", by)
 	w.agents.remember(a, "%s: %s at %s" % [kind, by_name, place])
 	var op := float(kd.get("opinion", 0.0))
+	if not by_a.is_empty() and w.personality.on() and w.agents.opinion_reasons(a.id, by).is_empty():
+		# First meeting: a first impression by personality (shared traits warm, opposites cool), once, as its own reason.
+		var ch := w.personality.chemistry(a, by_a)
+		if ch != 0.0:
+			w.agents.add_opinion(a.id, by, ch, "personality", 3650)
+			w.agents.add_opinion(by, a.id, ch, "personality", 3650)
 	if op != 0.0:
 		w.agents.add_opinion(a.id, by, op, "%s at %s" % [kind, place], 1800)
 		if not by_a.is_empty():

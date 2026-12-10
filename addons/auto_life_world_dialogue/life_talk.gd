@@ -18,9 +18,10 @@ extends RefCounted
 ##   known_here, renown_here, their_renown, side, same_side, enemies, standing, has_right, news_count, news,
 ##   heard_from, heard_how, heard_where (who brought the news, with word of mouth), as_told, told_wrong (the news as
 ##   people here tell it, which may have drifted from the truth), tale_count, tale (the songs sung here),
-##   changed_count, changed, job_count, job, fate_hold, fate_text, motive.
+##   changed_count, changed, job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
+##   chemistry (personality), unclaimed_here (the player's deeds told here without their name).
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
-##   like, take_job, push_fate, tell_news.
+##   like, take_job, push_fate, tell_news, claim_here (the player says it was them).
 ## A face (crowd member, given a key by the game) becomes a named person after enough meetings; meet() returns true
 ## then and agent_id holds their new id, so the next talk is with that person.
 ## Words: every line the player sees comes from the game's .dialogue files or the world's data, never from here.
@@ -89,6 +90,24 @@ func motive() -> String:
 		if top == "" or float(m[k]) > float(m[top]):
 			top = k
 	return top
+
+
+## Their personality, as the data's labels joined by ", " ("" for a face or without personality).
+func their_traits() -> String:
+	return ", ".join(world.personality.of(_a()).map(func(id): return world.personality.label(id)))
+
+
+func has_trait(id: String) -> bool:
+	return world.personality.has(_a(), id)
+
+
+func player_has_trait(id: String) -> bool:
+	return world.personality.has(_p(), id)
+
+
+## How well they and the player get on by personality alone (an opinion offset: shared traits warm, opposites cool).
+func chemistry() -> float:
+	return world.personality.chemistry(_a(), _p())
 
 
 # --- What they think of the player --------------------------------------------------------
@@ -230,6 +249,16 @@ func _told(r: Dictionary) -> Dictionary:
 	return { "who": who, "who_name": str(world.agents.agent(who).get("name", "")) if who != "" else "", "at": at,
 		"scale": scale, "tale": str(r.get("tale", "")), "kind": r.kind, "true_who": true_who, "true_at": str(r.get("place", "")),
 		"wrong": who != true_who or at != str(r.get("place", "")) or absf(scale - 1.0) > 0.05 }
+
+
+## How much of the player's renown waits here unclaimed: deeds told in this region without their name.
+func unclaimed_here() -> float:
+	return float(_p().get("unclaimed", {}).get(world.map.region_of(place), 0.0))
+
+
+## The player says it was them: the deeds told here without a name are theirs again. Returns the renown that came back.
+func claim_here() -> float:
+	return world.gossip.claim(player_id, world.map.region_of(place))
 
 
 ## How many tales (songs about old events) are sung here.

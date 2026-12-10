@@ -50,7 +50,21 @@ extends LifeModule
 ## Data "gossip.lore": { tiers: [names], keep: [carry multiplier per tier], floor: [heat floor], renown: [multiplier],
 ##   start: { major: n, <event kind>: n, feat_tier: { "<feat tier>": n } }, grow_up: 1.5, song_up: 1, name_down: 1,
 ##   like_at: 0.3, warm: 0.3, tier_chance: 0.15, tastes: { <trait>: [event kinds] },
-##   sides: { kinds: [event kinds], own: 0.4, enemy: -0.4 } }
+##   sides: { kinds: [event kinds], own: 0.4, enemy: -0.4 }, personal_like: 0.3 (per personality trait that likes it) }
+##
+## Step 3.2 (owner, 2026-12-09, L43-L44): personality and nameless deeds. With LifePersonality, the teller's traits
+## shape a telling ("gossip": per_trip more news, lie more or less drift, boast their own deeds hotter and first) and
+## the listeners' traits shape the liking ("likes"). A rumour whose name was lost no longer makes the doer known: the
+## renown waits, unclaimed, for the region (agent.unclaimed). With data "gossip.claims", each week:
+##   - the real doer, in a region holding unclaimed renown of theirs, may be recognised (chance, more for boasters):
+##     the name comes back in that region's talk and the renown is theirs (they can climb the caste system with it);
+##   - an impostor (personality "claim") may claim a nameless deed told where they are: the region's talk names them,
+##     they gain renown for it ("fame" x (tier + 1)), and they are known wherever the story goes with their name;
+##   - an impostor may be found out (chance a week, much more when the real doer is in the region): the claim's renown
+##     is lost twice over, the real name comes out, and the doer gets their renown.
+## Data "gossip.claims": { chance: 0.1, boast: 1.0, impostor: 0.03, kinds: [event kinds that can be claimed], fame: 3.0,
+##   expose: 0.04, expose_doer: 0.25, text: { claimed: "%s ... %s", exposed: "%s ... %s" } (optional events) }.
+## Signals: deed_claimed(agent_id, event_id, region), false_claim(agent_id, event_id, region), exposed(agent_id, event_id).
 ##
 ## Data "gossip": { seen_days: 0.3, cool: 0.05 (share a day, applied weekly), forget_at: 0.1, pass_at: 0.25, keep: 30, legends: 15,
 ##   per_trip: 6, trade_every: 3 (days between tellings on one trade road), heat: { default: 1.0, major: 3.0, <event kind>: n }, quiet: [event kinds nobody talks about],
@@ -65,6 +79,9 @@ extends LifeModule
 ## Signal tale_born(event_id, place, tale_kind).
 
 signal tale_born(event_id: int, place: String, tale_kind: String)
+signal deed_claimed(agent_id: String, event_id: int, region: String)
+signal false_claim(agent_id: String, event_id: int, region: String)
+signal exposed(agent_id: String, event_id: int)
 
 const KEEP_KEYS := ["id", "hour", "day", "date", "place", "region", "kind", "text", "faction", "agent", "by", "major", "what",
 	"feat", "tier", "epithet"]
@@ -172,7 +189,18 @@ func _known(r: Dictionary, place: String) -> void:
 		var id := str(r.get(k, ""))
 		if id == "" or not s.agents.has(id):
 			continue
-		var a: Dictionary = s.agents[id]
+		# Known by the name told here: a lost name leaves the renown unclaimed; an impostor's name makes them known.
+		var told := str(r.get("who", id)) if k == "agent" or str(r.get("agent", "")) == "" else id
+		if told == "":
+			var doer: Dictionary = s.agents[id]
+			if float(doer.get("fame", 0.0)) >= 1.0:
+				if not doer.has("unclaimed"):
+					doer.unclaimed = {}
+				doer.unclaimed[reg] = maxf(float(doer.unclaimed.get(reg, 0.0)), strength)
+			continue
+		if not s.agents.has(told):
+			continue
+		var a: Dictionary = s.agents[told]
 		if float(a.get("fame", 0.0)) < 1.0:
 			continue
 		if not a.has("known"):
@@ -218,7 +246,9 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 	var talk: Array = s.gossip[from].values()   # in the order the place heard them
 	var links := int(_f("chain", 6))
 	var dest := _list(to)
-	var n := int(_f("per_trip", 6))
+	var teller: Dictionary = s.agents.get(by, {})
+	var n := int(_f("per_trip", 6)) + (int(w.personality.sum(teller, "gossip", "per_trip")) if not teller.is_empty() else 0)
+	var boast := w.personality.sum(teller, "gossip", "boast") if not teller.is_empty() else 0.0
 	var window := n * 3
 	# What a traveller passes on is the newest talk: look no further back than a few trips' worth. With lore tiers,
 	# legends and myths (tier 2 and up) are told first, however old.
@@ -234,8 +264,8 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 			continue
 		if float(r.heat) < pass_at or (left_day >= 0 and int(r.heard_day) > left_day):
 			continue
-		if tier >= 2:
-			high.append(r)
+		if tier >= 2 or (boast > 0.0 and (str(r.get("agent", "")) == by or str(r.get("by", "")) == by)):
+			high.append(r)   # legends first; and a boaster tells their own deeds first
 		elif low.size() < n:
 			low.append(r)
 	if high.size() > 1:
@@ -254,12 +284,14 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 		var told := r.duplicate()   # shallow: chain links are never changed once made, so they can be shared
 		told.chain = (r.chain as Array).duplicate()
 		told.heat = float(r.heat) * k
+		if boast > 0.0 and (str(r.get("agent", "")) == by or str(r.get("by", "")) == by):
+			told.heat = float(told.heat) * (1.0 + boast)
 		told.heard_day = w.day()
 		told.from = from
 		told.chain.append({ "place": to, "kind": kind, "by": by, "day": w.day() })
 		while told.chain.size() > links:
 			told.chain.remove_at(1)   # keep where it happened, drop the oldest tellers after it
-		_retell(told, from, to, kind)
+		_retell(told, from, to, kind, teller)
 		_listened(told, to, by)
 		_add(to, told)
 
@@ -299,8 +331,10 @@ func daily() -> void:
 	var floor_heat := float(tc.get("heat", 0.5))
 	var day := w.day()
 	var lore := _lore_on()
-	if lore and not _lc().get("tastes", {}).is_empty():
+	if lore and (not _lc().get("tastes", {}).is_empty() or w.personality.on()):
 		_tempers_now()
+	if _cfg().has("claims"):
+		_claims()
 	for place: String in s.get("gossip", {}):
 		var talk: Dictionary = s.gossip[place]
 		for k: String in talk.keys():
@@ -345,25 +379,26 @@ func _fix(r: Dictionary) -> Array:
 
 
 ## One telling: a little changes, never a lot. "from" is where the teller heard it.
-func _retell(r: Dictionary, from: String, to: String, kind: String) -> void:
+func _retell(r: Dictionary, from: String, to: String, kind: String, teller: Dictionary = {}) -> void:
 	var dc := _dc()
 	if dc.is_empty() or str(r.get("tale", "")) != "":
 		return   # a song is sung the same way
 	var fixed: Array = r.get("fixed", [])
 	var rng := w.rng
+	var lie := w.personality.product(teller, "gossip", "lie") if not teller.is_empty() else 1.0
 	# Who did it: lost on the way, unless fixed or the doer is famous here.
 	if str(r.get("who", "")) != "" and not fixed.has("who"):
 		var fw: Dictionary = dc.get("forget_who", {})
-		var lose := float(fw.get(kind, fw.get("default", 0.08)))
+		var lose := float(fw.get(kind, fw.get("default", 0.08))) * lie
 		if rng.randf() < lose and w.renown.renown_at(str(r.who), to) < float(dc.get("famous", 10.0)):
 			r.who = ""
 			_tier_move(r, -int(_lc().get("name_down", 1)))
 	# Where: the teller's own town, now and then.
-	if not fixed.has("at") and from != str(r.get("at", "")) and rng.randf() < float(dc.get("slip_place", 0.04)):
+	if not fixed.has("at") and from != str(r.get("at", "")) and rng.randf() < float(dc.get("slip_place", 0.04)) * lie:
 		r.at = from
 	# How big: a bit more or less each time, mostly more.
 	if not fixed.has("scale"):
-		var g := float(dc.get("grow_kinds", {}).get(r.kind, dc.get("grow", 0.08)))
+		var g := float(dc.get("grow_kinds", {}).get(r.kind, dc.get("grow", 0.08))) * lie
 		var step := rng.randf() * g * (1.0 if rng.randf() < float(dc.get("grow_up", 0.65)) else -1.0)
 		r.scale = clampf(float(r.get("scale", 1.0)) * (1.0 + step), float(dc.get("min_scale", 0.6)), float(dc.get("max_scale", 2.5)))
 		# Grown in the telling: a raid becomes a battle, a brave deed a legend (once per line of tellings).
@@ -490,6 +525,14 @@ func liking(r: Dictionary, place: String, teller := "") -> float:
 				if not tt.is_empty():
 					v = (v + float(tt.get(tk, 0.5))) * 0.5
 				like += (v - 0.5) * 2.0
+	# Personalities: the teller's, and the share of the town's named people with each trait.
+	var pl := float(lc.get("personal_like", 0.3))
+	if w.personality.on():
+		like += w.personality.likes(w.agents.agent(teller), r.kind) * pl
+		var tr2 := _temper(place)
+		for k: String in tr2:
+			if k.begins_with("~") and w.personality._trait(k.substr(1)).get("likes", []).has(r.kind):
+				like += float(tr2[k]) * pl
 	var sides: Dictionary = lc.get("sides", {})
 	var f := _side_of(r)
 	if not sides.is_empty() and f != "" and sides.get("kinds", []).has(r.kind):
@@ -528,6 +571,8 @@ func _tempers_now() -> void:
 			n += 1
 			for k: String in a.get("traits", {}):
 				sum[k] = float(sum.get(k, 0.0)) + float(a.traits[k])
+			for id2: String in a.get("personality", []):
+				sum["~" + id2] = float(sum.get("~" + id2, 0.0)) + 1.0   # the share with each personality trait
 		if n > 0:
 			for k: String in sum:
 				sum[k] = snappedf(float(sum[k]) / n, 0.01)
@@ -549,6 +594,130 @@ func _listened(r: Dictionary, to: String, teller: String) -> void:
 	var at := float(lc.get("like_at", 0.3))
 	if absf(like) >= at and w.rng.randf() < float(lc.get("tier_chance", 0.15)) * absf(like) and str(r.get("tale", "")) == "":
 		_tier_move(r, 1 if like > 0.0 else -1)
+
+
+# --- Step 3.2: nameless deeds, claims and impostors ---------------------------------------------
+
+func _cc() -> Dictionary:
+	return _cfg().get("claims", {})
+
+
+## The places of a region (worked out once).
+var _region_places := {}
+
+
+func _places_in(reg: String) -> Array:
+	if _region_places.is_empty():
+		for id: String in w.map.places:
+			var r := w.map.region_of(id)
+			if not _region_places.has(r):
+				_region_places[r] = []
+			_region_places[r].append(id)
+	return _region_places.get(reg, [])
+
+
+## The rumours of one event in a region's talk.
+func _region_rumours(reg: String, event_id: String) -> Array:
+	var out := []
+	for p: String in _places_in(reg):
+		var talk: Dictionary = s.gossip.get(p, {})
+		if talk.has(event_id):
+			out.append(talk[event_id])
+	return out
+
+
+func _claims() -> void:
+	var cc := _cc()
+	var rng := w.rng
+	# Impostors found out first (their claims are in s.false_claims).
+	var still := []
+	for fc: Dictionary in s.get("false_claims", []):
+		var imp: Dictionary = s.agents.get(fc.by, {})
+		var doer: Dictionary = s.agents.get(fc.doer, {})
+		if imp.is_empty() or imp.get("state", "") == "dead":
+			continue
+		var chance := float(cc.get("expose", 0.04))
+		if not doer.is_empty() and doer.get("state", "") != "dead" and w.map.region_of(str(doer.get("at", ""))) == fc.region:
+			chance = maxf(chance, float(cc.get("expose_doer", 0.25)))
+		if rng.randf() < chance:
+			_expose(fc, imp, doer)
+		else:
+			still.append(fc)
+	s.false_claims = still
+	for id: String in s.agents.keys():
+		var a: Dictionary = s.agents[id]
+		if a.get("state", "") in ["dead", "faded"]:
+			continue
+		var reg := w.map.region_of(str(a.get("at", a.get("home", ""))))
+		# The real doer is recognised where their deed is told without a name.
+		if a.has("unclaimed") and float(a.unclaimed.get(reg, 0.0)) > 0.0:
+			var c := float(cc.get("chance", 0.1)) * (1.0 + float(cc.get("boast", 1.0)) * w.personality.sum(a, "gossip", "boast"))
+			if rng.randf() < c:
+				claim(id, reg)
+		# An impostor takes a nameless deed told here.
+		var lure := w.personality.sum(a, "claim")
+		if lure > 0.0 and rng.randf() < float(cc.get("impostor", 0.03)) * lure * (0.5 + float(a.traits.get("ambition", 0.5))):
+			_false_claim(a, reg)
+
+
+## The real doer claims what is told of them without a name in a region (also for the game: a witness, a player
+## telling who it was). Returns how much renown came back.
+func claim(agent_id: String, reg: String) -> float:
+	var a: Dictionary = s.agents.get(agent_id, {})
+	if a.is_empty() or not a.has("unclaimed") or not a.unclaimed.has(reg):
+		return 0.0
+	var got := float(a.unclaimed[reg])
+	a.unclaimed.erase(reg)
+	if not a.has("known"):
+		a.known = {}
+	a.known[reg] = maxf(float(a.known.get(reg, 0.0)), got)
+	var first := -1
+	for p: String in _places_in(reg):
+		for r: Dictionary in s.gossip.get(p, {}).values():
+			if str(r.get("who", "x")) == "" and (str(r.get("agent", "")) == agent_id or str(r.get("by", "")) == agent_id):
+				r.who = agent_id
+				if first < 0:
+					first = int(r.id)
+	deed_claimed.emit(agent_id, first, reg)
+	if _cc().get("text", {}).has("claimed"):
+		w.event("deed_claimed", str(a.get("at", "")), str(_cc().text.claimed) % [a.get("name", agent_id), reg], { "agent": agent_id, "about": first })
+	return got
+
+
+func _false_claim(a: Dictionary, reg: String) -> void:
+	var kinds: Array = _cc().get("kinds", ["feat", "epithet"])
+	var talk: Dictionary = s.gossip.get(str(a.get("at", "")), {})
+	for r: Dictionary in talk.values():
+		var doer := str(r.get("agent", ""))
+		if str(r.get("who", "x")) != "" or doer == "" or doer == a.id or not kinds.has(r.kind) or str(r.get("tale", "")) != "":
+			continue
+		var key := str(r.id)
+		for x: Dictionary in _region_rumours(reg, key):
+			if str(x.get("who", "x")) == "":
+				x.who = a.id
+		var gain := float(_cc().get("fame", 3.0)) * (1 + int(r.get("tier", 0)))
+		a.fame = float(a.fame) + gain
+		if not s.has("false_claims"):
+			s.false_claims = []
+		s.false_claims_made = int(s.get("false_claims_made", 0)) + 1
+		s.false_claims.append({ "by": a.id, "doer": doer, "event": key, "region": reg, "fame": gain, "day": w.day() })
+		w.agents.remember(a, "claims the deed of %s as their own" % [r.get("text", key)])
+		false_claim.emit(a.id, int(r.id), reg)
+		return
+
+
+func _expose(fc: Dictionary, imp: Dictionary, doer: Dictionary) -> void:
+	imp.fame = maxf(0.0, float(imp.fame) - float(fc.fame) * 2.0)
+	for x: Dictionary in _region_rumours(fc.region, fc.event):
+		if str(x.get("who", "")) == fc.by:
+			x.who = fc.doer   # the truth comes out
+	if not doer.is_empty() and doer.has("unclaimed") and doer.unclaimed.has(fc.region):
+		claim(fc.doer, fc.region)
+	w.agents.remember(imp, "was found out as a false claimant")
+	exposed.emit(fc.by, int(fc.event))
+	if _cc().get("text", {}).has("exposed"):
+		w.event("impostor_exposed", str(imp.get("at", "")), str(_cc().text.exposed) % [imp.get("name", fc.by), doer.get("name", fc.doer)],
+			{ "agent": fc.doer, "by": fc.by, "about": int(fc.event) })
 
 
 # --- Reading ----------------------------------------------------------------------------

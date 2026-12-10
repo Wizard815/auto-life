@@ -87,6 +87,7 @@ func add_agent(d: Dictionary) -> Dictionary:
 	for t: String in ["greed", "bravery", "loyalty", "honor", "ambition"]:
 		if not a.traits.has(t):
 			a.traits[t] = snappedf(w.rng.randf_range(0.2, 0.8), 0.01)
+	w.personality.give(a)   # named traits from data "personality" (nothing without it)
 	s.agents[a.id] = a
 	note(a)
 	return a

@@ -402,6 +402,7 @@ func _family(p: String, a: Dictionary, age: int, dt: float, n: Dictionary, ww: L
 			return
 		child.role = "child"
 		child.parents = [a.spouse, a.id]
+		ww.personality.inherit(child, father, a)
 		ww.ambition.born(child)
 		a.children.append(child.id)
 		father.children.append(child.id)

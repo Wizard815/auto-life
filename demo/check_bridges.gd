@@ -77,7 +77,10 @@ func _dialogue(w: LifeWorld, town: String) -> void:
 			talk.meet("talk")
 		line = await dm.get_next_dialogue_line(res, "start", talk.states())
 		var gift: String = line.responses.filter(func(r): return r.text.contains("gift"))[0].next_id
+		var before := talk.opinion()
 		line = await dm.get_next_dialogue_line(res, gift, talk.states())
-		check(talk.agent_id != "" and line.character == talk.their_name() and talk.likes(), "the face got a name, and a gift in the dialogue moves their opinion in the world (%.0f)" % talk.opinion())
+		# The gift moves the opinion by its own amount (personality may start them warmer or cooler).
+		check(talk.agent_id != "" and line.character == talk.their_name() and talk.opinion() - before >= 14.9,
+			"the face got a name, and a gift in the dialogue moves their opinion in the world (%.0f -> %.0f)" % [before, talk.opinion()])
 	print("bridges: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)

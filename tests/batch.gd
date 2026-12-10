@@ -187,6 +187,8 @@ func _folklore(w: LifeWorld) -> Dictionary:
 	return { "tales": tales.size(), "tale_places": places, "by_kind": by_kind, "tiers": tiers,
 		"deed_reach": snappedf(reach / maxf(1, deed_towns.size()), 0.001), "deeds_known": deed_towns.size(),
 		"top10_regions": snappedf(regions / maxf(1, mini(10, heroes.size())), 0.1),
+		"false_claims_made": int(w.s.get("false_claims_made", 0)), "impostors_unfound": w.s.get("false_claims", []).size(),
+		"people_with_unclaimed": w.s.agents.values().filter(func(a): return not a.get("unclaimed", {}).is_empty()).size(),
 		"after_days_median": after[after.size() / 2] if not after.is_empty() else -1,
 		"after_days_min": after[0] if not after.is_empty() else -1, "after_days_max": after[-1] if not after.is_empty() else -1,
 		"told_elsewhere": n, "name_lost": lost, "place_moved": moved, "grown_20": grown }

@@ -50,6 +50,8 @@ func _init() -> void:
 	_gossip()
 	_gossip_drift()
 	_gossip_lore()
+	_personality()
+	_claims()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -1182,6 +1184,133 @@ func _gossip_lore() -> void:
 	w.advance_days(40)
 	b.advance_days(40)
 	check(JSON.stringify(w.s.gossip, "", true, true) == JSON.stringify(b.s.gossip, "", true, true), "the same lore after a load")
+
+
+func _pers_data() -> Dictionary:
+	return { "count": 3, "inherit": 1.0, "chemistry": { "same": 4, "opposite": -6 }, "traits": [
+		{ "id": "talkative", "label": "PLACEHOLDER talkative", "opposite": "quiet", "gossip": { "per_trip": 3 } },
+		{ "id": "quiet", "label": "PLACEHOLDER quiet", "opposite": "talkative", "gossip": { "per_trip": -2 } },
+		{ "id": "liar", "label": "PLACEHOLDER liar", "opposite": "honest", "gossip": { "lie": 3.0 }, "claim": 1.0 },
+		{ "id": "honest", "label": "PLACEHOLDER honest", "opposite": "liar", "gossip": { "lie": 0.0 } },
+		{ "id": "proud", "label": "PLACEHOLDER proud", "gossip": { "boast": 1.0 }, "claim": 0.5 },
+		{ "id": "hot_headed", "label": "PLACEHOLDER hot-headed", "opposite": "calm", "shift": { "bravery": 0.2, "honor": -0.1 }, "likes": ["war"] },
+		{ "id": "calm", "label": "PLACEHOLDER calm", "opposite": "hot_headed" },
+		{ "id": "pious", "label": "PLACEHOLDER pious", "likes": ["happening"] } ] }
+
+
+## Personality: a few named traits per person from the data, never opposites; children take after their parents;
+## shared traits warm people to each other; a talkative teller passes on more, an honest one changes nothing.
+func _personality() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["personality"] = _pers_data()
+	var w := LifeWorld.new(d)
+	var ok := true
+	var any := false
+	for a: Dictionary in w.s.agents.values():
+		var ps: Array = a.get("personality", [])
+		any = any or not ps.is_empty()
+		if ps.size() > 3 or (ps.has("liar") and ps.has("honest")) or (ps.has("talkative") and ps.has("quiet")) or (ps.has("calm") and ps.has("hot_headed")):
+			ok = false
+	check(any and ok, "everyone named has up to three traits, never two opposites")
+	var hot := w.agents.add_agent({ "id": "hot", "name": "PLACEHOLDER hot", "role": "adventurer", "faction": "free", "home": "kingsreach",
+		"traits": { "bravery": 0.5, "honor": 0.5 }, "personality": [] })
+	w.personality._add(hot, "hot_headed")
+	check(is_equal_approx(float(hot.traits.bravery), 0.7) and is_equal_approx(float(hot.traits.honor), 0.4), "a hot-headed person is braver and less honorable")
+	var mom := { "personality": ["pious", "proud", "liar"] }
+	var dad := { "personality": ["talkative", "calm", "honest"] }
+	var kid := { "personality": ["quiet", "hot_headed", "pious"], "traits": {} }
+	w.personality.inherit(kid, dad, mom)
+	check(kid.personality.size() <= 3 and not (kid.personality.has("liar") and kid.personality.has("honest")) and not (kid.personality.has("quiet") and kid.personality.has("talkative")),
+		"a child takes after the parents, still without opposites (%s)" % [kid.personality])
+	var x := { "personality": ["talkative", "pious"] }
+	var y := { "personality": ["talkative", "quiet"] }
+	var z := { "personality": ["quiet"] }
+	check(w.personality.chemistry(x, y) == 4.0 and w.personality.chemistry(x, z) == -6.0, "shared traits warm, opposites cool")
+	var p1 := w.agents.add_agent({ "id": "p1", "name": "PLACEHOLDER p1", "role": "adventurer", "faction": "free", "home": "kingsreach", "personality": ["talkative"] })
+	var p2 := w.agents.add_agent({ "id": "p2", "name": "PLACEHOLDER p2", "role": "adventurer", "faction": "free", "home": "kingsreach", "personality": ["quiet"] })
+	for i in 5:
+		w.meetings.meet("p1", "kingsreach", "talk", "", "p2")
+	var firsts: Array = w.agents.opinion_reasons("p2", "p1").filter(func(r): return r.why == "personality")
+	check(firsts.size() == 1 and float(firsts[0].value) == -6.0, "a first impression by personality, once, however often they meet")
+	check(w.personality.label("liar") == "PLACEHOLDER liar" and w.personality.sum({ "personality": ["liar", "proud"] }, "claim") == 1.5, "labels and effects come from the data")
+	# Telling: a talkative carrier passes on more; an honest one never changes a story; a liar changes it more.
+	d["gossip"] = { "seen_days": 0.0, "per_trip": 2, "forget_at": 0.01,
+		"drift": { "forget_who": { "default": 0.3 }, "slip_place": 0.3, "grow": 0.1, "fix_chance": {}, "fix_major": 0.0 } }
+	var w2 := LifeWorld.new(d)
+	for i in 8:
+		w2.event("raid", "kingsreach", "PLACEHOLDER raid %d" % i)
+	var chatter := w2.agents.add_agent({ "id": "chatter", "name": "PLACEHOLDER c", "role": "merchant", "faction": "free", "home": "kingsreach", "personality": ["talkative"] })
+	var mute := w2.agents.add_agent({ "id": "mute", "name": "PLACEHOLDER m", "role": "merchant", "faction": "free", "home": "kingsreach", "personality": ["quiet"] })
+	w2.gossip.carry("kingsreach", "southport", "chatter", "caravan")
+	w2.gossip.carry("kingsreach", "millbrook", "mute", "caravan")
+	check(w2.gossip.talk_at("southport").size() == 5 and w2.gossip.talk_at("millbrook").size() == 0, "a talkative carrier tells five, a quiet one none (%d, %d)" % [w2.gossip.talk_at("southport").size(), w2.gossip.talk_at("millbrook").size()])
+	var honest := { "personality": ["honest"] }
+	var liar := { "personality": ["liar"] }
+	var same := true
+	var changed := 0
+	for i in 40:
+		var r1 := { "id": 1, "kind": "raid", "who": "h", "at": "kingsreach", "scale": 1.0, "fixed": [], "tale": "" }
+		w2.gossip._retell(r1, "southport", "millbrook", "trade", honest)
+		same = same and r1.who == "h" and r1.at == "kingsreach" and float(r1.scale) == 1.0
+		var r2 := { "id": 1, "kind": "raid", "who": "h", "at": "kingsreach", "scale": 1.0, "fixed": [], "tale": "" }
+		w2.gossip._retell(r2, "southport", "millbrook", "trade", liar)
+		if r2.who == "" or r2.at != "kingsreach":
+			changed += 1
+	check(same and changed >= 30, "an honest teller changes nothing; a liar changes most tellings (%d of 40)" % changed)
+
+
+## Nameless deeds: a lost name leaves the renown unclaimed; the real doer can claim it; an impostor can take it and
+## be found out.
+func _claims() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d.rules["flow_reach"] = 0.0
+	for p: Dictionary in d.places:
+		if p.id in ["southport", "stonegate", "fenwick"]:
+			p.region = "coast"
+	d["personality"] = _pers_data()
+	d["gossip"] = { "seen_days": 0.0, "renown": 1.0,
+		"drift": { "forget_who": { "default": 1.0 }, "slip_place": 0.0, "grow": 0.0, "fix_chance": {}, "fix_major": 0.0, "famous": 999 },
+		"claims": { "chance": 1.0, "impostor": 1.0, "kinds": ["feat"], "fame": 3.0, "expose": 0.0, "expose_doer": 1.0,
+			"text": { "claimed": "PLACEHOLDER %s claims the deed in %s", "exposed": "PLACEHOLDER %s is found out; it was %s" } } }
+	d.gossip.claims.impostor = 0.0   # first: no impostors, only the real doer
+	var w := LifeWorld.new(d)
+	var hero := w.agents.add_agent({ "id": "hero", "name": "PLACEHOLDER hero", "role": "adventurer", "faction": "free", "home": "kingsreach", "personality": ["calm"] })
+	hero.fame = 20.0
+	var deed := w.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "hero" })
+	w.gossip.carry("kingsreach", "southport", "", "trade")
+	check(w.gossip.rumour("southport", deed.id).who == "" and w.renown.known_at(hero, "southport") == 0.0 and float(hero.get("unclaimed", {}).get("coast", 0.0)) > 0.0,
+		"the name was lost on the way: the coast talks of the deed but not of the hero; the renown waits, unclaimed")
+	# The hero comes to the coast and is recognised.
+	hero.at = "southport"
+	var t := LifeTalk.new(w, "", "hero", "southport", "a_face")
+	check(t.unclaimed_here() > 0.0, "LifeTalk: renown of theirs waits here")
+	w.gossip._claims()
+	check(w.gossip.rumour("southport", deed.id).who == "hero" and w.renown.known_at(hero, "southport") > 0.0 and not hero.unclaimed.has("coast")
+		and w.events_of("deed_claimed").size() == 1, "recognised: the name comes back and the renown is theirs (%s, %.2f, %s, %d)" % [
+		w.gossip.rumour("southport", deed.id).who, w.renown.known_at(hero, "southport"), hero.get("unclaimed", {}), w.events_of("deed_claimed").size()])
+	# An impostor on the coast takes a nameless deed, and is found out when the real doer comes.
+	d.gossip.claims.impostor = 1.0
+	var w2 := LifeWorld.new(d)
+	for a: Dictionary in w2.s.agents.values():
+		a.personality = []   # only the cheat below is a liar
+	var h2 := w2.agents.add_agent({ "id": "hero", "name": "PLACEHOLDER hero", "role": "adventurer", "faction": "free", "home": "kingsreach", "personality": ["calm"] })
+	h2.fame = 20.0
+	var cheat := w2.agents.add_agent({ "id": "cheat", "name": "PLACEHOLDER cheat", "role": "adventurer", "faction": "free", "home": "southport",
+		"personality": ["liar"], "traits": { "ambition": 1.0 } })
+	cheat.fame = 1.0
+	var d2 := w2.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "hero" })
+	w2.gossip.carry("kingsreach", "southport", "", "trade")
+	w2.gossip._claims()
+	check(w2.gossip.rumour("southport", d2.id).who == "cheat" and float(cheat.fame) > 1.0 and w2.s.false_claims.size() == 1,
+		"an impostor claims the nameless deed and gains renown (%.1f)" % float(cheat.fame))
+	h2.at = "southport"
+	w2.gossip._claims()
+	check(float(cheat.fame) == 0.0 and w2.gossip.rumour("southport", d2.id).who == "hero" and w2.events_of("impostor_exposed").size() == 1
+		and w2.s.false_claims.is_empty(), "the real doer comes: the impostor is found out, loses it twice over, and the truth comes out")
+	# Saves keep claims.
+	var b := LifeWorld.new(d)
+	b.from_bytes(w2.to_bytes())
+	check(JSON.stringify(b.s.get("false_claims", [])) == JSON.stringify(w2.s.get("false_claims", [])) and JSON.stringify(b.s.agents.cheat) == JSON.stringify(w2.s.agents.cheat), "claims are in the save")
 
 
 ## Feats are a list of what someone did; epithets are names earned by them.
