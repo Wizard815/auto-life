@@ -1252,6 +1252,15 @@ world["weather"] = {"model": "air", "climate": _climate, "swing": 3.0, "persist"
                              "snowed_in": "PLACEHOLDER travellers snowed in, in %s"}}
 print("climate:", ", ".join("%s %.0f..%.0f C" % (r, min(c["temp"]), max(c["temp"])) for r, c in _climate.items()))
 
+# --- Event fields (Auto-Life, research report #1, #2, #5; shared with the TTRPG kit): who may know, why, how much it
+# matters. Everyone may know by default; rumours of relics and seekers are for the GM; salience by kind. PROPOSED.
+world["events"] = {"vis": {"default": ["all"], "kinds": {"relic_rumour": ["gm"], "relic_seekers": ["gm"], "threat": ["gm"]}},
+                   "because": {"riot": "prices", "raid": "lair_hunger", "siege": "war", "price_high": "shortage"},
+                   "salience": {"default": 0.3, "major": 0.75, "fame_scale": 100.0, "fame_max": 0.25, "size": 0.03, "size_max": 0.15,
+                                "kinds": {"war": 0.9, "peace": 0.85, "town_ruined": 0.9, "town_taken": 0.8, "new_lord": 0.8, "usurps": 0.85,
+                                          "marriage": 0.15, "birth": 0.1, "price_high": 0.2, "price_normal": 0.05, "weather": 0.2,
+                                          "named": 0.05, "contract_posted": 0.1, "contract_taken": 0.05}}}
+
 # --- Write: world.json + regions/*.json ----------------------------------------------------------------------------------
 os.makedirs(os.path.join(OUT, "regions"), exist_ok=True)
 for f in os.listdir(os.path.join(OUT, "regions")):

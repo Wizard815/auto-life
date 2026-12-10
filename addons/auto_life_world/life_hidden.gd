@@ -143,11 +143,16 @@ func known_by(place: String) -> Dictionary:
 	return out
 
 
+## Who may hear of it: the person (an agent) or the party/player who found it (events "vis").
+func _vis_of(who: String) -> String:
+	return ("agent:" if s.agents.has(who) else "party:") + who
+
+
 func _learned(who: String, place: String, from: String, how: String) -> void:
 	way_learned.emit(who, place, from, how)
 	if _cfg().get("text", {}).has("learned"):
 		w.event("way_learned", place, str(_cfg().text.learned) % [s.agents.get(who, {}).get("name", who), place],
-			{ "agent": who, "by": from, "how": how })
+			{ "agent": who, "by": from, "how": how, "vis": [_vis_of(who)], "because": how })
 
 
 ## Does this person (an agent or a player id) know the way there? Its own people always do.
@@ -226,7 +231,7 @@ func found(who: String, place: String, how := "found") -> void:
 	_learned(who, place, "", how)
 	if _cfg().get("text", {}).has("found"):
 		w.event("hidden_found", place, str(_cfg().text.found) % [s.agents.get(who, {}).get("name", who), place],
-			{ "agent": who, "how": how, "quiet_place": true })
+			{ "agent": who, "how": how, "quiet_place": true, "vis": [_vis_of(who)], "because": how })
 
 
 func tell(from: String, to: String, place: String) -> bool:

@@ -380,7 +380,7 @@ func paid(id: String, amount: float, c: Dictionary) -> void:
 		add_opinion(m, id, 15.0, "avenged me at %s" % c.target, 1800)
 
 
-func kill(id: String, why: String) -> void:
+func kill(id: String, why: String, because := "") -> void:
 	var a := agent(id)
 	if a.is_empty() or a.state == "dead":
 		return
@@ -389,7 +389,7 @@ func kill(id: String, why: String) -> void:
 	a.state = "dead"
 	a.died = w.date_string()
 	remember(a, why)
-	w.event("death", a.at, "%s dies: %s" % [a.get("name", id), why], { "agent": id, "major": a.role == "lord" or float(a.fame) > 3.0 })
+	w.event("death", a.at, "%s dies: %s" % [a.get("name", id), why], { "agent": id, "major": a.role == "lord" or float(a.fame) > 3.0, "because": because })
 	w.history.on_death(a)
 	w.people.on_death(a)
 

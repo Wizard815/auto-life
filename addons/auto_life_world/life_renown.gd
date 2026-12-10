@@ -170,7 +170,7 @@ func _give_post(a: Dictionary, f: String, p: Dictionary) -> void:
 	if was != "":
 		text += " (was %s)" % was
 	w.event("promoted", a.at, text, { "agent": a.id, "faction": f, "post": p.id, "class": a.get("class", ""),
-		"major": p.get("major", false) })
+		"major": p.get("major", false), "because": "renown" })
 	w.ambition.on_post(a, f, p)
 	w.lineage.on_post(a, f, p)
 	w.seals.on_post(a, f)
@@ -471,7 +471,7 @@ func after_battle(g: Dictionary, won: bool, men: float, place: String, foe: Dict
 		if id == g.get("commander", "") and not won:
 			chance = float(death.get("commander_lose", 0.25))
 		if w.rng.randf() < chance:
-			w.agents.kill(id, "fell at %s" % place)
+			w.agents.kill(id, "fell at %s" % place, "battle")
 			if w.agents.alive(id):
 				continue  # a gate kept them alive: no death, no feat
 			if id == g.get("commander", "") and not foe.is_empty():

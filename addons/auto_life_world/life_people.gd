@@ -346,7 +346,7 @@ func _notables(p: String, every: int) -> void:
 		var age := yr - int(a.born)
 		# Illness, accidents, childbirth: people die before old age too (old age itself is LifeHistory's).
 		if ww.rng.randf() < float(n.get("death_child" if a.role == "child" else "death", 0.0)) * dt:
-			ww.agents.kill(id, "illness")
+			ww.agents.kill(id, "illness", "illness")
 			continue
 		if a.role == "child":
 			if age >= int(n.get("adult_age", 16)):

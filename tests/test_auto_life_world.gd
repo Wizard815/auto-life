@@ -59,6 +59,7 @@ func _init() -> void:
 	_hidden()
 	_extensions()
 	_load_order()
+	_event_fields()
 	_weather()
 	_terrain()
 	_feats()
@@ -1819,6 +1820,38 @@ func _load_order() -> void:
 	var sorted := ids.duplicate()
 	sorted.sort()
 	check(ids == sorted, "a side's people come sorted by id, however they were added")
+
+
+## Events carry who may know (vis), why (because: a reason code) and how much it matters (salience), shared with the
+## TTRPG kit. Only with data "events"; without it, events are as before.
+func _event_fields() -> void:
+	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	plain.factions.declare_war("crown", "goblins", "rival")
+	var pe: Dictionary = plain.events_of("war")[-1]
+	check(not pe.has("vis") and not pe.has("because") and not pe.has("salience"), "no data \"events\": events are as before")
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["events"] = { "vis": { "default": ["all"], "kinds": { "relic_rumour": ["gm"] } }, "because": { "riot": "prices" },
+		"salience": { "default": 0.3, "major": 0.75, "kinds": { "marriage": 0.1 }, "fame_scale": 100.0, "fame_max": 0.25 } }
+	var w := LifeWorld.new(d)
+	w.factions.declare_war("crown", "goblins", "rival")
+	var war: Dictionary = w.events_of("war")[-1]
+	check(war.vis == ["all"] and war.because == "rival" and float(war.salience) >= 0.75, "a war: everyone may know, because of a rivalry, and it matters (%s)" % [war.salience])
+	var rr := w.event("relic_rumour", "kingsreach", "PLACEHOLDER")
+	var riot := w.event("riot", "kingsreach", "PLACEHOLDER")
+	var wed := w.event("marriage", "kingsreach", "PLACEHOLDER")
+	check(rr.vis == ["gm"] and riot.because == "prices" and float(wed.salience) < float(riot.salience), "data sets who may know per kind, a reason for kinds whose maker gives none, and a base per kind")
+	var hero := w.agents.add_agent({ "id": "famous", "name": "PLACEHOLDER", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	hero.fame = 100.0
+	var deed := w.event("feat", "kingsreach", "PLACEHOLDER", { "agent": "famous" })
+	var small := w.event("feat", "kingsreach", "PLACEHOLDER")
+	check(float(deed.salience) > float(small.salience), "a famous person's deed matters more (%s > %s)" % [deed.salience, small.salience])
+	w.agents.kill("famous", "PLACEHOLDER", "battle")
+	check(w.events_of("death")[-1].because == "battle", "a death says why")
+	var own := w.event("x", "kingsreach", "PLACEHOLDER", { "vis": ["party:p1"], "because": "found" })
+	check(own.vis == ["party:p1"] and own.because == "found", "the maker of an event can set them itself")
+	var b := LifeWorld.new(d)
+	b.from_bytes(w.to_bytes())
+	check(JSON.stringify(b.s.events[-1]) == JSON.stringify(w.s.events[-1]), "the fields are in the save")
 
 
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.

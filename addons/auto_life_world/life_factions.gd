@@ -609,7 +609,7 @@ func ruin(place: String, by: String) -> void:
 	w.economy._use_day = -1
 	for good: String in s.markets.get(place, {}).get("stock", {}):
 		s.markets[place].stock[good] = float(s.markets[place].stock[good]) * 0.3
-	w.event("town_ruined", place, "%s is ruined by %s" % [place, by], { "faction": by, "major": true })
+	w.event("town_ruined", place, "%s is ruined by %s" % [place, by], { "faction": by, "major": true, "because": "sacked" })
 	w.history.note_conquest(place, st.owner, st.owner, "ruined by " + by)
 
 
@@ -831,7 +831,7 @@ func change_owner(place: String, to: String, how: String, by := "") -> void:
 	var texts := { "storm": "%s storms %s, taking it from %s", "surrender": "%s takes %s: it surrenders, abandoning %s",
 		"defection": "%s gains %s: the town goes over, leaving %s", "betrayal": "%s gains %s: its leader betrays %s",
 		"revolt": "%s regains %s: the town rises against %s", "rising": "%s rises in %s against %s", "script": "%s takes %s from %s" }
-	w.event("town_taken", place, texts.get(how, texts.script) % [to, place, old], { "faction": to, "from": old, "how": how, "by": by, "major": true })
+	w.event("town_taken", place, texts.get(how, texts.script) % [to, place, old], { "faction": to, "from": old, "how": how, "by": by, "major": true, "because": how })
 	w.history.note_conquest(place, to, old, how)
 
 
@@ -934,7 +934,7 @@ func _diplomacy_daily() -> void:
 		var days := w.day() - int(s.war_since[key])
 		var warmth := 1.0 + (like(pair[0], pair[1]) + like(pair[1], pair[0])) - (hate(pair[0], pair[1]) + hate(pair[1], pair[0]))
 		if days > int(dip.get("peace_after_days", 60)) and w.rng.randf() < float(dip.get("peace_chance", 0.01)) * (days / 60.0) * maxf(0.1, warmth):
-			if make_peace(pair[0], pair[1]):
+			if make_peace(pair[0], pair[1], "weariness"):
 				s.war_since.erase(key)
 	for f: String in s.factions:
 		var foes: Array = fdata(f).get("rivals", []).duplicate()
@@ -947,10 +947,10 @@ func _diplomacy_daily() -> void:
 			var mood := maxf(0.0, 1.0 + hate(f, r) * 3.0 - like(f, r))
 			if float(s.factions[f].pool) * might(f) > float(s.factions[r].pool) * might(r) * 1.2 \
 					and w.rng.randf() < float(dip.get("war_chance", 0.002)) * w.agents.lord_aggression(f) * mood:
-				declare_war(f, r)
+				declare_war(f, r, "rival" if fdata(f).get("rivals", []).has(r) else "hatred")
 
 
-func declare_war(a: String, b: String) -> bool:
+func declare_war(a: String, b: String, because := "") -> bool:
 	if not w.allows("war", { "a": a, "b": b }):
 		return false
 	if not enemies_of(a).has(b):
@@ -958,11 +958,11 @@ func declare_war(a: String, b: String) -> bool:
 		s.war_since = s.get("war_since", {})
 		s.war_since["%s|%s" % [a, b]] = w.day()
 		w.economy._use_day = -1
-		w.event("war", "", "%s and %s go to war" % [a, b], { "a": a, "b": b, "major": true })
+		w.event("war", "", "%s and %s go to war" % [a, b], { "a": a, "b": b, "major": true, "because": because })
 	return true
 
 
-func make_peace(a: String, b: String) -> bool:
+func make_peace(a: String, b: String, because := "") -> bool:
 	if not w.allows("peace", { "a": a, "b": b }):
 		return false
 	s.wars = s.wars.filter(func(p): return not (p.has(a) and p.has(b)))
@@ -970,7 +970,7 @@ func make_peace(a: String, b: String) -> bool:
 		s.war_since.erase("%s|%s" % [a, b])
 		s.war_since.erase("%s|%s" % [b, a])
 	w.economy._use_day = -1
-	w.event("peace", "", "%s and %s make peace" % [a, b], { "a": a, "b": b, "major": true })
+	w.event("peace", "", "%s and %s make peace" % [a, b], { "a": a, "b": b, "major": true, "because": because })
 	return true
 
 

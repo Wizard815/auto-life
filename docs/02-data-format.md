@@ -299,6 +299,23 @@ builder that scales travel to a target (Japan: Edo-Kyoto 2.5 days on land) must 
 Weather: `high_m` (metres) makes a link whose `top` reaches it a high road, which closes at `close_cm` x `high_close`
 (0.5) whatever its kind. `world.map.biome_of(place)`.
 
+## Event fields: who may know, why, how much it matters (`events`)
+
+Owner 2026-12-10 (research report #1, #2, #5), shared with the TTRPG kit, which reads the same keys. With data `events`,
+every event gets `vis` (who may know: `["all"]`, `["gm"]`, `["party:<id>"]`, `["agent:<id>"]`), `because` (a short reason
+code made of data ids, never prose; a game or kit words it from its own data) and `salience` (0..1). `events`: `{ vis: {
+default: ["all"], kinds: { <kind>: [...] } }, because: { <kind>: code } (for kinds whose maker gives none), salience: {
+default: 0.3, major: 0.75, kinds: { <kind>: n }, fame_scale: 100, fame_max: 0.25, size: 0.03, size_max: 0.15 } }`.
+Salience = the kind's base (or `major` for major events) + the fame of the person it is about (/ `fame_scale`, up to
+`fame_max`) + the town's size (x `size`, up to `size_max`). The maker of an event may pass `vis` and `because` itself.
+Reason codes given today: war (`rival`, `hatred`, `founded`, `blood_claim`, `scripted`), peace (`weariness`,
+`scripted`), town_taken (how: `siege`, `surrender`, `revolt`, `defection`...), town_ruined (`sacked`), new_lord (`heir`,
+`usurper`, `blood`, `made_heir`, `founded`, `scripted`), usurps (`weak_heir:none|young|less_renowned`), defects and
+leaves_service (`discontent:low_loyalty|lord|outshone|side_losing`), founds (`ambition`), promoted (`renown`),
+law_passed (`needed`, `decreed`), happening (`on:<event kind>`, `date`, `chance`, `requires:<keys>`, `then`,
+`spread`), death (`old_age`, `illness`, `battle`, `host_broken`, `happening:<id>`, `scripted`), hidden places (how
+found; `vis` = the finder). Without `events`, events are exactly as before.
+
 ## Extensions (shared with Auto-Life-Mod)
 
 `world.add_module(name, module)`: an extra LifeModule from a game or a mod (setup at once, daily after the built-in

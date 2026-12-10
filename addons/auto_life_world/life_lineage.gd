@@ -471,10 +471,10 @@ func raise_banner(a: Dictionary, f: String, town: String, pool := 30.0) -> void:
 	s.factions[f].alive = true
 	s.factions[f].pool = maxf(float(s.factions[f].pool), pool + float(s.settlements[town].guards))
 	if w.agents.lord_of(f) != a.id:
-		w.history.set_lord(f, a.id)
+		w.history.set_lord(f, a.id, "blood")
 	w.factions.change_owner(town, f, "blood", a.id)
 	if w.factions.kind(old) == "kingdom":
-		w.factions.declare_war(f, old)
+		w.factions.declare_war(f, old, "blood_claim")
 	w.event("blood_rises", town, _text("rise", "PLACEHOLDER %s raises the banner of %s at %s by right of blood") % [a.get("name", a.id), f, town],
 		{ "agent": a.id, "faction": f, "from": old, "major": true })
 	blood_claim.emit(a.id, "rise", f)

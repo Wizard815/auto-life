@@ -19986,5 +19986,53 @@
    "hard_year": "PLACEHOLDER a hard winter is coming",
    "snowed_in": "PLACEHOLDER travellers snowed in, in %s"
   }
+ },
+ "events": {
+  "vis": {
+   "default": [
+    "all"
+   ],
+   "kinds": {
+    "relic_rumour": [
+     "gm"
+    ],
+    "relic_seekers": [
+     "gm"
+    ],
+    "threat": [
+     "gm"
+    ]
+   }
+  },
+  "because": {
+   "riot": "prices",
+   "raid": "lair_hunger",
+   "siege": "war",
+   "price_high": "shortage"
+  },
+  "salience": {
+   "default": 0.3,
+   "major": 0.75,
+   "fame_scale": 100.0,
+   "fame_max": 0.25,
+   "size": 0.03,
+   "size_max": 0.15,
+   "kinds": {
+    "war": 0.9,
+    "peace": 0.85,
+    "town_ruined": 0.9,
+    "town_taken": 0.8,
+    "new_lord": 0.8,
+    "usurps": 0.85,
+    "marriage": 0.15,
+    "birth": 0.1,
+    "price_high": 0.2,
+    "price_normal": 0.05,
+    "weather": 0.2,
+    "named": 0.05,
+    "contract_posted": 0.1,
+    "contract_taken": 0.05
+   }
+  }
  }
 }

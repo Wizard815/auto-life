@@ -182,16 +182,16 @@ func _script() -> void:
 func do_action(a: Dictionary) -> void:
 	match a.get("do", ""):
 		"war":
-			w.factions.declare_war(a.a, a.b)
+			w.factions.declare_war(a.a, a.b, "scripted")
 		"peace":
-			w.factions.make_peace(a.a, a.b)
+			w.factions.make_peace(a.a, a.b, "scripted")
 		"join_war":
 			for enemy: String in w.factions.enemies_of(a.side):
-				w.factions.declare_war(a.faction, enemy)
+				w.factions.declare_war(a.faction, enemy, "scripted")
 		"death":
-			w.agents.kill(a.agent, a.get("why", "dies"))
+			w.agents.kill(a.agent, a.get("why", "dies"), "scripted")
 		"set_lord":
-			set_lord(a.faction, a.agent)
+			set_lord(a.faction, a.agent, "scripted")
 		"aggression":
 			# Change how warlike a faction is from now on (a cold war turning hot).
 			s.factions[a.faction].aggression = float(a.value)
@@ -344,13 +344,13 @@ func _unrest(a: Dictionary) -> void:
 
 # --- People over the years ------------------------------------------------------------
 
-func set_lord(f: String, id: String) -> void:
+func set_lord(f: String, id: String, because := "") -> void:
 	s.lords[f] = id
 	var a := w.agents.agent(id)
 	if not a.is_empty():
 		a.title = "lord of " + f
 		w.lineage.on_lord(a, f)
-	w.event("new_lord", a.get("at", ""), "%s now leads %s" % [a.get("name", id), f], { "faction": f, "agent": id, "major": true })
+	w.event("new_lord", a.get("at", ""), "%s now leads %s" % [a.get("name", id), f], { "faction": f, "agent": id, "major": true, "because": because })
 
 
 func on_death(a: Dictionary) -> void:
@@ -360,11 +360,14 @@ func on_death(a: Dictionary) -> void:
 	if w.agents.lord_of(f) != "":
 		return
 	var heir: String = a.get("heir", "")
+	var how := "heir"
 	var usurper := w.ambition.claim(f, heir)
 	if usurper != "":
 		heir = usurper
+		how = "usurper"
 	if heir == "" or not w.agents.alive(heir):
 		heir = w.lineage.blood_heir(f, a)   # the nearest living blood of the realm (data "lineage")
+		how = "blood"
 	if heir == "" or not w.agents.alive(heir):
 		s.gen_count = int(s.gen_count) + 1
 		var heir_name := w.random_name("male")
@@ -372,7 +375,8 @@ func on_death(a: Dictionary) -> void:
 			"role": "lord", "faction": f, "home": a.home, "born": year() - 20 })
 		w.lineage.made_heir(h, a)
 		heir = h.id
-	set_lord(f, heir)
+		how = "made_heir"
+	set_lord(f, heir, how)
 
 
 func _new_year() -> void:
@@ -384,11 +388,11 @@ func _new_year() -> void:
 		var age := year() - int(a.born)
 		var over := age - int(lifespan.get("old_age", 55))
 		if over > 0 and w.rng.randf() < over * float(lifespan.get("death_per_year_after", 0.03)):
-			w.agents.kill(id, "old age (%d)" % age)
+			w.agents.kill(id, "old age (%d)" % age, "old_age")
 			continue
 		# Someone gravely ill (data "illness": chance per year, "illness_text").
 		if w.rng.randf() < float(a.get("illness", 0.0)):
-			w.agents.kill(id, a.get("illness_text", "illness"))
+			w.agents.kill(id, a.get("illness_text", "illness"), "illness")
 	_chronicle_year()
 
 

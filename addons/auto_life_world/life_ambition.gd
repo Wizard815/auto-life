@@ -105,6 +105,29 @@ func content(a: Dictionary) -> float:
 	return v
 
 
+## Why someone is unhappy with their lord, as a code for an event's "because": the largest of the things that pull
+## their contentment down (the same parts as content(), worked out apart so content() itself is unchanged).
+func discontent(a: Dictionary) -> String:
+	var c: Dictionary = _cfg().get("content", {})
+	var f: String = a.faction
+	var lord := w.agents.lord_of(f)
+	var parts := { "low_loyalty": maxf(0.0, 0.5 - float(a.traits.get("loyalty", 0.5))) * float(c.get("loyalty", 1.0)) }
+	if lord != "":
+		parts.lord = maxf(0.0, -clampf(w.agents.opinion(a.id, lord) / 50.0, -1.0, 1.0)) * float(c.get("opinion", 0.5))
+		var lf := float(w.agents.agent(lord).fame)
+		if float(a.fame) > lf:
+			parts.outshone = (float(a.fame) - lf) / (float(a.fame) + 10.0) * float(a.traits.get("ambition", 0.5)) * float(c.get("outshine", 0.3))
+	var held := w.factions.settlements_of(f).size()
+	var lost := int(_lost().get(f, 0))
+	if held + lost > 0:
+		parts.side_losing = float(c.get("losing", 0.3)) * float(lost) / float(held + lost)
+	var top := "low_loyalty"
+	for k: String in parts:
+		if float(parts[k]) > float(parts[top]):
+			top = k
+	return top
+
+
 var _lost_day := -1
 var _lost_cache := {}
 
@@ -320,7 +343,8 @@ func defect(a: Dictionary) -> void:
 		var cd: Dictionary = data.get("people", {}).get("classes", {}).get(a.get("class", ""), {})
 		if cd.has("unemployed_to"):
 			w.people._set_class(a, cd.unemployed_to)
-		w.event("leaves_service", a.at, "%s leaves the service of %s" % [a.get("name", a.id), f], { "agent": a.id, "from": f })
+		w.event("leaves_service", a.at, "%s leaves the service of %s" % [a.get("name", a.id), f], { "agent": a.id, "from": f,
+			"because": "discontent:" + discontent(a) })
 		moved.emit(a.id, "leave")
 		return
 	var men := _retinue(a, f, fol.size())
@@ -333,7 +357,8 @@ func defect(a: Dictionary) -> void:
 	if new_lord != "":
 		w.agents.add_opinion(new_lord, a.id, 15.0 + float(a.fame) / 2.0, "came over to us", 1800)
 	w.event("defects", a.at, "%s goes over from %s to %s with %d followers and %d men" % [a.get("name", a.id), f, to, fol.size(), int(men)],
-		{ "agent": a.id, "from": f, "faction": to, "followers": fol.size(), "men": men, "major": float(a.fame) >= 12.0 or fol.size() >= 3 })
+		{ "agent": a.id, "from": f, "faction": to, "followers": fol.size(), "men": men, "major": float(a.fame) >= 12.0 or fol.size() >= 3,
+		"because": "discontent:" + discontent(a) })
 	moved.emit(a.id, "defect")
 
 
@@ -396,15 +421,15 @@ func found(a: Dictionary, town: String) -> String:
 	a.role = "lord"
 	a.heir = ""
 	a.founded = id
-	w.history.set_lord(id, a.id)
+	w.history.set_lord(id, a.id, "founded")
 	w.factions.change_owner(town, id, "rising", a.id)
-	w.factions.declare_war(id, f)
+	w.factions.declare_war(id, f, "founded")
 	var lord := w.agents.lord_of(f)
 	if lord != "":
 		w.agents.add_opinion(lord, a.id, -100.0, "rose against me at %s" % town, 7300)
 	s.mobility = minf(1.0, float(s.mobility) + float(_cfg().get("mobility", {}).get("lord_dies", 0.05)))
 	w.event("founds", town, "%s takes %s for themself and founds a house of their own" % [a.get("name", a.id), town],
-		{ "agent": a.id, "faction": id, "from": f, "major": true })
+		{ "agent": a.id, "faction": id, "from": f, "major": true, "because": "ambition" })
 	moved.emit(a.id, "found")
 	return id
 
@@ -487,7 +512,8 @@ func claim(f: String, heir: String) -> String:
 	best.usurped = true
 	w.agents.remember(best, "took %s for themself" % f)
 	w.event("usurps", best.at, "%s takes the lordship of %s over the heir" % [best.get("name", best.id), f],
-		{ "agent": best.id, "faction": f, "heir": heir, "major": true })
+		{ "agent": best.id, "faction": f, "heir": heir, "major": true,
+		"because": "weak_heir:" + ("none" if h.is_empty() else ("young" if heir_young else "less_renowned")) })
 	moved.emit(best.id, "claim")
 	return best.id
 

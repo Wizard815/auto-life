@@ -97,7 +97,7 @@ func _on_event(e: Dictionary) -> void:
 		var subject: String = str(e.get("agent", e.get("winner", "")))
 		if subject == "" and s.agents.has(str(e.get("by", ""))):
 			subject = str(e.by)   # a lair cleared by a hero: they are who it's about
-		happen(h.id, place, "", subject)
+		happen(h.id, place, "", subject, "on:" + str(e.kind))
 		_depth -= 1
 
 
@@ -119,7 +119,7 @@ func daily() -> void:
 	var keep := []
 	for q: Dictionary in s.happen_queue:
 		if int(q.day) <= w.day():
-			happen(q.id, q.place, "", q.get("subject", ""))
+			happen(q.id, q.place, "", q.get("subject", ""), "then")
 		else:
 			keep.append(q)
 	s.happen_queue = keep
@@ -141,14 +141,14 @@ func daily() -> void:
 				continue
 			for p: String in s.settlements:
 				if _fits(h, p):
-					happen(h.id, p)
+					happen(h.id, p, "", "", "date")
 		elif h.has("per_year"):
 			var base := float(h.per_year) / 365.0
 			var by_size: bool = h.get("by_size", false)
 			for i in towns.size():
 				var chance := base * (sizes[i] if by_size else 1.0)
 				if rng.randf() < chance and _fits(h, towns[i]):
-					happen(h.id, towns[i])
+					happen(h.id, towns[i], "", "", ("requires:" + ",".join(h.requires.keys())) if not h.get("requires", {}).is_empty() else "chance")
 
 
 func _def(id: String) -> Dictionary:
@@ -220,7 +220,7 @@ func _coastal(p: String) -> bool:
 
 
 ## Makes a happening happen at a place now (its effects, its news, and maybe its spread).
-func happen(id: String, place: String, spread_from := "", subject := "") -> void:
+func happen(id: String, place: String, spread_from := "", subject := "", because := "") -> void:
 	var h := _def(id)
 	if h.is_empty() or not s.settlements.has(place):
 		return
@@ -266,13 +266,13 @@ func happen(id: String, place: String, spread_from := "", subject := "") -> void
 		for i in mini(int(fx.kill), here.size()):
 			var victim: String = here[w.rng.randi() % here.size()]
 			if w.agents.alive(victim):
-				w.agents.kill(victim, "%s at %s" % [id, place])
+				w.agents.kill(victim, "%s at %s" % [id, place], "happening:" + id)
 				if not w.agents.alive(victim):
 					killed.append(victim)
 	if float(fx.get("kill_chance", 0.0)) > 0.0:
 		for pid: String in here:
 			if w.agents.alive(pid) and w.rng.randf() < float(fx.kill_chance):
-				w.agents.kill(pid, "%s at %s" % [id, place])
+				w.agents.kill(pid, "%s at %s" % [id, place], "happening:" + id)
 				if not w.agents.alive(pid):
 					killed.append(pid)
 	var winner := ""
@@ -304,7 +304,7 @@ func happen(id: String, place: String, spread_from := "", subject := "") -> void
 		w.agents.remember(who, "%s at %s" % [id, place])
 	var text: String = h.get("text", "%s: " + id)
 	w.event("happening", place, text % place if text.contains("%s") else text, { "what": id, "killed": killed, "winner": winner,
-		"from": spread_from, "subject": subject, "major": h.get("major", false) })
+		"from": spread_from, "subject": subject, "major": h.get("major", false), "because": because })
 	for t: Dictionary in h.get("then", []):
 		if w.rng.randf() < float(t.get("chance", 1.0)):
 			s.happen_queue.append({ "day": w.day() + int(t.get("days", 1)), "id": t.id, "place": place, "subject": subject })
@@ -314,4 +314,4 @@ func happen(id: String, place: String, spread_from := "", subject := "") -> void
 	if not sp.is_empty():
 		for near: Dictionary in w.map.within(place, float(sp.get("reach", 0.5))):
 			if near.id != place and s.settlements.has(near.id) and w.rng.randf() < float(sp.get("chance", 0.2)):
-				happen(id, near.id, place)
+				happen(id, near.id, place, "", "spread")
