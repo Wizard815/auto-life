@@ -119,6 +119,91 @@ var _r_overstock := 3.0
 func loaded() -> void:
 	_use_day = -1
 	_pairs_version = -1
+	_st.clear()
+
+
+## Each market's fixed facts from the data, worked out once (the day's numbers are made from these in one pass per
+## market instead of one lookup chain per good): its goods, and per good what people use a day, how fast it spoils,
+## the days of stock kept, what each workshop uses of it a day, and the workshops that make it.
+var _st := {}
+
+
+func _static(id: String) -> Dictionary:
+	if _st.has(id):
+		return _st[id]
+	var md: Dictionary = data.markets[id]
+	var goods: Array = trades(id)
+	var index := {}
+	var consume: Array[float] = []
+	var spoil: Array[float] = []
+	var cover: Array[float] = []
+	var cover_rule: Array[bool] = []
+	var ws_terms: Array = []
+	var makers: Array = []
+	var shops: Array = md.get("workshops", [])
+	var gdata: Dictionary = data.get("goods", {})
+	for g: String in goods:
+		index[g] = consume.size()
+		consume.append(float(md.get("consume", {}).get(g, 0.0)))
+		var gd: Dictionary = gdata.get(g, {})
+		spoil.append(float(gd.get("spoil", 0.0)))
+		var by_rule := not gd.has("days_cover") and not md.has("days_cover")
+		cover_rule.append(by_rule)
+		cover.append(0.0 if by_rule else (float(gd.days_cover) if gd.has("days_cover") else float(md.days_cover)))
+		var terms: Array[float] = []
+		var made_by := []
+		for ws: Dictionary in shops:
+			var x := float(ws.get("in", {}).get(g, 0.0)) * float(ws.get("per_day", 1.0))
+			if x != 0.0:
+				terms.append(x)   # adding 0.0 changes nothing, so only the workshops that use it
+			var outs: Dictionary = ws.get("out", {})
+			if outs.has(g) and float(outs[g]) > 0.0:
+				made_by.append([float(outs[g]), ws.get("in", {})])
+		ws_terms.append(terms)
+		makers.append(made_by)
+	_st[id] = { "goods": goods, "index": index, "consume": consume, "spoil": spoil, "cover": cover,
+		"cover_rule": cover_rule, "ws_terms": ws_terms, "makers": makers }
+	return _st[id]
+
+
+## Today's use and target stock of every good of a market, in one pass (the same sums, in the same order, as
+## _daily_use and target_stock would make one good at a time).
+var _filled := {}
+
+
+func _fill(id: String) -> void:
+	_filled[id] = true
+	var st := _static(id)
+	if not _use_cache.has(id):
+		_use_cache[id] = {}
+	if not _target_cache.has(id):
+		_target_cache[id] = {}
+	var urow: Dictionary = _use_cache[id]
+	var trow: Dictionary = _target_cache[id]
+	var goods: Array = st.goods
+	var consume: Array[float] = st.consume
+	var cover: Array[float] = st.cover
+	var cover_rule: Array[bool] = st.cover_rule
+	var ws_terms: Array = st.ws_terms
+	var ruin := _ruin_factor(id)
+	var ref := _refugees(id)
+	war_mult(id, "")   # fills _war_cache for this place
+	var war: bool = _war_cache[id]
+	var wg: Dictionary = data.get("war_goods", {})
+	if not _sm_cache.has("demand"):
+		_sm_cache["demand"] = {}
+	var sdem: Dictionary = _sm_cache["demand"]
+	for i in goods.size():
+		var g: String = goods[i]
+		if not urow.has(g):
+			# consume * season_mult * war_mult * ruin * refugees, as _daily_use, with the calls written out
+			var sm: float = sdem[g] if sdem.has(g) else season_mult(g, "demand")
+			var use: float = consume[i] * sm * (float(wg.get(g, 1.0)) if war else 1.0) * ruin * ref
+			for x: float in ws_terms[i]:
+				use += x
+			urow[g] = use
+		if not trow.has(g):
+			trow[g] = maxf(MIN_TARGET, float(urow[g]) * (_r_cover if cover_rule[i] else cover[i]))
 
 
 func _check_day() -> void:
@@ -127,6 +212,8 @@ func _check_day() -> void:
 		_target_cache.clear()
 		_refugee_cache.clear()
 		_war_cache.clear()
+		_filled.clear()
+		_sm_cache.clear()
 		_use_day = int(s.hour) / 24
 		var ww := w
 		_r_elastic = ww.rule("price_elasticity", 0.7)
@@ -149,6 +236,8 @@ func _check_day() -> void:
 ## How much of g this market goes through in a day (people + workshops).
 func daily_use(place: String, g: String) -> float:
 	_check_day()
+	if not _filled.has(place) and s.markets.has(place):
+		_fill(place)
 	if not _use_cache.has(place):
 		_use_cache[place] = {}
 	var row: Dictionary = _use_cache[place]
@@ -194,6 +283,8 @@ func _daily_use(place: String, g: String) -> float:
 ## What the market wants to keep on hand.
 func target_stock(place: String, g: String) -> float:
 	_check_day()
+	if not _filled.has(place) and s.markets.has(place):
+		_fill(place)
 	if not _target_cache.has(place):
 		_target_cache[place] = {}
 	var row: Dictionary = _target_cache[place]
@@ -219,12 +310,20 @@ func room(place: String, g: String) -> float:
 	return maxf(0.0, target_stock(place, g) * 1.3 - stock(place, g) - float(m.incoming.get(g, 0.0)))
 
 
+var _sm_cache := {}
+
+
 func season_mult(g: String, what: String) -> float:
 	_check_day()
+	if not _sm_cache.has(what):
+		_sm_cache[what] = {}
+	var row: Dictionary = _sm_cache[what]
+	if row.has(g):
+		return row[g]
 	var gd: Dictionary = data.goods.get(g, {})
-	if not gd.has("seasons"):
-		return 1.0
-	return float(gd.seasons.get(_season, {}).get(what, 1.0))
+	var v := float(gd.seasons.get(_season, {}).get(what, 1.0)) if gd.has("seasons") else 1.0
+	row[g] = v
+	return v
 
 
 var _war_cache := {}
@@ -253,18 +352,17 @@ func target_price(place: String, g: String) -> float:
 	var have := maxf(have_raw, target * 0.04)
 	var p := base * clampf(pow(target / have, _r_elastic), _r_min, _r_max)
 	# Makers don't sell under the cost of their inputs.
-	var shops: Array = data.markets[place].get("workshops", [])
-	for ws: Dictionary in shops:
-		var outs: Dictionary = ws.get("out", {})
-		if not outs.has(g):
-			continue
-		var out_qty := float(outs[g])
-		if out_qty > 0.0:
-			var cost := 0.0
-			var ins: Dictionary = ws.get("in", {})
-			for i: String in ins:
-				cost += float(m.price.get(i, _base.get(i, 1.0))) * float(ins[i])
-			p = maxf(p, cost / out_qty * _r_markup)
+	var st := _static(place)
+	var gi: int = st.index.get(g, -1)
+	if gi < 0:
+		return p
+	for mk: Array in st.makers[gi]:
+		var out_qty: float = mk[0]
+		var cost := 0.0
+		var ins: Dictionary = mk[1]
+		for i: String in ins:
+			cost += float(m.price.get(i, _base.get(i, 1.0))) * float(ins[i])
+		p = maxf(p, cost / out_qty * _r_markup)
 	return p
 
 
@@ -282,13 +380,26 @@ func daily() -> void:
 			var made := float(md.produce[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f
 			add_stock(id, g, made)
 		_workshops(id, md, m)
-		for g: String in trades(id):
-			var want := float(md.get("consume", {}).get(g, 0.0)) * season_mult(g, "demand") * war_mult(id, g)
-			var have := float(m.stock[g])
-			m.shortage[g] = maxf(0.0, want - have)
-			m.stock[g] = maxf(0.0, have - want) * (1.0 - float(goods().get(g, {}).get("spoil", 0.0)))
+		var st := _static(id)
+		var goods_here: Array = st.goods
+		var consume: Array[float] = st.consume
+		var spoil: Array[float] = st.spoil
+		var stock_d: Dictionary = m.stock
+		var short_d: Dictionary = m.shortage
+		if not _filled.has(id):
+			_fill(id)
+		var trow: Dictionary = _target_cache[id]
+		var war: bool = _war_cache[id]
+		var wg: Dictionary = data.get("war_goods", {})
+		var sdem: Dictionary = _sm_cache["demand"] if _sm_cache.has("demand") else {}
+		for i in goods_here.size():
+			var g: String = goods_here[i]
+			var sm: float = sdem[g] if sdem.has(g) else season_mult(g, "demand")
+			var want: float = consume[i] * sm * (float(wg.get(g, 1.0)) if war else 1.0)
+			var have := float(stock_d[g])
+			short_d[g] = maxf(0.0, want - have)
 			# Far more than the town wants leaves the sim (sold off-map, hoarded, wasted), so gluts can't pile up forever.
-			m.stock[g] = minf(float(m.stock[g]), target_stock(id, g) * _r_overstock)
+			stock_d[g] = minf(maxf(0.0, have - want) * (1.0 - spoil[i]), float(trow[g]) * _r_overstock)
 		_reprice(id, m, record)
 	_take_snapshot()
 	_flows()
@@ -303,14 +414,29 @@ var snap_room := {}
 func _take_snapshot() -> void:
 	snap_spare.clear()
 	snap_room.clear()
+	_check_day()
 	for id: String in s.markets:
 		var sp := {}
 		var rm := {}
-		for g: String in s.markets[id].stock:
-			var a := spare(id, g)
+		var m: Dictionary = s.markets[id]
+		var stock_d: Dictionary = m.stock
+		var inc: Dictionary = m.incoming
+		if not _filled.has(id):
+			_fill(id)
+		var urow: Dictionary = _use_cache[id]
+		var trow: Dictionary = _target_cache[id]
+		for g: String in stock_d:
+			if not urow.has(g):
+				daily_use(id, g)
+				target_stock(id, g)
+			var use: float = urow[g]
+			var target: float = trow[g]
+			var have := float(stock_d[g])
+			# The same sums as spare() and room().
+			var a := maxf(0.0, have - (0.6 * target if use > 0.0 else 0.0))
 			if a >= 0.5:
 				sp[g] = a
-			var b := room(id, g)
+			var b := 0.0 if use <= 0.0 else maxf(0.0, target * 1.3 - have - float(inc.get(g, 0.0)))
 			if b >= 0.5:
 				rm[g] = b
 		snap_spare[id] = sp
@@ -346,6 +472,9 @@ func _flows() -> void:
 		if s.settlements[p].get("besieged_by", "") != "":
 			besieged[p] = true
 	var enemies := {}
+	var owners := {}
+	for id: String in s.markets:
+		owners[id] = w.factions.owner_of(id)
 	for pair: Array in _pairs:
 		var from: String = pair[0]
 		var to: String = pair[1]
@@ -353,8 +482,8 @@ func _flows() -> void:
 		var takes: Dictionary = snap_room[to]
 		if sells.is_empty() or takes.is_empty() or besieged.has(from) or besieged.has(to):
 			continue
-		var oa := w.factions.owner_of(from)
-		var ob := w.factions.owner_of(to)
+		var oa: String = owners[from]
+		var ob: String = owners[to]
 		if oa != ob and oa != "" and ob != "":
 			var key := oa + "|" + ob
 			if not enemies.has(key):
@@ -378,7 +507,7 @@ func _flows() -> void:
 			var gap := float(pt[g]) - float(pf[g]) - cost_day * days
 			if gap <= 0.0:
 				continue
-			var qty := minf(minf(float(sells[g]), float(takes[g])), cap * clampf(gap / base_price(g), 0.0, 1.0) / (1.0 + days * 0.15))
+			var qty := minf(minf(float(sells[g]), float(takes[g])), cap * clampf(gap / float(_base.get(g, 1.0)), 0.0, 1.0) / (1.0 + days * 0.15))
 			if qty < 0.5:
 				continue
 			sells[g] = float(sells[g]) - qty
@@ -431,6 +560,9 @@ func _workshops(id: String, md: Dictionary, m: Dictionary) -> void:
 			m.made[o] = float(ws.out[o]) * batches
 
 
+var _flag_keys := {}
+
+
 func _reprice(id: String, m: Dictionary, record: bool) -> void:
 	_check_day()
 	var k := _r_smooth
@@ -449,7 +581,10 @@ func _reprice(id: String, m: Dictionary, record: bool) -> void:
 		# hovering near the line doesn't flip back and forth); and at most one such news per good and town every
 		# price_news_days.
 		var ratio := after / float(_base.get(g, 1.0))
-		var key := "flag_" + g
+		if not _flag_keys.has(g):
+			_flag_keys[g] = ["flag_" + g, "news_" + g]
+		var keys: Array = _flag_keys[g]
+		var key: String = keys[0]
 		var was: String = m.get(key, "")
 		var flag := was
 		if was != "high" and ratio > _r_spike:
@@ -457,7 +592,7 @@ func _reprice(id: String, m: Dictionary, record: bool) -> void:
 		elif was == "high" and ratio < _r_calm:
 			flag = ""
 		if flag != was:
-			var last_key := "news_" + g
+			var last_key: String = keys[1]
 			if day - int(m.get(last_key, -9999)) < _r_news:
 				continue
 			m[key] = flag

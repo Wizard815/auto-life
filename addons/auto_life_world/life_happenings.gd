@@ -40,6 +40,27 @@ func setup() -> void:
 func loaded() -> void:
 	if not w.event_added.is_connected(_on_event):
 		w.event_added.connect(_on_event)
+	_by_event.clear()
+
+
+## The happenings, sorted once: by the event kind they follow ("on"), and by id. Fixed by the data.
+var _by_event := {}
+var _by_id := {}
+
+
+func _index() -> void:
+	if not _by_event.is_empty() or _defs().is_empty():
+		return
+	for h: Dictionary in _defs():
+		_by_id[h.id] = _by_id.get(h.id, h)   # the first with an id wins, as before
+		var on: Dictionary = h.get("on", {})
+		if on.is_empty():
+			continue
+		var k := str(on.get("event", ""))
+		if not _by_event.has(k):
+			_by_event[k] = []
+		_by_event[k].append(h)
+	_by_event[""] = _by_event.get("", [])   # marks the index as built
 
 
 var _depth := 0
@@ -49,10 +70,9 @@ var _depth := 0
 func _on_event(e: Dictionary) -> void:
 	if _depth > 2 or _defs().is_empty():
 		return
-	for h: Dictionary in _defs():
+	_index()
+	for h: Dictionary in _by_event.get(e.kind, []):
 		var on: Dictionary = h.get("on", {})
-		if on.is_empty() or on.get("event", "") != e.kind:
-			continue
 		var ok := true
 		for k: String in on.get("where", {}):
 			if str(e.get(k, "")) != str(on.where[k]):
@@ -105,6 +125,12 @@ func daily() -> void:
 	s.happen_queue = keep
 	var md := w.date_string().substr(w.date_string().length() - 5)
 	var season := w.season()
+	var rng := w.rng
+	var towns: Array[String] = []
+	var sizes: Array[float] = []
+	for p: String in s.settlements:
+		towns.append(p)
+		sizes.append(float(data.settlements[p].get("size", 1.0)))
 	for h: Dictionary in _defs():
 		if h.has("seasons") and not h.seasons.has(season):
 			continue
@@ -118,17 +144,16 @@ func daily() -> void:
 					happen(h.id, p)
 		elif h.has("per_year"):
 			var base := float(h.per_year) / 365.0
-			for p: String in s.settlements:
-				var chance := base * (float(data.settlements[p].get("size", 1.0)) if h.get("by_size", false) else 1.0)
-				if w.rng.randf() < chance and _fits(h, p):
-					happen(h.id, p)
+			var by_size: bool = h.get("by_size", false)
+			for i in towns.size():
+				var chance := base * (sizes[i] if by_size else 1.0)
+				if rng.randf() < chance and _fits(h, towns[i]):
+					happen(h.id, towns[i])
 
 
 func _def(id: String) -> Dictionary:
-	for h: Dictionary in _defs():
-		if h.id == id:
-			return h
-	return {}
+	_index()
+	return _by_id.get(id, {})
 
 
 func _fits(h: Dictionary, p: String) -> bool:

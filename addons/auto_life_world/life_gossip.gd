@@ -169,7 +169,8 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 			# They knew it already: the talk there warms up, nothing new to learn.
 			dest[key].heat = maxf(float(dest[key].heat), float(r.heat) * keep)
 			continue
-		var told := r.duplicate(true)
+		var told := r.duplicate()   # shallow: chain links are never changed once made, so they can be shared
+		told.chain = (r.chain as Array).duplicate()
 		told.heat = float(r.heat) * keep
 		told.heard_day = w.day()
 		told.from = from

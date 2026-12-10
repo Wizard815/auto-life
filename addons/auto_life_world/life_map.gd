@@ -81,7 +81,12 @@ func give_pass(kind_name: String, faction: String) -> void:
 
 
 func _has_pass(who: String) -> bool:
-	return who != "" and passes.values().any(func(list): return list.has(who))
+	if who == "" or passes.is_empty():
+		return false
+	for list: Array in passes.values():
+		if list.has(who):
+			return true
+	return false
 
 
 func _usable(l: Dictionary, who: String) -> bool:
@@ -162,7 +167,7 @@ func _route(from: String, to: String, who: String) -> Dictionary:
 
 ## Places reachable within max_days, nearest first: [{ "id", "days" }].
 func within(from: String, max_days: float, kinds: Array = []) -> Array:
-	var key := "%s|%s|%s" % [from, max_days, kinds]
+	var key := from + "|" + str(max_days) + ("" if kinds.is_empty() else "|" + str(kinds))
 	if not _within.has(key):
 		_within[key] = _within_uncached(from, max_days, kinds)
 	return _within[key]
@@ -184,24 +189,74 @@ func _tree(from: String, who := "") -> Dictionary:
 	var tkey := from if who == "" else from + "|" + who
 	if _trees.has(tkey):
 		return _trees[tkey]
+	# Dijkstra with a binary heap (written out inline: calls are dear in GDScript). Ties go to the place found first
+	# (its "seq"), exactly as the plain scan this replaced did, so routes are the same as before, only found faster.
 	var dist := { from: 0.0 }
 	var prev := {}
-	var open := [from]
-	while not open.is_empty():
-		var best := 0
-		for i in open.size():
-			if dist[open[i]] < dist[open[best]]:
-				best = i
-		var cur: String = open[best]
-		open.remove_at(best)
+	var seq := { from: 0 }
+	var done := {}
+	var hd: Array[float] = [0.0]
+	var hs: Array[int] = [0]
+	var hid: Array[String] = [from]
+	var next_seq := 1
+	while not hd.is_empty():
+		var cur: String = hid[0]
+		var cd: float = hd[0]
+		# Pop the top: move the last entry up top and sift it down.
+		var last := hd.size() - 1
+		var ld := hd[last]
+		var ls := hs[last]
+		var lid := hid[last]
+		hd.resize(last)
+		hs.resize(last)
+		hid.resize(last)
+		if last > 0:
+			var i := 0
+			while true:
+				var c := i * 2 + 1
+				if c >= last:
+					break
+				if c + 1 < last and (hd[c + 1] < hd[c] or (hd[c + 1] == hd[c] and hs[c + 1] < hs[c])):
+					c += 1
+				if not (hd[c] < ld or (hd[c] == ld and hs[c] < ls)):
+					break
+				hd[i] = hd[c]
+				hs[i] = hs[c]
+				hid[i] = hid[c]
+				i = c
+			hd[i] = ld
+			hs[i] = ls
+			hid[i] = lid
+		if done.has(cur) or cd != float(dist[cur]):
+			continue
+		done[cur] = true
 		for l: Dictionary in _adj.get(cur, []):
-			if not _usable(l, who):
-				continue
-			var d: float = dist[cur] + l.days
-			if d < float(dist.get(l.to, INF)):
-				if not dist.has(l.to):
-					open.append(l.to)
-				dist[l.to] = d
-				prev[l.to] = cur
+			if not closed.is_empty() and closed.has(l.key) and not (who != "" and passes.get(l.by, []).has(who)):
+				continue   # _usable(), inline
+			var to: String = l.to
+			var d: float = cd + l.days
+			if d < float(dist.get(to, INF)):
+				if not seq.has(to):
+					seq[to] = next_seq
+					next_seq += 1
+				dist[to] = d
+				prev[to] = cur
+				# Push and sift up.
+				var sq: int = seq[to]
+				var j := hd.size()
+				hd.append(d)
+				hs.append(sq)
+				hid.append(to)
+				while j > 0:
+					var up := (j - 1) >> 1
+					if not (d < hd[up] or (d == hd[up] and sq < hs[up])):
+						break
+					hd[j] = hd[up]
+					hs[j] = hs[up]
+					hid[j] = hid[up]
+					j = up
+				hd[j] = d
+				hs[j] = sq
+				hid[j] = to
 	_trees[tkey] = { "dist": dist, "prev": prev }
 	return _trees[tkey]

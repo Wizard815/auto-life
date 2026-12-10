@@ -116,6 +116,7 @@ tests/test_auto_life_world.gd 95 checks (see below)
 tests/run_demo.gd         prints the Japan demo: price table, events, chronicle, legends
 tests/run_vale.gd         prints the fantasy world day by day
 tests/bench.gd            time per part
+tests/fingerprint.gd      a hash of a whole run's save: speed work must keep it the same (same world, bit for bit)
 tools/make_japan.py, make_vale.py   build the world files (edit these, then re-run)
 tools/make_continent.py   the random continent: land, towns, realms and 500 years of history from a seed -> worlds/continent/
 docs/                     how it works, data format, using it in a game, references, NPC assets, town prompt, 08 renown and scale (design)
@@ -165,6 +166,7 @@ bash test_local.sh tests/run_health.gd days=1095 seeds=666,1,2                  
 
 **Speed, on this PC (headless):**
 - The random continent (125 markets, 179 places): about 0.13 s per game day with a few hundred named people, and about 0.27 s with **30,000 named people** (step 4, 2026-12-07; measure with `tests/bench.gd world=continent named=30000`). The economy is about 95 ms of it; hourly movement about 4 ms.
+- Speed pass (2026-12-09): about 1.5–1.8x faster on full runs with players, with exactly the same results (checked with `tests/fingerprint.gd`: 120 and 400 days on the continent, 120 and 300 days on Japan, the same hash before and after). Per game day without players: the continent 194 → 121 ms, Japan about 195 → 135 ms. What changed: the route finder uses a heap; happenings are indexed by the event they follow (they were all checked on every event); each market's fixed facts are worked out once and its day's numbers in one pass; merchants ask about news and travel rights once per place.
 - How it stays cheap at that size: people decide on wake days, quiet people (no renown, post or family) are looked at every 4th look, lookup lists by faction and role are rebuilt once a week, renown fades once a week, and old events go to an archive file (`set_archive`) instead of staying in memory.
 - With 30,000 named people a save (`to_bytes`) is about 28 MB and takes under a second; the world uses about 220 MB of memory.
 - The historical example (28 markets): about 2 ms per in-game hour.

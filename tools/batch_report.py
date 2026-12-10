@@ -51,7 +51,7 @@ for r in runs:
     big, share = top_share(r["towns_end"])
     rs = r.get("risings", {})
     run_rows.append({
-        "seed": r["seed"], "end": r["end"], "seconds": round(r["seconds"]),
+        "seed": r["seed"], "end": r["end"], "seconds": round(r["seconds"]), "ms_per_day": round(r["seconds"] * 1000 / max(1, r["days"])),
         "wars_started": ev.get("war", 0), "peaces": ev.get("peace", 0), "towns_taken": ev.get("town_taken", 0),
         "towns_ruined": ev.get("town_ruined", 0), "biggest_realm": big, "biggest_share": share,
         "troll_bands": rs.get("troll_rising", {}).get("woken", 0), "troll_hosts": rs.get("troll_rising", {}).get("hosts", 0),

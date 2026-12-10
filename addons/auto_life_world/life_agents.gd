@@ -35,6 +35,7 @@ func changed() -> void:
 
 func loaded() -> void:
 	_idx_day = -1
+	_bad_key = ""
 
 
 func _index() -> void:
@@ -188,15 +189,27 @@ func _merchant(a: Dictionary) -> void:
 	var prices: Dictionary = s.markets[here].price
 	var cap := float(a.get("capacity", 30))
 	var dests := w.map.within(here, float(a.get("reach", 10.0)))
+	var rooms: Dictionary = w.economy.snap_room
+	var may := {}   # may_go per place, asked once (it only reads the world)
+	# Only the places in reach that would take anything at all (most places in reach are not markets).
+	var buyers := []
+	if not sells.is_empty():
+		for near: Dictionary in dests:
+			if near.id != here and not rooms.get(near.id, {}).is_empty():
+				buyers.append(near)
 	for g: String in sells:
 		var buy := float(prices[g])
 		var can := minf(float(sells[g]), minf(cap, float(a.money) / maxf(0.01, buy)))
 		if can < 2.0:
 			continue
-		for near: Dictionary in dests:
+		for near: Dictionary in buyers:
 			var dst: String = near.id
-			var takes: Dictionary = w.economy.snap_room.get(dst, {})
-			if dst == here or not takes.has(g) or not w.seals.may_go(a, dst):
+			var takes: Dictionary = rooms[dst]
+			if not takes.has(g):
+				continue
+			if not may.has(dst):
+				may[dst] = w.seals.may_go(a, dst)
+			if not may[dst]:
 				continue
 			var qty := minf(can, float(takes[g]))
 			if qty < 2.0:
@@ -229,8 +242,20 @@ func _merchant(a: Dictionary) -> void:
 
 
 ## Places with bad news (raids, fights) heard at this place this week: place -> count.
+var _bad_cache := {}
+var _bad_key := ""
+
+
 func _bad_places(at: String) -> Dictionary:
+	# The same answer while no event has happened, the hour is the same and no road opened or shut.
+	var key := "%d|%d|%d" % [int(s.next_event), int(s.hour), w.map.version]
+	if key != _bad_key:
+		_bad_key = key
+		_bad_cache.clear()
+	if _bad_cache.has(at):
+		return _bad_cache[at]
 	var bad := {}
+	_bad_cache[at] = bad
 	for e: Dictionary in w.news_at(at, 7):
 		if e.kind in ["raid", "clash"]:
 			bad[e.place] = int(bad.get(e.place, 0)) + 1
