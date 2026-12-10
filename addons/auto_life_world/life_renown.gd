@@ -170,7 +170,7 @@ func _give_post(a: Dictionary, f: String, p: Dictionary) -> void:
 	if was != "":
 		text += " (was %s)" % was
 	w.event("promoted", a.at, text, { "agent": a.id, "faction": f, "post": p.id, "class": a.get("class", ""),
-		"major": p.get("major", false), "because": "renown" })
+		"major": p.get("major", false), "_because": "renown" })
 	w.ambition.on_post(a, f, p)
 	w.lineage.on_post(a, f, p)
 	w.seals.on_post(a, f)

@@ -105,7 +105,7 @@ func content(a: Dictionary) -> float:
 	return v
 
 
-## Why someone is unhappy with their lord, as a code for an event's "because": the largest of the things that pull
+## Why someone is unhappy with their lord, as a code for an event's "_because": the largest of the things that pull
 ## their contentment down (the same parts as content(), worked out apart so content() itself is unchanged).
 func discontent(a: Dictionary) -> String:
 	var c: Dictionary = _cfg().get("content", {})
@@ -347,7 +347,7 @@ func defect(a: Dictionary) -> void:
 		if cd.has("unemployed_to"):
 			w.people._set_class(a, cd.unemployed_to)
 		w.event("leaves_service", a.at, "%s leaves the service of %s" % [a.get("name", a.id), f], { "agent": a.id, "from": f,
-			"because": "discontent:" + discontent(a) })
+			"_because": "discontent:" + discontent(a) })
 		moved.emit(a.id, "leave")
 		return
 	var men := _retinue(a, f, fol.size())
@@ -361,7 +361,7 @@ func defect(a: Dictionary) -> void:
 		w.agents.add_opinion(new_lord, a.id, 15.0 + float(a.fame) / 2.0, "came over to us", 1800)
 	w.event("defects", a.at, "%s goes over from %s to %s with %d followers and %d men" % [a.get("name", a.id), f, to, fol.size(), int(men)],
 		{ "agent": a.id, "from": f, "faction": to, "followers": fol.size(), "men": men, "major": float(a.fame) >= 12.0 or fol.size() >= 3,
-		"because": "discontent:" + discontent(a) })
+		"_because": "discontent:" + discontent(a) })
 	moved.emit(a.id, "defect")
 
 
@@ -432,7 +432,7 @@ func found(a: Dictionary, town: String) -> String:
 		w.agents.add_opinion(lord, a.id, -100.0, "rose against me at %s" % town, 7300)
 	s.mobility = minf(1.0, float(s.mobility) + float(_cfg().get("mobility", {}).get("lord_dies", 0.05)))
 	w.event("founds", town, "%s takes %s for themself and founds a house of their own" % [a.get("name", a.id), town],
-		{ "agent": a.id, "faction": id, "from": f, "major": true, "because": "ambition" })
+		{ "agent": a.id, "faction": id, "from": f, "major": true, "_because": "ambition" })
 	moved.emit(a.id, "found")
 	return id
 
@@ -516,7 +516,7 @@ func claim(f: String, heir: String) -> String:
 	w.agents.remember(best, "took %s for themself" % f)
 	w.event("usurps", best.at, "%s takes the lordship of %s over the heir" % [best.get("name", best.id), f],
 		{ "agent": best.id, "faction": f, "heir": heir, "major": true,
-		"because": "weak_heir:" + ("none" if h.is_empty() else ("young" if heir_young else "less_renowned")) })
+		"_because": "weak_heir:" + ("none" if h.is_empty() else ("young" if heir_young else "less_renowned")) })
 	moved.emit(best.id, "claim")
 	return best.id
 

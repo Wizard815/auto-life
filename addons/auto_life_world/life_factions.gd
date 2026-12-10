@@ -609,7 +609,7 @@ func ruin(place: String, by: String) -> void:
 	w.economy._use_day = -1
 	for good: String in s.markets.get(place, {}).get("stock", {}):
 		s.markets[place].stock[good] = float(s.markets[place].stock[good]) * 0.3
-	w.event("town_ruined", place, "%s is ruined by %s" % [place, by], { "faction": by, "major": true, "because": "sacked" })
+	w.event("town_ruined", place, "%s is ruined by %s" % [place, by], { "faction": by, "major": true, "_because": "sacked" })
 	w.history.note_conquest(place, st.owner, st.owner, "ruined by " + by)
 
 
@@ -831,7 +831,7 @@ func change_owner(place: String, to: String, how: String, by := "") -> void:
 	var texts := { "storm": "%s storms %s, taking it from %s", "surrender": "%s takes %s: it surrenders, abandoning %s",
 		"defection": "%s gains %s: the town goes over, leaving %s", "betrayal": "%s gains %s: its leader betrays %s",
 		"revolt": "%s regains %s: the town rises against %s", "rising": "%s rises in %s against %s", "script": "%s takes %s from %s" }
-	w.event("town_taken", place, texts.get(how, texts.script) % [to, place, old], { "faction": to, "from": old, "how": how, "by": by, "major": true, "because": how })
+	w.event("town_taken", place, texts.get(how, texts.script) % [to, place, old], { "faction": to, "from": old, "how": how, "by": by, "major": true, "_because": how })
 	w.history.note_conquest(place, to, old, how)
 
 
@@ -958,7 +958,7 @@ func declare_war(a: String, b: String, because := "") -> bool:
 		s.war_since = s.get("war_since", {})
 		s.war_since["%s|%s" % [a, b]] = w.day()
 		w.economy._use_day = -1
-		w.event("war", "", "%s and %s go to war" % [a, b], { "a": a, "b": b, "major": true, "because": because })
+		w.event("war", "", "%s and %s go to war" % [a, b], { "a": a, "b": b, "major": true, "_because": because })
 	return true
 
 
@@ -970,7 +970,7 @@ func make_peace(a: String, b: String, because := "") -> bool:
 		s.war_since.erase("%s|%s" % [a, b])
 		s.war_since.erase("%s|%s" % [b, a])
 	w.economy._use_day = -1
-	w.event("peace", "", "%s and %s make peace" % [a, b], { "a": a, "b": b, "major": true, "because": because })
+	w.event("peace", "", "%s and %s make peace" % [a, b], { "a": a, "b": b, "major": true, "_because": because })
 	return true
 
 

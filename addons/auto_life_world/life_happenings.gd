@@ -304,7 +304,7 @@ func happen(id: String, place: String, spread_from := "", subject := "", because
 		w.agents.remember(who, "%s at %s" % [id, place])
 	var text: String = h.get("text", "%s: " + id)
 	w.event("happening", place, text % place if text.contains("%s") else text, { "what": id, "killed": killed, "winner": winner,
-		"from": spread_from, "subject": subject, "major": h.get("major", false), "because": because })
+		"from": spread_from, "subject": subject, "major": h.get("major", false), "_because": because })
 	for t: Dictionary in h.get("then", []):
 		if w.rng.randf() < float(t.get("chance", 1.0)):
 			s.happen_queue.append({ "day": w.day() + int(t.get("days", 1)), "id": t.id, "place": place, "subject": subject })

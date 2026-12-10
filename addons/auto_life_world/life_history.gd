@@ -350,7 +350,7 @@ func set_lord(f: String, id: String, because := "") -> void:
 	if not a.is_empty():
 		a.title = "lord of " + f
 		w.lineage.on_lord(a, f)
-	w.event("new_lord", a.get("at", ""), "%s now leads %s" % [a.get("name", id), f], { "faction": f, "agent": id, "major": true, "because": because })
+	w.event("new_lord", a.get("at", ""), "%s now leads %s" % [a.get("name", id), f], { "faction": f, "agent": id, "major": true, "_because": because })
 
 
 func on_death(a: Dictionary) -> void:
@@ -493,7 +493,7 @@ func digest(place: String, since_day: int, who := "", count := 10, reach := 1.0)
 		if not may_know(e, who):
 			continue
 		out.append({ "id": e.id, "day": e.day, "date": e.date, "place": e.get("place", ""), "kind": e.kind, "text": e.text,
-			"because": str(e.get("because", "")), "heard": c[1],
+			"_because": str(e.get("because", "")), "heard": c[1],
 			"salience": float(e.get("salience", 0.75 if e.get("major", false) else 0.3)) })
 	out.sort_custom(func(x, y): return x.salience > y.salience or (x.salience == y.salience and int(x.id) > int(y.id)))
 	return out.slice(0, count)

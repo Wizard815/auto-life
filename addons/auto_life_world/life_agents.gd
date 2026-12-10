@@ -389,7 +389,7 @@ func kill(id: String, why: String, because := "") -> void:
 	a.state = "dead"
 	a.died = w.date_string()
 	remember(a, why)
-	w.event("death", a.at, "%s dies: %s" % [a.get("name", id), why], { "agent": id, "major": a.role == "lord" or float(a.fame) > 3.0, "because": because })
+	w.event("death", a.at, "%s dies: %s" % [a.get("name", id), why], { "agent": id, "major": a.role == "lord" or float(a.fame) > 3.0, "_because": because })
 	w.history.on_death(a)
 	w.people.on_death(a)
 

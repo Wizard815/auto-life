@@ -1900,6 +1900,9 @@ func _event_fields() -> void:
 	plain.factions.declare_war("crown", "goblins", "rival")
 	var pe: Dictionary = plain.events_of("war")[-1]
 	check(not pe.has("vis") and not pe.has("because") and not pe.has("salience"), "no data \"events\": events are as before")
+	var kit := plain.event("arc_beat", "kingsreach", "PLACEHOLDER", { "because": "PLACEHOLDER a reason in words", "vis": ["gm"] })
+	check(kit.because == "PLACEHOLDER a reason in words" and kit.vis == ["gm"] and not kit.has("salience") and not kit.has("_because"),
+		"a caller's own because and vis are kept, even without data \"events\"")
 	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
 	d["events"] = { "vis": { "default": ["all"], "kinds": { "relic_rumour": ["gm"] } }, "because": { "riot": "prices" },
 		"salience": { "default": 0.3, "major": 0.75, "kinds": { "marriage": 0.1 }, "fame_scale": 100.0, "fame_max": 0.25 } }

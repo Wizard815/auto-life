@@ -333,10 +333,16 @@ func event(kind: String, place: String, text: String, extra := {}) -> Dictionary
 	var e := { "id": int(s.next_event), "hour": int(s.hour), "day": day(), "date": date_string(), "place": place,
 		"region": map.region_of(place), "kind": kind, "text": text }
 	e.merge(extra)
+	# Engine code gives its reason codes and audiences as "_because" / "_vis": they become "because" / "vis" only for
+	# worlds that ask for them (data "events"). A "because" or "vis" the caller gives itself is always kept.
 	if data.has("events"):
+		if e.has("_because") and str(e.get("because", "")) == "":
+			e.because = e._because
+		if e.has("_vis") and not e.has("vis"):
+			e.vis = e._vis
 		_annotate(e)
-	else:
-		e.erase("because")   # reasons and audiences only for worlds that ask for them (data "events")
+	e.erase("_because")
+	e.erase("_vis")
 	s.next_event = int(s.next_event) + 1
 	s.events.append(e)
 	var cap := int(rule("max_events", 2000))
@@ -356,7 +362,8 @@ func event(kind: String, place: String, text: String, extra := {}) -> Dictionary
 ## kit, which reads the same keys). With data "events", every event gets:
 ##   vis: who may know: ["all"], ["gm"], ["party:<id>"] or ["agent:<id>"] (from the caller, else data "vis" per kind)
 ##   because: a short reason code from the code that made it (data ids, never prose: "rival", "discontent:outshone",
-##     "on:raid", "requires:at_war,unrest_above"); a game or a kit turns codes into words from its own data
+##     "on:raid", "requires:at_war,unrest_above"); a game or a kit turns codes into words from its own data. A caller
+##     (a kit, a game) may give its own "because" (even words) and "vis"; those are kept with or without data "events"
 ##   salience: 0..1, how much it matters: the kind's base (data "salience"), more for major events, famous people and
 ##     big towns
 ## Data "events": { vis: { default: ["all"], kinds: { <kind>: [...] } }, because: { <kind>: code } (a code for kinds

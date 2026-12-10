@@ -162,7 +162,7 @@ func _decide(f: String) -> void:
 		mine.erase(other)
 	mine.append(best)
 	s.laws[f] = mine
-	w.event("law_passed", _seat(f), "%s passes %s" % [f, best], { "faction": f, "law": best, "major": true, "because": "needed" })
+	w.event("law_passed", _seat(f), "%s passes %s" % [f, best], { "faction": f, "law": best, "major": true, "_because": "needed" })
 
 
 ## Puts a law in force now (history, fate or the game), dropping the laws it opposes.
@@ -176,7 +176,7 @@ func enact(f: String, id: String, text := "") -> void:
 		mine.erase(other)
 	mine.append(id)
 	s.laws[f] = mine
-	w.event("law_passed", _seat(f), text if text != "" else "%s passes %s" % [f, id], { "faction": f, "law": id, "major": true, "because": "decreed" })
+	w.event("law_passed", _seat(f), text if text != "" else "%s passes %s" % [f, id], { "faction": f, "law": id, "major": true, "_because": "decreed" })
 
 
 func repeal(f: String, id: String) -> void:
