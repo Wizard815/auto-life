@@ -316,6 +316,16 @@ law_passed (`needed`, `decreed`), happening (`on:<event kind>`, `date`, `chance`
 `spread`), death (`old_age`, `illness`, `battle`, `host_broken`, `happening:<id>`, `scripted`), hidden places (how
 found; `vis` = the finder). Without `events`, events are exactly as before.
 
+## Since you were here: the digest
+
+`world.history.digest(place, since_day, who = "", count = 10, reach = 1.0)` (owner 2026-12-10, research report #6):
+what happened since a day, for someone arriving at a place, the most important first (`salience`, else 0.75 for
+major events and 0.3 for the rest), then the newest. With word of mouth (`gossip`) only what reached the place, as
+people there tell it (`heard: true`); without it, what happened within `reach` days or in the place's region. `who` (a
+player, agent or party id, or `"gm"`) filters by the events' `vis` (`world.history.may_know(event, who)`). Returns
+`[{ id, day, date, place, kind, text, because, salience, heard }]`. LifeTalk: `talk.since_count()`, `talk.since(i)`
+(from `talk.since_day`). A TTRPG between-session report builds on it (the kit's).
+
 ## Extensions (shared with Auto-Life-Mod)
 
 `world.add_module(name, module)`: an extra LifeModule from a game or a mod (setup at once, daily after the built-in

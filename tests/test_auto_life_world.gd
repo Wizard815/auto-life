@@ -61,6 +61,7 @@ func _init() -> void:
 	_extensions()
 	_load_order()
 	_event_fields()
+	_digest()
 	_weather()
 	_terrain()
 	_feats()
@@ -1921,6 +1922,39 @@ func _event_fields() -> void:
 	var b := LifeWorld.new(d)
 	b.from_bytes(w.to_bytes())
 	check(JSON.stringify(b.s.events[-1]) == JSON.stringify(w.s.events[-1]), "the fields are in the save")
+
+
+## The digest: what happened since a player was last here, the most important first, only what they may know and (with
+## word of mouth) only what reached the place.
+func _digest() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["events"] = { "salience": { "default": 0.3, "major": 0.75 } }
+	var w := LifeWorld.new(d)
+	w.advance_days(3)
+	var since := w.day()
+	var small := w.event("raid", "kingsreach", "PLACEHOLDER small")
+	var big := w.event("town_ruined", "ironford", "PLACEHOLDER big", { "major": true })
+	var secret := w.event("relic_rumour", "kingsreach", "PLACEHOLDER secret", { "vis": ["gm"] })
+	var mine := w.event("hidden_found", "kingsreach", "PLACEHOLDER mine", { "vis": ["party:p1"] })
+	var far := w.event("raid", "southport", "PLACEHOLDER far")
+	var ids: Array = w.history.digest("kingsreach", since, "").map(func(x): return x.id)
+	check(ids.size() >= 2 and ids[0] == big.id and ids.has(small.id) and not ids.has(secret.id) and not ids.has(mine.id),
+		"the most important first; a GM-only or another party's event is not shown (%s)" % [ids])
+	check(w.history.digest("kingsreach", since, "gm").any(func(x): return x.id == secret.id)
+		and w.history.digest("kingsreach", since, "p1").any(func(x): return x.id == mine.id), "the GM sees everything; the party sees its own")
+	check(not ids.has(far.id) or w.map.region_of("southport") == w.map.region_of("kingsreach"), "a far place in another region is not in the digest")
+	var t := LifeTalk.new(w, "", "p1", "kingsreach")
+	t.since_day = since
+	check(t.since_count() >= 3 and t.since(0).contains("PLACEHOLDER big"), "LifeTalk: what happened since the player was last here")
+	# With word of mouth: only what reached the place.
+	d["gossip"] = { "seen_days": 0.0 }
+	var g := LifeWorld.new(d)
+	var here := g.event("raid", "kingsreach", "PLACEHOLDER here")
+	var away := g.event("raid", "ironford", "PLACEHOLDER away")
+	var gi: Array = g.history.digest("kingsreach", 0, "").map(func(x): return x.id)
+	check(gi.has(here.id) and not gi.has(away.id), "with word of mouth, only what has reached the place")
+	g.gossip.carry("ironford", "kingsreach", "", "trade")
+	check(g.history.digest("kingsreach", 0, "").any(func(x): return x.id == away.id and x.heard), "once someone brings the news, it is in the digest")
 
 
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.

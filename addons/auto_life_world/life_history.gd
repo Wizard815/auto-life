@@ -461,6 +461,52 @@ func story_at(place: String, since_day: int, reach := 1.0, everywhere := false) 
 	return out
 
 
+## What happened since a day, for someone arriving at a place (owner 2026-12-10, research report #6: players
+## arriving see the history made since they left): the most important first (salience, else 0.75 for major events and
+## 0.3 for the rest), then the newest. With word of mouth (data "gossip") only what has reached the place, as people
+## there tell it; without it, what happened within "reach" days of the place or in its region. "who" (a player, an
+## agent, a party id, or "gm") filters by the events' "vis": "" sees only events everyone may know.
+## Returns [{ id, day, date, place, kind, text, because, salience, heard }] (heard: true when it came by word of mouth).
+func digest(place: String, since_day: int, who := "", count := 10, reach := 1.0) -> Array:
+	var cands := []
+	if w.gossip.on():
+		for r: Dictionary in w.gossip.talk_at(place):
+			if int(r.get("day", -1)) >= since_day:
+				cands.append([r, true])
+	else:
+		var near := { place: true }
+		for n: Dictionary in w.map.within(place, reach):
+			near[n.id] = true
+		var reg := w.map.region_of(place)
+		var kept: Array = s.events
+		if w.archive_path != "" and (kept.is_empty() or int(kept[0].day) > since_day):
+			kept = w.archived(place, since_day, reach) + kept
+		for e: Dictionary in kept:
+			if int(e.day) < since_day:
+				continue
+			var ep := str(e.get("place", ""))
+			if near.has(ep) or (ep != "" and w.map.region_of(ep) == reg and reg != "") or (ep == "" and e.get("major", false)):
+				cands.append([e, false])
+	var out := []
+	for c: Array in cands:
+		var e: Dictionary = c[0]
+		if not may_know(e, who):
+			continue
+		out.append({ "id": e.id, "day": e.day, "date": e.date, "place": e.get("place", ""), "kind": e.kind, "text": e.text,
+			"because": str(e.get("because", "")), "heard": c[1],
+			"salience": float(e.get("salience", 0.75 if e.get("major", false) else 0.3)) })
+	out.sort_custom(func(x, y): return x.salience > y.salience or (x.salience == y.salience and int(x.id) > int(y.id)))
+	return out.slice(0, count)
+
+
+## May "who" know of this event (its "vis")? No vis, or "all": everyone. "gm" knows everything.
+static func may_know(e: Dictionary, who: String) -> bool:
+	var vis: Array = e.get("vis", ["all"])
+	if vis.has("all") or who == "gm":
+		return true
+	return who != "" and (vis.has("agent:" + who) or vis.has("party:" + who))
+
+
 ## The world's deep past from data "past": [{ year, text, place?, kind? }] (written before the world starts, e.g. by a
 ## history generator). With a place: only lines about it (or with no place when everywhere is true).
 func past(place := "", everywhere := false) -> Array:

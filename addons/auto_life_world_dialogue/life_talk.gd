@@ -18,7 +18,7 @@ extends RefCounted
 ##   known_here, renown_here, their_renown, side, same_side, enemies, standing, has_right, news_count, news,
 ##   heard_from, heard_how, heard_where (who brought the news, with word of mouth), as_told, told_wrong (the news as
 ##   people here tell it, which may have drifted from the truth), tale_count, tale (the songs sung here),
-##   changed_count, changed, job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
+##   changed_count, changed, since_count, since (the most important since the player was here), job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
 ##   chemistry (personality), unclaimed_here (the player's deeds told here without their name), their_line,
 ##   line_at_least, famous_ancestor, kin (the lineage book), hint_count, hint, knows_hidden, guide_fee (hidden places), weather_here, cold, snowing, storm,
 ##   roads_closed_near (weather).
@@ -401,6 +401,17 @@ func changed_count() -> int:
 func changed(i := 0) -> String:
 	var lines := world.history.story_at(place, _since())
 	return "%s: %s" % [lines[i].date, lines[i].text] if i < lines.size() else ""
+
+
+## The most important things that happened since the player was last here (since_day), as far as people here know
+## (word of mouth) and the player may know (events' "vis"): how many, and the i-th as "date: text".
+func since_count(count := 10) -> int:
+	return world.history.digest(place, _since(), player_id, count).size()
+
+
+func since(i := 0) -> String:
+	var d := world.history.digest(place, _since(), player_id, i + 1)
+	return "%s: %s" % [d[i].date, d[i].text] if i < d.size() else ""
 
 
 # --- Work --------------------------------------------------------------------------------
