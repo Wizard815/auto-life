@@ -1,6 +1,6 @@
 # 14. Building a world for a game
 
-Design, 2026-12-10. **Not built.** Questions for the owner: L60–L64 at the end (and in `plans.md`).
+Design, 2026-12-10. **Not built.** The owner answered L60–L64 the same day (section 11); the sections above follow them.
 
 Owner, 2026-12-10: "How to build the Auto life system and have it modular for other worlds. how to import towns and world
 and lore and population and arcs ... how to import the map with markers and distance and heightmap and weather and temps
@@ -106,21 +106,32 @@ Owner, 2026-12-10, about the Ainu kotans: "some settlements of them are hidden a
 ... hide some of it till players go looking ... they still can find enough info on them to know where to look."
 - A place can be `hidden`: it is in the world and lives (trade, people, rumours inside it), but it is not on public maps,
   the game's map screen, or `rumours_at` for outsiders.
-- `known_by`: who knows it: `locals` (people of places within N days), a people or faction, named people, or nobody.
+- `known_by` (L60): towns close by know **that** they are near ("there are hunters' villages north of here"), and a few
+  named people know **the way**: a merchant who has traded there, a hunter, a local guide. People who know the way are
+  marked on them, so the sim's own merchants can trade there and their knowledge spreads slowly.
 - **Hints:** what outsiders can learn without finding it: "there are hunters' villages north of here", at region level.
   A hint is a rumour like any other, so it travels by word of mouth.
-- **Finding it:** a player asks someone who knows (LifeTalk: `talk.knows_hidden()`, `talk.show_way(place)`), follows a
-  hint and searches the right area (the game calls `world.hidden.search(player, area)`), or stumbles on it. Found is per
+- **Finding it (L60):** a player asks someone who knows the way (LifeTalk: `talk.knows_hidden()`, `talk.show_way(place)`),
+  **hires a guide** who takes them there (a guide is a person who knows the way and sells it, like a mountain porter;
+  the game walks the party with them), follows a hint and searches the right area (`world.hidden.search(player, area)`),
+  or just happens on it. Found is per
   player (or party), saved, and can be told to others.
 - Lore stays layered: the place's public face is in the world, its secrets in `secret/`.
 
 ### 6b. Climate and weather
 
 - Data `climate`: per place or region, 12 months of mean temperature, rain and snow (Japan: `reference/geo/climate.json`).
-- Each day the module works out the conditions per region (from the month, with a little seeded weather on top) and
-  turns them into effects the rest of Auto-Life already understands:
-  - **Roads:** a link whose highest point is above the snow line, or whose region has deep snow, closes for the snow
-    months (`set_link_open`) or slows by a factor; mountain passes close first. News "the pass is snowed in" travels
+- **Two weather models, picked per world in data (L61: "can be options"):**
+  - `simple`: the month's averages plus seeded random days and random bad years (a hard winter, a wet summer).
+  - `air`: a small weather sim: warm and cold air masses and fronts drift across the regions, meet, and make storms,
+    snow and thaws, so weather is hard to predict, as real weather is. It runs on the region graph, a handful of
+    numbers per region per day, so it stays cheap; the climate tables keep it near the real averages over a year.
+- Each day the module works out the conditions per region and turns them into effects the rest of Auto-Life already
+  understands:
+  - **Roads (L61: "you can get snowed in and weather can be terrible to travel in"):** deep snow closes high roads and
+    passes (`set_link_open`) for as long as it lies, and groups on them can be **snowed in** where they are (they wait,
+    eat their stores, may lose people). Bad weather slows every road it covers and makes travel dangerous (storms at
+    sea, floods on river roads). Mountain passes close first. News "the pass is snowed in" travels
     by word of mouth.
   - **Harvests and seasons:** the economy's season multipliers per good come from the climate (a cold north harvests
     later and less) instead of one table for the whole world.
@@ -137,7 +148,10 @@ Owner, 2026-12-10, about the Ainu kotans: "some settlements of them are hidden a
 
 ## 7. The builder
 
-`tools/build_world.py <recipe>` (Python, like the existing generators):
+**A full builder UI (L62):** a Godot editor plugin (`addons/auto_life_world_builder/`) with the recipe as a form, a map
+view (places, roads, regions, hidden places, snow lines), buttons to import, build and rebuild, and the report and
+differences shown in the editor. Under the UI the work is done by the same steps, which also run without the editor for
+servers and tests (headless, from the command line):
 1. Reads every input through an adapter (`json`, `csv`, `png`/`r16`, `legendkeeper`; more can be added as small files).
 2. Builds places, roads, regions, then the economy, sides, people, families and the past, then each module's section.
 3. Fills every gap by rules from the seed (as `make_continent.py` does), so the same recipe always gives the same world.
@@ -146,12 +160,21 @@ Owner, 2026-12-10, about the Ainu kotans: "some settlements of them are hidden a
 5. **Rebuild:** keeps the last build and lists the differences ("new town Vale", "Bram is dead in the lore"), so a
    change in the lore or map is easy to review before a game ships it.
 
+**Changes after the world has started (L64).** The lore may change from the base world as the simulation runs, and a
+plan does not have to be in motion to be accepted. When the lore source changes, or the DM writes a plan that would
+change the story, the builder shows the change as a proposal. **Only when the DM approves it** does it apply, and then it
+applies to the running world too, not only to the next fresh build: the world adapts (a town changes hands, a person
+appears or dies, a plan is added to the fate and plan lists), as a patch on the saved world that is recorded and can be
+undone. Unapproved changes wait.
+
 `make_continent.py` becomes the "no inputs" recipe; Japan's `make_world.py` becomes Japan's recipe plus its tables
 (towns, goods, owners, dungeons), moved step by step, with the Japan fingerprint checked at each step.
 
-## 8. AI only at build time (optional)
+## 8. AI at build time (L63: by hand is possible, but an LLM to build and set up a world is needed in practice)
 
-The builder never needs an AI. Where the input is words (a culture page, a facts sheet), a person fills the table, or
+The builder's LLM step is a normal part of building: the owner expects to use it. Rules stay the same: it runs **only
+while building**, in the builder UI, never in the shipped game. The builder can still run without it (by hand), so a
+world can be rebuilt offline. Where the input is words (a culture page, a facts sheet), a person fills the table, or
 an AI helper reads the page and writes **proposals**: a value plus the line that justifies it ("loyalty +0.2: 'they
 never break an oath'"). Proposals go to a review file; only the ones the owner accepts go into the tables. Nothing an
 AI wrote ships without that step, and the game never calls an AI. (The tag-library idea from the Mod's design, words
@@ -164,11 +187,12 @@ that stand for bundles of numbers, fits here too: `tags/*.json`.)
 3. **Terrain and biomes** (6c).
 4. **The recipe and builder** (7): first the continent as a recipe (no inputs), then Japan moved over in steps.
 5. **Adapters**: LegendKeeper first (from `lk_reader.py`), then CSV tables; others when a world needs them.
-6. The optional AI proposal step (8).
+6. The LLM proposal step (8), inside the builder UI.
+7. The builder UI (7) as a Godot editor plugin, then live changes with DM approval (L64).
 
 Each step: tests, the continent batch, and the Japan fingerprint unchanged unless the step is meant to change Japan.
 
-## 10. Questions for the owner
+## 10. Questions (asked 2026-12-10; answers in section 11)
 
 - **L60.** Hidden places: who knows one: the people of towns within a day or two, only its own people, or a list per
   place? And can a found place be shared (a player tells another, or it spreads as a rumour), or does each player find
@@ -181,3 +205,21 @@ Each step: tests, the continent batch, and the Japan fingerprint unchanged unles
   tables filled only by hand?
 - **L64.** Rebuilding: when the lore changes, should a rebuild just replace the world (simple), or show the differences
   for you to accept one by one first?
+
+
+## 11. Owner's answers (2026-12-10)
+
+- **L60:** "close towns can know ainu are nearby and maybe a merchant has been there, can find sherpas and get taken
+  there or just happen to find em." → nearby towns know that it is near; some named people (a merchant who has been
+  there) know the way; guides can be hired to take players there; or players stumble on it (6a).
+- **L61:** "you can get snowed in and weather can be terrible to travel in ... not even i can predict the weather
+  sometimes. the system runs like a weather hot and cold air sim to get a real feel of the weather. or get a simple
+  logic for it. can be options." → snowed-in groups and closed passes, dangerous weather; two weather models, `simple`
+  and `air`, per world (6b).
+- **L62:** "yes a full builder ui for the world thing" → a Godot editor plugin (7).
+- **L63:** "can be done by hand but i think an llm to build and setup A life would be necessary" → the LLM step is a
+  normal part of the builder UI, build time only (8).
+- **L64:** "lore can change from the basic dnd world to the sim. but when it changes and dm approves the change or plan.
+  The plans doesnt have to be active or in motion. But if a plan would change the story then the world has to adapt to
+  it. as long as the DM approves the changes" → changes and plans become proposals; once the DM approves, they apply to
+  the running world as recorded, undoable patches (7).
