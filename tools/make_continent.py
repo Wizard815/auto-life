@@ -1192,6 +1192,40 @@ world["hidden"] = {"near_days": 1.5, "know_way": 2, "roles": ["merchant", "adven
                    "places": {v: {} for v in _hidden}}
 print("hidden places:", ", ".join(_hidden))
 
+# --- Climate and weather (Auto-Life LifeWeather, owner L61): each region's climate from how far north it lies and how
+# mountainous its roads are, by formula (no dice), so the rest of the world is unchanged. The north is cold with snow in
+# winter, the south mild; mountain regions colder and wetter. The "air" model: fronts drift between regions. PROPOSED.
+_ys = [p["at"][1] for p in places]
+_y0, _y1 = min(_ys), max(_ys)
+_mtn, _all = {}, {}
+for l in links:
+    r0 = reg[l["a"]]
+    _all[r0] = _all.get(r0, 0) + 1
+    if l["by"] == "mountain":
+        _mtn[r0] = _mtn.get(r0, 0) + 1
+_climate = {}
+for r in REGIONS:
+    ry = [p["at"][1] for p in places if p["region"] == r]
+    if not ry:
+        continue
+    north = 1.0 - (sum(ry) / len(ry) - _y0) / max(1.0, _y1 - _y0)       # 1 = far north, 0 = far south
+    hills = _mtn.get(r, 0) / max(1, _all.get(r, 1))
+    mean = round(15.0 - 11.0 * north - 4.0 * hills, 1)
+    amp = round(7.0 + 5.0 * north, 1)
+    temp = [round(mean - amp * math.cos(2 * math.pi * (m - 0.5) / 12.0), 1) for m in range(12)]   # coldest mid-January
+    rain = [round(55.0 + 30.0 * hills + 15.0 * math.cos(2 * math.pi * (m - 10.5) / 12.0), 1) for m in range(12)]
+    snow = [round(max(0.0, 2.0 - temp[m]) * (14.0 + 20.0 * hills), 1) for m in range(12)]
+    _climate[r] = {"temp": temp, "rain": rain, "snow": snow}
+world["weather"] = {"model": "air", "climate": _climate, "swing": 3.0, "persist": 0.8, "year_swing": 1.5, "hard_year": 0.15,
+                    "snow_at": 1.0, "melt": 0.6, "settle": 0.02, "wet_mm": 8.0, "close_by": ["mountain"], "close_cm": 40, "open_cm": 15,
+                    "slow_per_cm": 0.01, "storm_pace": {"default": 0.5, "sea": 0.0}, "snowed_loss": 0.02, "flood_mm": 60, "flood_harm": 0.4,
+                    "flood_days": 30, "crops": ["grain", "wine", "herbs"], "grow_months": [4, 5, 6, 7, 8, 9], "yield_per_deg": 0.04,
+                    "yield": [0.6, 1.2], "air": {"fronts": 0.2, "strength": [3.0, 8.0], "mix": 0.25, "fade": 0.85, "storm_at": 6.0, "storm_rain": 3.0},
+                    "text": {"closed": "PLACEHOLDER snow closes the mountain roads of %s", "open": "PLACEHOLDER the mountain roads of %s are open again",
+                             "storm": "PLACEHOLDER a storm over %s", "flood": "PLACEHOLDER floods in %s", "hard_year": "PLACEHOLDER a hard winter is coming",
+                             "snowed_in": "PLACEHOLDER travellers snowed in, in %s"}}
+print("climate:", ", ".join("%s %.0f..%.0f C" % (r, min(c["temp"]), max(c["temp"])) for r, c in _climate.items()))
+
 # --- Write: world.json + regions/*.json ----------------------------------------------------------------------------------
 os.makedirs(os.path.join(OUT, "regions"), exist_ok=True)
 for f in os.listdir(os.path.join(OUT, "regions")):

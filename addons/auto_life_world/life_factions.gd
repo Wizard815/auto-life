@@ -265,7 +265,7 @@ func hourly() -> void:
 		if g.shown_by != "" or not s.groups.has(g):
 			continue
 		if float(g.leg_left) > 0.0:
-			g.leg_left = float(g.leg_left) - 1.0
+			g.leg_left = float(g.leg_left) - w.weather.pace(g)   # 1.0 without weather; snow and storms slow, 0 = snowed in
 			if float(g.leg_left) <= 0.0:
 				var was: String = g.at
 				g.at = g.path.pop_front()

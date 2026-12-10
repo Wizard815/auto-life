@@ -20,7 +20,8 @@ extends RefCounted
 ##   people here tell it, which may have drifted from the truth), tale_count, tale (the songs sung here),
 ##   changed_count, changed, job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
 ##   chemistry (personality), unclaimed_here (the player's deeds told here without their name), their_line,
-##   line_at_least, famous_ancestor, kin (the lineage book), hint_count, hint, knows_hidden, guide_fee (hidden places).
+##   line_at_least, famous_ancestor, kin (the lineage book), hint_count, hint, knows_hidden, guide_fee (hidden places), weather_here, cold, snowing, storm,
+##   roads_closed_near (weather).
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
 ##   like, take_job, push_fate, tell_news, claim_here (the player says it was them), show_way, hire_guide.
 ## A face (crowd member, given a key by the game) becomes a named person after enough meetings; meet() returns true
@@ -296,6 +297,37 @@ func unclaimed_here() -> float:
 ## The player says it was them: the deeds told here without a name are theirs again. Returns the renown that came back.
 func claim_here() -> float:
 	return world.gossip.claim(player_id, world.map.region_of(place))
+
+
+# --- Weather (LifeWeather) ------------------------------------------------------------------------
+
+## Today's weather here: { temp (C), rain (mm), fall (cm of snow today), snow (cm lying), storm } ({} without weather).
+func weather_here() -> Dictionary:
+	return world.weather.at(place)
+
+
+func cold(below := 0.0) -> bool:
+	return float(weather_here().get("temp", 99.0)) < below
+
+
+func snowing() -> bool:
+	return float(weather_here().get("fall", 0.0)) > 0.0
+
+
+func storm() -> bool:
+	return bool(weather_here().get("storm", false))
+
+
+## How many roads out of here (from this place, or within a day) the snow has closed.
+func roads_closed_near() -> int:
+	var n := 0
+	for key: String in world.weather.closed_by_weather():
+		var ends := key.split(":")[0].split("|")
+		for e: String in ends:
+			if world.map.days(place, e) <= 1.0:
+				n += 1
+				break
+	return n
 
 
 # --- Hidden places (LifeHidden) ----------------------------------------------------------------

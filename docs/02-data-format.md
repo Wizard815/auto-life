@@ -18,6 +18,7 @@ Numbers are PROPOSED tuning, not canon.
 | `gossip` | word of mouth: news goes only where people carry it (section below) |
 | `personality` | named personality traits per person (section "Personality" below) |
 | `hidden` | hidden places: hinted nearby, the way known to a few (section "Hidden places" below) |
+| `weather` | climate and weather per region: snow, storms, floods, harvests (section "Weather" below) |
 | `lineage` | the lineage book: ancestry, the long dead kept compactly, blood claims (section "Lineage" below) |
 | `rules` | tuning numbers (below) |
 | `contract_rules` | the response ladder's numbers (below) |
@@ -258,6 +259,28 @@ place, how)`. `who` is any id: a person, a player, a party. `known_by(place)`, `
 how } }, off }`. Signals `place_found`, `way_learned` (every way of learning), `hidden_changed`; events `hidden_found`,
 `way_learned`, `hidden_hint` when their `text` is set. LifeTalk: `hint_count()`, `hint(i)`, `knows_hidden()`,
 `show_way()`, `guide_fee()`, `hire_guide(now)`.
+
+## Weather (`weather`, `life_weather.gd`)
+
+Owner L61: snowed-in roads and travellers, terrible weather, hard to predict; a simple model or an air-mass sim, as
+options. `weather`: `{ model: "simple" | "air", climate: { <region or place>: { temp: [12 x C], rain: [12 x mm], snow:
+[12 x cm] } }, swing: 3.0, persist: 0.8, year_swing: 1.5, hard_year: 0.15, snow_at: 1.0, melt: 0.6, settle: 0.02,
+wet_mm: 8.0, close_by: [link kinds], close_cm: 40, open_cm: 15, slow_per_cm: 0.01, storm_pace: { default: 0.5, sea: 0.0 },
+snowed_loss: 0.02, flood_mm: 60, flood_harm: 0.4, flood_days: 30, crops: [goods], grow_months: [1-12], yield_per_deg:
+0.04, yield: [min, max], air: { fronts: 0.15, strength: [3, 8], mix: 0.25, fade: 0.85, storm_at: 6.0, storm_rain: 3.0 },
+text: { closed, open, storm, flood, hard_year, snowed_in } }`. Climate given per place is averaged per region; a region
+with none takes the world's mean. Each day, per region: temperature (the month's mean, blended into the next, plus the
+model's swing and the year's: a `hard_year` is colder in winter), rain or snow on a wet day, snow lying (melts by
+`melt` cm per degree over 0, settles by `settle`), storms (`air`: where neighbouring air differs by `storm_at`; both: very
+heavy rain or snow), floods (a day of `flood_mm`). Effects: roads of the `close_by` kinds close when the snow lying at
+either end reaches `close_cm` and open at `open_cm` (kept in `s.weather.closed`, beside closures from other causes);
+groups don't start along a closed road, and one caught on it is snowed in (`snowed_in`, loses `snowed_loss` of its
+strength a day); snow and storms slow groups (`pace`, used by LifeFactions each hour; a storm keeps ships still);
+crops grow with the warmth of the growing months and lose `flood_harm` after a flood (`yield_of`, used by LifeEconomy).
+Events `weather` (with `weather`: closed, open, storm, flood, hard_year, snowed_in) when `text` has the kind; signals
+`road_closed`, `road_opened`, `storm`. API: `today(region)`, `at(place)` → `{ temp, rain, fall, snow, storm }`,
+`pace(group)`, `yield_of(place, good)`, `closed_by_weather()`, `regions()`. LifeTalk: `weather_here()`, `cold(below)`,
+`snowing()`, `storm()`, `roads_closed_near()`.
 
 ## Extensions (shared with Auto-Life-Mod)
 

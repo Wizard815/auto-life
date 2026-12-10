@@ -18,6 +18,7 @@ extends RefCounted
 ##   people     every town's population as classes with needs; named people promoted from them, with families
 ##   items      notable items (blades, charms) with owners and histories
 ##   lineage    the lineage book: who descends from whom, the long dead kept compactly, blood claims
+##   weather    climate and weather: snow closes high roads, storms and snow slow travel, harvests follow the warmth
 ##   hidden     hidden places: known nearby only by hints, the way known to a few; found by asking, guides, searching
 ## Also here: world-settings sliders, reputation per actor, rumours, a change list per region for servers.
 ##
@@ -33,7 +34,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden"]
+const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden"]
 
 var data: Dictionary
 var map: LifeMap
@@ -62,6 +63,7 @@ var gossip: LifeGossip
 var personality: LifePersonality
 var lineage: LifeLineage
 var hidden: LifeHidden
+var weather: LifeWeather
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 ## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
@@ -100,12 +102,13 @@ func _init(world_data: Dictionary) -> void:
 	personality = LifePersonality.new(self)
 	lineage = LifeLineage.new(self)
 	hidden = LifeHidden.new(self)
+	weather = LifeWeather.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, weather]:
 		m.setup()
 
 
@@ -154,7 +157,7 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	var out: Array = [history, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden]
+	var out: Array = [history, weather, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden]
 	if not _extra_list.is_empty():
 		out.append_array(_extra_list)
 	return out

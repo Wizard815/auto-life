@@ -72,6 +72,8 @@ for r in runs:
         "deeds_claimed": ev.get("deed_claimed", 0), "false_claims": r.get("folklore", {}).get("false_claims_made", 0),
         "impostors_exposed": ev.get("impostor_exposed", 0), "people_with_unclaimed": r.get("folklore", {}).get("people_with_unclaimed", 0),
         "blood_rises": ev.get("blood_rises", 0), "blood_heirs": ev.get("blood_heir", 0), "blood_seats": ev.get("blood_seat", 0),
+        "roads_snowed": r.get("weather", {}).get("closed", 0), "snowed_in": r.get("weather", {}).get("snowed_in", 0),
+        "storms": r.get("weather", {}).get("storm", 0), "floods": r.get("weather", {}).get("flood", 0), "hard_years": r.get("weather", {}).get("hard_year", 0),
         "top_player": best.get("name", ""), "top_player_fame": best.get("fame", 0), "top_player_role": best.get("role", ""),
     })
     for s in r["series"]:

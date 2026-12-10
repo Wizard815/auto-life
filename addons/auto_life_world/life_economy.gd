@@ -377,7 +377,7 @@ func daily() -> void:
 		var owner_ok := not w.factions.is_occupied(id)
 		var ruin_f := _ruin_factor(id)
 		for g: String in md.get("produce", {}):
-			var made := float(md.produce[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f
+			var made := float(md.produce[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f * w.weather.yield_of(id, g)
 			add_stock(id, g, made)
 		_workshops(id, md, m)
 		var st := _static(id)

@@ -118,7 +118,7 @@ Owner, 2026-12-10, about the Ainu kotans: "some settlements of them are hidden a
   player (or party), saved, and can be told to others.
 - Lore stays layered: the place's public face is in the world, its secrets in `secret/`.
 
-### 6b. Climate and weather
+### 6b. Climate and weather (built 2026-12-10: `life_weather.gd`, data `weather`; docs/02)
 
 - Data `climate`: per place or region, 12 months of mean temperature, rain and snow (Japan: `reference/geo/climate.json`).
 - **Two weather models, picked per world in data (L61: "can be options"):**

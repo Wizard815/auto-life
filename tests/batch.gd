@@ -43,10 +43,13 @@ func _run(world_name: String, sd: int, days: int, players: int, out: String) -> 
 	var sim := SimPlayers.new(w, players)
 	var totals := {}
 	var what := {}
+	var weather := {}
 	w.event_added.connect(func(e: Dictionary) -> void:
 		totals[e.kind] = int(totals.get(e.kind, 0)) + 1
 		if e.kind == "happening":
-			what[e.what] = int(what.get(e.what, 0)) + 1)
+			what[e.what] = int(what.get(e.what, 0)) + 1
+		if e.kind == "weather":
+			weather[e.weather] = int(weather.get(e.weather, 0)) + 1)
 	var series := []
 	var staple: String = data.get("people", {}).get("staple", "")
 	for d in days:
@@ -59,7 +62,7 @@ func _run(world_name: String, sd: int, days: int, players: int, out: String) -> 
 		"seconds": (Time.get_ticks_msec() - t0) / 1000.0, "feelings": w.s.get("feelings", {}), "series": series, "events": totals, "happenings": what,
 		"stories": w.stories.top(15).map(func(x): return { "kind": x.kind, "name": x.name, "score": x.score, "player": w.agents.agent(x.agent).get("sim_player", false) }),
 		"epithets": _epithets(w), "players_end": sim.summary(), "risings": w.s.get("risings", {}),
-		"towns_end": _towns(w), "carriers": _carriers(w), "folklore": _folklore(w), "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
+		"towns_end": _towns(w), "carriers": _carriers(w), "folklore": _folklore(w), "weather": weather, "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
 	}
 	var f := FileAccess.open(out.path_join("run_%d.json" % sd), FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, " "))

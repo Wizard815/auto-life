@@ -57,6 +57,7 @@ func _init() -> void:
 	_claims()
 	_hidden()
 	_extensions()
+	_weather()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -1583,6 +1584,96 @@ func _extensions() -> void:
 	check(w.allows("war", {}), "no gate: everything is allowed")
 	w.add_gate(func(action: String, ctx: Dictionary) -> bool: return action != "war" or ctx.get("a", "") != "crown")
 	check(not w.allows("war", { "a": "crown" }) and w.allows("war", { "a": "goblins" }) and w.allows("peace", {}), "a gate can say no")
+
+
+func _clim(temp: float, rain: float, snow: float) -> Dictionary:
+	var c := { "temp": [], "rain": [], "snow": [] }
+	for m in 12:
+		c.temp.append(temp)
+		c.rain.append(rain)
+		c.snow.append(snow)
+	return c
+
+
+## Weather (owner L61): snow lies and closes high roads, groups get snowed in, storms slow travel, harvests follow the
+## warmth; two models; off without data.
+func _weather() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	for p: Dictionary in d.places:
+		p.region = "north" if p.id in ["stonegate", "fenwick"] else "vale"
+	d["weather"] = { "model": "simple", "climate": { "north": _clim(-12.0, 120.0, 400.0), "vale": _clim(14.0, 60.0, 0.0) },
+		"close_by": ["road"], "close_cm": 40, "open_cm": 15, "snowed_loss": 0.1, "crops": ["grain"], "grow_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+		"text": { "closed": "PLACEHOLDER the roads of %s are snowed in", "open": "PLACEHOLDER the roads of %s are open", "storm": "PLACEHOLDER a storm over %s" } }
+	var w := LifeWorld.new(d)
+	var temps := []
+	for i in 25:
+		w.advance_days(1)
+		temps.append(float(w.weather.today("vale").temp))
+	var spread: float = float(temps.max()) - float(temps.min())
+	check(float(w.weather.today("north").snow) >= 40.0 and float(w.weather.today("vale").snow) == 0.0 and spread > 0.5,
+		"snow lies deep in the north, none in the mild vale; the vale's days differ (%.0f cm, spread %.1f C)" % [float(w.weather.today("north").snow), spread])
+	var key := LifeMap.link_key("kingsreach", "stonegate")
+	check(w.map.closed.has(key) and w.weather.closed_by_weather().has(key) and not w.map.closed.has(LifeMap.link_key("kingsreach", "ironford")),
+		"the road into the snowy north is closed; the vale's roads are open")
+	check(w.events_of("weather").any(func(e): return e.weather == "closed"), "news of the snowed-in roads")
+	var g := w.factions.send("crown", "courier", "kingsreach", "fenwick", 2.0, "visit")
+	w.advance_days(5)
+	check(g.is_empty() or not s_has_group(w, g) or g.at != "fenwick", "no one gets through the snow to fenwick")
+	var t := LifeTalk.new(w, "", "", "kingsreach")
+	check(t.roads_closed_near() >= 0 and LifeTalk.new(w, "", "", "stonegate").cold() and LifeTalk.new(w, "", "", "stonegate").roads_closed_near() >= 1,
+		"LifeTalk: it is cold in stonegate, and its roads are snowed in")
+	# A group caught on the road when it closes: snowed in, losing people.
+	var d2 := d.duplicate(true)
+	d2.weather.climate.north = _clim(5.0, 40.0, 0.0)   # they set out in mild weather
+	var w2 := LifeWorld.new(d2)
+	var g2 := w2.factions.send("crown", "army", "kingsreach", "stonegate", 50.0, "visit")
+	w2.advance(2)
+	d2.weather.climate.north = _clim(-12.0, 120.0, 400.0)   # then the cold comes, and deep snow while they are on the road
+	w2.weather.loaded()
+	w2.s.weather.regions.north.snow = 100.0
+	var before := float(g2.strength)
+	w2.advance_days(3)
+	check(float(g2.leg_left) > 0.0 and g2.get("snowed_in", false) and float(g2.strength) < before,
+		"caught on the road by the snow: snowed in, losing men (%.0f -> %.0f)" % [before, float(g2.strength)])
+	# The thaw: warm weather melts the snow and the road opens.
+	d2.weather.climate.north = _clim(18.0, 40.0, 0.0)
+	w2.weather.loaded()
+	w2.advance_days(40)
+	check(not w2.map.closed.has(key) and float(w2.weather.today("north").snow) <= 15.0, "the thaw: the snow melts and the road opens")
+	d.weather.climate.north = _clim(-12.0, 120.0, 400.0)
+	# Harvests follow the warmth; a flood ruins part of it.
+	w.s.weather.warm30.vale = 3.0
+	var warm := w.weather.yield_of("kingsreach", "grain")
+	w.s.weather.warm30.vale = -3.0
+	w.weather._yield_day = -1   # worked out once a day; the test changes it within the day
+	var cool := w.weather.yield_of("kingsreach", "grain")
+	w.s.weather.flood.vale = w.day() + 5
+	w.weather._yield_day = -1
+	check(warm > 1.0 and cool < 1.0 and w.weather.yield_of("kingsreach", "grain") < cool and w.weather.yield_of("kingsreach", "iron") == 1.0,
+		"a warm season grows more, a cold one less, a flood ruins part; iron doesn't care (%.2f, %.2f)" % [warm, cool])
+	# The air model: fronts come and go; storms where very different air meets.
+	d.weather.model = "air"
+	d.weather["air"] = { "fronts": 1.0, "strength": [6.0, 10.0], "storm_at": 2.0 }
+	var w3 := LifeWorld.new(d)
+	var storms := [0]
+	w3.weather.storm.connect(func(_r: String) -> void: storms[0] += 1)
+	var fronts := 0
+	for i in 30:
+		w3.advance_days(1)
+		fronts = maxi(fronts, w3.s.weather.fronts.size())
+	check(fronts >= 1 and storms[0] >= 1, "air masses come in and drift; storms break where they meet (%d fronts at once, %d storms)" % [fronts, storms[0]])
+	# The same weather after a load.
+	var b := LifeWorld.new(d)
+	b.from_bytes(w3.to_bytes())
+	w3.advance_days(20)
+	b.advance_days(20)
+	check(JSON.stringify(w3.s.weather) == JSON.stringify(b.s.weather), "the same weather after a load")
+	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	check(not plain.weather.on() and not plain.s.has("weather") and plain.weather.yield_of("kingsreach", "grain") == 1.0, "no weather data: the module is off")
+
+
+func s_has_group(w: LifeWorld, g: Dictionary) -> bool:
+	return w.s.groups.has(g)
 
 
 ## Feats are a list of what someone did; epithets are names earned by them.
