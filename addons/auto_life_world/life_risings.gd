@@ -17,6 +17,7 @@ extends LifeModule
 ##      rally lair is destroyed, the warlord moves to the next biggest lair.
 ##
 ## Data "risings": [{ id, faction, start ("y-m-d") or start_day, from_kinds: ["wild", "fort"] or from_places: [...],
+##   biomes: [the biomes they wake in], regions: [the regions they wake in] (both optional),
 ##   wake_chance (per day), wake_boost (x per fury), band: [min, max], max_lairs, fury_per_death, unite_at,
 ##   gather_share, rally_days, host_every, host_share, rampage, rampage_reach (days to the next town), foes (monster factions it feuds with: a host may go for their lairs), foe_chance, foe_reach, fury_cap (most fury that
 ##   speeds waking), fury_cool (share lost a day), wake_cooldown (days none wake after a band dies), max_per_year, warlord: { power, role }, text: { wake, unite, host,
@@ -122,6 +123,13 @@ func _waking_place(r: Dictionary) -> String:
 	var pool: Array = r.get("from_places", [])
 	if pool.is_empty():
 		pool = w.map.places.keys().filter(func(p): return kinds.has(w.map.places[p].get("kind", "")))
+	# Only the biomes or regions this people live in (data "biomes", "regions"; e.g. a region's own folklore creatures).
+	var bio: Array = r.get("biomes", [])
+	var regs: Array = r.get("regions", [])
+	if not bio.is_empty():
+		pool = pool.filter(func(p): return bio.has(w.map.biome_of(p)))
+	if not regs.is_empty():
+		pool = pool.filter(func(p): return regs.has(w.map.region_of(p)))
 	pool = pool.filter(func(p): return not s.lairs.has(p) and not s.settlements.has(p))
 	if pool.is_empty():
 		return ""

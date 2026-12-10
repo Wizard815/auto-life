@@ -26,7 +26,8 @@ extends LifeModule
 ##   [12 x cm] } }, swing: 3.0 (C, day to day), persist: 0.8, year_swing: 1.5 (C), hard_year: 0.15 (chance a year is
 ##   hard: year_swing x 2.5 colder in winter), snow_at: 1.0 (C or colder: snow), melt: 0.6 (cm a day per degree over 0),
 ##   settle: 0.02, wet_mm: 8.0 (a typical wet day), close_by: ["mountain", "pass"], close_cm: 40, open_cm: 15,
-##   close_min_year: 0 (cm of snowfall a year: only roads whose both ends get at least this much can close, from the
+##   high_m: 0 (metres: a road whose "top" is at least this high is a high road; 0 = none), high_close: 0.5 (a high road
+##   closes at close_cm x this), close_min_year: 0 (cm of snowfall a year: only roads whose both ends get at least this much can close, from the
 ##   per-place climate; 0 = any road of those kinds), ignore_by: [link kinds weather never touches (magic roads)],
 ##   slow_per_cm: 0.01, storm_pace: { default: 0.5, sea: 0.0 }, snowed_loss: 0.02 (share a day), flood_mm: 60,
 ##   flood_harm: 0.4, flood_days: 30, crops: [goods], grow_months: [4..9], yield_per_deg: 0.04, yield: [0.6, 1.2],
@@ -79,7 +80,7 @@ func _ready_static() -> void:
 			if ra != "" and rb != "" and ra != rb and not _adj[ra].has(rb):
 				_adj[ra].append(rb)
 			if a < l.to:
-				_link_list.append([a, l.to, str(l.by), str(l.key)])
+				_link_list.append([a, l.to, str(l.by), str(l.key), float(l.get("top", 0.0))])
 	for r: String in _adj:
 		_adj[r].sort()
 	# Climate: a region's own, else the mean of its places' (a place with none takes its region's, then the world's).
@@ -351,8 +352,11 @@ func _roads() -> void:
 	var open_cm := _f("open_cm", 15.0)
 	var wx: Dictionary = s.weather
 	var changed := false
+	var high_m := _f("high_m", 0.0)
+	var high_close := _f("high_close", 0.5)
 	for l: Array in _link_list:
-		if not by.has(l[2]):
+		var high: bool = high_m > 0.0 and float(l[4]) >= high_m
+		if not by.has(l[2]) and not high:
 			continue
 		# Snow country only: both ends must get enough snow in a year (a place without its own climate takes its region's).
 		if min_year > 0.0 and (_snow_of(l[0]) < min_year or _snow_of(l[1]) < min_year):
@@ -360,13 +364,14 @@ func _roads() -> void:
 		var depth := maxf(depth_at(l[0]), depth_at(l[1]))
 		var key: String = l[3]
 		var ours: bool = wx.closed.has(key)
-		if not ours and depth >= close_cm and not w.map.closed.has(key):
+		var shut_at := close_cm * (high_close if high else 1.0)
+		if not ours and depth >= shut_at and not w.map.closed.has(key):
 			w.map.closed[key] = true
 			wx.closed.append(key)
 			changed = true
 			road_closed.emit(l[0], l[1])
 			_news("closed", w.map.region_of(l[0]), l[0] + "|" + l[1])
-		elif ours and depth <= open_cm:
+		elif ours and depth <= open_cm * (high_close if high else 1.0):
 			w.map.closed.erase(key)
 			wx.closed.erase(key)
 			changed = true

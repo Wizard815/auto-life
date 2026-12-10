@@ -19516,6 +19516,15 @@
    "sevos": {}
   }
  },
+ "terrain": {
+  "factor": {
+   "forest": 1.15,
+   "hills": 1.1,
+   "marsh": 1.4
+  },
+  "climb_per_100m": 0.03,
+  "from_biome": true
+ },
  "weather": {
   "model": "air",
   "climate": {
@@ -19929,6 +19938,8 @@
   ],
   "close_cm": 40,
   "open_cm": 15,
+  "high_m": 900,
+  "high_close": 0.5,
   "slow_per_cm": 0.01,
   "storm_pace": {
    "default": 0.5,

@@ -8,7 +8,8 @@
    "at": [
     895.0,
     205.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "vengard",
@@ -17,7 +18,8 @@
    "at": [
     805.0,
     345.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "nerevwick",
@@ -26,7 +28,8 @@
    "at": [
     1045.0,
     415.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "yriford",
@@ -35,7 +38,8 @@
    "at": [
     735.0,
     475.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "veniburg",
@@ -44,7 +48,8 @@
    "at": [
     625.0,
     395.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "dorenen",
@@ -53,7 +58,8 @@
    "at": [
     1055.0,
     345.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "jorevgard",
@@ -62,7 +68,8 @@
    "at": [
     605.0,
     285.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "brawick",
@@ -71,7 +78,8 @@
    "at": [
     995.0,
     205.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "zelanholm",
@@ -80,7 +88,8 @@
    "at": [
     1055.0,
     285.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "wenanholm",
@@ -89,7 +98,8 @@
    "at": [
     865.0,
     255.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "mardale",
@@ -98,7 +108,8 @@
    "at": [
     675.0,
     425.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "eristead",
@@ -107,7 +118,8 @@
    "at": [
     675.0,
     295.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "karandale",
@@ -116,7 +128,8 @@
    "at": [
     805.0,
     455.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "osheim",
@@ -125,7 +138,8 @@
    "at": [
     715.0,
     375.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "ursby",
@@ -134,7 +148,8 @@
    "at": [
     1045.0,
     215.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "doroby",
@@ -143,7 +158,8 @@
    "at": [
     915.0,
     365.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "fenwick",
@@ -152,7 +168,8 @@
    "at": [
     865.0,
     305.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "lanolheim",
@@ -161,7 +178,8 @@
    "at": [
     825.0,
     395.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "zelach",
@@ -170,7 +188,8 @@
    "at": [
     665.0,
     365.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "jorum",
@@ -179,7 +198,8 @@
    "at": [
     995.0,
     435.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "wenada",
@@ -188,7 +208,8 @@
    "at": [
     805.0,
     295.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "marmore",
@@ -197,7 +218,8 @@
    "at": [
     755.0,
     315.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "belos",
@@ -206,7 +228,8 @@
    "at": [
     895.0,
     445.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "corwastes",
@@ -215,7 +238,8 @@
    "at": [
     955.0,
     235.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "elfen",
@@ -224,7 +248,8 @@
    "at": [
     765.0,
     395.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "venwood",
@@ -233,7 +258,8 @@
    "at": [
     985.0,
     365.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "oswastes",
@@ -242,7 +268,8 @@
    "at": [
     595.0,
     335.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "relic_corwell",
@@ -251,7 +278,8 @@
    "at": [
     875.0,
     405.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "jorum_mine",
@@ -260,7 +288,8 @@
    "at": [
     945.0,
     425.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "wenanholm_caves",
@@ -269,7 +298,8 @@
    "at": [
     945.0,
     275.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "dorenen_caves",
@@ -278,7 +308,8 @@
    "at": [
     1005.0,
     315.0
-   ]
+   ],
+   "biome": "mountains"
   }
  ],
  "links": [
@@ -412,7 +443,8 @@
    "a": "brawick",
    "b": "wenanholm_caves",
    "by": "mountain",
-   "days": 0.94
+   "days": 0.94,
+   "top": 1100
   },
   {
    "a": "zelanholm",
@@ -622,7 +654,8 @@
    "a": "corwastes",
    "b": "wenanholm_caves",
    "by": "mountain",
-   "days": 0.45
+   "days": 0.45,
+   "top": 1100
   },
   {
    "a": "corwastes",
@@ -664,7 +697,8 @@
    "a": "wenanholm_caves",
    "b": "dorenen_caves",
    "by": "mountain",
-   "days": 0.78
+   "days": 0.78,
+   "top": 1100
   },
   {
    "a": "wenanholm_caves",

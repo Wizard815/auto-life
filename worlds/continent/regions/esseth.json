@@ -8,7 +8,8 @@
    "at": [
     805.0,
     1105.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "urston",
@@ -17,7 +18,8 @@
    "at": [
     735.0,
     795.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "toruen",
@@ -26,7 +28,8 @@
    "at": [
     855.0,
     885.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "lanaheim",
@@ -35,7 +38,8 @@
    "at": [
     815.0,
     915.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "corila",
@@ -44,7 +48,8 @@
    "at": [
     855.0,
     1095.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "quenenburg",
@@ -53,7 +58,8 @@
    "at": [
     675.0,
     835.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "queniwick",
@@ -62,7 +68,8 @@
    "at": [
     685.0,
     1025.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "zelis",
@@ -71,7 +78,8 @@
    "at": [
     685.0,
     1125.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "fenis",
@@ -80,7 +88,8 @@
    "at": [
     775.0,
     995.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "caelia",
@@ -89,7 +98,8 @@
    "at": [
     815.0,
     815.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "keledale",
@@ -98,7 +108,8 @@
    "at": [
     655.0,
     1065.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "kelia",
@@ -107,7 +118,8 @@
    "at": [
     835.0,
     1045.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "essford",
@@ -116,7 +128,8 @@
    "at": [
     735.0,
     965.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "alby",
@@ -125,7 +138,8 @@
    "at": [
     755.0,
     875.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "dunolar",
@@ -134,7 +148,8 @@
    "at": [
     825.0,
     985.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "sevos",
@@ -143,7 +158,8 @@
    "at": [
     895.0,
     1035.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "osomore",
@@ -152,7 +168,8 @@
    "at": [
     745.0,
     1105.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "eriwastes",
@@ -161,7 +178,8 @@
    "at": [
     785.0,
     765.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "relic_brewell",
@@ -170,7 +188,8 @@
    "at": [
     635.0,
     1025.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "essford_mine",
@@ -179,7 +198,8 @@
    "at": [
     715.0,
     975.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "alby_mine",
@@ -188,7 +208,8 @@
    "at": [
     705.0,
     895.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "queniwick_deeps",
@@ -197,7 +218,8 @@
    "at": [
     695.0,
     995.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "queniwick_caves",
@@ -206,7 +228,8 @@
    "at": [
     635.0,
     1005.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "quenenburg_caves",
@@ -215,7 +238,8 @@
    "at": [
     685.0,
     895.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "essford_caves",
@@ -224,7 +248,8 @@
    "at": [
     735.0,
     945.0
-   ]
+   ],
+   "biome": "mountains"
   }
  ],
  "links": [
@@ -322,25 +347,29 @@
    "a": "quenenburg",
    "b": "quenenburg_caves",
    "by": "mountain",
-   "days": 0.66
+   "days": 0.66,
+   "top": 1100
   },
   {
    "a": "quenenburg",
    "b": "alby_mine",
    "by": "mountain",
-   "days": 0.73
+   "days": 0.73,
+   "top": 1100
   },
   {
    "a": "quenenburg",
    "b": "quenoholm_burners",
    "by": "mountain",
-   "days": 0.79
+   "days": 0.79,
+   "top": 1100
   },
   {
    "a": "queniwick",
    "b": "queniwick_deeps",
    "by": "mountain",
-   "days": 0.34
+   "days": 0.34,
+   "top": 1100
   },
   {
    "a": "queniwick",
@@ -358,7 +387,8 @@
    "a": "queniwick",
    "b": "queniwick_caves",
    "by": "mountain",
-   "days": 0.59
+   "days": 0.59,
+   "top": 1100
   },
   {
    "a": "zelis",
@@ -418,7 +448,8 @@
    "a": "keledale",
    "b": "queniwick_caves",
    "by": "mountain",
-   "days": 0.69
+   "days": 0.69,
+   "top": 1100
   },
   {
    "a": "kelia",
@@ -436,37 +467,43 @@
    "a": "essford",
    "b": "essford_caves",
    "by": "mountain",
-   "days": 0.22
+   "days": 0.22,
+   "top": 1100
   },
   {
    "a": "essford",
    "b": "essford_mine",
    "by": "mountain",
-   "days": 0.24
+   "days": 0.24,
+   "top": 1100
   },
   {
    "a": "essford",
    "b": "queniwick_deeps",
    "by": "mountain",
-   "days": 0.54
+   "days": 0.54,
+   "top": 1100
   },
   {
    "a": "alby",
    "b": "alby_mine",
    "by": "mountain",
-   "days": 0.59
+   "days": 0.59,
+   "top": 1100
   },
   {
    "a": "alby",
    "b": "quenenburg_caves",
    "by": "mountain",
-   "days": 0.79
+   "days": 0.79,
+   "top": 1100
   },
   {
    "a": "alby",
    "b": "essford_caves",
    "by": "mountain",
-   "days": 0.79
+   "days": 0.79,
+   "top": 1100
   },
   {
    "a": "dunolar",
@@ -484,49 +521,57 @@
    "a": "relic_brewell",
    "b": "queniwick_caves",
    "by": "mountain",
-   "days": 0.22
+   "days": 0.22,
+   "top": 1100
   },
   {
    "a": "essford_mine",
    "b": "queniwick_deeps",
    "by": "mountain",
-   "days": 0.31
+   "days": 0.31,
+   "top": 1100
   },
   {
    "a": "essford_mine",
    "b": "essford_caves",
    "by": "mountain",
-   "days": 0.39
+   "days": 0.39,
+   "top": 1100
   },
   {
    "a": "essford_mine",
    "b": "queniwick",
    "by": "mountain",
-   "days": 0.63
+   "days": 0.63,
+   "top": 1100
   },
   {
    "a": "alby_mine",
    "b": "quenenburg_caves",
    "by": "mountain",
-   "days": 0.22
+   "days": 0.22,
+   "top": 1100
   },
   {
    "a": "alby_mine",
    "b": "essford_caves",
    "by": "mountain",
-   "days": 0.63
+   "days": 0.63,
+   "top": 1100
   },
   {
    "a": "queniwick_deeps",
    "b": "queniwick_caves",
    "by": "mountain",
-   "days": 0.66
+   "days": 0.66,
+   "top": 1100
   },
   {
    "a": "quenenburg_caves",
    "b": "essford_caves",
    "by": "mountain",
-   "days": 0.77
+   "days": 0.77,
+   "top": 1100
   },
   {
    "a": "corila",

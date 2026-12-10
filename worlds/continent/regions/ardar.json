@@ -8,7 +8,8 @@
    "at": [
     1395.0,
     775.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "ardby",
@@ -17,7 +18,8 @@
    "at": [
     1135.0,
     755.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "lanach",
@@ -26,7 +28,8 @@
    "at": [
     1335.0,
     695.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "lanaach",
@@ -35,7 +38,8 @@
    "at": [
     1445.0,
     785.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "caelormore",
@@ -44,7 +48,8 @@
    "at": [
     1275.0,
     705.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "salandale",
@@ -53,7 +58,8 @@
    "at": [
     1255.0,
     615.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "valgard",
@@ -62,7 +68,8 @@
    "at": [
     1225.0,
     745.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "jorby",
@@ -71,7 +78,8 @@
    "at": [
     1155.0,
     675.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "karance",
@@ -80,7 +88,8 @@
    "at": [
     1345.0,
     745.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "caelwick",
@@ -89,7 +98,8 @@
    "at": [
     1175.0,
     725.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "algard",
@@ -98,7 +108,8 @@
    "at": [
     1415.0,
     725.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "hedia",
@@ -107,7 +118,8 @@
    "at": [
     1295.0,
     775.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "morfells",
@@ -116,7 +128,8 @@
    "at": [
     1225.0,
     645.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "hedmoor",
@@ -125,7 +138,8 @@
    "at": [
     1185.0,
     885.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "relic_nertomb",
@@ -134,7 +148,8 @@
    "at": [
     1165.0,
     795.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "ardby_burners",
@@ -143,7 +158,8 @@
    "at": [
     1135.0,
     805.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "hedia_caves",
@@ -152,7 +168,8 @@
    "at": [
     1245.0,
     835.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "breilac_caves",
@@ -161,7 +178,8 @@
    "at": [
     1185.0,
     875.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "valgard_caves",
@@ -170,7 +188,8 @@
    "at": [
     1185.0,
     785.0
-   ]
+   ],
+   "biome": "mountains"
   }
  ],
  "links": [
@@ -208,19 +227,22 @@
    "a": "ardby",
    "b": "relic_nertomb",
    "by": "mountain",
-   "days": 0.54
+   "days": 0.54,
+   "top": 1100
   },
   {
    "a": "ardby",
    "b": "ardby_burners",
    "by": "mountain",
-   "days": 0.54
+   "days": 0.54,
+   "top": 1100
   },
   {
    "a": "ardby",
    "b": "valgard_caves",
    "by": "mountain",
-   "days": 0.63
+   "days": 0.63,
+   "top": 1100
   },
   {
    "a": "lanach",
@@ -286,7 +308,8 @@
    "a": "valgard",
    "b": "valgard_caves",
    "by": "mountain",
-   "days": 0.61
+   "days": 0.61,
+   "top": 1100
   },
   {
    "a": "valgard",
@@ -328,13 +351,15 @@
    "a": "caelwick",
    "b": "valgard_caves",
    "by": "mountain",
-   "days": 0.66
+   "days": 0.66,
+   "top": 1100
   },
   {
    "a": "hedia",
    "b": "hedia_caves",
    "by": "mountain",
-   "days": 0.85
+   "days": 0.85,
+   "top": 1100
   },
   {
    "a": "morfells",
@@ -346,61 +371,71 @@
    "a": "hedmoor",
    "b": "breilac_caves",
    "by": "mountain",
-   "days": 0.11
+   "days": 0.11,
+   "top": 1100
   },
   {
    "a": "hedmoor",
    "b": "hedia_caves",
    "by": "mountain",
-   "days": 0.85
+   "days": 0.85,
+   "top": 1100
   },
   {
    "a": "relic_nertomb",
    "b": "valgard_caves",
    "by": "mountain",
-   "days": 0.24
+   "days": 0.24,
+   "top": 1100
   },
   {
    "a": "relic_nertomb",
    "b": "ardby_burners",
    "by": "mountain",
-   "days": 0.34
+   "days": 0.34,
+   "top": 1100
   },
   {
    "a": "relic_nertomb",
    "b": "caelwick",
    "by": "mountain",
-   "days": 0.77
+   "days": 0.77,
+   "top": 1100
   },
   {
    "a": "ardby_burners",
    "b": "valgard_caves",
    "by": "mountain",
-   "days": 0.59
+   "days": 0.59,
+   "top": 1100
   },
   {
    "a": "ardby_burners",
    "b": "breilac_caves",
    "by": "mountain",
-   "days": 0.94
+   "days": 0.94,
+   "top": 1100
   },
   {
    "a": "hedia_caves",
    "b": "breilac_caves",
    "by": "mountain",
-   "days": 0.78
+   "days": 0.78,
+   "top": 1100
   },
   {
    "a": "hedia_caves",
    "b": "valgard_caves",
    "by": "mountain",
-   "days": 0.85
+   "days": 0.85,
+   "top": 1100
   },
   {
    "a": "breilac_caves",
    "b": "relic_nertomb",
    "by": "mountain",
-   "days": 0.9
+   "days": 0.9,
+   "top": 1100
   },
   {
    "a": "lanach",

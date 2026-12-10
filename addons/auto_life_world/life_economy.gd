@@ -52,6 +52,25 @@ func has_market(place: String) -> bool:
 
 
 var _trades_cache := {}
+var _produce_cache := {}
+
+
+## What a market makes a day: its own "produce", plus what its place's biome adds (data "biomes": { <biome>: { produce:
+## { good: n } } }, for a world whose biomes say what the land gives: timber from forest, fish from the coast).
+func produce_of(id: String) -> Dictionary:
+	if _produce_cache.has(id):
+		return _produce_cache[id]
+	var md: Dictionary = data.markets.get(id, {})
+	var own: Dictionary = md.get("produce", {})
+	var add: Dictionary = data.get("biomes", {}).get(w.map.biome_of(id), {}).get("produce", {})
+	if add.is_empty():
+		_produce_cache[id] = own
+		return own
+	var out := own.duplicate()
+	for g: String in add:
+		out[g] = float(out.get(g, 0.0)) + float(add[g]) * float(data.get("settlements", {}).get(id, {}).get("size", 1.0))
+	_produce_cache[id] = out
+	return out
 
 
 ## Goods this market deals in (fixed by the data, so worked out once).
@@ -65,7 +84,7 @@ func _trades(id: String) -> Array:
 	var md: Dictionary = data.markets[id]
 	var out := []
 	for key in ["produce", "consume", "stock"]:
-		for g: String in md.get(key, {}):
+		for g: String in (produce_of(id) if key == "produce" else md.get(key, {})):
 			if not out.has(g):
 				out.append(g)
 	for ws: Dictionary in md.get("workshops", []):
@@ -376,8 +395,9 @@ func daily() -> void:
 		var m: Dictionary = s.markets[id]
 		var owner_ok := not w.factions.is_occupied(id)
 		var ruin_f := _ruin_factor(id)
-		for g: String in md.get("produce", {}):
-			var made := float(md.produce[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f * w.weather.yield_of(id, g)
+		var prod := produce_of(id)
+		for g: String in prod:
+			var made := float(prod[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f * w.weather.yield_of(id, g)
 			add_stock(id, g, made)
 		_workshops(id, md, m)
 		var st := _static(id)

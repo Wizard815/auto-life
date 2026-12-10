@@ -58,6 +58,7 @@ func _init() -> void:
 	_hidden()
 	_extensions()
 	_weather()
+	_terrain()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -1695,6 +1696,67 @@ func _weather() -> void:
 
 func s_has_group(w: LifeWorld, g: Dictionary) -> bool:
 	return w.s.groups.has(g)
+
+
+## Terrain and biomes: roads over mountains or through marsh are slower, climbing costs days, high roads close sooner
+## in snow; biomes add what the land gives and say where a people's monsters wake. Off without data.
+func _terrain() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	var plain := LifeWorld.new(d.duplicate(true))
+	var base := plain.map.days("kingsreach", "ironford")
+	for l: Dictionary in d.links:
+		if l.a == "kingsreach" and l.b == "ironford":
+			l["terrain"] = "mountain"
+			l["climb"] = 500.0
+			l["top"] = 1200.0
+		if l.a == "kingsreach" and l.b == "stonegate":
+			l["top"] = 1200.0
+	for p: Dictionary in d.places:
+		if p.id == "fenwick":
+			p["biome"] = "marsh"
+		if p.id == "southport":
+			p["biome"] = "coast"
+	check(LifeWorld.new(d.duplicate(true)).map.days("kingsreach", "ironford") == base, "terrain on a road does nothing without data \"terrain\"")
+	d["terrain"] = { "factor": { "mountain": 1.5, "marsh": 1.4 }, "climb_per_100m": 0.04, "from_biome": true }
+	var w := LifeWorld.new(d)
+	check(is_equal_approx(w.map.days("kingsreach", "ironford"), base * 1.5 * 1.2), "over the mountains, climbing 500 m: 1.5 x 1.2 slower (%.2f -> %.2f days)" % [base, w.map.days("kingsreach", "ironford")])
+	check(w.map.leg_days("stonegate", "fenwick") > plain.map.leg_days("stonegate", "fenwick") * 1.39 and w.map.biome_of("fenwick") == "marsh",
+		"a road into the marsh takes the marsh's slowness")
+	# High roads close sooner in the snow.
+	var d2 := d.duplicate(true)
+	d2["weather"] = { "model": "simple", "climate": { "vale": _clim(14.0, 60.0, 0.0) }, "close_by": [], "close_cm": 40, "open_cm": 15, "high_m": 1000, "high_close": 0.5 }
+	var w2 := LifeWorld.new(d2)
+	w2.advance_days(1)
+	w2.s.weather.regions[w2.map.region_of("stonegate")].snow = 25.0
+	w2.s.weather.regions[w2.map.region_of("kingsreach")].snow = 25.0
+	w2.weather._roads()
+	check(w2.map.closed.has(LifeMap.link_key("kingsreach", "stonegate")) and not w2.map.closed.has(LifeMap.link_key("kingsreach", "southport")),
+		"25 cm of snow shuts the high road (top 1200 m) but not the low ones")
+	# Biomes: what the land gives.
+	var d3 := d.duplicate(true)
+	d3["biomes"] = { "coast": { "produce": { "fish": 2.0 } } }
+	var w3 := LifeWorld.new(d3)
+	var had := float(LifeWorld.new(d.duplicate(true)).economy.produce_of("southport").get("fish", 0.0))
+	check(float(w3.economy.produce_of("southport").get("fish", 0.0)) > had and w3.economy.trades("southport").has("fish"), "the coast gives fish (%.1f -> %.1f a day)" % [had, float(w3.economy.produce_of("southport").get("fish", 0.0))])
+	# Risings wake only in their biomes or regions.
+	var d4 := d.duplicate(true)
+	for p: Dictionary in d4.places:
+		if p.id == "wilds":
+			p["biome"] = "forest"
+		if p.id == "deepcut":
+			p["biome"] = "marsh"
+	var r := { "id": "r", "faction": "goblins", "from_kinds": ["wild", "village", "site", "fort"], "biomes": ["marsh"] }
+	var w4 := LifeWorld.new(d4)
+	var picks := {}
+	for i in 30:
+		picks[w4.risings._waking_place(r)] = true
+	check(picks.keys() == ["deepcut"], "a marsh people wakes only in the marsh (%s)" % [picks.keys()])
+	r.erase("biomes")
+	r["regions"] = [w4.map.region_of("old_fort")]
+	var picks2 := {}
+	for i in 30:
+		picks2[w4.risings._waking_place(r)] = true
+	check(picks2.keys().all(func(p): return w4.map.region_of(p) == w4.map.region_of("old_fort")), "and a region's own creatures only in their region")
 
 
 ## Feats are a list of what someone did; epithets are names earned by them.

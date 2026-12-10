@@ -138,7 +138,7 @@ Owner, 2026-12-10, about the Ainu kotans: "some settlements of them are hidden a
   - **Weather happenings:** storms, floods, heavy snow as happenings with the existing machinery.
 - Owner's data decides the numbers; the module only reads them.
 
-### 6c. Terrain on roads, biomes on places
+### 6c. Terrain on roads, biomes on places (built 2026-12-10: LifeMap terrain, biomes; docs/02)
 
 - Links get `climb` and `top` (from the heightmap along the route) and `terrain` (the biome they cross). Days are
   multiplied by data factors (`terrain: { mountain: 1.6, marsh: 1.4 }`), so a route over the mountains is slower than

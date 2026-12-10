@@ -8,7 +8,8 @@
    "at": [
     1075.0,
     565.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "praanen",
@@ -17,7 +18,8 @@
    "at": [
     935.0,
     505.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "quenance",
@@ -26,7 +28,8 @@
    "at": [
     1105.0,
     655.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "iswick",
@@ -35,7 +38,8 @@
    "at": [
     1005.0,
     525.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "caeluey",
@@ -44,7 +48,8 @@
    "at": [
     885.0,
     645.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "urseos",
@@ -53,7 +58,8 @@
    "at": [
     875.0,
     705.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "lanada",
@@ -62,7 +68,8 @@
    "at": [
     825.0,
     635.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "hedburg",
@@ -71,7 +78,8 @@
    "at": [
     835.0,
     535.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "talios",
@@ -80,7 +88,8 @@
    "at": [
     745.0,
     555.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "braanac",
@@ -89,7 +98,8 @@
    "at": [
     845.0,
     755.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "venadwick",
@@ -98,7 +108,8 @@
    "at": [
     895.0,
     555.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "pracrags",
@@ -107,7 +118,8 @@
    "at": [
     825.0,
     595.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "morwood",
@@ -116,7 +128,8 @@
    "at": [
     905.0,
     765.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "quenweald",
@@ -125,7 +138,8 @@
    "at": [
     955.0,
     635.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "relic_falstone",
@@ -134,7 +148,8 @@
    "at": [
     905.0,
     695.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "wyney_burners",
@@ -143,7 +158,8 @@
    "at": [
     1065.0,
     585.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "quenance_caves",
@@ -152,7 +168,8 @@
    "at": [
     1055.0,
     625.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "caeluey_caves",
@@ -161,7 +178,8 @@
    "at": [
     985.0,
     645.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "ardby_caves",
@@ -170,7 +188,8 @@
    "at": [
     1075.0,
     725.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "iswick_caves",
@@ -179,7 +198,8 @@
    "at": [
     1005.0,
     555.0
-   ]
+   ],
+   "biome": "mountains"
   }
  ],
  "links": [
@@ -187,13 +207,15 @@
    "a": "wyney",
    "b": "wyney_burners",
    "by": "mountain",
-   "days": 0.24
+   "days": 0.24,
+   "top": 1100
   },
   {
    "a": "wyney",
    "b": "quenance_caves",
    "by": "mountain",
-   "days": 0.69
+   "days": 0.69,
+   "top": 1100
   },
   {
    "a": "wyney",
@@ -241,7 +263,8 @@
    "a": "quenance",
    "b": "quenance_caves",
    "by": "mountain",
-   "days": 0.63
+   "days": 0.63,
+   "top": 1100
   },
   {
    "a": "quenance",
@@ -253,7 +276,8 @@
    "a": "quenance",
    "b": "wyney_burners",
    "by": "mountain",
-   "days": 0.88
+   "days": 0.88,
+   "top": 1100
   },
   {
    "a": "iswick",
@@ -391,7 +415,8 @@
    "a": "quenweald",
    "b": "caeluey_caves",
    "by": "mountain",
-   "days": 0.34
+   "days": 0.34,
+   "top": 1100
   },
   {
    "a": "quenweald",
@@ -403,31 +428,36 @@
    "a": "quenweald",
    "b": "iswick_caves",
    "by": "mountain",
-   "days": 1.03
+   "days": 1.03,
+   "top": 1100
   },
   {
    "a": "wyney_burners",
    "b": "quenance_caves",
    "by": "mountain",
-   "days": 0.45
+   "days": 0.45,
+   "top": 1100
   },
   {
    "a": "wyney_burners",
    "b": "iswick_caves",
    "by": "mountain",
-   "days": 0.73
+   "days": 0.73,
+   "top": 1100
   },
   {
    "a": "quenance_caves",
    "b": "caeluey_caves",
    "by": "mountain",
-   "days": 0.79
+   "days": 0.79,
+   "top": 1100
   },
   {
    "a": "caeluey_caves",
    "b": "iswick_caves",
    "by": "mountain",
-   "days": 1.0
+   "days": 1.0,
+   "top": 1100
   },
   {
    "a": "caeluey_caves",
@@ -451,7 +481,8 @@
    "a": "iswick_caves",
    "b": "praanen",
    "by": "mountain",
-   "days": 0.94
+   "days": 0.94,
+   "top": 1100
   },
   {
    "a": "lanada",

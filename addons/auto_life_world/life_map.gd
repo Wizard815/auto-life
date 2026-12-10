@@ -7,6 +7,11 @@ extends RefCounted
 ##   "links":  [{ "a", "b", "by": road|sea|..., "days", "closed" }]   (no "days": map distance / speeds[by];
 ##             "closed": true starts shut, e.g. magic waystones the game opens later with set_kind_open)
 ##   "speeds": { kind: map units per day }
+##   Terrain (optional, owner 2026-12-10): a link may carry "terrain" (a kind: forest, marsh, mountain...), "climb" (metres
+##   up and down along it) and "top" (its highest point, metres); a place may carry "biome". With data "terrain":
+##   { factor: { <terrain or biome>: days multiplier }, climb_per_100m: 0.03, from_biome: true (a link with no terrain
+##   takes the slower of its ends' biomes) }, a link's days are multiplied by its terrain factor and by
+##   (1 + climb / 100 x climb_per_100m). Without "terrain" in the data, days are as given.
 ## Links can be closed (landslide, war, blockade). Routes are cached per start place and rebuilt when a link changes.
 
 var places: Dictionary = {}
@@ -37,10 +42,38 @@ func _init(d: Dictionary) -> void:
 		if _adj[l.a].any(func(e): return e.key == key):
 			key += ":" + by
 		var dd := float(l.days) if l.has("days") else snappedf(_dist(l.a, l.b) / float(speeds.get(by, 20.0)), 0.1)
-		_adj[l.a].append({ "to": l.b, "days": maxf(0.1, dd), "key": key, "by": by })
-		_adj[l.b].append({ "to": l.a, "days": maxf(0.1, dd), "key": key, "by": by })
+		var tf := _terrain_factor(d, l)
+		if tf != 1.0:
+			dd = dd * tf
+		var ea := { "to": l.b, "days": maxf(0.1, dd), "key": key, "by": by }
+		var eb := { "to": l.a, "days": maxf(0.1, dd), "key": key, "by": by }
+		for k: String in ["terrain", "climb", "top"]:
+			if l.has(k):
+				ea[k] = l[k]
+				eb[k] = l[k]
+		_adj[l.a].append(ea)
+		_adj[l.b].append(eb)
 		if l.get("closed", false):
 			closed[key] = true
+
+
+## How much slower a link is for its terrain (1.0 without data "terrain").
+func _terrain_factor(d: Dictionary, l: Dictionary) -> float:
+	var tc: Dictionary = d.get("terrain", {})
+	if tc.is_empty():
+		return 1.0
+	var fac: Dictionary = tc.get("factor", {})
+	var f := 1.0
+	if l.has("terrain"):
+		f = float(fac.get(str(l.terrain), 1.0))
+	elif tc.get("from_biome", false):
+		for e: String in [l.a, l.b]:
+			f = maxf(f, float(fac.get(str(places.get(e, {}).get("biome", "")), 1.0)))
+	return f * (1.0 + float(l.get("climb", 0.0)) / 100.0 * float(tc.get("climb_per_100m", 0.03)))
+
+
+func biome_of(id: String) -> String:
+	return str(places.get(id, {}).get("biome", ""))
 
 
 func _dist(a: String, b: String) -> float:

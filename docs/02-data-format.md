@@ -19,6 +19,7 @@ Numbers are PROPOSED tuning, not canon.
 | `personality` | named personality traits per person (section "Personality" below) |
 | `hidden` | hidden places: hinted nearby, the way known to a few (section "Hidden places" below) |
 | `weather` | climate and weather per region: snow, storms, floods, harvests (section "Weather" below) |
+| `terrain`, `biomes` | slower roads over mountains and through marsh, places' biomes and what they give (section "Terrain and biomes" below) |
 | `lineage` | the lineage book: ancestry, the long dead kept compactly, blood claims (section "Lineage" below) |
 | `rules` | tuning numbers (below) |
 | `contract_rules` | the response ladder's numbers (below) |
@@ -285,6 +286,18 @@ Events `weather` (with `weather`: closed, open, storm, flood, hard_year, snowed_
 `road_closed`, `road_opened`, `storm`. API: `today(region)`, `at(place)` → `{ temp, rain, fall, snow, storm }`,
 `pace(group)`, `yield_of(place, good)`, `closed_by_weather()`, `regions()`. LifeTalk: `weather_here()`, `cold(below)`,
 `snowing()`, `storm()`, `roads_closed_near()`.
+
+## Terrain and biomes (`terrain`, `biomes`)
+
+A link may carry `terrain` (a kind: forest, marsh, mountain...), `climb` (metres up and down along it) and `top` (its
+highest point); a place may carry `biome`. `terrain`: `{ factor: { <terrain or biome>: days multiplier }, climb_per_100m:
+0.03, from_biome: true }`: a link's days are multiplied by its terrain's factor (or, with `from_biome`, the slower of its
+two ends' biomes) and by (1 + climb / 100 x `climb_per_100m`). Without `terrain` in the data, days are as given. A world
+builder that scales travel to a target (Japan: Edo-Kyoto 2.5 days on land) must measure with the same factors.
+`biomes`: `{ <biome>: { produce: { good: n per settlement size } } }` adds to what a market at a place of that biome makes
+(`world.economy.produce_of(id)`). Risings may list `biomes` and `regions` they wake in (a region's own creatures).
+Weather: `high_m` (metres) makes a link whose `top` reaches it a high road, which closes at `close_cm` x `high_close`
+(0.5) whatever its kind. `world.map.biome_of(place)`.
 
 ## Extensions (shared with Auto-Life-Mod)
 

@@ -8,7 +8,8 @@
    "at": [
     1245.0,
     345.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "peloach",
@@ -17,7 +18,8 @@
    "at": [
     1435.0,
     395.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "ithilheim",
@@ -26,7 +28,8 @@
    "at": [
     1145.0,
     475.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "peluheim",
@@ -35,7 +38,8 @@
    "at": [
     1145.0,
     275.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "marevance",
@@ -44,7 +48,8 @@
    "at": [
     1175.0,
     385.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "sevia",
@@ -53,7 +58,8 @@
    "at": [
     1455.0,
     535.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "kelimere",
@@ -62,7 +68,8 @@
    "at": [
     1215.0,
     485.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "rinance",
@@ -71,7 +78,8 @@
    "at": [
     1475.0,
     475.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "dunwick",
@@ -80,7 +88,8 @@
    "at": [
     1295.0,
     365.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "orarholm",
@@ -89,7 +98,8 @@
    "at": [
     1245.0,
     545.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "salaia",
@@ -98,7 +108,8 @@
    "at": [
     1405.0,
     595.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "hedewick",
@@ -107,7 +118,8 @@
    "at": [
     1345.0,
     355.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "dunford",
@@ -116,7 +128,8 @@
    "at": [
     1315.0,
     545.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "sevaby",
@@ -125,7 +138,8 @@
    "at": [
     1095.0,
     255.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "mororton",
@@ -134,7 +148,8 @@
    "at": [
     1125.0,
     335.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "drawick",
@@ -143,7 +158,8 @@
    "at": [
     1105.0,
     425.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "orfells",
@@ -152,7 +168,8 @@
    "at": [
     1345.0,
     395.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "relic_moraltar",
@@ -161,7 +178,8 @@
    "at": [
     1095.0,
     495.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "dunford_mine",
@@ -170,7 +188,8 @@
    "at": [
     1345.0,
     565.0
-   ]
+   ],
+   "biome": "forest"
   }
  ],
  "links": [

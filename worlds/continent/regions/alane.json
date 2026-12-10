@@ -8,7 +8,8 @@
    "at": [
     435.0,
     975.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "aley",
@@ -17,7 +18,8 @@
    "at": [
     365.0,
     1015.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "hedilen",
@@ -26,7 +28,8 @@
    "at": [
     525.0,
     1125.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "caelevar",
@@ -35,7 +38,8 @@
    "at": [
     365.0,
     865.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "orburg",
@@ -44,7 +48,8 @@
    "at": [
     465.0,
     935.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "isholm",
@@ -53,7 +58,8 @@
    "at": [
     575.0,
     1125.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "belton",
@@ -62,7 +68,8 @@
    "at": [
     475.0,
     1115.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "belance",
@@ -71,7 +78,8 @@
    "at": [
     365.0,
     815.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "brais",
@@ -80,7 +88,8 @@
    "at": [
     485.0,
     1035.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "aunford",
@@ -89,7 +98,8 @@
    "at": [
     405.0,
     905.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "moren",
@@ -98,7 +108,8 @@
    "at": [
     335.0,
     975.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "marby",
@@ -107,7 +118,8 @@
    "at": [
     365.0,
     935.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "venance",
@@ -116,7 +128,8 @@
    "at": [
     375.0,
     1095.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "aunen",
@@ -125,7 +138,8 @@
    "at": [
     595.0,
     1045.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "dorweald",
@@ -134,7 +148,8 @@
    "at": [
     505.0,
     975.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "halweald",
@@ -143,7 +158,8 @@
    "at": [
     455.0,
     825.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "relic_beltomb",
@@ -152,7 +168,8 @@
    "at": [
     515.0,
     855.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "aunen_saltworks",
@@ -161,7 +178,8 @@
    "at": [
     565.0,
     1005.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "orburg_caves",
@@ -170,7 +188,8 @@
    "at": [
     545.0,
     965.0
-   ]
+   ],
+   "biome": "mountains"
   }
  ],
  "links": [
@@ -256,7 +275,8 @@
    "a": "orburg",
    "b": "dorweald",
    "by": "mountain",
-   "days": 0.61
+   "days": 0.61,
+   "top": 1100
   },
   {
    "a": "orburg",
@@ -268,7 +288,8 @@
    "a": "orburg",
    "b": "orburg_caves",
    "by": "mountain",
-   "days": 0.93
+   "days": 0.93,
+   "top": 1100
   },
   {
    "a": "isholm",
@@ -298,13 +319,15 @@
    "a": "brais",
    "b": "dorweald",
    "by": "mountain",
-   "days": 0.69
+   "days": 0.69,
+   "top": 1100
   },
   {
    "a": "brais",
    "b": "aunen_saltworks",
    "by": "mountain",
-   "days": 0.93
+   "days": 0.93,
+   "top": 1100
   },
   {
    "a": "aunford",
@@ -334,25 +357,29 @@
    "a": "aunen",
    "b": "aunen_saltworks",
    "by": "mountain",
-   "days": 0.54
+   "days": 0.54,
+   "top": 1100
   },
   {
    "a": "aunen",
    "b": "queniwick_caves",
    "by": "mountain",
-   "days": 0.61
+   "days": 0.61,
+   "top": 1100
   },
   {
    "a": "dorweald",
    "b": "orburg_caves",
    "by": "mountain",
-   "days": 0.45
+   "days": 0.45,
+   "top": 1100
   },
   {
    "a": "dorweald",
    "b": "aunen_saltworks",
    "by": "mountain",
-   "days": 0.73
+   "days": 0.73,
+   "top": 1100
   },
   {
    "a": "halweald",
@@ -370,31 +397,36 @@
    "a": "relic_beltomb",
    "b": "quenoholm_caves",
    "by": "mountain",
-   "days": 0.88
+   "days": 0.88,
+   "top": 1100
   },
   {
    "a": "relic_beltomb",
    "b": "quenoholm_burners",
    "by": "mountain",
-   "days": 0.98
+   "days": 0.98,
+   "top": 1100
   },
   {
    "a": "aunen_saltworks",
    "b": "orburg_caves",
    "by": "mountain",
-   "days": 0.49
+   "days": 0.49,
+   "top": 1100
   },
   {
    "a": "aunen_saltworks",
    "b": "queniwick_caves",
    "by": "mountain",
-   "days": 0.76
+   "days": 0.76,
+   "top": 1100
   },
   {
    "a": "orburg_caves",
    "b": "brais",
    "by": "mountain",
-   "days": 1.0
+   "days": 1.0,
+   "top": 1100
   },
   {
    "a": "aley",

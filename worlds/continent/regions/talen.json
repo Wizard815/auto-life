@@ -8,7 +8,8 @@
    "at": [
     1295.0,
     1125.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "valoach",
@@ -17,7 +18,8 @@
    "at": [
     1275.0,
     1015.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "osance",
@@ -26,7 +28,8 @@
    "at": [
     1465.0,
     1055.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "belenis",
@@ -35,7 +38,8 @@
    "at": [
     1175.0,
     1035.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "joreton",
@@ -44,7 +48,8 @@
    "at": [
     1185.0,
     1105.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "yraris",
@@ -53,7 +58,8 @@
    "at": [
     1245.0,
     1115.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "urseholm",
@@ -62,7 +68,8 @@
    "at": [
     1455.0,
     835.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "wynarwick",
@@ -71,7 +78,8 @@
    "at": [
     1395.0,
     1035.0
-   ]
+   ],
+   "biome": "hills"
   },
   {
    "id": "lorgard",
@@ -80,7 +88,8 @@
    "at": [
     1475.0,
     985.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "ardenheim",
@@ -89,7 +98,8 @@
    "at": [
     1215.0,
     955.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "corstead",
@@ -98,7 +108,8 @@
    "at": [
     1265.0,
     935.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "pelevgard",
@@ -107,7 +118,8 @@
    "at": [
     1435.0,
     895.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "sevey",
@@ -116,7 +128,8 @@
    "at": [
     1345.0,
     1125.0
-   ]
+   ],
+   "biome": "coast"
   },
   {
    "id": "roswood",
@@ -125,7 +138,8 @@
    "at": [
     1335.0,
     1035.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "kelmoor",
@@ -134,7 +148,8 @@
    "at": [
     1355.0,
     885.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "relic_bretomb",
@@ -143,7 +158,8 @@
    "at": [
     1155.0,
     1065.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "wynarwick_deeps",
@@ -152,7 +168,8 @@
    "at": [
     1365.0,
     1045.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "valoach_deeps",
@@ -161,7 +178,8 @@
    "at": [
     1305.0,
     1035.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "wynarwick_caves",
@@ -170,7 +188,8 @@
    "at": [
     1365.0,
     1015.0
-   ]
+   ],
+   "biome": "mountains"
   },
   {
    "id": "valoach_caves",
@@ -179,7 +198,8 @@
    "at": [
     1285.0,
     1055.0
-   ]
+   ],
+   "biome": "mountains"
   }
  ],
  "links": [
@@ -193,31 +213,36 @@
    "a": "nerevis",
    "b": "valoach_caves",
    "by": "mountain",
-   "days": 0.77
+   "days": 0.77,
+   "top": 1100
   },
   {
    "a": "nerevis",
    "b": "valoach_deeps",
    "by": "mountain",
-   "days": 0.98
+   "days": 0.98,
+   "top": 1100
   },
   {
    "a": "valoach",
    "b": "valoach_deeps",
    "by": "mountain",
-   "days": 0.39
+   "days": 0.39,
+   "top": 1100
   },
   {
    "a": "valoach",
    "b": "valoach_caves",
    "by": "mountain",
-   "days": 0.45
+   "days": 0.45,
+   "top": 1100
   },
   {
    "a": "valoach",
    "b": "roswood",
    "by": "mountain",
-   "days": 0.69
+   "days": 0.69,
+   "top": 1100
   },
   {
    "a": "valoach",
@@ -265,19 +290,22 @@
    "a": "wynarwick",
    "b": "wynarwick_deeps",
    "by": "mountain",
-   "days": 0.34
+   "days": 0.34,
+   "top": 1100
   },
   {
    "a": "wynarwick",
    "b": "wynarwick_caves",
    "by": "mountain",
-   "days": 0.39
+   "days": 0.39,
+   "top": 1100
   },
   {
    "a": "wynarwick",
    "b": "roswood",
    "by": "mountain",
-   "days": 0.65
+   "days": 0.65,
+   "top": 1100
   },
   {
    "a": "lorgard",
@@ -325,67 +353,78 @@
    "a": "sevey",
    "b": "wynarwick_deeps",
    "by": "mountain",
-   "days": 0.9
+   "days": 0.9,
+   "top": 1100
   },
   {
    "a": "sevey",
    "b": "roswood",
    "by": "mountain",
-   "days": 0.98
+   "days": 0.98,
+   "top": 1100
   },
   {
    "a": "sevey",
    "b": "valoach_caves",
    "by": "mountain",
-   "days": 1.0
+   "days": 1.0,
+   "top": 1100
   },
   {
    "a": "roswood",
    "b": "valoach_deeps",
    "by": "mountain",
-   "days": 0.33
+   "days": 0.33,
+   "top": 1100
   },
   {
    "a": "roswood",
    "b": "wynarwick_deeps",
    "by": "mountain",
-   "days": 0.34
+   "days": 0.34,
+   "top": 1100
   },
   {
    "a": "roswood",
    "b": "wynarwick_caves",
    "by": "mountain",
-   "days": 0.39
+   "days": 0.39,
+   "top": 1100
   },
   {
    "a": "roswood",
    "b": "valoach_caves",
    "by": "mountain",
-   "days": 0.59
+   "days": 0.59,
+   "top": 1100
   },
   {
    "a": "wynarwick_deeps",
    "b": "wynarwick_caves",
    "by": "mountain",
-   "days": 0.33
+   "days": 0.33,
+   "top": 1100
   },
   {
    "a": "wynarwick_deeps",
    "b": "valoach_deeps",
    "by": "mountain",
-   "days": 0.66
+   "days": 0.66,
+   "top": 1100
   },
   {
    "a": "valoach_deeps",
    "b": "valoach_caves",
    "by": "mountain",
-   "days": 0.31
+   "days": 0.31,
+   "top": 1100
   },
   {
    "a": "wynarwick_caves",
    "b": "valoach_deeps",
    "by": "mountain",
-   "days": 0.69
+   "days": 0.69,
+   "top": 1100
   },
   {
    "a": "nerevis",

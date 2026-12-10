@@ -8,7 +8,8 @@
    "at": [
     975.0,
     1025.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "aunenburg",
@@ -17,7 +18,8 @@
    "at": [
     875.0,
     815.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "itholford",
@@ -26,7 +28,8 @@
    "at": [
     1105.0,
     1035.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "noreia",
@@ -35,7 +38,8 @@
    "at": [
     1045.0,
     1035.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "rosorholm",
@@ -44,7 +48,8 @@
    "at": [
     875.0,
     935.0
-   ]
+   ],
+   "biome": "plains"
   },
   {
    "id": "breilac",
@@ -53,7 +58,8 @@
    "at": [
     1145.0,
     945.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "caelfen",
@@ -62,7 +68,8 @@
    "at": [
     1025.0,
     945.0
-   ]
+   ],
+   "biome": "forest"
   },
   {
    "id": "caelaey_mine",
@@ -71,7 +78,8 @@
    "at": [
     945.0,
     1015.0
-   ]
+   ],
+   "biome": "forest"
   }
  ],
  "links": [

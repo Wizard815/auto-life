@@ -1192,6 +1192,32 @@ world["hidden"] = {"near_days": 1.5, "know_way": 2, "roles": ["merchant", "adven
                    "places": {v: {} for v in _hidden}}
 print("hidden places:", ", ".join(_hidden))
 
+# --- Terrain and biomes (Auto-Life, 2026-12-10): each place's biome from the land it stands on (mountains, hills near
+# them, forest, the coast, else plains), by rule (no dice). Roads through forest and hills are a little slower (the
+# slower end counts); mountain roads are slow already (their own speed) and reach a high top, so snow shuts them sooner.
+# The land's produce already follows forest and coast (above), so biomes add none here. Numbers PROPOSED.
+def _biome(pid):
+    c = cell_of[pid]
+    if c in mountain:
+        return "mountains"
+    if any((c[0] + dx, c[1] + dy) in mountain for dx in range(-2, 3) for dy in range(-2, 3)):
+        return "hills"
+    if c in forest or any((c[0] + dx, c[1] + dy) in forest for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+        return "forest"
+    if pid in cell_of and any(t["id"] == pid and t["coast"] for t in towns):
+        return "coast"
+    return "plains"
+for p in places:
+    p["biome"] = _biome(p["id"])
+for l in links:
+    if l["by"] == "mountain":
+        l["top"] = 1100
+world["terrain"] = {"factor": {"forest": 1.15, "hills": 1.1, "marsh": 1.4}, "climb_per_100m": 0.03, "from_biome": True}
+_bc = {}
+for p in places:
+    _bc[p["biome"]] = _bc.get(p["biome"], 0) + 1
+print("biomes:", ", ".join("%s %d" % kv for kv in sorted(_bc.items())))
+
 # --- Climate and weather (Auto-Life LifeWeather, owner L61): each region's climate from how far north it lies and how
 # mountainous its roads are, by formula (no dice), so the rest of the world is unchanged. The north is cold with snow in
 # winter, the south mild; mountain regions colder and wetter. The "air" model: fronts drift between regions. PROPOSED.
@@ -1218,7 +1244,7 @@ for r in REGIONS:
     _climate[r] = {"temp": temp, "rain": rain, "snow": snow}
 world["weather"] = {"model": "air", "climate": _climate, "swing": 3.0, "persist": 0.8, "year_swing": 1.5, "hard_year": 0.15,
                     "snow_at": 1.0, "melt": 0.6, "settle": 0.02, "wet_mm": 8.0, "close_by": ["mountain"], "close_cm": 40, "open_cm": 15,
-                    "slow_per_cm": 0.01, "storm_pace": {"default": 0.5, "sea": 0.0}, "snowed_loss": 0.02, "flood_mm": 60, "flood_harm": 0.4,
+                    "high_m": 900, "high_close": 0.5, "slow_per_cm": 0.01, "storm_pace": {"default": 0.5, "sea": 0.0}, "snowed_loss": 0.02, "flood_mm": 60, "flood_harm": 0.4,
                     "flood_days": 30, "crops": ["grain", "wine", "herbs"], "grow_months": [4, 5, 6, 7, 8, 9], "yield_per_deg": 0.04,
                     "yield": [0.6, 1.2], "air": {"fronts": 0.2, "strength": [3.0, 8.0], "mix": 0.25, "fade": 0.85, "storm_at": 6.0, "storm_rain": 3.0},
                     "text": {"closed": "PLACEHOLDER snow closes the mountain roads of %s", "open": "PLACEHOLDER the mountain roads of %s are open again",
