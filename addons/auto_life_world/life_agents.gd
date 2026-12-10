@@ -67,10 +67,14 @@ func note(a: Dictionary) -> void:
 		_hurt[a.id] = a
 
 
-## Living people of a faction.
+## Living people of a faction, sorted by id: the lists are rebuilt once a week and added to in between, so a world
+## loaded mid-week holds them in a different order; sorting makes everyone who reads them (posts, ambition, ties) act
+## the same in a loaded world as in the running one.
 func of_faction(f: String) -> Array:
 	_index()
-	return _by_faction.get(f, {}).values().filter(func(a): return a.faction == f and a.state != "dead" and a.state != "faded")
+	var out: Array = _by_faction.get(f, {}).values().filter(func(a): return a.faction == f and a.state != "dead" and a.state != "faded")
+	out.sort_custom(func(x, y): return str(x.id) < str(y.id))
+	return out
 
 
 func setup() -> void:

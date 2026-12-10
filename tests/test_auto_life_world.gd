@@ -58,6 +58,7 @@ func _init() -> void:
 	_claims()
 	_hidden()
 	_extensions()
+	_load_order()
 	_weather()
 	_terrain()
 	_feats()
@@ -1806,6 +1807,18 @@ class _CountDays:
 		s.counted = 0
 	func daily() -> void:
 		s.counted = int(s.counted) + 1
+
+
+## A loaded world acts as the running one did: lists read by many modules come in one fixed order (BloodJapan's tests
+## found a split after a load: the order people woke and the order of a side's people).
+func _load_order() -> void:
+	var w := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	for i in 5:
+		w.agents.add_agent({ "id": "z_%d" % (9 - i), "name": "PLACEHOLDER", "role": "mercenary", "faction": "crown", "home": "kingsreach" })
+	var ids: Array = w.agents.of_faction("crown").map(func(a): return str(a.id))
+	var sorted := ids.duplicate()
+	sorted.sort()
+	check(ids == sorted, "a side's people come sorted by id, however they were added")
 
 
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.

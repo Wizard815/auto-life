@@ -141,7 +141,13 @@ func daily() -> void:
 	elif day % 7 == 1:
 		_scan(day, base)
 	# Only the people whose wake day it is (step 4: most people do nothing on most days).
-	var today: Array = _due.get(day, [])
+	# Each person once, in one fixed order, so a loaded world (which rebuilds this list from s.wake) acts exactly as
+	# the running one did (the running list was in the order people were scheduled, and could hold someone twice).
+	var today: Array = []
+	for id: String in _due.get(day, []):
+		if not today.has(id):
+			today.append(id)
+	today.sort()
 	_due.erase(day)
 	for id: String in today:
 		var a := w.agents.agent(id)
