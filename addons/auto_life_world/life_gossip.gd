@@ -33,9 +33,24 @@ extends LifeModule
 ##   grow_kinds: { <event kind>: n }, min_scale: 0.6, max_scale: 2.5, famous: 10 (renown here that keeps a name),
 ##   fix_chance: { who: 0.25, at: 0.4, scale: 0.0 }, fix_major: 0.5 (added for major events) }
 ## Data "gossip.tales": { min_days: 30, care: 6.0, chance: 0.1, heard_care: 0.5, heat: 0.5, keep: 20,
+##   care_by_tier: [divides "care" per lore tier], chance_by_tier: [multiplies "chance" per lore tier],
 ##   kinds: { <event kind>: <tale kind> }, default: "tale" ("" for only the kinds listed), quiet: [event kinds never sung], text: "%s ... %s" (optional:
 ##   an event "tale" with the tale kind and the place) }
 ## Data "gossip.renown_instant": heat (off when missing), "gossip.instant_known": 0.6.
+##
+## Step 3, lore tiers (owner, 2026-12-09: "tiers to the gossip/rumor/lore so it can spread depending on the lore tier,
+## and sometimes it can change tiers depending on a mutation or if someone that hears it likes it because of who
+## they are"; "heroes need to spread more"). With data "gossip.lore", every rumour has a tier (0 = the lowest, named
+## by the data: rumour, story, legend, myth). A deed starts at a tier by how big it is. A higher tier is passed on
+## first (even when it is old), loses less heat on a trip, never cools below its floor (so it is never forgotten), and
+## makes the one it is about better known. It climbs a tier when it grows in the telling, when it is made a song,
+## and when the people who hear it like it (their traits match the kind of story; it is about their own side). It
+## drops a tier when the name is lost, or when the listeners dislike it; a story of an enemy's win is told with the
+## doer as the villain there.
+## Data "gossip.lore": { tiers: [names], keep: [carry multiplier per tier], floor: [heat floor], renown: [multiplier],
+##   start: { major: n, <event kind>: n, feat_tier: { "<feat tier>": n } }, grow_up: 1.5, song_up: 1, name_down: 1,
+##   like_at: 0.3, warm: 0.3, tier_chance: 0.15, tastes: { <trait>: [event kinds] },
+##   sides: { kinds: [event kinds], own: 0.4, enemy: -0.4 } }
 ##
 ## Data "gossip": { seen_days: 0.3, cool: 0.05 (share a day, applied weekly), forget_at: 0.1, pass_at: 0.25, keep: 30, legends: 15,
 ##   per_trip: 6, trade_every: 3 (days between tellings on one trade road), heat: { default: 1.0, major: 3.0, <event kind>: n }, quiet: [event kinds nobody talks about],
@@ -45,12 +60,14 @@ extends LifeModule
 ##   tales_at(place) -> [rumour], tale(event_id) -> the world's record of a tale.
 ## A rumour: { id, hour, day, date, place, region, kind, text, faction, agent, by, major, heat, heard_day, from,
 ##   chain: [{ place, kind, by, day }] (the first link is where it happened),
-##   who, at, scale (as told here), fixed: [facts that never change], care, tale: "" or the tale kind }.
+##   who, at, scale (as told here), fixed: [facts that never change], care, tale: "" or the tale kind,
+##   tier (lore), villain (told here as the villain) }.
 ## Signal tale_born(event_id, place, tale_kind).
 
 signal tale_born(event_id: int, place: String, tale_kind: String)
 
-const KEEP_KEYS := ["id", "hour", "day", "date", "place", "region", "kind", "text", "faction", "agent", "by", "major", "what"]
+const KEEP_KEYS := ["id", "hour", "day", "date", "place", "region", "kind", "text", "faction", "agent", "by", "major", "what",
+	"feat", "tier", "epithet"]
 
 
 func _cfg() -> Dictionary:
@@ -112,6 +129,11 @@ func happened(e: Dictionary) -> void:
 	r.care = 0.0
 	r.tale = ""
 	r.fixed = _fix(r)
+	if r.has("tier"):
+		r.feat_tier = r.tier   # the feat's own tier, kept apart from the lore tier
+	r.tier = _start_tier(e)
+	if _lore_on():
+		r.heat = maxf(float(r.heat), _tier_f("floor", int(r.tier), 0.0))
 	_instant(r, heat)
 	_add(e.place, r)
 	var seen := _f("seen_days", 0.3)
@@ -140,7 +162,7 @@ func _add(place: String, r: Dictionary) -> void:
 
 ## The people a rumour is about are now known in this region.
 func _known(r: Dictionary, place: String) -> void:
-	var strength := minf(1.0, float(r.heat) * _f("renown", 0.5))
+	var strength := minf(1.0, float(r.heat) * _f("renown", 0.5) * _tier_f("renown", int(r.get("tier", 0)), 1.0))
 	if strength <= 0.0:
 		return
 	var reg := w.map.region_of(place)
@@ -173,7 +195,7 @@ func _trim(talk: Dictionary) -> void:
 		if str(r.get("tale", "")) != "":
 			sung.append([-int(r.id), k])
 		else:
-			(great if r.get("major", false) else plain).append([-float(r.heat), int(r.id), k])
+			(great if r.get("major", false) or int(r.get("tier", 0)) >= 2 else plain).append([-float(r.heat), int(r.id), k])
 	plain.sort()
 	great.sort_custom(func(a, b): return int(a[1]) > int(b[1]))
 	sung.sort()
@@ -197,29 +219,48 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 	var links := int(_f("chain", 6))
 	var dest := _list(to)
 	var n := int(_f("per_trip", 6))
-	# What a traveller passes on is the newest talk: look no further back than a few trips' worth.
-	for i in range(talk.size() - 1, maxi(-1, talk.size() - 1 - n * 3), -1):
-		if n <= 0:
-			break
+	var window := n * 3
+	# What a traveller passes on is the newest talk: look no further back than a few trips' worth. With lore tiers,
+	# legends and myths (tier 2 and up) are told first, however old.
+	var lore := _lore_on()
+	var high := []
+	var low := []
+	var last := talk.size() - 1
+	var stop := -1 if lore else maxi(-1, last - window)
+	for i in range(last, stop, -1):
 		var r: Dictionary = talk[i]
+		var tier := int(r.get("tier", 0))
+		if i <= last - window and tier < 2:
+			continue
 		if float(r.heat) < pass_at or (left_day >= 0 and int(r.heard_day) > left_day):
 			continue
+		if tier >= 2:
+			high.append(r)
+		elif low.size() < n:
+			low.append(r)
+	if high.size() > 1:
+		high.sort_custom(func(a, b): return int(a.tier) > int(b.tier))   # stable enough: myths, then legends
+	for r: Dictionary in high + low:
+		if n <= 0:
+			break
 		n -= 1
 		var key := str(r.id)
+		var k := minf(1.0, keep * _tier_f("keep", int(r.get("tier", 0)), 1.0))
 		if dest.has(key):
 			# They knew it already: the talk there warms up, nothing new to learn.
-			dest[key].heat = maxf(float(dest[key].heat), float(r.heat) * keep)
+			dest[key].heat = maxf(float(dest[key].heat), float(r.heat) * k)
 			_heard_again(dest[key], r)
 			continue
 		var told := r.duplicate()   # shallow: chain links are never changed once made, so they can be shared
 		told.chain = (r.chain as Array).duplicate()
-		told.heat = float(r.heat) * keep
+		told.heat = float(r.heat) * k
 		told.heard_day = w.day()
 		told.from = from
 		told.chain.append({ "place": to, "kind": kind, "by": by, "day": w.day() })
 		while told.chain.size() > links:
 			told.chain.remove_at(1)   # keep where it happened, drop the oldest tellers after it
 		_retell(told, from, to, kind)
+		_listened(told, to, by)
 		_add(to, told)
 
 
@@ -257,6 +298,9 @@ func daily() -> void:
 	var chance := float(tc.get("chance", 0.1))
 	var floor_heat := float(tc.get("heat", 0.5))
 	var day := w.day()
+	var lore := _lore_on()
+	if lore and not _lc().get("tastes", {}).is_empty():
+		_tempers_now()
 	for place: String in s.get("gossip", {}):
 		var talk: Dictionary = s.gossip[place]
 		for k: String in talk.keys():
@@ -266,10 +310,13 @@ func daily() -> void:
 					r.heat = maxf(float(r.heat) * cool, floor_heat)   # a song is never forgotten
 					continue
 				r.care = float(r.get("care", 0.0)) + float(r.heat)
-				if day - int(r.day) >= min_days and float(r.care) >= care_at and w.rng.randf() < chance and _sing(place, r):
+				var tier := int(r.get("tier", 0))
+				if day - int(r.day) >= min_days and float(r.care) >= care_at / _by_tier(tc, "care_by_tier", tier) \
+						and w.rng.randf() < chance * _by_tier(tc, "chance_by_tier", tier) and _sing(place, r):
 					continue
-			r.heat = float(r.heat) * cool
-			if float(r.heat) < forget and not r.get("major", false):
+			var fl := _tier_f("floor", int(r.get("tier", 0)), 0.0) if lore else 0.0
+			r.heat = maxf(float(r.heat) * cool, fl)
+			if fl <= 0.0 and float(r.heat) < forget and not r.get("major", false):
 				talk.erase(k)
 
 
@@ -310,6 +357,7 @@ func _retell(r: Dictionary, from: String, to: String, kind: String) -> void:
 		var lose := float(fw.get(kind, fw.get("default", 0.08)))
 		if rng.randf() < lose and w.renown.renown_at(str(r.who), to) < float(dc.get("famous", 10.0)):
 			r.who = ""
+			_tier_move(r, -int(_lc().get("name_down", 1)))
 	# Where: the teller's own town, now and then.
 	if not fixed.has("at") and from != str(r.get("at", "")) and rng.randf() < float(dc.get("slip_place", 0.04)):
 		r.at = from
@@ -318,6 +366,10 @@ func _retell(r: Dictionary, from: String, to: String, kind: String) -> void:
 		var g := float(dc.get("grow_kinds", {}).get(r.kind, dc.get("grow", 0.08)))
 		var step := rng.randf() * g * (1.0 if rng.randf() < float(dc.get("grow_up", 0.65)) else -1.0)
 		r.scale = clampf(float(r.get("scale", 1.0)) * (1.0 + step), float(dc.get("min_scale", 0.6)), float(dc.get("max_scale", 2.5)))
+		# Grown in the telling: a raid becomes a battle, a brave deed a legend (once per line of tellings).
+		if _lore_on() and not r.get("grew", false) and float(r.scale) >= float(_lc().get("grow_up", 1.5)):
+			r.grew = true
+			_tier_move(r, 1)
 
 
 func _heard_again(had: Dictionary, r: Dictionary) -> void:
@@ -337,6 +389,7 @@ func _sing(place: String, r: Dictionary) -> bool:
 		return false   # default "": only the kinds listed are sung
 	r.tale = kind
 	r.fixed = ["who", "at", "scale"]
+	_tier_move(r, int(_lc().get("song_up", 1)))
 	r.sung_day = w.day()
 	r.heat = maxf(float(r.heat), float(tc.get("heat", 0.5)))
 	if not s.has("tales"):
@@ -376,6 +429,126 @@ func _instant(r: Dictionary, heat: float) -> void:
 			a.known = {}
 		for reg: String in _all_regions:
 			a.known[reg] = maxf(float(a.known.get(reg, 0.0)), strength)
+
+
+# --- Step 3: lore tiers --------------------------------------------------------------------
+
+## A per-tier number from a list in cfg (1.0 when missing).
+func _by_tier(cfg: Dictionary, key: String, tier: int) -> float:
+	var list: Array = cfg.get(key, [])
+	return maxf(0.001, float(list[clampi(tier, 0, list.size() - 1)])) if not list.is_empty() else 1.0
+
+
+func _lc() -> Dictionary:
+	return _cfg().get("lore", {})
+
+
+func _lore_on() -> bool:
+	return on() and _cfg().has("lore")
+
+
+func _top_tier() -> int:
+	return maxi(0, _lc().get("tiers", ["rumour", "story", "legend", "myth"]).size() - 1)
+
+
+## A per-tier number from data "lore" (a list, one per tier), or def.
+func _tier_f(key: String, tier: int, def: float) -> float:
+	if not _lore_on():
+		return def
+	var list: Array = _lc().get(key, [])
+	return float(list[clampi(tier, 0, list.size() - 1)]) if not list.is_empty() else def
+
+
+func _start_tier(e: Dictionary) -> int:
+	if not _lore_on():
+		return 0
+	var st: Dictionary = _lc().get("start", {})
+	var tier := int(st.get(e.kind, st.get("major", 1) if e.get("major", false) else 0))
+	if e.has("tier") and st.has("feat_tier"):
+		tier = maxi(tier, int(st.feat_tier.get(str(int(e.tier)), 0)))
+	return clampi(tier, 0, _top_tier())
+
+
+func _tier_move(r: Dictionary, by: int) -> void:
+	if _lore_on() and by != 0:
+		r.tier = clampi(int(r.get("tier", 0)) + by, 0, _top_tier())
+
+
+## How much the people of a place like a story (-1..1): what kind of people they are (the traits of the named people
+## who live there, and of the teller), and whose side it is about.
+func liking(r: Dictionary, place: String, teller := "") -> float:
+	var lc := _lc()
+	var like := 0.0
+	var tastes: Dictionary = lc.get("tastes", {})
+	if not tastes.is_empty():
+		var tr := _temper(place)
+		var ta := w.agents.agent(teller)
+		var tt: Dictionary = ta.get("traits", {}) if not ta.is_empty() else {}
+		for tk: String in tastes:
+			if tastes[tk].has(r.kind):
+				var v := float(tr.get(tk, 0.5))
+				if not tt.is_empty():
+					v = (v + float(tt.get(tk, 0.5))) * 0.5
+				like += (v - 0.5) * 2.0
+	var sides: Dictionary = lc.get("sides", {})
+	var f := _side_of(r)
+	if not sides.is_empty() and f != "" and sides.get("kinds", []).has(r.kind):
+		var owner := w.factions.owner_of(place)
+		if owner == f:
+			like += float(sides.get("own", 0.4))
+		elif owner != "" and w.factions.hostile(f, owner):
+			like += float(sides.get("enemy", -0.4))
+	return clampf(like, -1.0, 1.0)
+
+
+## Whose side a story is about: its faction, else the side of the one it is about (a hero's deed is their side's).
+func _side_of(r: Dictionary) -> String:
+	var f := str(r.get("faction", ""))
+	if f == "":
+		var id := str(r.get("agent", "")) if str(r.get("agent", "")) != "" else str(r.get("by", ""))
+		f = str(s.agents.get(id, {}).get("faction", ""))
+	return "" if f == "free" else f
+
+
+## The people of a place, as traits: the mean of its named people's. Worked out in the weekly tick and kept in the
+## save (s.gossip_temper), so a loaded world tells stories the same way.
+func _temper(place: String) -> Dictionary:
+	return s.get("gossip_temper", {}).get(place, {})
+
+
+func _tempers_now() -> void:
+	var out := {}
+	for place: String in s.get("notables", {}):
+		var sum := {}
+		var n := 0
+		for id: String in s.notables[place]:
+			var a: Dictionary = s.agents.get(id, {})
+			if a.is_empty() or a.get("state", "") in ["dead", "faded"]:
+				continue
+			n += 1
+			for k: String in a.get("traits", {}):
+				sum[k] = float(sum.get(k, 0.0)) + float(a.traits[k])
+		if n > 0:
+			for k: String in sum:
+				sum[k] = snappedf(float(sum[k]) / n, 0.01)
+			out[place] = sum
+	s.gossip_temper = out
+
+
+## The listeners at "to" take the story: warmer (or colder) by how much they like it, and it may climb (or drop) a
+## tier; an enemy's win is told with the doer as the villain.
+func _listened(r: Dictionary, to: String, teller: String) -> void:
+	if not _lore_on():
+		return
+	var lc := _lc()
+	var like := liking(r, to, teller)
+	r.heat = maxf(0.0, float(r.heat) * (1.0 + float(lc.get("warm", 0.3)) * like))
+	var f := _side_of(r)
+	var owner := w.factions.owner_of(to)
+	r.villain = f != "" and owner != "" and lc.get("sides", {}).get("kinds", []).has(r.kind) and w.factions.hostile(f, owner)
+	var at := float(lc.get("like_at", 0.3))
+	if absf(like) >= at and w.rng.randf() < float(lc.get("tier_chance", 0.15)) * absf(like) and str(r.get("tale", "")) == "":
+		_tier_move(r, 1 if like > 0.0 else -1)
 
 
 # --- Reading ----------------------------------------------------------------------------

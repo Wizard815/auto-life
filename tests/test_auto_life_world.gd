@@ -49,6 +49,7 @@ func _init() -> void:
 	_talk()
 	_gossip()
 	_gossip_drift()
+	_gossip_lore()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -1101,6 +1102,86 @@ func _gossip_drift() -> void:
 	w4.advance_days(60)
 	b.advance_days(60)
 	check(JSON.stringify(w4.s.gossip, "", true, true) == JSON.stringify(b.s.gossip, "", true, true) and JSON.stringify(w4.s.tales) == JSON.stringify(b.s.tales), "the same talk and songs after a load")
+
+
+## Word of mouth, step 3: lore tiers. Nothing starts as a legend; a story climbs by growing, songs and being liked,
+## drops when the name is lost or the listeners dislike it, and higher tiers travel first and are never forgotten.
+func _gossip_lore() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d.rules["flow_reach"] = 0.0
+	for p: Dictionary in d.places:
+		if p.id in ["southport", "stonegate", "fenwick"]:
+			p.region = "coast"
+	d["gossip"] = { "seen_days": 0.0, "cool": 0.05, "forget_at": 0.1, "per_trip": 2, "renown": 0.5,
+		"lore": { "tiers": ["r", "s", "l", "m"], "keep": [1.0, 1.1, 1.2, 1.3], "floor": [0.0, 0.0, 0.5, 0.8], "renown": [1.0, 1.3, 1.8, 2.5],
+			"start": { "major": 1, "feat_tier": { "3": 1 } }, "grow_up": 1.5, "song_up": 1, "name_down": 1, "like_at": 0.3, "warm": 0.3,
+			"tier_chance": 1.0, "tastes": { "bravery": ["war"] }, "sides": { "kinds": ["war"], "own": 0.4, "enemy": -0.4 } } }
+	var w := LifeWorld.new(d)
+	var plain := w.event("raid", "kingsreach", "PLACEHOLDER raid")
+	var big := w.event("town_taken", "kingsreach", "PLACEHOLDER kingsreach falls", { "major": true })
+	var hero := w.agents.add_agent({ "id": "h", "name": "PLACEHOLDER h", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	hero.fame = 20.0
+	var deed := w.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "h", "tier": 3, "major": true })
+	check(int(w.gossip.rumour("kingsreach", plain.id).tier) == 0 and int(w.gossip.rumour("kingsreach", big.id).tier) == 1
+		and int(w.gossip.rumour("kingsreach", deed.id).tier) == 1, "nothing starts as a legend: plain news a rumour, great news a story")
+	# A legend is told first, however old, and never forgotten.
+	var r: Dictionary = w.gossip.rumour("kingsreach", plain.id)
+	r.tier = 2
+	r.heat = 0.6
+	for i in 10:
+		w.event("raid", "kingsreach", "PLACEHOLDER newer %d" % i)
+	w.gossip.carry("kingsreach", "southport", "", "trade")
+	check(w.gossip.knows("southport", plain.id), "an old legend is passed on before newer talk")
+	w.advance_days(120)
+	check(w.gossip.knows("kingsreach", plain.id) and float(w.gossip.rumour("kingsreach", plain.id).heat) >= 0.5, "a legend never cools below its floor")
+	# Grown in the telling: a tier up. Name lost: a tier down. A song: a tier up.
+	var x := { "id": 999001, "kind": "raid", "tier": 0, "scale": 1.5, "who": "h", "fixed": [], "tale": "", "place": "kingsreach", "at": "kingsreach" }
+	d.gossip["drift"] = { "forget_who": { "default": 0.0 }, "slip_place": 0.0, "grow": 0.1, "grow_up": 1.0, "max_scale": 3.0, "fix_chance": {}, "fix_major": 0.0 }
+	var w2 := LifeWorld.new(d)
+	w2.gossip._retell(x, "kingsreach", "southport", "trade")
+	check(int(x.tier) == 1 and x.grew, "grown in the telling: it climbs a tier (%.2f)" % float(x.scale))
+	w2.gossip._retell(x, "kingsreach", "southport", "trade")
+	check(int(x.tier) == 1, "only once per line of tellings")
+	d.gossip.drift.forget_who = { "default": 1.0 }
+	var w3 := LifeWorld.new(d)
+	x.tier = 2
+	w3.gossip._retell(x, "kingsreach", "southport", "trade")
+	check(x.who == "" and int(x.tier) == 1, "the name lost on the way: it drops a tier")
+	# Listeners: brave people like a war story about their own side; the enemy tells it with the doer as the villain.
+	var w4 := LifeWorld.new(d)
+	var ownr: String = w4.factions.owner_of("kingsreach")
+	w4.s.gossip_temper = { "southport": { "bravery": 1.0 }, "stonegate": { "bravery": 0.5 } }
+	var war := { "id": 999002, "kind": "war", "tier": 1, "heat": 1.0, "faction": ownr, "tale": "" }
+	var liked := w4.gossip.liking(war, "southport")
+	w4.gossip._listened(war, "southport", "")
+	var same_side := w4.factions.owner_of("southport") == ownr
+	check(liked > 0.3 and float(war.heat) > 1.0 and int(war.tier) == 2, "brave listeners love a war story: warmer, and it climbs a tier (like %.2f, own side %s)" % [liked, same_side])
+	var foe := ""
+	var sg: String = w4.factions.owner_of("stonegate")
+	for f: String in w4.s.factions:
+		if f != sg:
+			foe = f
+			break
+	w4.s.hostility[foe + "|" + sg] = true
+	check(foe != "" and w4.factions.hostile(foe, sg), "set up: an enemy of stonegate")
+	if true:
+		var bad := { "id": 999003, "kind": "war", "tier": 2, "heat": 1.0, "faction": foe, "tale": "" }
+		w4.gossip._listened(bad, "stonegate", "")
+		check(bad.villain and float(bad.heat) < 1.0 and int(bad.tier) == 1, "an enemy's war: told with them as the villain, colder, a tier down")
+	# A higher tier makes the one it is about better known.
+	var w5 := LifeWorld.new(d)
+	var h5 := w5.agents.add_agent({ "id": "h5", "name": "PLACEHOLDER h5", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	h5.fame = 20.0
+	w5.gossip._known({ "heat": 1.0, "tier": 0, "agent": "h5" }, "southport")
+	var low := w5.renown.known_at(h5, "southport")
+	w5.gossip._known({ "heat": 1.0, "tier": 3, "agent": "h5" }, "southport")
+	check(w5.renown.known_at(h5, "southport") > low, "a myth makes its hero better known than a rumour does (%.2f > %.2f)" % [w5.renown.known_at(h5, "southport"), low])
+	# Saves keep tiers and tempers.
+	var b := LifeWorld.new(d)
+	b.from_bytes(w.to_bytes())
+	w.advance_days(40)
+	b.advance_days(40)
+	check(JSON.stringify(w.s.gossip, "", true, true) == JSON.stringify(b.s.gossip, "", true, true), "the same lore after a load")
 
 
 ## Feats are a list of what someone did; epithets are names earned by them.

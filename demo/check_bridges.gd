@@ -70,7 +70,9 @@ func _dialogue(w: LifeWorld, town: String) -> void:
 		check(picks.any(func(x): return x.contains("what news")), "the news choice shows, because news reached the town (%s)" % [picks])
 		var news_id: String = line.responses.filter(func(r): return r.text.contains("what news"))[0].next_id
 		line = await dm.get_next_dialogue_line(res, news_id, talk.states())
-		check(line != null and line.text.contains("PLACEHOLDER demo raid"), "and they tell it (%s)" % (line.text if line else "none"))
+		# Something that follows the raid in the same hour (a happening) may be told first: the raid is among the first few.
+		check(line != null and (line.text.contains("PLACEHOLDER demo raid") or [0, 1, 2].any(func(i): return talk.news(i).contains("PLACEHOLDER demo raid"))),
+			"and they tell it (%s)" % (line.text if line else "none"))
 		for i in 8:
 			talk.meet("talk")
 		line = await dm.get_next_dialogue_line(res, "start", talk.states())

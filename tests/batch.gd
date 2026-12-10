@@ -164,7 +164,29 @@ func _folklore(w: LifeWorld) -> Dictionary:
 				moved += 1
 			if absf(float(r.get("scale", 1.0)) - 1.0) > 0.2:
 				grown += 1
-	return { "tales": tales.size(), "tale_places": places, "by_kind": by_kind,
+	# Lore tiers: the highest tier each event reached anywhere; and how far heroes' deeds went.
+	var best_tier := {}
+	var deed_towns := {}
+	for p: String in w.s.get("gossip", {}):
+		for r: Dictionary in w.s.gossip[p].values():
+			var k := str(r.id)
+			best_tier[k] = maxi(int(best_tier.get(k, 0)), int(r.get("tier", 0)))
+			if r.kind in ["feat", "epithet"]:
+				deed_towns[k] = int(deed_towns.get(k, 0)) + 1
+	var tiers := [0, 0, 0, 0]
+	for k: String in best_tier:
+		tiers[clampi(int(best_tier[k]), 0, 3)] += 1
+	var reach := 0.0
+	for k: String in deed_towns:
+		reach += float(deed_towns[k]) / maxf(1.0, w.s.settlements.size())
+	var heroes: Array = w.s.agents.values().filter(func(a): return a.state != "dead" and float(a.fame) > 0.0)
+	heroes.sort_custom(func(a, b): return float(a.fame) > float(b.fame))
+	var regions := 0.0
+	for a: Dictionary in heroes.slice(0, 10):
+		regions += a.get("known", {}).values().filter(func(v): return float(v) >= 0.3).size() + 1   # +1: home region
+	return { "tales": tales.size(), "tale_places": places, "by_kind": by_kind, "tiers": tiers,
+		"deed_reach": snappedf(reach / maxf(1, deed_towns.size()), 0.001), "deeds_known": deed_towns.size(),
+		"top10_regions": snappedf(regions / maxf(1, mini(10, heroes.size())), 0.1),
 		"after_days_median": after[after.size() / 2] if not after.is_empty() else -1,
 		"after_days_min": after[0] if not after.is_empty() else -1, "after_days_max": after[-1] if not after.is_empty() else -1,
 		"told_elsewhere": n, "name_lost": lost, "place_moved": moved, "grown_20": grown }

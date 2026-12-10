@@ -236,7 +236,7 @@ func lair_feats(a: Dictionary, place: String, faction: String, members: float, o
 			left = true
 			break
 	if not left:
-		feat(a, "exterminated", region, faction)
+		feat(a, "exterminated", place, faction)   # the lair, a real place (the region name went nowhere)
 
 
 ## Raiders beaten off against the odds: one named person of the town stood out (a feat with the town's name).

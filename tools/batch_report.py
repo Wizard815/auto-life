@@ -67,6 +67,8 @@ for r in runs:
         "news_name_lost": round(r.get("folklore", {}).get("name_lost", 0) / max(1, r.get("folklore", {}).get("told_elsewhere", 0)), 3),
         "news_place_moved": round(r.get("folklore", {}).get("place_moved", 0) / max(1, r.get("folklore", {}).get("told_elsewhere", 0)), 3),
         "news_grown_20": round(r.get("folklore", {}).get("grown_20", 0) / max(1, r.get("folklore", {}).get("told_elsewhere", 0)), 3),
+        "legends": (r.get("folklore", {}).get("tiers") or [0, 0, 0, 0])[2], "myths": (r.get("folklore", {}).get("tiers") or [0, 0, 0, 0])[3],
+        "deed_reach": r.get("folklore", {}).get("deed_reach", ""), "top10_regions": r.get("folklore", {}).get("top10_regions", ""),
         "top_player": best.get("name", ""), "top_player_fame": best.get("fame", 0), "top_player_role": best.get("role", ""),
     })
     for s in r["series"]:
