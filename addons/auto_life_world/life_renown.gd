@@ -472,6 +472,8 @@ func after_battle(g: Dictionary, won: bool, men: float, place: String, foe: Dict
 			chance = float(death.get("commander_lose", 0.25))
 		if w.rng.randf() < chance:
 			w.agents.kill(id, "fell at %s" % place)
+			if w.agents.alive(id):
+				continue  # a gate kept them alive: no death, no feat
 			if id == g.get("commander", "") and not foe.is_empty():
 				_commander_killed(foe, a, place)
 

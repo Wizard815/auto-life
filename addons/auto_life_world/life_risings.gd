@@ -278,9 +278,10 @@ func on_loss(f: String, g: Dictionary = {}, by := "") -> void:
 	if g.get("warlord", "") != "" and g.warlord == st.warlord:
 		var lord_name: String = w.agents.agent(st.warlord).get("name", st.warlord)
 		w.agents.kill(st.warlord, "fell with the host at %s" % g.at)
-		# Whoever beat the host slew the warlord: a feat (an agent, or the commander of the army that did it).
-		var killer := w.agents.agent(by)
-		if killer.is_empty():
+		# Whoever beat the host slew the warlord: a feat (an agent, or the commander of the army that did it). If a gate
+		# kept the warlord alive, they escape: the host still breaks, but nobody slew them.
+		var killer := w.agents.agent(by) if not w.agents.alive(st.warlord) else {}
+		if killer.is_empty() and not w.agents.alive(st.warlord):
 			for og: Dictionary in s.groups:
 				if og.get("faction", "") == by and og.get("at", "") == g.at and og.get("commander", "") != "":
 					killer = w.agents.agent(og.commander)

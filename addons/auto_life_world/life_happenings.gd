@@ -267,12 +267,14 @@ func happen(id: String, place: String, spread_from := "", subject := "") -> void
 			var victim: String = here[w.rng.randi() % here.size()]
 			if w.agents.alive(victim):
 				w.agents.kill(victim, "%s at %s" % [id, place])
-				killed.append(victim)
+				if not w.agents.alive(victim):
+					killed.append(victim)
 	if float(fx.get("kill_chance", 0.0)) > 0.0:
 		for pid: String in here:
 			if w.agents.alive(pid) and w.rng.randf() < float(fx.kill_chance):
 				w.agents.kill(pid, "%s at %s" % [id, place])
-				killed.append(pid)
+				if not w.agents.alive(pid):
+					killed.append(pid)
 	var winner := ""
 	if fx.has("fame"):
 		var fm: Dictionary = fx.fame

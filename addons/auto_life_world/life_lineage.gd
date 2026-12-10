@@ -458,6 +458,11 @@ func _rises(rise: Dictionary) -> void:
 ## The claimant takes the town for their fallen realm: it lives again, with them as its lord, at war with the holder.
 func raise_banner(a: Dictionary, f: String, town: String, pool := 30.0) -> void:
 	var old: String = s.settlements[town].owner
+	if not w._gates.is_empty():
+		if not w.allows("found", { "agent": a.id, "from": old, "town": town, "faction": f, "blood": true }):
+			return
+		if w.factions.kind(old) == "kingdom" and not w.allows("war", { "a": f, "b": old }):
+			return
 	w.renown._clear_post(a)
 	a.post_of = ""
 	a.faction = f
