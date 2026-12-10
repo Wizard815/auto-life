@@ -16,7 +16,8 @@ extends RefCounted
 ##
 ## Reading (safe anywhere): their_name, player_name, player_title, their_titles, opinion, why, likes, hates, remembers,
 ##   known_here, renown_here, their_renown, side, same_side, enemies, standing, has_right, news_count, news,
-##   heard_from, heard_how, heard_where (who brought the news, with word of mouth),
+##   heard_from, heard_how, heard_where (who brought the news, with word of mouth), as_told, told_wrong (the news as
+##   people here tell it, which may have drifted from the truth), tale_count, tale (the songs sung here),
 ##   changed_count, changed, job_count, job, fate_hold, fate_text, motive.
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
 ##   like, take_job, push_fate, tell_news.
@@ -206,6 +207,40 @@ func heard_how(i := 0) -> String:
 
 func heard_where(i := 0) -> String:
 	return str(heard_from(i).get("from", ""))
+
+
+## The i-th piece of news as people here tell it (word of mouth with "drift"): { who, who_name, at, scale, tale,
+## true_who, true_at, wrong }. who is "" when the name was lost on the way; scale is how much bigger (over 1) or
+## smaller it has grown in the telling; wrong is true when any of it differs from what happened. {} without word of
+## mouth, or past the end.
+func as_told(i := 0) -> Dictionary:
+	var found := _news(i + 1)
+	return _told(found[i]) if i < found.size() and found[i].has("chain") else {}
+
+
+func told_wrong(i := 0) -> bool:
+	return bool(as_told(i).get("wrong", false))
+
+
+func _told(r: Dictionary) -> Dictionary:
+	var who := str(r.get("who", ""))
+	var true_who := str(r.get("agent", "")) if str(r.get("agent", "")) != "" else str(r.get("by", ""))
+	var at := str(r.get("at", r.get("place", "")))
+	var scale := float(r.get("scale", 1.0))
+	return { "who": who, "who_name": str(world.agents.agent(who).get("name", "")) if who != "" else "", "at": at,
+		"scale": scale, "tale": str(r.get("tale", "")), "kind": r.kind, "true_who": true_who, "true_at": str(r.get("place", "")),
+		"wrong": who != true_who or at != str(r.get("place", "")) or absf(scale - 1.0) > 0.05 }
+
+
+## How many tales (songs about old events) are sung here.
+func tale_count() -> int:
+	return world.gossip.tales_at(place).size()
+
+
+## The i-th tale sung here, as this place sings it (the same shape as told(), "tale" is its kind).
+func tale(i := 0) -> Dictionary:
+	var all := world.gossip.tales_at(place)
+	return _told(all[i]) if i < all.size() else {}
 
 
 func _since() -> int:

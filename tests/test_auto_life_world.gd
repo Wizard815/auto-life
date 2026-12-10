@@ -48,6 +48,7 @@ func _init() -> void:
 	_meetings()
 	_talk()
 	_gossip()
+	_gossip_drift()
 	_feats()
 	_fading_faces()
 	_chains()
@@ -1007,6 +1008,100 @@ func _gossip() -> void:
 	w.advance_days(30)
 	b.advance_days(30)
 	check(JSON.stringify(w.s.gossip, "", true, true) == JSON.stringify(b.s.gossip, "", true, true), "the same talk after a load")
+
+## Word of mouth, step 2: retellings drift a little, songs (tales) are made of what people cared about, and something
+## huge is known everywhere at once.
+func _gossip_drift() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d.rules["flow_reach"] = 0.0
+	for p: Dictionary in d.places:
+		if p.id in ["southport", "stonegate", "fenwick"]:
+			p.region = "coast"
+	d["gossip"] = { "seen_days": 0.0, "cool": 0.05, "forget_at": 0.1,
+		"drift": { "forget_who": { "default": 1.0, "courier": 0.0 }, "slip_place": 0.0, "grow": 0.1, "grow_up": 1.0,
+			"max_scale": 1.25, "fix_chance": { "who": 0.0, "at": 0.0, "scale": 0.0 }, "fix_major": 0.0, "famous": 10 } }
+	var w := LifeWorld.new(d)
+	w.agents.add_agent({ "id": "doer", "name": "PLACEHOLDER doer", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	var e := w.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "doer" })
+	var r0 := w.gossip.rumour("kingsreach", e.id)
+	check(r0.who == "doer" and r0.at == "kingsreach" and float(r0.scale) == 1.0, "where it happened, it is told as it was")
+	w.gossip.carry("kingsreach", "southport", "", "courier")
+	var r1 := w.gossip.rumour("southport", e.id)
+	check(r1.who == "doer" and float(r1.scale) > 1.0 and float(r1.scale) <= 1.1, "a careful courier keeps the name; the deed grew a little (%.3f)" % float(r1.scale))
+	w.gossip.carry("southport", "stonegate", "", "trade")
+	var r2 := w.gossip.rumour("stonegate", e.id)
+	check(r2.who == "" and r2.agent == "doer" and r2.chain[0].place == "kingsreach", "on the trade road the name was lost, but the truth and the chain stay (to trace it back)")
+	for i in 20:
+		w.gossip.carry("stonegate", "fenwick" if i % 2 == 0 else "stonegate2", "", "trade")
+		w.gossip._retell(r2, "southport", "stonegate", "trade")
+	check(float(r2.scale) <= 1.25, "never drastic: it grows only up to max_scale (%.3f)" % float(r2.scale))
+	var t := LifeTalk.new(w, "", "doer", "stonegate", "a_face")
+	check(t.as_told(0).who == "" and t.as_told(0).true_who == "doer" and t.told_wrong(0), "a townsperson tells it wrong, and the game can tell it is wrong")
+	# Heard again from someone who knew the name: it comes back.
+	w.gossip.carry("kingsreach", "stonegate", "", "courier")
+	check(w.gossip.rumour("stonegate", e.id).who == "doer", "someone who knew the name told it again")
+	# Fixed facts never change; a famous doer keeps their name.
+	var d2 := d.duplicate(true)
+	d2.gossip.drift.fix_chance = { "who": 1.0, "at": 1.0, "scale": 1.0 }
+	var w2 := LifeWorld.new(d2)
+	w2.agents.add_agent({ "id": "doer", "name": "PLACEHOLDER doer", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	var e2 := w2.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "doer" })
+	w2.gossip.carry("kingsreach", "southport", "", "trade")
+	var f := w2.gossip.rumour("southport", e2.id)
+	check(f.who == "doer" and float(f.scale) == 1.0, "marked unforgettable: who did it and how big stay as they were")
+	var w3 := LifeWorld.new(d)
+	var famous := w3.agents.add_agent({ "id": "doer", "name": "PLACEHOLDER doer", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	famous.fame = 50.0
+	famous.known = { "coast": 1.0 }
+	var e3 := w3.event("feat", "kingsreach", "PLACEHOLDER deed", { "agent": "doer" })
+	w3.gossip.carry("kingsreach", "southport", "", "trade")
+	check(w3.gossip.rumour("southport", e3.id).who == "doer", "a doer famous on the coast is not forgotten there")
+	# Tales: a great event people care about is sung after a month or so; a small one is not.
+	var d4 := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d4["gossip"] = { "seen_days": 0.0, "cool": 0.05, "forget_at": 0.1,
+		"tales": { "min_days": 30, "care": 6.0, "chance": 1.0, "heat": 0.5, "kinds": { "town_taken": "PLACEHOLDER lament" },
+			"text": "PLACEHOLDER a %s is sung at %s" } }
+	var w4 := LifeWorld.new(d4)
+	var born := []
+	w4.gossip.tale_born.connect(func(id: int, at: String, kind: String) -> void: born.append([id, at, kind]))
+	var big := w4.event("town_taken", "kingsreach", "PLACEHOLDER kingsreach falls", { "major": true })
+	var small := w4.event("raid", "kingsreach", "PLACEHOLDER a raid")
+	w4.gossip._list("kingsreach")[str(big.id)].heat = 3.0
+	w4.advance_days(21)
+	check(w4.gossip.tale(big.id).is_empty(), "no song in the first weeks")
+	w4.advance_days(30)
+	var tl := w4.gossip.tale(big.id)
+	check(not tl.is_empty() and tl.kind == "PLACEHOLDER lament" and int(tl.after_days) >= 30 and not born.is_empty(),
+		"a month on, the fall of the town is sung (%s)" % [tl])
+	check(w4.gossip.tale(small.id).is_empty() and not w4.gossip.knows("kingsreach", small.id), "the small raid was forgotten, not sung")
+	check(w4.events_of("tale").filter(func(x): return x.about == big.id).size() == 1, "an event says a song was made, once")
+	w4.advance_days(400)
+	var sung := w4.gossip.rumour("kingsreach", big.id)
+	check(sung.tale != "" and float(sung.heat) >= 0.5 and sung.fixed.size() == 3, "a song is never forgotten, and sung the same way")
+	w4.gossip.carry("kingsreach", "millbrook", "", "trade")
+	check(w4.gossip.rumour("millbrook", big.id).tale != "", "and it is carried on as a song")
+	var t4 := LifeTalk.new(w4, "", "", "kingsreach", "a_face")
+	check(t4.tale_count() >= 1 and t4.tale(0).tale == "PLACEHOLDER lament", "LifeTalk reads the songs sung here")
+	# L34: something huge is known everywhere at once.
+	var d5 := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	for p: Dictionary in d5.places:
+		if p.id in ["southport", "stonegate", "fenwick"]:
+			p.region = "coast"
+	d5["gossip"] = { "seen_days": 0.0, "renown_instant": 3.0, "heat": { "town_ruined": 4.0, "feat": 1.0 } }
+	var w5 := LifeWorld.new(d5)
+	var hero := w5.agents.add_agent({ "id": "hero", "name": "PLACEHOLDER hero", "role": "adventurer", "faction": "free", "home": "kingsreach" })
+	hero.fame = 30.0
+	w5.event("feat", "kingsreach", "PLACEHOLDER a small deed", { "agent": "hero" })
+	check(w5.renown.known_at(hero, "southport") == 0.0, "a small deed is not known on the coast yet")
+	w5.event("town_ruined", "kingsreach", "PLACEHOLDER the hero burns kingsreach", { "agent": "hero" })
+	check(w5.renown.known_at(hero, "southport") >= 0.6, "a huge one is known everywhere at once")
+	# Saves keep it all.
+	var b := LifeWorld.new(d4)
+	b.from_bytes(w4.to_bytes())
+	w4.advance_days(60)
+	b.advance_days(60)
+	check(JSON.stringify(w4.s.gossip, "", true, true) == JSON.stringify(b.s.gossip, "", true, true) and JSON.stringify(w4.s.tales) == JSON.stringify(b.s.tales), "the same talk and songs after a load")
+
 
 ## Feats are a list of what someone did; epithets are names earned by them.
 func _feats() -> void:

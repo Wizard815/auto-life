@@ -59,7 +59,7 @@ func _run(world_name: String, sd: int, days: int, players: int, out: String) -> 
 		"seconds": (Time.get_ticks_msec() - t0) / 1000.0, "feelings": w.s.get("feelings", {}), "series": series, "events": totals, "happenings": what,
 		"stories": w.stories.top(15).map(func(x): return { "kind": x.kind, "name": x.name, "score": x.score, "player": w.agents.agent(x.agent).get("sim_player", false) }),
 		"epithets": _epithets(w), "players_end": sim.summary(), "risings": w.s.get("risings", {}),
-		"towns_end": _towns(w), "carriers": _carriers(w), "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
+		"towns_end": _towns(w), "carriers": _carriers(w), "folklore": _folklore(w), "chronicle": Array(w.history.chronicle_lines()).slice(0, 400),
 	}
 	var f := FileAccess.open(out.path_join("run_%d.json" % sd), FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, " "))
@@ -134,6 +134,40 @@ func _carriers(w: LifeWorld) -> Dictionary:
 			var k: String = r.chain[-1].kind
 			out[k] = int(out.get(k, 0)) + 1
 	return out
+
+
+## Word of mouth, step 2, at the end: the songs made (and how long after the event), and how much of the talk is
+## told wrong (the name lost, the place moved, grown or shrunk by more than 20%).
+func _folklore(w: LifeWorld) -> Dictionary:
+	var tales: Dictionary = w.s.get("tales", {})
+	var after := []
+	var by_kind := {}
+	var places := 0
+	for tl: Dictionary in tales.values():
+		after.append(int(tl.after_days))
+		by_kind[tl.kind] = int(by_kind.get(tl.kind, 0)) + 1
+		places += int(tl.places)
+	after.sort()
+	var n := 0
+	var lost := 0
+	var moved := 0
+	var grown := 0
+	for p: String in w.s.get("gossip", {}):
+		for r: Dictionary in w.s.gossip[p].values():
+			if p == r.place:
+				continue   # only what reached other places
+			n += 1
+			var true_who := str(r.get("agent", "")) if str(r.get("agent", "")) != "" else str(r.get("by", ""))
+			if true_who != "" and str(r.get("who", "")) == "":
+				lost += 1
+			if str(r.get("at", r.place)) != str(r.place):
+				moved += 1
+			if absf(float(r.get("scale", 1.0)) - 1.0) > 0.2:
+				grown += 1
+	return { "tales": tales.size(), "tale_places": places, "by_kind": by_kind,
+		"after_days_median": after[after.size() / 2] if not after.is_empty() else -1,
+		"after_days_min": after[0] if not after.is_empty() else -1, "after_days_max": after[-1] if not after.is_empty() else -1,
+		"told_elsewhere": n, "name_lost": lost, "place_moved": moved, "grown_20": grown }
 
 
 func _epithets(w: LifeWorld) -> Array:

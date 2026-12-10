@@ -39,7 +39,7 @@ The whole world runs as numbers, whether or not a player is nearby. When a playe
   - A storyteller paces random trouble (typhoons, riots, bandit risings, earthquakes).
   - A chronicle and legends list record the long run, Dwarf Fortress style.
 - **News** spreads at travel speed. A town only knows what has had time to reach it. Rumour picking for innkeepers and newspapers: `rumours_at`.
-- **Word of mouth** (optional, `gossip`): news goes only where people carry it: armies, caravans, couriers, trade, people moving house, players. Each town has its own talk that cools and is forgotten, great events stay as legends, and every rumour remembers who told whom. A town nobody visits hears nothing. Renown travels with the word.
+- **Word of mouth** (optional, `gossip`): news goes only where people carry it: armies, caravans, couriers, trade, people moving house, players. Each town has its own talk that cools and is forgotten, great events stay as legends, and every rumour remembers who told whom. A town nobody visits hears nothing. Renown travels with the word, and something huge is known everywhere at once. Retellings drift a little (a name lost, the place moved, the deed grown), some facts stay fixed, and what people cared about becomes a song (a tale) months or years later.
 - **Ruin:** a faction marked `ruins` (a giant beast, a great fire) wrecks the towns it beats.
   - A ruined town makes and uses a fraction of normal, its guards are gone, refugees crowd the towns next to it, and it rebuilds over months.
   - A beaten giant leaves remains that flood the nearest market.
@@ -192,7 +192,7 @@ Three small add-ons, each optional (the main add-on never needs them):
   - Commands: `al_date`, `al_advance`, `al_town`, `al_who`, `al_stories`, `al_since`, `al_fates`, `al_push`, `al_risings`, `al_heard`, `al_seal`.
   - Each is also a plain method returning text, so a game's debug screen can use it.
 - **`addons/auto_life_world_dialogue/`** (for [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) 4.x; has none of its code): `LifeTalk`, one per conversation, is passed to Dialogue Manager as extra game state (`talk.states()`).
-  - `.dialogue` lines read the living world: `talk.opinion()`, `talk.why()`, `talk.remembers()`, `talk.known_here()`, `talk.player_title()`, `talk.has_right("trade")`, `talk.news(0)`, `talk.heard_how(0)` (who brought it, with word of mouth), `talk.changed(0)` (what happened here since the player was last here), `talk.job(0)`, `talk.fate_text()`.
+  - `.dialogue` lines read the living world: `talk.opinion()`, `talk.why()`, `talk.remembers()`, `talk.known_here()`, `talk.player_title()`, `talk.has_right("trade")`, `talk.news(0)`, `talk.heard_how(0)` (who brought it, with word of mouth), `talk.as_told(0)` (the news as told here, maybe wrong), `talk.tale(0)` (songs sung here), `talk.changed(0)` (what happened here since the player was last here), `talk.job(0)`, `talk.fate_text()`.
   - And change it: `do talk.meet("talk")` (a face from the crowd gets a name after enough talks), `talk.feat(kind)`, `talk.like(15, why)`, `talk.remember(text)`, `talk.take_job(0)`, `talk.push_fate(id, amount)`.
   - Run the changes where the world lives (the server); clients only show lines. Every word comes from the game's `.dialogue` files or the world data.
 

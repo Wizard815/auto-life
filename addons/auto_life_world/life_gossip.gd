@@ -17,13 +17,38 @@ extends LifeModule
 ##     renown travels with the word.
 ## Without "gossip" in the data, LifeWorld.news_at works as before (road speed).
 ##
+## Step 2 (owner, 2026-12-09, L32-L34), each part on only when its data is there:
+##   - "drift": a retelling changes a little, never a lot. Each telling may lose who did it (more on some roads than
+##     others; never while the doer is famous where it is told), put it where the teller came from instead of where it
+##     happened, and make it a bit bigger or smaller (stories mostly grow). Some facts are marked fixed when it happens
+##     ("fix_chance"): those never change. The truth stays in the rumour (agent, by, place) and its chain, so a player
+##     can trace a rumour back; what people say is in "who", "at" and "scale".
+##   - "tales": folklore. Each week a rumour gathers "care" (its heat, and more each time it is heard again). Past
+##     "min_days" old with care over "care", people may make a song of it (chance a week): it becomes a tale, its facts
+##     fixed as this place tells them, never forgotten, and it is still carried on (each place may sing its own version).
+##     So a great event is sung within a month or two, a smaller one a year or more later, or never.
+##   - "renown_instant": an event at least this hot makes the one it is about known everywhere at once (L34: word of
+##     mouth first, but something huge is known almost at once).
+## Data "gossip.drift": { forget_who: { default: 0.08, <carrier kind>: n }, slip_place: 0.04, grow: 0.08, grow_up: 0.65,
+##   grow_kinds: { <event kind>: n }, min_scale: 0.6, max_scale: 2.5, famous: 10 (renown here that keeps a name),
+##   fix_chance: { who: 0.25, at: 0.4, scale: 0.0 }, fix_major: 0.5 (added for major events) }
+## Data "gossip.tales": { min_days: 30, care: 6.0, chance: 0.1, heard_care: 0.5, heat: 0.5, keep: 20,
+##   kinds: { <event kind>: <tale kind> }, default: "tale" ("" for only the kinds listed), quiet: [event kinds never sung], text: "%s ... %s" (optional:
+##   an event "tale" with the tale kind and the place) }
+## Data "gossip.renown_instant": heat (off when missing), "gossip.instant_known": 0.6.
+##
 ## Data "gossip": { seen_days: 0.3, cool: 0.05 (share a day, applied weekly), forget_at: 0.1, pass_at: 0.25, keep: 30, legends: 15,
 ##   per_trip: 6, trade_every: 3 (days between tellings on one trade road), heat: { default: 1.0, major: 3.0, <event kind>: n }, quiet: [event kinds nobody talks about],
 ##   carry: { default: 0.75, trade: 0.6, moved: 0.8, player: 0.9, <group kind>: n } (heat kept on a trip),
 ##   renown: 0.5 (how well a rumour at full heat makes its subject known), chain: 6 (links kept) }
-## API: on(), knows(place, event_id), talk_at(place) -> [rumour], carry(from, to, by, kind), rumour(place, event_id).
+## API: on(), knows(place, event_id), talk_at(place) -> [rumour], carry(from, to, by, kind), rumour(place, event_id),
+##   tales_at(place) -> [rumour], tale(event_id) -> the world's record of a tale.
 ## A rumour: { id, hour, day, date, place, region, kind, text, faction, agent, by, major, heat, heard_day, from,
-##   chain: [{ place, kind, by, day }] } (the first link is where it happened).
+##   chain: [{ place, kind, by, day }] (the first link is where it happened),
+##   who, at, scale (as told here), fixed: [facts that never change], care, tale: "" or the tale kind }.
+## Signal tale_born(event_id, place, tale_kind).
+
+signal tale_born(event_id: int, place: String, tale_kind: String)
 
 const KEEP_KEYS := ["id", "hour", "day", "date", "place", "region", "kind", "text", "faction", "agent", "by", "major", "what"]
 
@@ -81,6 +106,13 @@ func happened(e: Dictionary) -> void:
 	r.heard_day = w.day()
 	r.from = ""
 	r.chain = [{ "place": e.place, "kind": "saw", "by": "", "day": w.day() }]
+	r.who = str(e.get("agent", "")) if str(e.get("agent", "")) != "" else str(e.get("by", ""))
+	r.at = str(e.place)
+	r.scale = 1.0
+	r.care = 0.0
+	r.tale = ""
+	r.fixed = _fix(r)
+	_instant(r, heat)
 	_add(e.place, r)
 	var seen := _f("seen_days", 0.3)
 	if seen > 0.0:
@@ -97,8 +129,9 @@ func _add(place: String, r: Dictionary) -> void:
 	var key := str(r.id)
 	if talk.has(key):
 		var had: Dictionary = talk[key]
-		# Heard again from someone else: the talk warms up.
+		# Heard again from someone else: the talk warms up, people care more, and a lost name may come back.
 		had.heat = maxf(float(had.heat), float(r.heat))
+		_heard_again(had, r)
 		return
 	talk[key] = r
 	_known(r, place)
@@ -128,20 +161,28 @@ func _known(r: Dictionary, place: String) -> void:
 func _trim(talk: Dictionary) -> void:
 	var keep := int(_f("keep", 30))
 	var legends := int(_f("legends", 15))
-	if talk.size() <= keep + legends + 8:
+	var tales := int(_tc().get("keep", 20)) if not _tc().is_empty() else 0
+	if talk.size() <= keep + legends + tales + 8:
 		return   # trimmed in batches of a few, not on every new rumour
-	# Keep the hottest ordinary rumours and the newest legends.
+	# Keep the hottest ordinary rumours, the newest legends and the newest tales.
 	var plain := []
 	var great := []
+	var sung := []
 	for k: String in talk:
 		var r: Dictionary = talk[k]
-		(great if r.get("major", false) else plain).append([-float(r.heat), int(r.id), k])
+		if str(r.get("tale", "")) != "":
+			sung.append([-int(r.id), k])
+		else:
+			(great if r.get("major", false) else plain).append([-float(r.heat), int(r.id), k])
 	plain.sort()
 	great.sort_custom(func(a, b): return int(a[1]) > int(b[1]))
+	sung.sort()
 	for x: Array in plain.slice(keep):
 		talk.erase(x[2])
 	for x: Array in great.slice(legends):
 		talk.erase(x[2])
+	for x: Array in sung.slice(tales):
+		talk.erase(x[1])
 
 
 ## Someone goes from one place to another and tells what they heard there (as it was when they left).
@@ -168,6 +209,7 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 		if dest.has(key):
 			# They knew it already: the talk there warms up, nothing new to learn.
 			dest[key].heat = maxf(float(dest[key].heat), float(r.heat) * keep)
+			_heard_again(dest[key], r)
 			continue
 		var told := r.duplicate()   # shallow: chain links are never changed once made, so they can be shared
 		told.chain = (r.chain as Array).duplicate()
@@ -177,6 +219,7 @@ func carry(from: String, to: String, by := "", kind := "traveller", left_day := 
 		told.chain.append({ "place": to, "kind": kind, "by": by, "day": w.day() })
 		while told.chain.size() > links:
 			told.chain.remove_at(1)   # keep where it happened, drop the oldest tellers after it
+		_retell(told, from, to, kind)
 		_add(to, told)
 
 
@@ -207,13 +250,132 @@ func daily() -> void:
 		return
 	var cool := pow(1.0 - _f("cool", 0.05), 7.0)   # cooled once a week: cheaper, the same over a month
 	var forget := _f("forget_at", 0.1)
+	var tc := _tc()
+	var singing := not tc.is_empty()
+	var min_days := int(tc.get("min_days", 30))
+	var care_at := float(tc.get("care", 6.0))
+	var chance := float(tc.get("chance", 0.1))
+	var floor_heat := float(tc.get("heat", 0.5))
+	var day := w.day()
 	for place: String in s.get("gossip", {}):
 		var talk: Dictionary = s.gossip[place]
 		for k: String in talk.keys():
 			var r: Dictionary = talk[k]
+			if singing:
+				if str(r.get("tale", "")) != "":
+					r.heat = maxf(float(r.heat) * cool, floor_heat)   # a song is never forgotten
+					continue
+				r.care = float(r.get("care", 0.0)) + float(r.heat)
+				if day - int(r.day) >= min_days and float(r.care) >= care_at and w.rng.randf() < chance and _sing(place, r):
+					continue
 			r.heat = float(r.heat) * cool
 			if float(r.heat) < forget and not r.get("major", false):
 				talk.erase(k)
+
+
+# --- Step 2: getting it wrong, tales, instant renown ----------------------------------------
+
+func _dc() -> Dictionary:
+	return _cfg().get("drift", {})
+
+
+func _tc() -> Dictionary:
+	return _cfg().get("tales", {})
+
+
+## Facts of a new rumour that are fixed from the start (nobody will ever tell them differently).
+func _fix(r: Dictionary) -> Array:
+	var dc := _dc()
+	if dc.is_empty():
+		return []
+	var out := []
+	var fc: Dictionary = dc.get("fix_chance", { "who": 0.25, "at": 0.4, "scale": 0.0 })
+	var bonus := float(dc.get("fix_major", 0.5)) if r.get("major", false) else 0.0
+	for fact: String in ["who", "at", "scale"]:
+		if w.rng.randf() < float(fc.get(fact, 0.0)) + bonus:
+			out.append(fact)
+	return out
+
+
+## One telling: a little changes, never a lot. "from" is where the teller heard it.
+func _retell(r: Dictionary, from: String, to: String, kind: String) -> void:
+	var dc := _dc()
+	if dc.is_empty() or str(r.get("tale", "")) != "":
+		return   # a song is sung the same way
+	var fixed: Array = r.get("fixed", [])
+	var rng := w.rng
+	# Who did it: lost on the way, unless fixed or the doer is famous here.
+	if str(r.get("who", "")) != "" and not fixed.has("who"):
+		var fw: Dictionary = dc.get("forget_who", {})
+		var lose := float(fw.get(kind, fw.get("default", 0.08)))
+		if rng.randf() < lose and w.renown.renown_at(str(r.who), to) < float(dc.get("famous", 10.0)):
+			r.who = ""
+	# Where: the teller's own town, now and then.
+	if not fixed.has("at") and from != str(r.get("at", "")) and rng.randf() < float(dc.get("slip_place", 0.04)):
+		r.at = from
+	# How big: a bit more or less each time, mostly more.
+	if not fixed.has("scale"):
+		var g := float(dc.get("grow_kinds", {}).get(r.kind, dc.get("grow", 0.08)))
+		var step := rng.randf() * g * (1.0 if rng.randf() < float(dc.get("grow_up", 0.65)) else -1.0)
+		r.scale = clampf(float(r.get("scale", 1.0)) * (1.0 + step), float(dc.get("min_scale", 0.6)), float(dc.get("max_scale", 2.5)))
+
+
+func _heard_again(had: Dictionary, r: Dictionary) -> void:
+	if not _tc().is_empty():
+		had.care = float(had.get("care", 0.0)) + float(r.heat) * float(_tc().get("heard_care", 0.5))
+	if str(had.get("tale", "")) == "" and str(had.get("who", "")) == "" and str(r.get("who", "")) != "":
+		had.who = r.who   # someone who knew the name told it again
+
+
+## People here make a song of it: the rumour becomes a tale. Returns false for kinds nobody sings.
+func _sing(place: String, r: Dictionary) -> bool:
+	var tc := _tc()
+	if tc.get("quiet", []).has(r.kind):
+		return false
+	var kind := str(tc.get("kinds", {}).get(r.kind, tc.get("default", "tale")))
+	if kind == "":
+		return false   # default "": only the kinds listed are sung
+	r.tale = kind
+	r.fixed = ["who", "at", "scale"]
+	r.sung_day = w.day()
+	r.heat = maxf(float(r.heat), float(tc.get("heat", 0.5)))
+	if not s.has("tales"):
+		s.tales = {}
+	var key := str(r.id)
+	if not s.tales.has(key):
+		s.tales[key] = { "id": r.id, "kind": kind, "event_kind": r.kind, "place": r.get("place", ""), "first_sung": place,
+			"day": w.day(), "after_days": w.day() - int(r.day), "who": r.get("who", ""), "scale": r.get("scale", 1.0), "places": 0 }
+	s.tales[key].places = int(s.tales[key].places) + 1
+	tale_born.emit(int(r.id), place, kind)
+	if tc.has("text") and int(s.tales[key].places) == 1:
+		w.event("tale", place, str(tc.text) % [kind, place], { "tale": kind, "about": r.id, "agent": r.get("who", "") })
+	return true
+
+
+var _all_regions: Array = []
+
+
+## L34: something huge is known everywhere at once (renown_instant: the heat it takes).
+func _instant(r: Dictionary, heat: float) -> void:
+	if not _cfg().has("renown_instant") or heat < float(_cfg().renown_instant):
+		return
+	if _all_regions.is_empty():
+		for id: String in w.map.places:
+			var reg := w.map.region_of(id)
+			if reg != "" and not _all_regions.has(reg):
+				_all_regions.append(reg)
+	var strength := float(_cfg().get("instant_known", 0.6))
+	for k: String in ["agent", "by"]:
+		var id := str(r.get(k, ""))
+		if id == "" or not s.agents.has(id):
+			continue
+		var a: Dictionary = s.agents[id]
+		if float(a.get("fame", 0.0)) < 1.0:
+			continue
+		if not a.has("known"):
+			a.known = {}
+		for reg: String in _all_regions:
+			a.known[reg] = maxf(float(a.known.get(reg, 0.0)), strength)
 
 
 # --- Reading ----------------------------------------------------------------------------
@@ -241,3 +403,15 @@ func news_at(place: String, max_age_days: float) -> Array:
 			out.append(r)
 	out.sort_custom(func(a, b): return int(a.hour) < int(b.hour))
 	return out
+
+
+## The tales sung here, oldest event first.
+func tales_at(place: String) -> Array:
+	var out: Array = s.get("gossip", {}).get(place, {}).values().filter(func(r): return str(r.get("tale", "")) != "")
+	out.sort_custom(func(a, b): return int(a.hour) < int(b.hour))
+	return out
+
+
+## The world's record of a tale: { id, kind, event_kind, place, first_sung, day, after_days, who, scale, places }.
+func tale(event_id: int) -> Dictionary:
+	return s.get("tales", {}).get(str(event_id), {})

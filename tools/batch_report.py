@@ -62,6 +62,11 @@ for r in runs:
         "players_with_post": sum(1 for p in ps if p["post"]), "players_with_epithet": sum(1 for p in ps if p["epithets"]),
         "news_by_trade": r.get("carriers", {}).get("trade", 0), "news_by_groups": sum(v for k, v in r.get("carriers", {}).items() if k not in ("trade", "saw", "moved", "player")),
         "news_seen": r.get("carriers", {}).get("saw", 0), "news_by_movers": r.get("carriers", {}).get("moved", 0),
+        "tales": r.get("folklore", {}).get("tales", 0), "tale_places": r.get("folklore", {}).get("tale_places", 0),
+        "tale_after_days_median": r.get("folklore", {}).get("after_days_median", ""), "tale_after_days_max": r.get("folklore", {}).get("after_days_max", ""),
+        "news_name_lost": round(r.get("folklore", {}).get("name_lost", 0) / max(1, r.get("folklore", {}).get("told_elsewhere", 0)), 3),
+        "news_place_moved": round(r.get("folklore", {}).get("place_moved", 0) / max(1, r.get("folklore", {}).get("told_elsewhere", 0)), 3),
+        "news_grown_20": round(r.get("folklore", {}).get("grown_20", 0) / max(1, r.get("folklore", {}).get("told_elsewhere", 0)), 3),
         "top_player": best.get("name", ""), "top_player_fame": best.get("fame", 0), "top_player_role": best.get("role", ""),
     })
     for s in r["series"]:
