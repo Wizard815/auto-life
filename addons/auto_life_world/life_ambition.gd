@@ -277,7 +277,8 @@ func _seek_service(a: Dictionary) -> void:
 	var best_d := INF
 	for near: Dictionary in [{ "id": a.at, "days": 0.0 }] + w.map.within(a.at, float(sk.get("reach", 3.0))):
 		var o := w.factions.owner_of(near.id)
-		if o != "" and w.factions.kind(o) == "kingdom" and s.factions[o].alive and float(near.days) < best_d:
+		if o != "" and w.factions.kind(o) == "kingdom" and s.factions[o].alive and float(near.days) < best_d \
+				and w.allows("join", { "agent": a.id, "from": a.faction, "to": o }):
 			best = o
 			best_d = float(near.days)
 	if best == "":
@@ -331,6 +332,8 @@ func defect(a: Dictionary) -> void:
 	for e: String in w.factions.enemies_of(f):
 		if w.factions.kind(e) != "kingdom" or not s.factions[e].alive:
 			continue
+		if not w.allows("join", { "agent": a.id, "from": f, "to": e }):
+			continue   # a gate says they would never serve that side
 		var strength := float(s.factions[e].pool) * w.factions.might(e)
 		if strength > best:
 			best = strength

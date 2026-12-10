@@ -59,6 +59,7 @@ func _init() -> void:
 	_claims()
 	_hidden()
 	_extensions()
+	_join_gate()
 	_load_order()
 	_event_fields()
 	_digest()
@@ -1957,6 +1958,22 @@ func _digest() -> void:
 	check(g.history.digest("kingsreach", 0, "").any(func(x): return x.id == away.id and x.heard), "once someone brings the news, it is in the digest")
 
 
+## The "join" gate: someone looking for service, or a defector picking a side, skips any side a gate refuses.
+func _join_gate() -> void:
+	var d := _renown_vale()
+	var w := LifeWorld.new(d)
+	var a := _man(w, "joiner", { "loyalty": 0.5 }, 20.0)
+	var asked := []
+	w.add_gate(func(action: String, ctx: Dictionary) -> bool:
+		if action == "join":
+			asked.append(ctx.duplicate())
+			return false
+		return true)
+	var was: String = a.faction
+	w.ambition._seek_service(a)
+	check(a.faction == was and asked.all(func(c): return c.agent == "joiner" and c.has("to")), "a gate saying no to every side: they take service nowhere (asked %d times)" % asked.size())
+
+
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.
 func _extensions() -> void:
 	var w := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
@@ -1966,6 +1983,18 @@ func _extensions() -> void:
 	check(w.allows("war", {}), "no gate: everything is allowed")
 	w.add_gate(func(action: String, ctx: Dictionary) -> bool: return action != "war" or ctx.get("a", "") != "crown")
 	check(not w.allows("war", { "a": "crown" }) and w.allows("war", { "a": "goblins" }) and w.allows("peace", {}), "a gate can say no")
+	# The naming hook: an add-on names the people the engine creates (a people's own names); without it, the engine's.
+	var dn := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	var wn := LifeWorld.new(dn)
+	var asked := []
+	wn.namer = func(ctx: Dictionary) -> String:
+		asked.append(ctx)
+		return "PLACEHOLDER %s born" % str(ctx.get("place", "somewhere"))
+	check(wn.new_name("female", { "place": "kingsreach" }) == "PLACEHOLDER kingsreach born" and asked[-1].gender == "female", "the namer names, and is told who it names")
+	var face := wn.meetings.meet("p", "kingsreach", "saved", "face_x")
+	check(str(wn.agents.agent(face).name).begins_with("PLACEHOLDER kingsreach"), "a face named by a meeting gets the namer's name")
+	wn.namer = Callable()
+	check(wn.name_for({}) == "", "no namer: the engine's own names")
 
 
 func _clim(temp: float, rain: float, snow: float) -> Dictionary:

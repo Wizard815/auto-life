@@ -86,7 +86,7 @@ func _face(by: String, place: String, kind: String, kd: Dictionary, face: String
 		c = w.people._pick_class(place)
 	var a: Dictionary = w.people.promote(place, c) if s.get("notables", {}).has(place) else {}
 	if a.is_empty():
-		var nm := w.random_name()
+		var nm := w.new_name("", { "place": place })
 		a = w.agents.add_agent({ "id": "met_%d" % w.new_id(), "name": nm if nm != "" else "PLACEHOLDER face", "role": "commoner",
 			"faction": w.factions.owner_of(place), "home": place })
 	a.origin = "met"

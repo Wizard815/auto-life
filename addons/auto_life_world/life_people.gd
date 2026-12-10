@@ -255,9 +255,10 @@ func promote(p: String, cls: String, faction := "", house := "", born := -1) -> 
 	if s.notables.values().reduce(func(acc, l): return acc + l.size(), 0) >= int(_ncfg().get("max", 300)) and not _make_room():
 		return {}
 	var gender := "female" if w.rng.randf() < 0.5 else "male"
-	var nm := w.random_name(gender)
+	var custom := w.name_for({ "gender": gender, "place": p, "class": cls, "faction": faction, "house": house }) if w.namer.is_valid() else ""
+	var nm := custom if custom != "" else w.random_name(gender)
 	var surname := nm.split(" ")[0] if nm != "" else "PLACEHOLDER"
-	if house != "" and nm != "":
+	if house != "" and nm != "" and custom == "" and nm.contains(" "):
 		nm = "%s %s" % [house, nm.split(" ")[1]]
 	var id := "person_%d" % int(s.people_next)
 	s.people_next = int(s.people_next) + 1

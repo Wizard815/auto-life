@@ -332,6 +332,12 @@ player, agent or party id, or `"gm"`) filters by the events' `vis` (`world.histo
 ones, hourly if it has one, loaded on load; state in `s`). `world.has_module(name)`: its data section is there or it was
 added. `world.add_gate(callable)` and `world.allows(action, ctx)`: a gate may say no to an action (`gate.call(action, ctx)
 -> bool`); with no gate everything is allowed, exactly as before.
+Gates asked today: "war", "peace", "ruin", "death", "marry", "pass_law", "defect", "found", "happening", and "join"
+`{ agent, from, to }` (someone looking for service, or a defector picking the side to go over to: a refused side is
+skipped). `world.namer` (a Callable, default none): asked for the name of anyone the engine creates
+(`namer.call(ctx) -> String`, ctx `{ gender, place, faction, class, house, role }` as far as the caller knows; "" keeps
+the engine's own name from data "names"); `world.new_name(gender, ctx)`, `world.name_for(ctx)`.
+
 
 ## Feats and epithets (`renown.feats`)
 

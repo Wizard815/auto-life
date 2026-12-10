@@ -370,7 +370,7 @@ func on_death(a: Dictionary) -> void:
 		how = "blood"
 	if heir == "" or not w.agents.alive(heir):
 		s.gen_count = int(s.gen_count) + 1
-		var heir_name := w.random_name("male")
+		var heir_name := w.new_name("male", { "faction": f, "role": "lord", "house": a.get("house", "") })
 		var h := w.agents.add_agent({ "id": "%s_heir_%d" % [a.id, s.gen_count], "name": heir_name if heir_name != "" else "PLACEHOLDER heir of %s" % a.get("name", a.id),
 			"role": "lord", "faction": f, "home": a.home, "born": year() - 20 })
 		w.lineage.made_heir(h, a)
@@ -406,7 +406,7 @@ func _floors() -> void:
 		var home: String = homes[w.rng.randi() % homes.size()]
 		s.gen_count = int(s.gen_count) + 1
 		var d: Dictionary = f.get("template", {}).duplicate(true)
-		var nm := w.random_name()
+		var nm := w.new_name()
 		d.merge({ "id": "%s_%d" % [f.role, s.gen_count], "name": nm if nm != "" else "PLACEHOLDER %s %d" % [f.role, s.gen_count], "role": f.role,
 			"home": home, "born": year() - w.rng.randi_range(18, 35) }, true)
 		var a := w.agents.add_agent(d)

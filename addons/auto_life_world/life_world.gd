@@ -530,6 +530,28 @@ func report_lair_cleared(place: String, by: String) -> void:
 
 
 ## Pick a name from data "names" ({ surnames, male, female } lists); "" when the data has none.
+## An add-on or game may name the people the engine creates (a people's own name pools): namer.call(ctx) -> String,
+## ctx = { gender, place, faction, class, house, role } (whatever the caller knows). "" or no namer: the engine's names.
+var namer: Callable
+
+
+func name_for(ctx: Dictionary) -> String:
+	if namer.is_valid():
+		return str(namer.call(ctx))
+	return ""
+
+
+## A name for someone new: the namer's, else one from data "names".
+func new_name(gender := "", ctx := {}) -> String:
+	if namer.is_valid():
+		var c := ctx.duplicate()
+		c.gender = gender
+		var n := name_for(c)
+		if n != "":
+			return n
+	return random_name(gender)
+
+
 func random_name(gender := "") -> String:
 	var n: Dictionary = data.get("names", {})
 	var given: Array = n.get(gender, []) if gender != "" else n.get("male", []) + n.get("female", [])

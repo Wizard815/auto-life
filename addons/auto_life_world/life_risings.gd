@@ -146,7 +146,7 @@ func _unite(r: Dictionary, st: Dictionary, mine: Array) -> void:
 	st.times_united = int(st.times_united) + 1
 	st.next_host = w.day() + int(r.get("rally_days", 20))
 	var wd: Dictionary = r.get("warlord", {})
-	var nm := w.random_name("male")
+	var nm := w.new_name("male", { "faction": r.faction, "role": "warlord", "place": rally })
 	var id := "%s_warlord_%d" % [r.id, w.new_id()]
 	var a := w.agents.add_agent({ "id": id, "name": nm if nm != "" else "PLACEHOLDER warlord of %s" % r.faction, "role": wd.get("role", "warlord"),
 		"faction": r.faction, "home": rally, "power": float(wd.get("power", 40.0)) })

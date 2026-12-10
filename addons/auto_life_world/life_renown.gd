@@ -416,7 +416,7 @@ func _from_crowd(place: String, f: String) -> Dictionary:
 			w.agents.note(a)
 		return a
 	var id := "fighter_%d" % w.new_id()
-	var nm := w.random_name()
+	var nm := w.new_name()
 	return w.agents.add_agent({ "id": id, "name": nm if nm != "" else "PLACEHOLDER " + id,
 		"role": "soldier", "class": cls, "faction": f, "home": place, "origin": "crowd" })
 
