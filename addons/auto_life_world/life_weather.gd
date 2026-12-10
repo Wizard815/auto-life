@@ -11,7 +11,9 @@ extends LifeModule
 ##   air     warm and cold air masses (fronts) come in, drift from region to region along the roads between them, mix
 ##           with their neighbours and fade; where very different air meets, storms break. Still near the climate's
 ##           averages over a year, but much harder to predict.
-## Both: on a wet day it rains, or snows when it is cold enough; snow lies and melts in the warmth. What it does:
+## Both: on a wet day it rains, or snows when it is cold enough; snow lies and melts in the warmth. A place with a
+## climate of its own also keeps its own temperature and snow (the region's weather, shifted by how the place differs
+## from its region), so a snowy valley piles up snow while the mild coast of the same region stays clear. What it does:
 ##   - Roads: when the snow lying in a region is deep enough, its high roads (link kinds in "close_by": mountain, pass)
 ##     close; they open again when it has melted below "open_cm". Groups do not start along a closed road (they go
 ##     round or turn back), and a group already on one is snowed in: it stops, and loses people each day until it thaws.
@@ -24,6 +26,8 @@ extends LifeModule
 ##   [12 x cm] } }, swing: 3.0 (C, day to day), persist: 0.8, year_swing: 1.5 (C), hard_year: 0.15 (chance a year is
 ##   hard: year_swing x 2.5 colder in winter), snow_at: 1.0 (C or colder: snow), melt: 0.6 (cm a day per degree over 0),
 ##   settle: 0.02, wet_mm: 8.0 (a typical wet day), close_by: ["mountain", "pass"], close_cm: 40, open_cm: 15,
+##   close_min_year: 0 (cm of snowfall a year: only roads whose both ends get at least this much can close, from the
+##   per-place climate; 0 = any road of those kinds), ignore_by: [link kinds weather never touches (magic roads)],
 ##   slow_per_cm: 0.01, storm_pace: { default: 0.5, sea: 0.0 }, snowed_loss: 0.02 (share a day), flood_mm: 60,
 ##   flood_harm: 0.4, flood_days: 30, crops: [goods], grow_months: [4..9], yield_per_deg: 0.04, yield: [0.6, 1.2],
 ##   air: { fronts: 0.15 (chance a day, per world), strength: [3, 8], mix: 0.25, fade: 0.85, storm_at: 6.0,
@@ -54,6 +58,8 @@ var _clim := {}
 var _adj := {}
 var _regions: Array = []
 var _link_list: Array = []
+var _year_snow := {}
+var _place_clim := {}
 
 
 func _ready_static() -> void:
@@ -83,6 +89,12 @@ func _ready_static() -> void:
 		var reg := key if _regions.has(key) else w.map.region_of(key)
 		if reg == "":
 			continue
+		var ys := 0.0
+		for v in cl[key].get("snow", []):
+			ys += float(v)
+		_year_snow[key] = ys
+		if key != reg and w.map.places.has(key):
+			_place_clim[key] = cl[key]
 		if not sums.has(reg):
 			sums[reg] = { "n": 0, "temp": _zeros(), "rain": _zeros(), "snow": _zeros(), "own": false }
 		var sm: Dictionary = sums[reg]
@@ -119,6 +131,18 @@ func _ready_static() -> void:
 			_clim[r] = world_mean
 
 
+func _snow_of(place: String) -> float:
+	if _year_snow.has(place):
+		return _year_snow[place]
+	var reg := w.map.region_of(place)
+	if _year_snow.has(reg):
+		return _year_snow[reg]
+	var s2 := 0.0
+	for v in _clim.get(reg, {}).get("snow", []):
+		s2 += float(v)
+	return s2
+
+
 func _zeros() -> Array:
 	var a := []
 	a.resize(12)
@@ -153,7 +177,9 @@ func setup() -> void:
 	if not on():
 		return
 	_ready_static()
-	s.weather = { "regions": {}, "year": {}, "fronts": [], "closed": [], "flood": {}, "warm30": {} }
+	s.weather = { "regions": {}, "year": {}, "fronts": [], "closed": [], "flood": {}, "warm30": {}, "places": {} }
+	for pid: String in _place_clim:
+		s.weather.places[pid] = { "temp": 0.0, "fall": 0.0, "snow": 0.0 }
 	for r: String in _regions:
 		s.weather.regions[r] = { "temp": 0.0, "a": 0.0, "rain": 0.0, "fall": 0.0, "snow": 0.0, "storm": false }
 		s.weather.warm30[r] = 0.0
@@ -164,6 +190,8 @@ func loaded() -> void:
 	_adj = {}
 	_clim = {}
 	_link_list = []
+	_year_snow = {}
+	_place_clim = {}
 	_pace.clear()
 	_calm.clear()
 	_crops.clear()
@@ -237,8 +265,44 @@ func daily() -> void:
 			_news("flood", r, "")
 		# The warmth of the season, for the harvest: a running mean of how far from the climate the days have been.
 		wx.warm30[r] = snappedf(float(wx.warm30.get(r, 0.0)) * (29.0 / 30.0) + (float(x.temp) - _mean(r, "temp", month, frac)) / 30.0, 0.001)
+	_places_today(month, frac)
 	_roads()
 	_snowed_in()
+
+
+## Places with their own climate: the region's weather today, shifted by how the place differs from its region.
+func _places_today(month: int, frac: float) -> void:
+	var wx: Dictionary = s.weather
+	if not wx.has("places"):
+		wx.places = {}
+	for pid: String in _place_clim:
+		var r := w.map.region_of(pid)
+		var x: Dictionary = wx.regions[r]
+		var c: Dictionary = _place_clim[pid]
+		if not wx.places.has(pid):
+			wx.places[pid] = { "temp": 0.0, "fall": 0.0, "snow": 0.0 }
+		var pl: Dictionary = wx.places[pid]
+		var own_t := lerpf(float(c.temp[month]), float(c.temp[(month + 1) % 12]), frac)
+		pl.temp = snappedf(float(x.temp) + own_t - _mean(r, "temp", month, frac), 0.1)
+		var fall := 0.0
+		var wet := float(x.rain) > 0.0 or float(x.fall) > 0.0
+		if wet and float(pl.temp) <= _f("snow_at", 1.0):
+			# As much more (or less) than the region's as the place's climate says, scaled by today's downpour.
+			var own_snow := lerpf(float(c.snow[month]), float(c.snow[(month + 1) % 12]), frac) / 30.0
+			var reg_mm := _mean(r, "rain", month, frac) / 30.0
+			var today_mm := float(x.rain) + float(x.fall)
+			var p := clampf(reg_mm / _f("wet_mm", 8.0), 0.05, 0.75)
+			fall = (own_snow / p) * (today_mm / maxf(0.1, reg_mm / p)) if own_snow > 0.0 else 0.0
+		pl.fall = snappedf(fall, 0.1)
+		pl.snow = snappedf(maxf(0.0, float(pl.snow) + fall - _f("melt", 0.6) * maxf(0.0, float(pl.temp)) - _f("settle", 0.02) * float(pl.snow)), 0.1)
+
+
+## Snow lying at a place: its own, if it has a climate of its own, else its region's.
+func depth_at(place: String) -> float:
+	var pl: Dictionary = s.get("weather", {}).get("places", {}).get(place, {})
+	if not pl.is_empty():
+		return float(pl.snow)
+	return float(s.get("weather", {}).get("regions", {}).get(w.map.region_of(place), {}).get("snow", 0.0))
 
 
 ## Air masses: fronts come in, drift along the roads between regions, mix with neighbours and fade.
@@ -282,6 +346,7 @@ func _air(ac: Dictionary) -> void:
 ## Snow closes high roads; they open again once it has melted (with a gap, so they don't flicker).
 func _roads() -> void:
 	var by: Array = _cfg().get("close_by", ["mountain", "pass"])
+	var min_year := _f("close_min_year", 0.0)
 	var close_cm := _f("close_cm", 40.0)
 	var open_cm := _f("open_cm", 15.0)
 	var wx: Dictionary = s.weather
@@ -289,8 +354,10 @@ func _roads() -> void:
 	for l: Array in _link_list:
 		if not by.has(l[2]):
 			continue
-		var depth := maxf(float(wx.regions.get(w.map.region_of(l[0]), {}).get("snow", 0.0)),
-			float(wx.regions.get(w.map.region_of(l[1]), {}).get("snow", 0.0)))
+		# Snow country only: both ends must get enough snow in a year (a place without its own climate takes its region's).
+		if min_year > 0.0 and (_snow_of(l[0]) < min_year or _snow_of(l[1]) < min_year):
+			continue
+		var depth := maxf(depth_at(l[0]), depth_at(l[1]))
 		var key: String = l[3]
 		var ours: bool = wx.closed.has(key)
 		if not ours and depth >= close_cm and not w.map.closed.has(key):
@@ -313,13 +380,24 @@ func _roads() -> void:
 func _snowed_in() -> void:
 	var loss := _f("snowed_loss", 0.02)
 	for g: Dictionary in s.groups:
-		if float(g.get("leg_left", 0.0)) > 0.0 and pace(g) == 0.0:
+		if float(g.get("leg_left", 0.0)) > 0.0 and _on_closed(g):
 			if not g.get("snowed_in", false):
 				g.snowed_in = true
 				_news("snowed_in", w.map.region_of(str(g.at)), str(g.id))
 			g.strength = maxf(0.0, float(g.strength) * (1.0 - loss))
 		elif g.get("snowed_in", false):
 			g.erase("snowed_in")
+
+
+## Is this group on a road the snow has shut (not merely a ship waiting out a storm)?
+func _on_closed(g: Dictionary) -> bool:
+	if g.path.is_empty() or s.weather.closed.is_empty():
+		return false
+	var b: String = g.path[0]
+	for l: Dictionary in w.map._adj.get(str(g.at), []):
+		if l.to == b:
+			return s.weather.closed.has(l.key)
+	return false
 
 
 var _news_day := {}
@@ -349,8 +427,15 @@ func today(region: String) -> Dictionary:
 	return s.get("weather", {}).get("regions", {}).get(region, {})
 
 
+## The weather at a place: its region's, with the place's own temperature and snow when it has a climate of its own.
 func at(place: String) -> Dictionary:
-	return today(w.map.region_of(place))
+	var x := today(w.map.region_of(place))
+	var pl: Dictionary = s.get("weather", {}).get("places", {}).get(place, {})
+	if pl.is_empty():
+		return x
+	var out := x.duplicate()
+	out.merge(pl, true)
+	return out
 
 
 func closed_by_weather() -> Array:
@@ -366,6 +451,9 @@ func _calm_now() -> void:
 	for r: String in s.get("weather", {}).get("regions", {}):
 		var x: Dictionary = s.weather.regions[r]
 		_calm[r] = float(x.snow) <= 0.0 and not x.storm
+	for pid: String in s.get("weather", {}).get("places", {}):
+		if float(s.weather.places[pid].snow) > 0.0:
+			_calm[w.map.region_of(pid)] = false
 
 
 ## How fast a group goes on its road this hour, 0..1 (1 = as usual; 0 = stuck: snowed in, or a ship in a storm).
@@ -391,12 +479,14 @@ func pace(g: Dictionary) -> float:
 			lk = l.key
 			kind = str(l.by)
 			break
-	if s.weather.closed.has(lk):
+	if _cfg().get("ignore_by", []).has(kind):
+		v = 1.0   # magic roads: no weather
+	elif s.weather.closed.has(lk):
 		v = 0.0
 	else:
 		var ra := at(a)
 		var rb := at(b)
-		var depth := maxf(float(ra.get("snow", 0.0)), float(rb.get("snow", 0.0)))
+		var depth := maxf(depth_at(a), depth_at(b))
 		if kind != "sea":
 			v = 1.0 / (1.0 + depth * _f("slow_per_cm", 0.01))
 		if ra.get("storm", false) or rb.get("storm", false):

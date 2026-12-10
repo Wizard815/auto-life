@@ -1668,6 +1668,27 @@ func _weather() -> void:
 	w3.advance_days(20)
 	b.advance_days(20)
 	check(JSON.stringify(w3.s.weather) == JSON.stringify(b.s.weather), "the same weather after a load")
+	# Snow country only: roads close only where both ends get enough snow in a year; magic roads ignore the weather.
+	var d4 := d.duplicate(true)
+	d4.weather.climate = { "stonegate": _clim(-12.0, 120.0, 400.0), "vale": _clim(14.0, 60.0, 0.0) }
+	d4.weather["close_min_year"] = 1000.0
+	var w4 := LifeWorld.new(d4)
+	w4.advance_days(25)
+	check(w4.map.closed.has(LifeMap.link_key("fenwick", "stonegate")) and not w4.map.closed.has(LifeMap.link_key("kingsreach", "stonegate")),
+		"in snow country the road between two snowy towns closes; the road down to the mild vale stays open")
+	# A place with a climate of its own keeps its own snow: a snowy town in a mild region.
+	var d5 := d.duplicate(true)
+	d5.weather.climate = { "north": _clim(5.0, 60.0, 0.0), "stonegate": _clim(-12.0, 120.0, 400.0), "vale": _clim(14.0, 60.0, 0.0) }
+	d5.weather.model = "simple"
+	var w5 := LifeWorld.new(d5)
+	w5.advance_days(25)
+	check(w5.weather.depth_at("stonegate") >= 40.0 and w5.weather.depth_at("fenwick") == 0.0 and float(w5.weather.today("north").snow) == 0.0
+		and float(w5.weather.at("stonegate").temp) < float(w5.weather.at("fenwick").temp),
+		"stonegate's own climate piles up snow (%.0f cm) while fenwick, in the same mild region, stays clear" % w5.weather.depth_at("stonegate"))
+	d4.weather["ignore_by"] = ["road"]
+	w4.weather.loaded()
+	var g4 := { "at": "stonegate", "path": ["fenwick"] }
+	check(w4.weather.pace(g4) == 1.0, "a kind of road the weather never touches (a magic road)")
 	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
 	check(not plain.weather.on() and not plain.s.has("weather") and plain.weather.yield_of("kingsreach", "grain") == 1.0, "no weather data: the module is off")
 

@@ -269,7 +269,11 @@ wet_mm: 8.0, close_by: [link kinds], close_cm: 40, open_cm: 15, slow_per_cm: 0.0
 snowed_loss: 0.02, flood_mm: 60, flood_harm: 0.4, flood_days: 30, crops: [goods], grow_months: [1-12], yield_per_deg:
 0.04, yield: [min, max], air: { fronts: 0.15, strength: [3, 8], mix: 0.25, fade: 0.85, storm_at: 6.0, storm_rain: 3.0 },
 text: { closed, open, storm, flood, hard_year, snowed_in } }`. Climate given per place is averaged per region; a region
-with none takes the world's mean. Each day, per region: temperature (the month's mean, blended into the next, plus the
+with none takes the world's mean. A place with a climate of its own also keeps its own temperature and snow (the
+region's weather shifted by how the place differs from its region), so a snowy valley piles up snow while the mild coast
+of the same region stays clear; roads look at the snow lying at their ends (`depth_at(place)`). `close_min_year` (cm of
+snowfall a year) limits closing to roads whose both ends get that much; `ignore_by` lists link kinds weather never
+touches (magic roads). Each day, per region: temperature (the month's mean, blended into the next, plus the
 model's swing and the year's: a `hard_year` is colder in winter), rain or snow on a wet day, snow lying (melts by
 `melt` cm per degree over 0, settles by `settle`), storms (`air`: where neighbouring air differs by `storm_at`; both: very
 heavy rain or snow), floods (a day of `flood_mm`). Effects: roads of the `close_by` kinds close when the snow lying at
