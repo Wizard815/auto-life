@@ -13,7 +13,7 @@ Numbers are PROPOSED tuning, not canon.
 | `names` | `{ surnames, male, female }`: name pools for newcomers and heirs |
 | `past` | optional: `[{ year, text, place, kind }]`, the world's history before it starts (from a history generator); read with `history.past(place)`. Towns keep their own lines in settlement `history` |
 | `settings` | sliders `[{ id, label, min, max, step, default }]`: a slider with a rule's id replaces it; others are knobs that fields name (`aggression_knob`, ...) |
-| `dungeons`, `dungeon_rules` | see "Dungeons" below |
+| `dungeons`, `dungeon_rules`, `spoils` | see "Dungeons" below |
 | `rumours` | `{ max_age_days, headline_kinds }` |
 | `gossip` | word of mouth: news goes only where people carry it (section below) |
 | `personality` | named personality traits per person (section "Personality" below) |
@@ -337,10 +337,31 @@ Not every kill is a feat. A destroyed lair gives `cleared_against_odds` (the lai
 
 ## Dungeons
 
-- `dungeons`: `[{ id, place, type: artificial | real, break_days, rebirth_days, monsters: { faction, size } }]`
-- `dungeon_rules`: `{ break_knob, warn_fraction, rebirth_days, crumble_hours }`
-- A faction's `nest`: `{ per_dungeon, wait_hours, kind }`: its monsters roam out of real dungeons whose `monsters.faction` is it.
-- A faction's `makes_dungeons`: `{ every_days, every_knob, first_day, max, places, break_days, rebirth_days, monsters }`. `break_days` and `rebirth_days` can be a list to pick from.
+Dungeons v2 (design: [12-dungeons.md](12-dungeons.md), owner L35–L39).
+
+- `dungeons`: `[{ id, place, type: mana | ancient, rank, floors, tags, break_days, rebirth_days, boss_name, monsters: { faction, size } }]`
+  - `type`: `mana` crumbles when its boss is beaten; `ancient` never goes. Old data still loads: `artificial` reads as `mana`, `real` as `ancient`.
+  - `rank`: one of `dungeon_rules.ranks` (a list can be given to pick from). `floors`: left out, it's picked from the rank's range.
+  - `tags`: free words the `spoils` table can weight on (e.g. a curse-heavy dungeon).
+  - `break_days`: days of neglect to the break at speed 1 (default `dungeon_rules.break_days`, else 30). `boss_name`: a slot for the game's name.
+- `dungeon_rules`:
+  - `ranks`: the rank list, lowest first, e.g. `["F", "E", "D", "C", "B", "A", "S"]`.
+  - `floors`: `{ rank: n | [low, high] }` (a game's own table; Japan's generator reads the same one, L41). `speed`: `{ rank: neglect speed }` (default 1). `boss`: `{ rank: boss strength }` (default 1).
+  - `break_knob`: a slider that speeds neglect. `break_days`: the default above.
+  - `leak_at`: the share of the break line where it hums and starts to leak (v1's `warn_fraction` is read when it's missing; default 0.7). `leak_chance`: leaks per day while above it (default 0.5). `leak_size`: a number or a list to pick from (default 1–3). `leak_max`: leak groups out at once (default 2). `leak_wait_hours`: how long they roam.
+  - `breaks`: `[{ kind, weight, ... }]`, the weighted list a break is picked from (default one `flood`). Built in: `flood` (`groups`, `days`: raiders go at towns within `rules.flood_range` days, more each day, until one is beaten or the days pass), `spread` (a nearby place becomes the dungeon's ground: a lair of its monsters), `boss_walks` (the boss claims a new ancient dungeon at a free place nearby; this one stands empty). Neither picks a town or a place with a relic or a site. Any other kind is only told (`dungeon_changed(id, "broken", kind)`); the game does the rest. `flood_days`, `flood_groups`: defaults for `flood`.
+  - `after_break`: neglect right after a break (default 0.3), so it can break again.
+  - `clear_drop`: how much neglect clearing every floor takes off (default 0.5; `clear_floor` takes its share per floor). Beating the boss sets it to 0.
+  - `rebirth_days` (default 5), `crumble_hours` (default 1).
+  - `claim_kinds`: which claim kinds may hold a dungeon (default `["boss", "group"]`: monsters only, owner L40). A game adds its own word for a monster-type player or NPC and passes it to `transfer_claim`. Holders of these kinds let neglect build.
+  - `heal`: `{ relic_states, range, days, empty_factor, stop_states }`. An ancient dungeon within `range` days (default `rules.nest_range`) of a relic in one of `relic_states` heals a little each day and closes for good (`healed`, then `gone`) after `days` (default 180); `empty_factor` times faster while it has no boss. A relic in `stop_states` within range pauses it. Progress is the dungeon's `heal` (0 to 1). Mana dungeons don't heal.
+  - `move_in_chance`: the daily chance that a monster lair within `move_in_range` days (default 2) sends a group into an empty ancient dungeon and claims it (default 0: off).
+- `spoils` (or `dungeon_rules.spoils`): `[{ id, kind, weight, ranks, min_rank, tags: { tag: weight multiplier }, effects }]`. Every beaten boss leaves one, rolled by rank and the dungeon's tags. `kind` is a free word (item, curse, buff, debuff, ...); `effects` (default `[id]`) are the game's effect ids, and one entry can hold good and bad ones at once. Names and real effects are the game's data.
+- State per dungeon (`w.dungeons.dungeon(id)`): `type`, `state` (open, crumbling, gone), `rank`, `floors`, `boss`, `neglect` (0 to 1, breaks at 1), `breaks`, `claim: { holder, kind, since }` (kind: boss, group, or a game's word from `claim_kinds`), `boss_alive`, `life` (bosses born after the first), `ground`, `floors_cleared`.
+- Calls: `beat_boss(id, by)` returns the spoil (as `by` sees it), `clear_floor(id, by, floors)`, `transfer_claim(id, to, kind)` (false when `kind` isn't in `claim_kinds`; left "" it's group for a monster faction, faction, agent or boss), `holder(id)`, `spoil(id)` (kind and effects hidden until known), `identify(spoil_id, by)`, `spoils_of(holder)`, `give_spoil(id, to)`.
+- Signal `dungeon_changed(id, what, detail)`, `what` from: born, humming, leak, broken, claimed, claim_moved, boss_beaten, spoil, cleared_floor, crumbling, gone, reborn, moved_in, healing, healed. Each is also an event (`dungeon_born`, `dungeon_humming`, `dungeon_leak`, `dungeon_break`, `dungeon_claimed`, `dungeon_claim_moved`, `boss_beaten`, `dungeon_spoil`, `dungeon_floor_cleared`, `dungeon_crumbling`, `dungeon_gone`, `dungeon_reborn`, `dungeon_moved_in`, `dungeon_healing`, `dungeon_healed`; `dungeon_spread` for a spread).
+- A faction's `nest`: `{ per_dungeon, wait_hours, kind }`: its monsters roam out of ancient dungeons with a living boss whose `monsters.faction` is it.
+- A faction's `makes_dungeons`: `{ every_days, every_knob, first_day, max, max_knob, max_range, block_relic_states, block_range, places, rank, break_days, rebirth_days, monsters }`. It opens mana dungeons; `max` counts only its open mana ones (one that broke and turned ancient frees the slot). `max_knob`: a setting that scales `max` (rounded), so a relic's state can move the cap (`relic_rules.effects`); `max_range`: `[low, high]` it stays within. `block_relic_states`: it skips places within `block_range` days (default `heal.range`, else `rules.nest_range`) of a relic in one of these states, and uses them again when the state changes (default: off). `rank`, `break_days` and `rebirth_days` can be a list to pick from.
 
 ## Overlays (secrets, mods, scenarios)
 

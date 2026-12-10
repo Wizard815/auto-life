@@ -258,6 +258,8 @@ func group_lost(g: Dictionary, by: String) -> void:
 		w.contracts.clear_failed(g)
 	if g.kind == "caravan":
 		w.agents.caravan_lost(g, by)
+	if g.has("dungeon"):
+		w.dungeons.group_lost(g)
 
 
 func hourly() -> void:

@@ -113,9 +113,12 @@ So most towns flip by pressure and leaders, and only a few flip by storm.
 ## 7c. Dungeons, plans, ambushes (from the first library)
 
 - **Dungeons:**
-  - An artificial dungeon hums as its time runs out, then breaks and becomes real if nobody beats its boss. Beaten, it crumbles away.
-  - A real dungeon's monsters roam the nearby places while its boss lives. Beaten, a new boss grows after some days.
-  - The game says when a boss is beaten; the world does the rest. In the demo, Cracked Hill outside Aomori is real and the Osaka dungeon is artificial.
+  - Dungeons v2 ([12-dungeons.md](12-dungeons.md)). Two kinds: a **mana** dungeon (v1 "artificial") crumbles away when its boss is beaten; an **ancient** one (v1 "real") never goes.
+  - The boss is the core: it holds the dungeon's claim, which can be handed on (`transfer_claim`), but only to monsters (L40; `claim_kinds` lets a game add a monster-type player or NPC).
+  - While a monster holds it, neglect builds, faster at higher rank. Near the line the dungeon hums and a few monsters leak out; at the line it breaks (a flood, a spread, the boss walking off, or a game's own kind). A broken mana dungeon is ancient from then on, and can break again.
+  - Players and heroes push neglect down by clearing floors and beating the boss. Every beaten boss leaves a spoil (item, curse, buff, debuff: the game's data), unknown until a reveal (`identify`).
+  - An empty ancient dungeon gets a new boss after some days, unless a nearby monster group moves in first. Its monsters roam the nearby places while its boss lives.
+  - The game says when a boss is beaten; the world does the rest. In the demo (PROPOSED ranks), Cracked Hill outside Aomori is ancient (C, 3 floors) and the Osaka dungeon is mana (D, 2 floors).
 - **Plans:** a faction with a plan works through its steps in order. On or after each step's date, if it is strong enough, it sends a team to take the place: walking in, sneaking in, or fighting whoever holds it. Too weak, it waits and buys recruits. Others can get a step first.
 - **Ambushers** lie in wait at road spots and jump hostile travellers, caravans included. **Patrols** walk a kingdom's men between its towns and meet raiders on the way.
 

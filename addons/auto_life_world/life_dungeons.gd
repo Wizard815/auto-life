@@ -1,29 +1,65 @@
 class_name LifeDungeons
 extends LifeModule
-## Dungeons (from the first Auto-Life library, OpenBlood): places with a boss that the game's players fight.
+## Dungeons v2 (docs/12-dungeons.md): places with a boss that the game's players fight.
 ##
-##   artificial  hums as its time runs out (warn_fraction), then BREAKS and becomes real if nobody beats its boss.
-##               Beaten: it crumbles and is gone.
-##   real        its monsters roam the places next to it (factions with "nest" in data, while the boss lives).
-##               Beaten: a new boss is born after rebirth_days.
-## A faction with "makes_dungeons" opens new artificial ones now and then at its places.
-## The game says when a boss is beaten (beat_boss); the world does the rest. Every change is an event (so rumours
-## carry it) and the dungeon_changed signal: born, humming, broken, cleared, gone, boss_beaten, reborn.
+##   mana     made by mana pooling at a place. Boss beaten: it crumbles and is gone, and leaves a spoil.
+##   ancient  old places, or a mana dungeon that broke. Boss beaten: it never goes; it stands empty until a new boss
+##            is born (rebirth_days) or a nearby monster group moves in (move_in_chance), whichever comes first.
+## v1 data still loads: "artificial" reads as mana, "real" as ancient.
 ##
-## Data: "dungeons": [{ id, place, type, break_days, rebirth_days, monsters: { faction, size } }]
-##       "dungeon_rules": { break_knob, warn_fraction, rebirth_days, crumble_hours }
+## The boss is the core: a dungeon has a claim { holder, kind, since }, held by its boss (or a group or faction that
+## moved in, or whoever the game hands it to with transfer_claim). While a monster holds it, neglect builds hour by
+## hour (faster at higher rank). Above leak_at the dungeon hums and a few monsters leak out now and then; at 1.0 it
+## breaks (a kind picked from a weighted data list). After a break a mana dungeon is ancient, and neglect starts
+## again lower, so it can break again. Players and heroes push neglect down with clear_floor and beat_boss.
+## Every beaten boss leaves a spoil (rolled from data by rank and tags), unknown until identify.
+## Every change is an event (so rumours carry it) and the dungeon_changed signal: born, humming, leak, broken,
+## claimed, claim_moved, boss_beaten, spoil, cleared_floor, crumbling, gone, reborn, moved_in, healing, healed.
+## Healing (dungeon_rules.heal): an ancient dungeon near a relic in one of heal.relic_states slowly heals and closes
+## (gone) after heal.days, empty_factor times faster with no boss; a relic in heal.stop_states nearby pauses it.
+## The add-on holds ids and numbers only: names, item text and real effects are the game's data.
+##
+## Data: "dungeons": [{ id, place, type, rank, floors, tags, break_days, rebirth_days, boss_name, monsters: { faction, size } }]
+##       "dungeon_rules": { ranks, floors, speed, boss, break_knob, break_days, leak_at (or v1 warn_fraction),
+##                          leak_chance, leak_size, leak_max, leak_wait_hours, breaks, after_break, flood_days,
+##                          flood_groups, clear_drop, rebirth_days, crumble_hours, move_in_chance, move_in_range,
+##                          claim_kinds, heal: { relic_states, range, days, empty_factor, stop_states } }
+##       "spoils": [{ id, kind, weight, ranks, min_rank, tags, effects }]   (or dungeon_rules.spoils)
 ##       faction "nest": { per_dungeon, wait_hours, kind }
-##       faction "makes_dungeons": { every_days, every_knob, first_day, max, places, break_days, rebirth_days, monsters }
-##       (break_days / rebirth_days can be a list to pick from: fast, medium, slow)
+##       faction "makes_dungeons": { every_days, every_knob, first_day, max, max_knob, max_range, places, rank, break_days,
+##                                  rebirth_days, monsters, block_relic_states, block_range }
+##       (break_days / rebirth_days / rank can be a list to pick from)
 
-signal dungeon_changed(id: String, what: String)
+signal dungeon_changed(id: String, what: String, detail: String)
+
+## Claim kinds that may hold a dungeon (owner L40: only monsters). A game widens it with dungeon_rules.claim_kinds,
+## e.g. for a monster-type player or NPC.
+const MONSTER_CLAIMS := ["boss", "group"]
 
 
 func setup() -> void:
 	s.dungeons = {}
+	s.spoils = {}
 	for d: Dictionary in data.get("dungeons", []):
-		make(d.id, d.place, d.get("type", "artificial"), _pick(d.get("break_days", 30.0)), d.get("monsters", {}), "", false,
-			_pick(d.get("rebirth_days", -1.0)))
+		var made := make(d.id, d.place, d.get("type", "mana"), _pick(d.get("break_days", -1.0)), d.get("monsters", {}), "", false,
+			_pick(d.get("rebirth_days", -1.0)), str(_pick_any(d.get("rank", ""))), int(d.get("floors", 0)))
+		made.tags = d.get("tags", []).duplicate()
+		made.boss_name = d.get("boss_name", "")
+
+
+## Old saves (v1) get the v2 fields.
+func loaded() -> void:
+	if not s.has("spoils"):
+		s.spoils = {}
+	for d: Dictionary in s.dungeons.values():
+		if d.has("neglect"):
+			continue
+		d.type = _kind(d.type)
+		d.merge({ "rank": "", "floors": 1, "tags": [], "boss_name": "", "boss": 1.0, "breaks": 0, "flood_until": -1, "flood_groups": 0,
+			"ground": [], "floors_cleared": 0, "neglect": 0.0, "heal": 0.0 })
+		if d.has("break_at") and int(d.break_at) > w.hour:
+			d.neglect = clampf(1.0 - float(int(d.break_at) - w.hour) / (_break_days(d) * 24.0), 0.0, 1.0)
+		d.claim = { "holder": _boss_id(d) if d.boss_alive else "", "kind": "boss" if d.boss_alive else "", "since": w.hour }
 
 
 func _rules() -> Dictionary:
@@ -36,13 +72,75 @@ func _pick(value: Variant) -> float:
 	return float(value)
 
 
+func _pick_any(value: Variant) -> Variant:
+	if value is Array:
+		return value[w.rng.randi() % value.size()] if not value.is_empty() else ""
+	return value
+
+
+## v1 names read as v2 ones.
+static func _kind(type: String) -> String:
+	match type:
+		"artificial":
+			return "mana"
+		"real":
+			return "ancient"
+	return type
+
+
+# --- Ranks and floors --------------------------------------------------------------
+
+## The rank list, lowest first (dungeon_rules.ranks).
+func ranks() -> Array:
+	return _rules().get("ranks", [])
+
+
+func rank_index(rank: String) -> int:
+	return ranks().find(rank)
+
+
+## A per-rank number from dungeon_rules[key] ({ rank: value }), or default.
+func _by_rank(key: String, rank: String, default: float) -> float:
+	var table: Variant = _rules().get(key, {})
+	if table is Dictionary:
+		return float(table.get(rank, default))
+	return float(table)
+
+
+## Floors for a rank: dungeon_rules.floors[rank] is a number or [low, high].
+func _floors_for(rank: String) -> int:
+	var f: Variant = _rules().get("floors", {}).get(rank, 1)
+	if f is Array:
+		var lo := int(f[0])
+		var hi := int(f[f.size() - 1])
+		return lo if hi <= lo else lo + w.rng.randi() % (hi - lo + 1)
+	return maxi(1, int(f))
+
+
+func _break_days(d: Dictionary) -> float:
+	var days := float(d.get("break_days", -1.0))
+	return days if days > 0.0 else float(_rules().get("break_days", 30.0))
+
+
+func _leak_at() -> float:
+	return float(_rules().get("leak_at", _rules().get("warn_fraction", 0.7)))
+
+
+func _boss_id(d: Dictionary) -> String:
+	return "%s_boss_%d" % [d.id, int(d.life)]
+
+
+# --- Making and reading --------------------------------------------------------------
+
 ## Opens a dungeon. "life" counts bosses born after the first, so a game can refill loot per boss.
-func make(id: String, place: String, type: String, break_days: float, monsters: Dictionary, made_by := "", tell := true, rebirth_days := -1.0) -> Dictionary:
-	var days := break_days / maxf(w.knob(_rules().get("break_knob", "")), 0.01)
-	var d := { "id": id, "place": place, "type": type, "state": "open", "boss_alive": true, "monsters": monsters,
-		"made_by": made_by, "break_at": w.hour + int(days * 24.0),
-		"warn_at": w.hour + int(days * 24.0 * float(_rules().get("warn_fraction", 0.7))), "warned": false,
-		"gone_at": -1, "reborn_at": -1, "rebirth_days": rebirth_days, "break_days": break_days, "life": 0 }
+func make(id: String, place: String, type: String, break_days: float, monsters: Dictionary, made_by := "", tell := true,
+		rebirth_days := -1.0, rank := "", floors := 0) -> Dictionary:
+	var d := { "id": id, "place": place, "type": _kind(type), "state": "open", "boss_alive": true, "monsters": monsters,
+		"made_by": made_by, "rank": rank, "floors": floors if floors > 0 else _floors_for(rank), "tags": [], "boss_name": "",
+		"boss": _by_rank("boss", rank, 1.0), "neglect": 0.0, "warned": false, "breaks": 0, "flood_until": -1, "flood_groups": 0,
+		"ground": [], "floors_cleared": 0, "heal": 0.0, "gone_at": -1, "reborn_at": -1, "rebirth_days": rebirth_days, "break_days": break_days, "life": 0,
+		"claim": {} }
+	d.claim = { "holder": _boss_id(d), "kind": "boss", "since": w.hour }
 	s.dungeons[id] = d
 	if tell:
 		_tell(d, "born", "dungeon_born", "a new dungeon opens near %s" % place)
@@ -57,49 +155,331 @@ func dungeon(id: String) -> Dictionary:
 	return s.dungeons.get(id, {})
 
 
-## The game beat a dungeon's boss.
-func beat_boss(id: String, by: String) -> void:
+## Who holds a dungeon's claim ("" = empty).
+func holder(id: String) -> String:
+	return str(dungeon(id).get("claim", {}).get("holder", ""))
+
+
+# --- The claim ------------------------------------------------------------------------
+
+## Kinds that may hold a claim: dungeon_rules.claim_kinds, default boss and group (monsters only, L40).
+func claim_kinds() -> Array:
+	return _rules().get("claim_kinds", MONSTER_CLAIMS)
+
+
+## Hands a dungeon's claim on. kind is a free word; left "" it is "group" for a monster faction, "faction" for
+## another faction, "agent" for an agent id, else "boss". Only kinds in claim_kinds() may hold one (L40: monsters;
+## a game adds its own kind for a monster-type player or NPC). to "" leaves it empty. Returns false when refused.
+func transfer_claim(id: String, to: String, kind := "") -> bool:
+	var d: Dictionary = s.dungeons.get(id, {})
+	if d.is_empty() or d.state != "open":
+		return false
+	var was: String = d.claim.holder
+	if kind == "":
+		if s.factions.has(to):
+			kind = "group" if data.get("factions", {}).get(to, {}).get("kind", "") == "monster" else "faction"
+		else:
+			kind = "agent" if s.agents.has(to) else "boss"
+	if to != "" and not claim_kinds().has(kind):
+		return false
+	_set_claim(d, to, kind if to != "" else "")
+	if to == "":
+		_start_rebirth(d)
+	_tell(d, "claim_moved", "dungeon_claim_moved", "the dungeon near %s passes from %s to %s" % [d.place, was, to], to,
+		{ "from": was, "to": to })
+	return true
+
+
+func _set_claim(d: Dictionary, to: String, kind: String) -> void:
+	d.claim = { "holder": to, "kind": kind, "since": w.hour }
+	d.boss_alive = to != ""
+	if to != "":
+		d.reborn_at = -1
+
+
+# --- What players and heroes do ------------------------------------------------------
+
+## Players or heroes cleared some floors: neglect drops by clear_drop for all floors, in proportion.
+func clear_floor(id: String, by: String, floors := 1) -> void:
+	var d: Dictionary = s.dungeons.get(id, {})
+	if d.is_empty() or d.state != "open" or floors <= 0:
+		return
+	var drop := float(_rules().get("clear_drop", 0.5)) * float(floors) / float(maxi(1, int(d.floors)))
+	d.neglect = maxf(0.0, float(d.neglect) - drop)
+	d.floors_cleared = int(d.floors_cleared) + floors
+	_tell(d, "cleared_floor", "dungeon_floor_cleared", "%s cleared %d floor(s) of the dungeon near %s" % [by, floors, d.place], by, { "by": by })
+
+
+## The game beat a dungeon's boss (its current claim holder). Returns the spoil given to by ({} if none).
+func beat_boss(id: String, by: String) -> Dictionary:
 	var d: Dictionary = s.dungeons.get(id, {})
 	if d.is_empty() or d.state != "open" or not d.boss_alive:
-		return
-	d.boss_alive = false
-	if d.type == "artificial":
+		return {}
+	var boss: String = d.claim.holder
+	_set_claim(d, "", "")
+	d.neglect = 0.0
+	d.flood_until = -1
+	_tell(d, "boss_beaten", "boss_beaten", "%s beat the boss of the dungeon near %s" % [by, d.place], by, { "by": by, "boss": boss })
+	var sp := _make_spoil(d, boss, by)
+	if d.type == "mana":
 		d.state = "crumbling"
 		d.gone_at = w.hour + int(_rules().get("crumble_hours", 1))
-		_tell(d, "cleared", "dungeon_cleared", "%s beat the boss of the dungeon near %s; it is crumbling" % [by, d.place])
+		_tell(d, "crumbling", "dungeon_crumbling", "the dungeon near %s is crumbling" % d.place)
 	else:
-		var rebirth := float(d.get("rebirth_days", -1.0))
-		if rebirth < 0.0:
-			rebirth = float(_rules().get("rebirth_days", 5.0))
-		d.reborn_at = w.hour + int(rebirth * 24.0)
-		_tell(d, "boss_beaten", "boss_beaten", "%s beat the boss of the dungeon near %s" % [by, d.place])
+		_start_rebirth(d)
 	if s.agents.has(by):
 		w.agents.agent(by).fame = float(w.agents.agent(by).fame) + 2.0
+	return sp
 
+
+func _start_rebirth(d: Dictionary) -> void:
+	if d.type != "ancient":
+		return
+	var rebirth := float(d.get("rebirth_days", -1.0))
+	if rebirth < 0.0:
+		rebirth = float(_rules().get("rebirth_days", 5.0))
+	d.reborn_at = w.hour + int(rebirth * 24.0)
+
+
+# --- Spoils ---------------------------------------------------------------------------
+
+func _spoil_table() -> Array:
+	return data.get("spoils", _rules().get("spoils", []))
+
+
+## Rolls one spoil by rank and tags: { id, from_boss, dungeon, rank, kind, effects, known, holder, known_by }.
+func _make_spoil(d: Dictionary, boss: String, by: String) -> Dictionary:
+	var ri := rank_index(d.rank)
+	var choices := []
+	var total := 0.0
+	for e: Dictionary in _spoil_table():
+		if e.has("ranks") and not e.ranks.has(d.rank):
+			continue
+		if e.has("min_rank") and ri < rank_index(e.min_rank):
+			continue
+		var weight := float(e.get("weight", 1.0))
+		for tag: String in e.get("tags", {}):
+			if d.tags.has(tag):
+				weight *= float(e.tags[tag])
+		if weight > 0.0:
+			choices.append([e, weight])
+			total += weight
+	var kind := ""
+	var effects := []
+	if total > 0.0:
+		var roll := w.rng.randf() * total
+		var pick: Dictionary = choices.back()[0]
+		for c: Array in choices:
+			roll -= float(c[1])
+			if roll < 0.0:
+				pick = c[0]
+				break
+		kind = pick.get("kind", "")
+		effects = pick.get("effects", [pick.get("id", "")]).duplicate()
+	var sp := { "id": "spoil_%d" % w.new_id(), "from_boss": boss, "dungeon": d.id, "rank": d.rank, "kind": kind,
+		"effects": effects, "known": false, "holder": by, "known_by": [] }
+	s.spoils[sp.id] = sp
+	_tell(d, "spoil", "dungeon_spoil", "%s took something from the boss of the dungeon near %s" % [by, d.place], sp.id,
+		{ "by": by, "spoil": sp.id })
+	return spoil(sp.id)
+
+
+## A spoil as its holder sees it: kind and effects only once known.
+func spoil(id: String) -> Dictionary:
+	var sp: Dictionary = s.spoils.get(id, {})
+	var out := sp.duplicate(true)
+	if not sp.is_empty() and not sp.known:
+		out.kind = ""
+		out.effects = []
+	return out
+
+
+func spoils_of(holder_id: String) -> Array:
+	return s.spoils.values().filter(func(sp): return sp.holder == holder_id).map(func(sp): return spoil(sp.id))
+
+
+## A reveal (a game's detect-magic): the spoil's kind and effects are known from now on. Returns what it shows.
+func identify(id: String, by: String) -> Dictionary:
+	var sp: Dictionary = s.spoils.get(id, {})
+	if sp.is_empty():
+		return {}
+	sp.known = true
+	if not sp.known_by.has(by):
+		sp.known_by.append(by)
+	return spoil(id)
+
+
+## The game hands a spoil to someone else (trade, theft, a gift).
+func give_spoil(id: String, to: String) -> void:
+	if s.spoils.has(id):
+		s.spoils[id].holder = to
+
+
+# --- The clock ------------------------------------------------------------------------
 
 func hourly() -> void:
+	var knob := w.knob(_rules().get("break_knob", ""))
 	for d: Dictionary in s.dungeons.values():
 		match d.state:
 			"open":
-				if d.type == "artificial" and d.boss_alive:
-					if not d.warned and w.hour >= int(d.warn_at):
-						d.warned = true
-						_tell(d, "humming", "dungeon_humming", "the dungeon near %s is humming" % d.place)
-					if w.hour >= int(d.break_at):
-						d.type = "real"
-						_tell(d, "broken", "dungeon_break", "the dungeon near %s broke open; it is real now" % d.place)
-				elif d.type == "real" and not d.boss_alive and int(d.reborn_at) >= 0 and w.hour >= int(d.reborn_at):
-					d.boss_alive = true
-					d.reborn_at = -1
+				if d.boss_alive and claim_kinds().has(d.claim.kind):
+					_neglect(d, knob)
+				elif not d.boss_alive and d.type == "ancient" and int(d.reborn_at) >= 0 and w.hour >= int(d.reborn_at):
 					d.life = int(d.life) + 1
-					_tell(d, "reborn", "dungeon_reborn", "a new boss was born in the dungeon near %s" % d.place)
+					_set_claim(d, _boss_id(d), "boss")
+					_tell(d, "reborn", "dungeon_reborn", "a new boss was born in the dungeon near %s" % d.place, d.claim.holder)
+				if int(d.flood_until) >= 0 and w.hour >= int(d.flood_until):
+					d.flood_until = -1
 			"crumbling":
 				if w.hour >= int(d.gone_at):
 					d.state = "gone"
 					_tell(d, "gone", "dungeon_gone", "the dungeon near %s is gone" % d.place)
 
 
+func _neglect(d: Dictionary, knob: float) -> void:
+	d.neglect = float(d.neglect) + _by_rank("speed", d.rank, 1.0) * knob / (_break_days(d) * 24.0)
+	if float(d.neglect) < _leak_at():
+		return
+	if not d.warned:
+		d.warned = true
+		_tell(d, "humming", "dungeon_humming", "the dungeon near %s is humming" % d.place)
+	if float(d.neglect) >= 1.0:
+		_break(d)
+	elif w.rng.randf() < float(_rules().get("leak_chance", 0.5)) / 24.0:
+		_leak(d)
+
+
+## A few monsters get out early (mana overflow) and roam the places nearby.
+func _leak(d: Dictionary) -> void:
+	var f: String = d.monsters.get("faction", "")
+	if f == "" or not s.factions.has(f):
+		return
+	var out: int = s.groups.filter(func(g): return g.get("dungeon", "") == d.id and g.job == "roam").size()
+	var near := _near(d)
+	if out >= int(_rules().get("leak_max", 2)) or near.is_empty():
+		return
+	var size := _pick(_rules().get("leak_size", [1, 2, 3]))
+	var to: String = near[w.rng.randi() % near.size()]
+	var g := w.factions.send(f, _group_kind(f), d.place, to, size, "roam",
+		{ "wait_hours": float(_rules().get("leak_wait_hours", 24.0)), "dungeon": d.id })
+	if not g.is_empty():
+		_tell(d, "leak", "dungeon_leak", "monsters leak out of the dungeon near %s toward %s" % [d.place, to], to, { "to": to })
+
+
+func _group_kind(f: String) -> String:
+	return str(data.get("factions", {}).get(f, {}).get("nest", {}).get("kind", "monsters"))
+
+
+func _near(d: Dictionary) -> Array:
+	return w.map.within(d.place, w.rule("nest_range", 1.5)).map(func(n): return n.id).filter(func(id): return id != d.place)
+
+
+## It breaks loose: a kind from the weighted dungeon_rules.breaks list. A mana dungeon is ancient afterwards.
+## flood, spread and boss_walks are built in; any other kind is only told (the game does the rest).
+func _break(d: Dictionary) -> void:
+	var list: Array = _rules().get("breaks", [{ "kind": "flood", "weight": 1 }])
+	var total := 0.0
+	for b: Dictionary in list:
+		total += float(b.get("weight", 1.0))
+	var pick: Dictionary = list.back() if not list.is_empty() else { "kind": "flood" }
+	var roll := w.rng.randf() * total
+	for b: Dictionary in list:
+		roll -= float(b.get("weight", 1.0))
+		if roll < 0.0:
+			pick = b
+			break
+	var kind: String = pick.get("kind", "flood")
+	var was: String = d.type
+	d.type = "ancient"
+	d.breaks = int(d.breaks) + 1
+	d.warned = false
+	d.neglect = float(_rules().get("after_break", 0.3))
+	_tell(d, "broken", "dungeon_break", "the dungeon near %s broke loose (%s)%s" % [d.place, kind, "; it is ancient now" if was == "mana" else ""],
+		kind, { "break": kind, "was": was })
+	match kind:
+		"flood":
+			d.flood_until = w.hour + int(float(pick.get("days", _rules().get("flood_days", 10))) * 24.0)
+			d.flood_groups = int(pick.get("groups", _rules().get("flood_groups", 2)))
+			for i in int(d.flood_groups):
+				_flood_group(d)
+		"spread":
+			_spread(d)
+		"boss_walks":
+			_boss_walks(d)
+
+
+## Flood: raiders pour out at nearby towns, and more follow each day, until one is beaten or flood_days pass.
+func _flood_group(d: Dictionary) -> void:
+	var f: String = d.monsters.get("faction", "")
+	if f == "" or not s.factions.has(f):
+		return
+	var towns := w.map.within(d.place, w.rule("flood_range", 3.0)).map(func(n): return n.id).filter(func(id): return s.settlements.has(id))
+	if towns.is_empty():
+		return
+	var to: String = towns[w.rng.randi() % towns.size()]
+	w.factions.send(f, _group_kind(f), d.place, to, float(d.monsters.get("size", 4.0)), "raid", { "dungeon": d.id, "flood": true })
+
+
+## Spread: the dungeon's ground grows over a nearby place that isn't a town (a lair of its monsters there).
+func _spread(d: Dictionary) -> void:
+	var free := _near(d).filter(func(id): return _open_ground(id) and not s.lairs.has(id) and not d.ground.has(id))
+	if free.is_empty():
+		return
+	var to: String = free[w.rng.randi() % free.size()]
+	d.ground.append(to)
+	var f: String = d.monsters.get("faction", "")
+	if f != "" and s.factions.has(f):
+		w.factions.make_lair(to, f, float(d.monsters.get("size", 4.0)), false)
+	w.event("dungeon_spread", d.place, "the ground of the dungeon near %s spreads to %s" % [d.place, to], { "dungeon": d.id, "to": to })
+
+
+## Boss walks: the boss leaves to claim new ground (an ancient dungeon at a free place nearby); this one stands empty.
+func _boss_walks(d: Dictionary) -> void:
+	var boss: String = d.claim.holder
+	var free := _near(d).filter(func(id): return _open_ground(id) and at(id).is_empty())
+	_set_claim(d, "", "")
+	_start_rebirth(d)
+	if free.is_empty():
+		return
+	var to: String = free[w.rng.randi() % free.size()]
+	var nd := make("%s_%d" % [d.id, w.hour], to, "ancient", float(d.break_days), d.monsters.duplicate(), d.made_by, false,
+		float(d.rebirth_days), d.rank)
+	nd.tags = d.tags.duplicate()
+	nd.boss_name = d.boss_name
+	_set_claim(nd, boss, "boss")
+	_tell(nd, "claimed", "dungeon_claimed", "the boss of the dungeon near %s claims new ground at %s" % [d.place, to], boss,
+		{ "from_dungeon": d.id })
+
+
+## A place a dungeon can spread to or a walking boss can claim: not a town, and not a relic's or a site's place.
+func _open_ground(place: String) -> bool:
+	if s.settlements.has(place) or not w.sites.sites_at(place).is_empty():
+		return false
+	for r: Dictionary in data.get("relics", []):
+		if r.get("place", "") == place:
+			return false
+	return true
+
+
+## Called by LifeFactions when a group out of a dungeon is lost: a beaten flood group ends the flood.
+func group_lost(g: Dictionary) -> void:
+	var d: Dictionary = s.dungeons.get(g.get("dungeon", ""), {})
+	if not d.is_empty() and g.get("flood", false):
+		d.flood_until = -1
+
+
 func daily() -> void:
+	for d: Dictionary in s.dungeons.values():
+		if d.state != "open":
+			continue
+		if int(d.flood_until) >= 0:
+			var out: int = s.groups.filter(func(g): return g.get("dungeon", "") == d.id and g.get("flood", false)).size()
+			if out < int(d.flood_groups):
+				_flood_group(d)
+		if not d.boss_alive and d.type == "ancient":
+			_move_in(d)
+		if d.type == "ancient":
+			_heal(d)
 	for f: String in data.get("factions", {}):
 		var fd: Dictionary = data.factions[f]
 		if fd.has("nest"):
@@ -108,12 +488,70 @@ func daily() -> void:
 			_maker(f, fd.makes_dungeons)
 
 
-## Monsters from real dungeons with a living boss roam the places next to them, then go back in.
+## Healing: relics in heal.relic_states within heal.range days (default rules.nest_range) heal an ancient dungeon a
+## little each day (1 / heal.days, times heal.empty_factor with no boss); one in heal.stop_states in range pauses it.
+## At 1 it closes for good: healed, then gone.
+func _heal(d: Dictionary) -> void:
+	var h: Dictionary = _rules().get("heal", {})
+	if h.is_empty() or s.relics.is_empty():
+		return
+	var reach := float(h.get("range", w.rule("nest_range", 1.5)))
+	var near := false
+	for id: String in s.relics:
+		var st: String = s.relics[id].state
+		var heals: bool = h.get("relic_states", []).has(st)
+		var stops: bool = h.get("stop_states", []).has(st)
+		if not heals and not stops:
+			continue
+		if w.map.days(w.relics.place_of(id), d.place) > reach:
+			continue
+		if stops:
+			return
+		near = true
+	if not near:
+		return
+	var step := (float(h.get("empty_factor", 1.0)) if not d.boss_alive else 1.0) / maxf(float(h.get("days", 180.0)), 0.01)
+	if float(d.heal) <= 0.0:
+		_tell(d, "healing", "dungeon_healing", "the dungeon near %s begins to heal" % d.place)
+	d.heal = minf(1.0, float(d.heal) + step)
+	if float(d.heal) >= 1.0:
+		d.state = "gone"
+		_set_claim(d, "", "")
+		d.reborn_at = -1
+		d.flood_until = -1
+		_tell(d, "healed", "dungeon_healed", "the dungeon near %s has healed and closed" % d.place)
+		_tell(d, "gone", "dungeon_gone", "the dungeon near %s is gone" % d.place)
+
+
+## An empty ancient dungeon: a group from a nearby monster lair may move in and claim it.
+func _move_in(d: Dictionary) -> void:
+	if float(_rules().get("move_in_chance", 0.0)) <= 0.0 or w.rng.randf() >= float(_rules().move_in_chance):
+		return
+	var near := w.map.within(d.place, float(_rules().get("move_in_range", 2.0))).map(func(n): return n.id)
+	var lairs := near.filter(func(p): return _monster_lair(p))
+	if lairs.is_empty():
+		return
+	var lp: String = lairs[w.rng.randi() % lairs.size()]
+	var l: Dictionary = s.lairs[lp]
+	var size := minf(float(l.members) * 0.5, float(d.monsters.get("size", 4.0)))
+	l.members = float(l.members) - size
+	d.monsters = { "faction": l.faction, "size": size }
+	_set_claim(d, l.faction, "group")
+	_tell(d, "moved_in", "dungeon_moved_in", "%s from %s move into the empty dungeon near %s" % [l.faction, lp, d.place], l.faction,
+		{ "faction": l.faction, "from": lp })
+
+
+func _monster_lair(place: String) -> bool:
+	return s.lairs.has(place) and float(s.lairs[place].members) >= 2.0 \
+		and data.get("factions", {}).get(s.lairs[place].faction, {}).get("kind", "") == "monster"
+
+
+## Monsters from ancient dungeons with a living boss roam the places next to them, then go back in.
 func _nest(f: String, nest: Dictionary) -> void:
 	for d: Dictionary in s.dungeons.values():
-		if d.state != "open" or d.type != "real" or not d.boss_alive or d.monsters.get("faction", "") != f:
+		if d.state != "open" or d.type != "ancient" or not d.boss_alive or d.monsters.get("faction", "") != f:
 			continue
-		var out: int = s.groups.filter(func(g): return g.faction == f and g.home == d.place).size()
+		var out: int = s.groups.filter(func(g): return g.faction == f and g.home == d.place and not g.has("dungeon")).size()
 		var near: Array = w.map.within(d.place, w.rule("nest_range", 1.5)).filter(func(n): return n.id != d.place)
 		if out >= int(nest.get("per_dungeon", 1)) or near.is_empty():
 			continue
@@ -122,7 +560,26 @@ func _nest(f: String, nest: Dictionary) -> void:
 			{ "wait_hours": float(nest.get("wait_hours", 24.0)) })
 
 
-## Opens a new artificial dungeon every few days at one of its places, up to "max" at once.
+## True when a relic in one of these states is within reach days of the place.
+func relic_near(place: String, states: Array, reach: float) -> bool:
+	for id: String in s.relics:
+		if states.has(s.relics[id].state) and w.map.days(w.relics.place_of(id), place) <= reach:
+			return true
+	return false
+
+
+## A maker's cap: "max" scaled by the "max_knob" setting (a relic state can move it, like every_knob), rounded, then
+## kept inside "max_range" [low, high] when given.
+func max_made(m: Dictionary) -> int:
+	var cap := roundi(float(m.get("max", 3)) * w.knob(m.get("max_knob", "")))
+	var limits: Array = m.get("max_range", [])
+	if limits.size() == 2:
+		cap = clampi(cap, int(limits[0]), int(limits[1]))
+	return cap
+
+
+## Opens a new mana dungeon every few days at one of its places, up to "max" open mana ones at once. One that broke
+## (now ancient) no longer counts, so new ones keep forming (owner, 2026-12-09).
 func _maker(f: String, m: Dictionary) -> void:
 	var k := w.knob(m.get("every_knob", ""))
 	if k <= 0.0:
@@ -130,17 +587,21 @@ func _maker(f: String, m: Dictionary) -> void:
 	var every := maxf(1.0, float(m.get("every_days", 10.0)) / k)
 	if w.day() < int(m.get("first_day", every)) or (w.day() - int(m.get("first_day", every))) % int(every) != 0:
 		return
-	var mine: Array = s.dungeons.values().filter(func(d): return d.made_by == f and d.state != "gone")
-	if mine.size() >= int(m.get("max", 3)):
+	var mine: Array = s.dungeons.values().filter(func(d): return d.made_by == f and d.state == "open" and d.type == "mana")
+	if mine.size() >= max_made(m):
 		return
-	var free: Array = m.get("places", []).filter(func(p): return at(p).is_empty())
+	var block: Array = m.get("block_relic_states", [])
+	var block_range := float(m.get("block_range", _rules().get("heal", {}).get("range", w.rule("nest_range", 1.5))))
+	var free: Array = m.get("places", []).filter(func(p): return at(p).is_empty() and not (not block.is_empty() and relic_near(p, block, block_range)))
 	if free.is_empty():
 		return
 	var place: String = free[w.rng.randi() % free.size()]
-	make("%s_%d" % [f, w.hour], place, "artificial", _pick(m.get("break_days", 20.0)), m.get("monsters", {}), f, true,
-		_pick(m.get("rebirth_days", -1.0)))
+	make("%s_%d" % [f, w.hour], place, "mana", _pick(m.get("break_days", 20.0)), m.get("monsters", {}), f, true,
+		_pick(m.get("rebirth_days", -1.0)), str(_pick_any(m.get("rank", ""))))
 
 
-func _tell(d: Dictionary, what: String, kind: String, text: String) -> void:
-	w.event(kind, d.place, text, { "dungeon": d.id })
-	dungeon_changed.emit(d.id, what)
+func _tell(d: Dictionary, what: String, kind: String, text: String, detail := "", extra := {}) -> void:
+	var x := { "dungeon": d.id }
+	x.merge(extra)
+	w.event(kind, d.place, text, x)
+	dungeon_changed.emit(d.id, what, detail)

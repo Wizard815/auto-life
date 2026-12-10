@@ -28,6 +28,7 @@ func _init() -> void:
 	_player()
 	_smart_goblins()
 	_ported()
+	_dungeons_v2()
 	_relics()
 	_relic_rules()
 	_people()
@@ -168,7 +169,7 @@ func _ported() -> void:
 	data.rumours = { "max_age_days": 20, "headline_kinds": ["plot_piece", "dungeon_break", "town_taken"] }
 	var w := LifeWorld.new(data)
 	var changed := []
-	w.dungeons.dungeon_changed.connect(func(id, what): changed.append(id + ":" + what))
+	w.dungeons.dungeon_changed.connect(func(id, what, _detail): changed.append(id + ":" + what))
 	var got := []
 	w.plans.plan_got.connect(func(f, step): got.append(step))
 	w.apply_settings({ "fight_luck": 0.1, "dungeon_breaks": 9.0 })
@@ -193,11 +194,11 @@ func _ported() -> void:
 	check(changed.has("old_mine:boss_beaten"), "beating a real dungeon's boss")
 	w.advance_days(6)
 	check(changed.has("old_mine:reborn") and int(w.dungeons.dungeon("old_mine").life) == 1, "a real dungeon grows a new boss")
-	var art: Array = w.s.dungeons.values().filter(func(d): return d.type == "artificial" and d.state == "open" and d.boss_alive)
+	var art: Array = w.s.dungeons.values().filter(func(d): return d.type == "mana" and d.state == "open" and d.boss_alive)
 	if not art.is_empty():
 		w.dungeons.beat_boss(art[0].id, "player_1")
 		w.advance(2)
-		check(w.dungeons.dungeon(art[0].id).state == "gone", "a beaten artificial dungeon crumbles away")
+		check(w.dungeons.dungeon(art[0].id).state == "gone", "a beaten mana (v1 artificial) dungeon crumbles away")
 	check(saw_moving, "groups can be part way along a road (group_position)")
 	check(w.s.groups.any(func(g): return g.job == "lie_in_wait") or not w.events_of("clash").is_empty(), "ambushers lie in wait at road spots")
 	var ch := w.changes_since(hour0)
@@ -212,6 +213,237 @@ func _ported() -> void:
 	check(w.factions.owner_of("millbrook") == "rebels" and w.history.town_history("millbrook").back().contains("hand_over"), "a player hands a town over (it goes in the town's history)")
 	w.watch("p1", "ironford", 1.5)
 	check(w.groups_seen_by("p1").all(func(g): return w.days_from("ironford", g) <= 1.5), "watchers see groups within their radius")
+
+
+## Dungeons v2 (docs/12-dungeons.md, owner L35-L39): mana and ancient dungeons, the claim, neglect, leaks,
+## breaks, ranks, floors and spoils.
+func _dungeon_vale(dungeons: Array, rules := {}) -> Dictionary:
+	var data := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	data.factions.beasts = { "kind": "monster", "might": 1.0, "nest": { "per_dungeon": 1, "wait_hours": 12, "kind": "horde" } }
+	data.dungeon_rules = { "ranks": ["F", "E", "D", "C", "B", "A", "S"], "floors": { "F": 1, "C": [3, 4], "S": [10, 12] },
+		"speed": { "F": 1.0, "C": 1.5, "S": 3.0 }, "boss": { "F": 1.0, "C": 3.0 }, "leak_at": 0.6, "leak_chance": 24.0,
+		"after_break": 0.3, "rebirth_days": 5, "crumble_hours": 1, "breaks": [{ "kind": "flood", "weight": 1, "days": 2 }] }
+	data.dungeon_rules.merge(rules, true)
+	data.spoils = [{ "id": "spoil_a", "kind": "item", "weight": 4, "effects": ["fx_strong", "fx_drawback"] },
+		{ "id": "spoil_b", "kind": "curse", "weight": 1, "tags": { "vex": 1000 } },
+		{ "id": "spoil_c", "kind": "buff", "weight": 1, "min_rank": "C" }]
+	data.dungeons = dungeons
+	return data
+
+
+func _dungeons_v2() -> void:
+	# 1. A mana dungeon left alone leaks, hums, breaks, becomes ancient, keeps a boss, and later breaks again.
+	var w := LifeWorld.new(_dungeon_vale([{ "id": "pool", "place": "deepcut", "type": "mana", "rank": "C", "break_days": 4,
+		"monsters": { "faction": "beasts", "size": 3 } }]))
+	var seen := []
+	w.dungeons.dungeon_changed.connect(func(id, what, detail): seen.append([id, what, detail]))
+	var d := w.dungeons.dungeon("pool")
+	check(int(d.floors) >= 3 and int(d.floors) <= 4 and is_equal_approx(float(d.boss), 3.0), "rank sets floors and boss strength (%d, %.1f)" % [d.floors, d.boss])
+	check(d.claim.holder != "" and d.claim.kind == "boss", "a new dungeon is claimed by its boss (the boss is the core)")
+	var leaked_group := false
+	for i in 12 * 24:
+		w.advance(1)
+		if w.s.groups.any(func(g): return g.get("dungeon", "") == "pool" and g.job == "roam"):
+			leaked_group = true
+	var whats: Array = seen.map(func(x): return x[1])
+	check(whats.has("leak") and whats.has("humming") and whats.find("leak") < whats.find("broken"), "monsters leak out and it hums before the break (%s)" % [whats])
+	check(leaked_group, "leaked monsters roam the nearby places as a small group")
+	check(d.type == "ancient" and int(d.breaks) >= 2 and d.boss_alive, "a broken mana dungeon is ancient, keeps a boss and breaks again (%s, %d breaks)" % [d.type, d.breaks])
+	check(seen.any(func(x): return x[1] == "broken" and x[2] == "flood"), "the break kind comes from the weighted data list")
+	check(not w.events_of("raid").filter(func(e): return e.faction == "beasts").is_empty() or not w.events_of("raid_failed").filter(func(e): return e.faction == "beasts").is_empty(),
+		"a flood sends raiders at nearby towns")
+	# A dungeon maker's max counts only its open mana dungeons: one that broke (now ancient) frees a slot.
+	var md := _dungeon_vale([])
+	md.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 2, "first_day": 1, "max": 1, "break_days": 3,
+		"places": ["old_fort", "wilds", "deepcut"], "monsters": { "faction": "beasts", "size": 3 } } }
+	var wm := LifeWorld.new(md)
+	var most_mana := 0
+	for i in 16:
+		wm.advance_days(1)
+		most_mana = maxi(most_mana, wm.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.type == "mana" and x.state == "open").size())
+	var made: Array = wm.s.dungeons.values().filter(func(x): return x.made_by == "mother" and not x.id.contains("_boss"))
+	check(most_mana == 1 and made.filter(func(x): return x.type == "ancient").size() >= 1 and made.size() >= 2,
+		"a maker's max counts only open mana dungeons; broken ones free the slot (%d made, most open mana %d)" % [made.size(), most_mana])
+	# max_knob: a relic's state moves the cap through a setting; max_range keeps it in bounds.
+	var mk := _dungeon_vale([])
+	mk.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 50, "max": 6, "max_knob": "pressure", "max_range": [1, 7],
+		"places": ["old_fort"], "monsters": {} } }
+	mk.relics = [{ "id": "stone_a", "place": "wilds", "state": "known" }, { "id": "stone_b", "place": "old_fort", "state": "known" }]
+	mk.relic_rules = { "effects": { "attuned": { "knobs": { "pressure": -0.5 } }, "corrupted": { "knobs": { "pressure": 0.25 } } } }
+	var wk := LifeWorld.new(mk)
+	var mm: Dictionary = mk.factions.mother.makes_dungeons
+	var caps := [wk.dungeons.max_made(mm)]
+	wk.relics.set_state("stone_a", "attuned", "crown")
+	caps.append(wk.dungeons.max_made(mm))
+	wk.relics.set_state("stone_b", "attuned", "crown")
+	caps.append(wk.dungeons.max_made(mm))
+	wk.relics.set_state("stone_b", "corrupted", "goblins")
+	wk.relics.set_state("stone_a", "corrupted", "goblins")
+	caps.append(wk.dungeons.max_made(mm))
+	check(caps == [6, 3, 1, 7], "a maker's cap follows a setting that relic states move, inside max_range (%s)" % [caps])
+	# Healing: an ancient dungeon near an attuned relic heals and closes; faster when empty; paused by a corrupted
+	# relic nearby; nothing without a relic in range.
+	var heal_rules := { "heal": { "relic_states": ["attuned"], "range": 2.0, "days": 10, "empty_factor": 3, "stop_states": ["corrupted"] } }
+	var heal_world := func(relics: Array, empty: bool) -> LifeWorld:
+		var hd := _dungeon_vale([{ "id": "old", "place": "deepcut", "type": "ancient", "rank": "F", "break_days": 900, "rebirth_days": 900,
+			"monsters": { "faction": "beasts", "size": 3 } }], heal_rules)
+		hd.relics = relics
+		var hw := LifeWorld.new(hd)
+		if empty:
+			hw.dungeons.beat_boss("old", "player_1")
+		return hw
+	var bright := { "id": "bright", "place": "old_fort", "state": "attuned", "holder": "crown" }
+	var hw1: LifeWorld = heal_world.call([bright], false)
+	var hseen := []
+	hw1.dungeons.dungeon_changed.connect(func(id, what, _d): hseen.append(what))
+	hw1.advance_days(8)
+	var mid := float(hw1.dungeons.dungeon("old").heal)
+	hw1.advance_days(4)
+	check(mid > 0.5 and mid < 1.0 and hw1.dungeons.dungeon("old").state == "gone" and hseen.has("healing") and hseen.has("healed") and hseen.has("gone"),
+		"an ancient dungeon near an attuned relic heals and closes (%.2f at day 8, %s)" % [mid, hseen])
+	var hw2: LifeWorld = heal_world.call([bright], true)
+	hw2.advance_days(5)
+	check(hw2.dungeons.dungeon("old").state == "gone" and hw2.events_of("dungeon_healed").size() == 1, "an empty ancient dungeon heals faster")
+	var hw3: LifeWorld = heal_world.call([bright, { "id": "dark", "place": "ironford", "state": "corrupted", "holder": "goblins" }], false)
+	hw3.advance_days(20)
+	check(hw3.dungeons.dungeon("old").state == "open" and float(hw3.dungeons.dungeon("old").heal) == 0.0, "a corrupted relic nearby pauses healing")
+	var hw4: LifeWorld = heal_world.call([{ "id": "far", "place": "southport", "state": "attuned", "holder": "crown" }], false)
+	hw4.advance_days(20)
+	check(hw4.dungeons.dungeon("old").state == "open" and float(hw4.dungeons.dungeon("old").heal) == 0.0, "no relic in range: no healing")
+	var hw5: LifeWorld = heal_world.call([bright], false)
+	hw5.dungeons.make("fresh", "wilds", "mana", 900, { "faction": "beasts", "size": 3 })
+	hw5.advance_days(20)
+	check(hw5.dungeons.dungeon("fresh").state == "open" and float(hw5.dungeons.dungeon("fresh").heal) == 0.0, "mana dungeons don't heal")
+	# block_relic_states: a maker skips places near a relic in a blocking state, and uses them again when it changes.
+	var blocked_world := func(block: bool) -> LifeWorld:
+		var bd := _dungeon_vale([])
+		bd.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 1, "first_day": 1, "max": 5, "break_days": 900,
+			"places": ["old_fort"], "monsters": {} } }
+		if block:
+			bd.factions.mother.makes_dungeons.block_relic_states = ["attuned"]
+			bd.factions.mother.makes_dungeons.block_range = 2.5
+		bd.relics = [{ "id": "calm", "place": "wilds", "state": "attuned", "holder": "crown" }]
+		return LifeWorld.new(bd)
+	var made_at := func(bw: LifeWorld) -> int:
+		return bw.s.dungeons.values().filter(func(x): return x.made_by == "mother").size()
+	var wb: LifeWorld = blocked_world.call(true)
+	wb.advance_days(5)
+	var while_calm: int = made_at.call(wb)
+	wb.relics.set_state("calm", "corrupted", "goblins")
+	wb.advance_days(3)
+	var wu: LifeWorld = blocked_world.call(false)
+	wu.advance_days(5)
+	check(while_calm == 0 and made_at.call(wb) == 1 and made_at.call(wu) == 1,
+		"a maker skips places near a relic in a blocking state, uses them again when it changes, and is unchanged when unset (%d, %d, %d)" % [while_calm, made_at.call(wb), made_at.call(wu)])
+	# A walking boss claims open ground nearby, never a relic's place.
+	for with_relic in [false, true]:
+		var bw := _dungeon_vale([{ "id": "walk", "place": "deepcut", "type": "mana", "rank": "F", "break_days": 2,
+			"monsters": { "faction": "beasts", "size": 3 } }], { "breaks": [{ "kind": "boss_walks", "weight": 1 }] })
+		if with_relic:
+			bw.relics = [{ "id": "stone", "place": "old_fort", "state": "known" }]
+		var ww := LifeWorld.new(bw)
+		ww.advance_days(3)
+		var walked: Array = ww.s.dungeons.values().filter(func(x): return x.id != "walk")
+		check(walked.is_empty() if with_relic else (walked.size() == 1 and walked[0].place == "old_fort" and walked[0].claim.holder == "walk_boss_0"),
+			"a walking boss claims new ground%s (%s)" % [", but not a relic's place" if with_relic else "", walked.map(func(x): return x.place)])
+	# 2. A mana dungeon whose boss is beaten before the break crumbles and leaves one spoil.
+	w = LifeWorld.new(_dungeon_vale([{ "id": "pool", "place": "deepcut", "type": "mana", "rank": "F", "break_days": 20,
+		"monsters": { "faction": "beasts", "size": 3 } }]))
+	seen = []
+	w.dungeons.dungeon_changed.connect(func(id, what, detail): seen.append([id, what, detail]))
+	w.advance_days(2)
+	w.dungeons.clear_floor("pool", "player_1", 1)
+	check(seen.any(func(x): return x[1] == "cleared_floor") and float(w.dungeons.dungeon("pool").neglect) < 0.01, "clearing floors pushes neglect down")
+	var boss := w.dungeons.holder("pool")
+	var sp := w.dungeons.beat_boss("pool", "player_1")
+	w.advance(2)
+	whats = seen.map(func(x): return x[1])
+	check(not sp.is_empty() and sp.from_boss == boss and sp.holder == "player_1" and w.s.spoils.size() == 1, "beating the boss gives one spoil to the winner")
+	check(whats.has("crumbling") and whats.has("gone") and whats.has("spoil") and not whats.has("broken"), "a beaten mana dungeon crumbles and is gone (%s)" % [whats])
+	# 3. An ancient dungeon whose boss is beaten never goes: a boss is reborn, or a nearby monster group moves in.
+	w = LifeWorld.new(_dungeon_vale([{ "id": "deep", "place": "wilds", "type": "ancient", "rank": "F", "rebirth_days": 3, "break_days": 900,
+		"monsters": { "faction": "beasts", "size": 4 } }]))
+	seen = []
+	w.dungeons.dungeon_changed.connect(func(id, what, detail): seen.append([id, what, detail]))
+	w.dungeons.beat_boss("deep", "player_1")
+	check(w.dungeons.holder("deep") == "" and w.dungeons.dungeon("deep").state == "open", "an empty ancient dungeon stands open")
+	w.advance_days(30)
+	check(w.dungeons.dungeon("deep").state == "open" and seen.any(func(x): return x[1] == "reborn") and w.dungeons.holder("deep") != "", "a new boss is born in it")
+	var data := _dungeon_vale([{ "id": "deep", "place": "wilds", "type": "ancient", "rank": "F", "rebirth_days": 900, "break_days": 900,
+		"monsters": { "faction": "beasts", "size": 4 } }], { "move_in_chance": 1.0, "move_in_range": 2.5 })
+	data.factions.wolves = { "kind": "monster", "might": 1.0 }
+	data.lairs = [{ "place": "old_fort", "faction": "wolves", "members": 20 }]
+	w = LifeWorld.new(data)
+	w.dungeons.beat_boss("deep", "player_1")
+	w.advance_days(2)
+	var dd := w.dungeons.dungeon("deep")
+	check(dd.claim.holder == "wolves" and dd.claim.kind == "group" and dd.monsters.faction == "wolves" and not w.events_of("dungeon_moved_in").is_empty(),
+		"a nearby monster group moves into an empty ancient dungeon (%s)" % [dd.claim])
+	# 4. A transferred claim moves the holder, and beating the new holder counts.
+	w = LifeWorld.new(_dungeon_vale([{ "id": "deep", "place": "wilds", "type": "ancient", "rank": "F", "break_days": 900,
+		"monsters": { "faction": "beasts", "size": 4 } }]))
+	check(w.dungeons.transfer_claim("deep", "great_beast_1", "boss"), "a monster can take a claim")
+	check(w.dungeons.holder("deep") == "great_beast_1" and not w.events_of("dungeon_claim_moved").is_empty(), "transfer_claim moves the holder (an event)")
+	check(not w.dungeons.transfer_claim("deep", "rebels") and not w.dungeons.transfer_claim("deep", "player_2", "agent")
+		and w.dungeons.holder("deep") == "great_beast_1", "only monsters hold a claim (L40): a kingdom or a player is refused")
+	check(w.dungeons.transfer_claim("deep", "beasts") and w.dungeons.dungeon("deep").claim.kind == "group", "a monster faction takes it as a group")
+	w.dungeons.transfer_claim("deep", "great_beast_1", "boss")
+	sp = w.dungeons.beat_boss("deep", "player_2")
+	check(sp.from_boss == "great_beast_1" and w.dungeons.holder("deep") == "", "beating the new holder counts")
+	var hooked := _dungeon_vale([{ "id": "deep", "place": "wilds", "type": "ancient", "rank": "F", "break_days": 900,
+		"monsters": { "faction": "beasts", "size": 4 } }], { "claim_kinds": ["boss", "group", "fiend"] })
+	var wh := LifeWorld.new(hooked)
+	check(wh.dungeons.transfer_claim("deep", "player_3", "fiend") and wh.dungeons.holder("deep") == "player_3", "dungeon_rules.claim_kinds lets a game add a monster-type holder")
+	# 5. identify reveals a spoil's effects; an unknown spoil hides them. A vex tag weights the roll toward curses.
+	var raw: Dictionary = w.s.spoils[sp.id]
+	check(sp.effects.is_empty() and sp.kind == "" and not sp.known, "an unknown spoil hides its kind and effects")
+	check(not raw.effects.is_empty() and raw.kind != "", "the spoil has a kind and effects underneath (%s)" % [raw])
+	var shown := w.dungeons.identify(sp.id, "player_2")
+	check(shown.known and shown.effects == raw.effects and shown.kind == raw.kind and w.dungeons.spoil(sp.id).known, "identify reveals it, from then on")
+	w = LifeWorld.new(_dungeon_vale([{ "id": "vexed", "place": "wilds", "type": "ancient", "rank": "F", "tags": ["vex"], "break_days": 900,
+		"monsters": { "faction": "beasts", "size": 4 } }]))
+	check(w.s.spoils.is_empty() and w.dungeons.identify(w.dungeons.beat_boss("vexed", "p").id, "p").kind == "curse", "a vex dungeon leaves a curse")
+	var item := w.dungeons.identify(LifeWorld.new(_dungeon_vale([{ "id": "x", "place": "wilds", "type": "mana", "rank": "F", "break_days": 900,
+		"monsters": {} }], {})).dungeons.beat_boss("x", "p").id, "p")
+	check(item.is_empty() or item.kind != "buff", "a spoil below its min_rank is never rolled")
+	# 6. v1 data (artificial / real) loads and acts as before.
+	var v1 := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	v1.factions.beasts = { "kind": "monster", "might": 1.0 }
+	v1.dungeon_rules = { "warn_fraction": 0.7, "rebirth_days": 2, "crumble_hours": 1 }
+	v1.dungeons = [{ "id": "old", "place": "wilds", "type": "real", "monsters": { "faction": "beasts", "size": 4 } },
+		{ "id": "hum", "place": "deepcut", "type": "artificial", "break_days": 6, "monsters": { "faction": "beasts", "size": 3 } },
+		{ "id": "gone", "place": "old_fort", "type": "artificial", "break_days": 60, "monsters": {} }]
+	w = LifeWorld.new(v1)
+	var at := {}
+	w.dungeons.dungeon_changed.connect(func(id, what, _detail): if not at.has(id + ":" + what): at[id + ":" + what] = w.hour)
+	check(w.dungeons.dungeon("old").type == "ancient" and w.dungeons.dungeon("hum").type == "mana", "v1 real / artificial load as ancient / mana")
+	w.dungeons.beat_boss("old", "player_1")
+	w.dungeons.beat_boss("gone", "player_1")
+	w.advance_days(8)
+	check(abs(int(at.get("hum:humming", -99)) - int(6 * 24 * 0.7)) <= 1 and abs(int(at.get("hum:broken", -99)) - 6 * 24) <= 1,
+		"a v1 artificial dungeon hums and breaks when it did before (%s)" % [at])
+	check(at.has("old:reborn") and abs(int(at["old:reborn"]) - 2 * 24) <= 1 and at.has("gone:gone"), "a v1 real dungeon is reborn; a beaten artificial one is gone")
+	# An old (v1) save gets the v2 fields on load and goes on.
+	var old_save := LifeWorld.new(v1).to_dict()
+	for od: Dictionary in old_save.dungeons.values():
+		od.type = "artificial" if od.type == "mana" else "real"
+		od.break_at = 6 * 24
+		for k in ["neglect", "claim", "rank", "floors", "tags", "spoils"]:
+			od.erase(k)
+	old_save.erase("spoils")
+	var w2 := LifeWorld.new(v1)
+	w2.from_dict(old_save)
+	w2.advance_days(7)
+	check(w2.dungeons.dungeon("hum").type == "ancient" and w2.dungeons.dungeon("old").claim.holder != "", "a v1 save loads and runs on v2")
+	# Save and load mid-flood give the same future.
+	var a := LifeWorld.new(_dungeon_vale([{ "id": "pool", "place": "deepcut", "type": "mana", "rank": "C", "break_days": 3,
+		"monsters": { "faction": "beasts", "size": 3 } }]))
+	a.advance_days(4)
+	var b := LifeWorld.new(_dungeon_vale([]))
+	b.from_bytes(a.to_bytes())
+	a.advance_days(10)
+	b.advance_days(10)
+	check(JSON.stringify(a.to_dict(), "", true, true) == JSON.stringify(b.to_dict(), "", true, true), "dungeons: same future after a save and load")
 
 
 ## Relics (any game's special places), seasonal raiders that want no goods, and preferred targets.

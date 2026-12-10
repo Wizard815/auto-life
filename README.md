@@ -48,7 +48,7 @@ The whole world runs as numbers, whether or not a player is nearby. When a playe
 - **Ruin:** a faction marked `ruins` (a giant beast, a great fire) wrecks the towns it beats.
   - A ruined town makes and uses a fraction of normal, its guards are gone, refugees crowd the towns next to it, and it rebuilds over months.
   - A beaten giant leaves remains that flood the nearest market.
-- **Dungeons:** artificial ones hum, then break and become real if nobody beats the boss. Real ones send monsters roaming and grow a new boss after one is beaten. A faction can keep opening new ones.
+- **Dungeons (v2):** mana dungeons hum, leak monsters and break when neglected, and become ancient; beaten, they crumble. Ancient ones never go: they send monsters roaming, and after a boss is beaten a new one is born or a nearby group moves in. Ranks, floors, a transferable claim (the boss is the core), and a spoil from every boss, unknown until identified. A faction can keep opening new ones.
 - **Relics:** special places factions race to hold. Light sides activate them and shield the towns near them; dark sides corrupt them. They can be captured back and forth. A world can tie held relics to its knobs (each one held makes some monster come more often). Goals fire when all are gathered, or when the dark side has enough.
 - **Ordinary people** (Songs of Syx style, at the scale of a whole country): every town's population is split into classes from the data (in the Japan demo: peasants, townsfolk, samurai, rōnin, mystics).
   - Each class is happy or not from food (the staple's price), safety, work (a serving class needs a living lord) and the laws. Happiness drives growth, people moving to better towns, crime and unrest.
