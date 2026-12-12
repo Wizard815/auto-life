@@ -316,6 +316,19 @@ law_passed (`needed`, `decreed`), happening (`on:<event kind>`, `date`, `chance`
 `spread`), death (`old_age`, `illness`, `battle`, `host_broken`, `happening:<id>`, `scripted`), hidden places (how
 found; `vis` = the finder). Without `events`, events are exactly as before.
 
+## Timed states (`states`, `life_states.gd`)
+
+Research report #7 (the Elite Dangerous background sim's states). A town or a side can be in a state, each going
+pending → active → recovering → over, for days set per kind. `states`: `{ kinds: { <state>: { target: "town" | "faction",
+pending, active, recovering (days), effects: { produce (x), unrest (+ a day), war_chance (x) }, recovering_effects (default
+half way to none), again_after (days) } }, triggers: [{ on: <event kind>, state, target: "place" | "faction" | "a" | "b"
+| "from" | "both", chance }], checks: [{ state, when: { staple_above, staple_below, unrest_above, unrest_below, at_war,
+ruined, besieged }, chance (a week) }] }`. Effects: LifeEconomy multiplies a town's output by `factor(town, "produce")`,
+LifeFactions a side's war chance by `factor(f, "war_chance")`, and the states add `unrest` a day. Happenings may require
+`{ "state": id }` (the town's, active) or `{ "faction_state": id }` (its owner's). API: `world.states.start(target, state,
+why)`, `end`, `has(target, state, phase)`, `phase`, `states_of`, `factor(target, key)`, `add(target, key)`. Events
+`state` with `{ state, phase, target }`. Off without data.
+
 ## Since you were here: the digest
 
 `world.history.digest(place, since_day, who = "", count = 10, reach = 1.0)` (owner 2026-12-10, research report #6):

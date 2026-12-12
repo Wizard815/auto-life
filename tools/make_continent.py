@@ -1252,6 +1252,19 @@ world["weather"] = {"model": "air", "climate": _climate, "swing": 3.0, "persist"
                              "snowed_in": "PLACEHOLDER travellers snowed in, in %s"}}
 print("climate:", ", ".join("%s %.0f..%.0f C" % (r, min(c["temp"]), max(c["temp"])) for r, c in _climate.items()))
 
+# --- Timed states (Auto-Life LifeStates, research report #7): towns and sides go through pending, active and recovering
+# states. Famine where the staple is very dear, a boom where it is cheap, unrest in a restless town, war weariness on
+# both sides after a peace. Numbers PROPOSED.
+world["states"] = {
+    "kinds": {"famine": {"target": "town", "pending": 5, "active": 30, "recovering": 20, "effects": {"produce": 0.8, "unrest": 0.004}, "again_after": 60},
+              "boom": {"target": "town", "pending": 5, "active": 40, "recovering": 20, "effects": {"produce": 1.15, "unrest": -0.003}, "again_after": 90},
+              "unrest": {"target": "town", "pending": 3, "active": 20, "recovering": 15, "effects": {"produce": 0.85}, "again_after": 45},
+              "war_weary": {"target": "faction", "pending": 0, "active": 90, "recovering": 60, "effects": {"war_chance": 0.2}}},
+    "triggers": [{"on": "peace", "state": "war_weary", "target": "both"}],
+    "checks": [{"state": "famine", "when": {"staple_above": 1.8}, "chance": 0.3},
+               {"state": "boom", "when": {"staple_below": 0.7, "at_war": False}, "chance": 0.15},
+               {"state": "unrest", "when": {"unrest_above": 0.6}, "chance": 0.4}]}
+
 # --- Event fields (Auto-Life, research report #1, #2, #5; shared with the TTRPG kit): who may know, why, how much it
 # matters. Everyone may know by default; rumours of relics and seekers are for the GM; salience by kind. PROPOSED.
 world["events"] = {"vis": {"default": ["all"], "kinds": {"relic_rumour": ["gm"], "relic_seekers": ["gm"], "threat": ["gm"]}},

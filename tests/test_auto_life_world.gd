@@ -64,6 +64,7 @@ func _init() -> void:
 	_load_order()
 	_event_fields()
 	_digest()
+	_timed_states()
 	_weather()
 	_terrain()
 	_feats()
@@ -2002,6 +2003,48 @@ func _join_gate() -> void:
 	var was: String = a.faction
 	w.ambition._seek_service(a)
 	check(a.faction == was and asked.all(func(c): return c.agent == "joiner" and c.has("to")), "a gate saying no to every side: they take service nowhere (asked %d times)" % asked.size())
+
+
+## Timed states (research report #7): pending, active, recovering, over; started by events, weekly checks or the game;
+## their effects on a town's output, unrest and a side's wish for war; happenings can require one.
+func _timed_states() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["states"] = { "kinds": {
+		"famine": { "target": "town", "pending": 2, "active": 5, "recovering": 4, "effects": { "produce": 0.5, "unrest": 0.02 } },
+		"weary": { "target": "faction", "pending": 0, "active": 10, "recovering": 0, "effects": { "war_chance": 0.0 }, "again_after": 30 } },
+		"triggers": [{ "on": "peace", "state": "weary", "target": "both" }],
+		"checks": [{ "state": "famine", "when": { "unrest_above": 0.5 }, "chance": 1.0 }] }
+	var w := LifeWorld.new(d)
+	var phases := []
+	w.event_added.connect(func(e: Dictionary) -> void: if e.kind == "state" and e.target == "kingsreach": phases.append(e.phase))
+	check(w.states.start("kingsreach", "famine", "test") and not w.states.start("kingsreach", "famine"), "a state starts once on a town")
+	check(w.states.has("kingsreach", "famine", "pending") and w.states.factor("kingsreach", "produce") == 1.0, "pending: no effect yet")
+	w.advance_days(3)   # the day's tick of day 0, 1, 2: pending for 2 days, active on day 2
+	check(w.states.has("kingsreach", "famine", "active") and w.states.factor("kingsreach", "produce") == 0.5, "active: the town makes half")
+	var u0 := float(w.s.settlements.kingsreach.unrest)
+	w.advance_days(5)
+	check(w.states.has("kingsreach", "famine", "recovering") and is_equal_approx(w.states.factor("kingsreach", "produce"), 0.75) and float(w.s.settlements.kingsreach.unrest) > u0,
+		"recovering: half way back; unrest rose while it lasted")
+	w.advance_days(4)
+	check(not w.states.has("kingsreach", "famine") and phases == ["pending", "active", "recovering", "over"], "then it is over (%s)" % [phases])
+	# Triggers: a peace makes both sides weary of war for a while (no war wish), and not again too soon.
+	w.factions.declare_war("crown", "goblins")
+	w.factions.make_peace("crown", "goblins")
+	check(w.states.has("crown", "weary", "active") and w.states.has("goblins", "weary") and w.states.factor("crown", "war_chance") == 0.0, "a peace: both sides weary of war")
+	w.states.end("crown", "weary")
+	check(not w.states.start("crown", "weary"), "not again before again_after days")
+	# Weekly checks: a restless town falls into famine.
+	w.s.settlements.ironford.unrest = 0.9
+	w.advance_days(8)
+	check(w.states.has("ironford", "famine"), "a weekly check starts a state where its conditions hold")
+	# Saves keep states.
+	var b := LifeWorld.new(d)
+	b.from_bytes(w.to_bytes())
+	w.advance_days(10)
+	b.advance_days(10)
+	check(JSON.stringify(b.s.states) == JSON.stringify(w.s.states), "the same states after a load")
+	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	check(not plain.states.on() and plain.states.factor("kingsreach", "produce") == 1.0 and not plain.s.has("states"), "no data: off")
 
 
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.
