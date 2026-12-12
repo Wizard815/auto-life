@@ -38,7 +38,7 @@ extends LifeModule
 ##       faction "nest": { per_dungeon, wait_hours, kind }
 ##       faction "makes_dungeons": { every_days, every_knob, first_day, max, max_knob, max_range, places, rank, break_days,
 ##                                  rebirth_days, monsters, block_relic_states, block_range, block_by: "range" | "region",
-##                                  tame_when: "all" | "any" }
+##                                  tame_when: "all" | "any", region_max, region_max_knob }
 ##       (break_days / rebirth_days / rank can be a list to pick from)
 
 signal dungeon_changed(id: String, what: String, detail: String)
@@ -662,6 +662,16 @@ func _maker(f: String, m: Dictionary) -> void:
 	var when := str(m.get("tame_when", "all"))
 	var free: Array = m.get("places", []).filter(func(p): return at(p).is_empty() and not (not block.is_empty() and \
 		(region_tamed(w.map.region_of(p), block, when) if by_region else relic_near(p, block, block_range))))
+	# A cap per region (region_max, scaled by region_max_knob): a region already holding that many open dungeons this
+	# maker made (mana or ancient) gets no more, so a region that stays wild doesn't fill up.
+	if m.has("region_max"):
+		var cap := roundi(float(m.region_max) * w.knob(m.get("region_max_knob", "")))
+		var per := {}
+		for d: Dictionary in s.dungeons.values():
+			if d.made_by == f and d.state == "open":
+				var r := w.map.region_of(d.place)
+				per[r] = int(per.get(r, 0)) + 1
+		free = free.filter(func(p): return int(per.get(w.map.region_of(p), 0)) < cap)
 	if free.is_empty():
 		return
 	var place: String = free[w.rng.randi() % free.size()]

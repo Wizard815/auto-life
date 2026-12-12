@@ -30,6 +30,7 @@ func _init() -> void:
 	_ported()
 	_dungeons_v2()
 	_dungeons_tamed()
+	_dungeon_region_max()
 	_relics()
 	_relic_rules()
 	_people()
@@ -302,6 +303,32 @@ func _dungeons_tamed() -> void:
 		"a cleared ancient dungeon is sealed (a mana one can't be)")
 	ws.advance_days(5)
 	check(ws.dungeons.dungeon("a").state == "gone" and not ws.dungeons.dungeon("a").boss_alive, "a sealed dungeon never comes back")
+
+
+## A per-region cap for a dungeon maker (region_max): a region full of the maker's open dungeons gets no more, another
+## region still does, and a slot frees when one closes.
+func _dungeon_region_max() -> void:
+	var md := _dungeon_vale([])
+	for p: Dictionary in md.places:
+		p.region = "east" if p.id in ["wilds", "old_fort"] else "vale"
+	md.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 1, "first_day": 1, "max": 9, "break_days": 900, "region_max": 1,
+		"places": ["old_fort", "wilds", "deepcut"], "monsters": { "faction": "beasts", "size": 3 } } }
+	var w := LifeWorld.new(md)
+	w.advance_days(10)
+	var open: Array = w.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.state == "open")
+	var regs: Array = open.map(func(x): return w.map.region_of(x.place))
+	check(open.size() == 2 and regs.count("east") == 1 and regs.count("vale") == 1, "one open dungeon per region, and the other region still forms one (%s)" % [regs])
+	var east: Dictionary = open.filter(func(x): return w.map.region_of(x.place) == "east")[0]
+	east.state = "gone"
+	w.advance_days(3)
+	check(w.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.state == "open" and w.map.region_of(x.place) == "east").size() == 1,
+		"when it closes, the slot frees and a new one forms there")
+	var plain := _dungeon_vale([])
+	plain.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 1, "first_day": 1, "max": 9, "break_days": 900,
+		"places": ["old_fort", "wilds", "deepcut"], "monsters": { "faction": "beasts", "size": 3 } } }
+	var wp := LifeWorld.new(plain)
+	wp.advance_days(10)
+	check(wp.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.state == "open").size() == 3, "without region_max, as before")
 
 
 func _dungeons_v2() -> void:
