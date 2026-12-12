@@ -90,6 +90,11 @@ var w := LifeWorld.lite({ "seed": 7, "hour_seconds": 1.0, "reactions": { ... }, 
   `why` adds up. `stack` makes a new entry every time (what full worlds have always done). `refresh` replaces the old
   value and starts its time again (Crusader Kings style). `add` adds the new value to the old one and starts the time
   again. `cap` (0 = none) keeps any single reason within ±cap. Without the key, worlds stack as before.
+  Pick by how your bonds grow: if friends and rivals come from many small repeated events ("won together" job after
+  job), use `add` (Party Idle found that `refresh` formed no bonds at all in a 70-minute run, while `add` with cap 20
+  gave 8-16 friend pairs and 0-4 rival pairs); `refresh` suits reasons that should not build up (a wage, a slight).
+- **Trait names:** the engine's trait is spelled `honor`. A game that calls it `honour` should list it so in
+  `reactions.traits`; `join()` without an `honor` value gives a random one, as for any missing trait.
 - **`memory`** `{ keep: 30, dates: true }`: how many memories each person keeps, and whether each one starts with
   the date. Without the key: 30, with dates, as before.
 - **`reactions`**: what happened, and how much it moves feelings.
