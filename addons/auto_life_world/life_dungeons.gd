@@ -40,6 +40,9 @@ extends LifeModule
 ##                                  rebirth_days, monsters, block_relic_states, block_range, block_by: "range" | "region",
 ##                                  tame_when: "all" | "any", region_max, region_max_knob }
 ##       (break_days / rebirth_days / rank can be a list to pick from)
+## Ecosystems (owner L71-L74, LifeEcology in life_ecology.gd): with data "species", every dungeon is a food chain per
+## floor (dungeon_rules.ecology). Overcrowding adds to neglect, what is pushed off floor 1 replaces the random leak, a
+## flood is made of the crowded kind, hunt() harvests and ecology() shows it. Without "species", nothing changes.
 
 signal dungeon_changed(id: String, what: String, detail: String)
 
@@ -53,7 +56,8 @@ func setup() -> void:
 	s.spoils = {}
 	for d: Dictionary in data.get("dungeons", []):
 		var made := make(d.id, d.place, d.get("type", "mana"), _pick(d.get("break_days", -1.0)), d.get("monsters", {}), "", false,
-			_pick(d.get("rebirth_days", -1.0)), str(_pick_any(d.get("rank", ""))), int(d.get("floors", 0)))
+			_pick(d.get("rebirth_days", -1.0)), str(_pick_any(d.get("rank", ""))), int(d.get("floors", 0)),
+			{ "species": d.get("species", []), "room": float(d.get("room", -1.0)) })
 		made.tags = d.get("tags", []).duplicate()
 		made.boss_name = d.get("boss_name", "")
 
@@ -145,7 +149,7 @@ func _boss_id(d: Dictionary) -> String:
 
 ## Opens a dungeon. "life" counts bosses born after the first, so a game can refill loot per boss.
 func make(id: String, place: String, type: String, break_days: float, monsters: Dictionary, made_by := "", tell := true,
-		rebirth_days := -1.0, rank := "", floors := 0) -> Dictionary:
+		rebirth_days := -1.0, rank := "", floors := 0, eco_opts := {}) -> Dictionary:
 	var d := { "id": id, "place": place, "type": _kind(type), "state": "open", "boss_alive": true, "monsters": monsters,
 		"made_by": made_by, "rank": rank, "floors": floors if floors > 0 else _floors_for(rank), "tags": [], "boss_name": "",
 		"boss": _by_rank("boss", rank, 1.0), "neglect": 0.0, "warned": false, "breaks": 0, "flood_until": -1, "flood_groups": 0,
@@ -153,9 +157,39 @@ func make(id: String, place: String, type: String, break_days: float, monsters: 
 		"claim": {} }
 	d.claim = { "holder": _boss_id(d), "kind": "boss", "since": w.hour }
 	s.dungeons[id] = d
+	if ecology_on():
+		_eco().start(d, eco_opts)
 	if tell:
 		_tell(d, "born", "dungeon_born", "a new dungeon opens near %s" % place)
 	return d
+
+
+# --- Ecosystems (life_ecology.gd) ---------------------------------------------------------
+
+var _ecology: LifeEcology
+
+
+## True when the data has "species": dungeons are food chains.
+func ecology_on() -> bool:
+	var sp: Variant = data.get("species", {})
+	return sp is Dictionary and not sp.is_empty()
+
+
+func _eco() -> LifeEcology:
+	if _ecology == null:
+		_ecology = LifeEcology.new(self)
+	return _ecology
+
+
+## Players hunt heads of a species on a floor (1 = top). Returns the harvest { good: amount } (L73); {} if none taken.
+func hunt(id: String, floor_no: int, species: String, heads: int, by: String) -> Dictionary:
+	return _eco().hunt(dungeon(id), floor_no, species, heads, by) if ecology_on() else {}
+
+
+## A dungeon's food chain for the game: { cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana,
+## room, heads, exact, crowded, starving, moving }] }; {} without species data.
+func ecology(id: String) -> Dictionary:
+	return _eco().picture(dungeon(id)) if ecology_on() else {}
 
 
 func at(place: String) -> Array:
@@ -218,6 +252,8 @@ func clear_floor(id: String, by: String, floors := 1) -> void:
 	var drop := float(_rules().get("clear_drop", 0.5)) * float(floors) / float(maxi(1, int(d.floors)))
 	d.neglect = maxf(0.0, float(d.neglect) - drop)
 	d.floors_cleared = int(d.floors_cleared) + floors
+	if d.has("eco"):
+		_eco().cleared(d, floors)
 	_tell(d, "cleared_floor", "dungeon_floor_cleared", "%s cleared %d floor(s) of the dungeon near %s" % [by, floors, d.place], by, { "by": by })
 
 
@@ -357,8 +393,8 @@ func _neglect(d: Dictionary, knob: float) -> void:
 		_tell(d, "humming", "dungeon_humming", "the dungeon near %s is humming" % d.place)
 	if float(d.neglect) >= 1.0:
 		_break(d)
-	elif w.rng.randf() < float(_rules().get("leak_chance", 0.5)) / 24.0:
-		_leak(d)
+	elif not d.has("eco") and w.rng.randf() < float(_rules().get("leak_chance", 0.5)) / 24.0:
+		_leak(d)   # with an ecosystem, leaks come from crowding instead (LifeEcology)
 
 
 ## A few monsters get out early (mana overflow) and roam the places nearby.
@@ -429,7 +465,16 @@ func _flood_group(d: Dictionary) -> void:
 	if towns.is_empty():
 		return
 	var to: String = towns[w.rng.randi() % towns.size()]
-	w.factions.send(f, _group_kind(f), d.place, to, float(d.monsters.get("size", 4.0)), "raid", { "dungeon": d.id, "flood": true })
+	var extra := { "dungeon": d.id, "flood": true }
+	if d.has("eco"):
+		# A flood is made of whatever is crowded: that species, in its faction when it has one.
+		var sp := _eco().flood_species(d)
+		if sp != "":
+			extra.species = sp
+			var sf := str(data.species.get(sp, {}).get("faction", ""))
+			if sf != "" and s.factions.has(sf):
+				f = sf
+	w.factions.send(f, _group_kind(f), d.place, to, float(d.monsters.get("size", 4.0)), "raid", extra)
 
 
 ## Spread: the dungeon's ground grows over a nearby place that isn't a town (a lair of its monsters there).
@@ -464,6 +509,8 @@ func _boss_walks(d: Dictionary) -> void:
 			e.monsters = d.monsters.duplicate()
 			e.reborn_at = -1
 			_set_claim(e, boss, "boss")
+			if e.has("eco") and d.has("eco"):
+				_eco().retop(e, d.eco.top)
 			_tell(e, "claimed", "dungeon_claimed", "the boss of the dungeon near %s takes over the empty dungeon near %s" % [d.place, e.place], boss,
 				{ "from_dungeon": d.id })
 			return
@@ -471,7 +518,7 @@ func _boss_walks(d: Dictionary) -> void:
 		return
 	var to: String = free[w.rng.randi() % free.size()]
 	var nd := make("%s_%d" % [d.id, w.hour], to, "ancient", float(d.break_days), d.monsters.duplicate(), d.made_by, false,
-		float(d.rebirth_days), d.rank)
+		float(d.rebirth_days), d.rank, 0, { "species": d.eco.cast.duplicate() } if d.has("eco") else {})
 	nd.tags = d.tags.duplicate()
 	nd.boss_name = d.boss_name
 	_set_claim(nd, boss, "boss")
@@ -497,9 +544,14 @@ func group_lost(g: Dictionary) -> void:
 
 
 func daily() -> void:
+	var eco_on := ecology_on()
 	for d: Dictionary in s.dungeons.values():
 		if d.state != "open":
 			continue
+		if eco_on:
+			if not d.has("eco"):
+				_eco().start(d)   # an old save, or species added later
+			_eco().tick(d)
 		if int(d.flood_until) >= 0:
 			var out: int = s.groups.filter(func(g): return g.get("dungeon", "") == d.id and g.get("flood", false)).size()
 			if out < int(d.flood_groups):
@@ -565,6 +617,8 @@ func _move_in(d: Dictionary) -> void:
 	l.members = float(l.members) - size
 	d.monsters = { "faction": l.faction, "size": size }
 	_set_claim(d, l.faction, "group")
+	if d.has("eco"):
+		_eco().moved_in(d, l.faction)
 	_tell(d, "moved_in", "dungeon_moved_in", "%s from %s move into the empty dungeon near %s" % [l.faction, lp, d.place], l.faction,
 		{ "faction": l.faction, "from": lp })
 
@@ -676,7 +730,7 @@ func _maker(f: String, m: Dictionary) -> void:
 		return
 	var place: String = free[w.rng.randi() % free.size()]
 	make("%s_%d" % [f, w.hour], place, "mana", _pick(m.get("break_days", 20.0)), m.get("monsters", {}), f, true,
-		_pick(m.get("rebirth_days", -1.0)), str(_pick_any(m.get("rank", ""))))
+		_pick(m.get("rebirth_days", -1.0)), str(_pick_any(m.get("rank", ""))), 0, { "species": m.get("species", []) })
 
 
 func _tell(d: Dictionary, what: String, kind: String, text: String, detail := "", extra := {}) -> void:

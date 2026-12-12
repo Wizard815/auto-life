@@ -50,6 +50,7 @@ The whole world runs as numbers, whether or not a player is nearby. When a playe
   - A ruined town makes and uses a fraction of normal, its guards are gone, refugees crowd the towns next to it, and it rebuilds over months.
   - A beaten giant leaves remains that flood the nearest market.
 - **Dungeons (v2):** mana dungeons hum, leak monsters and break when neglected, and become ancient; beaten, they crumble. Ancient ones never go: they send monsters roaming, and after a boss is beaten a new one is born or a nearby group moves in. Ranks, floors, a transferable claim (the boss is the core), and a spoil from every boss, unknown until identified. A faction can keep opening new ones.
+- **Dungeon ecosystems:** with `species` data, every dungeon is a food chain per floor (mana denser deeper down): prey breed, hunters eat, the boss is the top kind. Overhunting, a dead boss or crowding pushes monsters up a floor and out as leaks of that species; crowding adds to the break timer, players `hunt` for harvests, and `ecology(id)` shows each floor.
 - **Relics:** special places factions race to hold. Light sides activate them and shield the towns near them; dark sides corrupt them. They can be captured back and forth. A world can tie held relics to its knobs (each one held makes some monster come more often). Goals fire when all are gathered, or when the dark side has enough.
 - **Ordinary people** (Songs of Syx style, at the scale of a whole country): every town's population is split into classes from the data (in the Japan demo: peasants, townsfolk, samurai, rōnin, mystics).
   - Each class is happy or not from food (the staple's price), safety, work (a serving class needs a living lord) and the laws. Happiness drives growth, people moving to better towns, crime and unrest.
@@ -103,6 +104,7 @@ addons/auto_life_world/   the add-on (copy this folder into a game's addons/)
   life_agents.gd          named NPCs: traits, motives, opinions, memory; merchants, hunters, lords
   life_history.gd         calendar, script, storyteller, aging, heirs, chronicle, legends, town histories
 addons/auto_life_world/life_dungeons.gd   dungeons, nests, dungeon makers
+addons/auto_life_world/life_ecology.gd    dungeon food chains (species, floors, crowding, hunting)
 addons/auto_life_world/life_plans.gd      planner factions, ambushers, patrols
 addons/auto_life_world/life_people.gd     population classes, happiness, crime, bands; named people, families, heirs
 addons/auto_life_world/life_laws.gd       laws per kingdom, passed and repealed by lords
