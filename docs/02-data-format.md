@@ -316,6 +316,14 @@ law_passed (`needed`, `decreed`), happening (`on:<event kind>`, `date`, `chance`
 `spread`), death (`old_age`, `illness`, `battle`, `host_broken`, `happening:<id>`, `scripted`), hidden places (how
 found; `vis` = the finder). Without `events`, events are exactly as before.
 
+## People with ties: recast before create, kin with a face
+
+Research report #8. `people.notables.recast: { chance: 0.5 }`: when a town needs a new named person (promote), with that
+chance the best remembered person of that town (and class) who faded back into the crowd comes back instead of a
+stranger (most renowned, then most remembered, then the lower id), so a face players once knew returns.
+`meetings.kin: { spouse: 0.4, child: 0.3 }`: someone from the crowd who gets a name in a meeting may bring a named
+spouse and a child (`origin: "kin"`), so there is family to meet, inherit and mourn. Both off without the data.
+
 ## Timed states (`states`, `life_states.gd`)
 
 Research report #7 (the Elite Dangerous background sim's states). A town or a side can be in a state, each going

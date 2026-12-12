@@ -65,6 +65,7 @@ func _init() -> void:
 	_event_fields()
 	_digest()
 	_timed_states()
+	_recast_and_kin()
 	_weather()
 	_terrain()
 	_feats()
@@ -2045,6 +2046,47 @@ func _timed_states() -> void:
 	check(JSON.stringify(b.s.states) == JSON.stringify(w.s.states), "the same states after a load")
 	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
 	check(not plain.states.on() and plain.states.factor("kingsreach", "produce") == 1.0 and not plain.s.has("states"), "no data: off")
+
+
+## People with ties (research report #8): someone who faded back into the crowd may be the one named again (recast,
+## the best remembered first), and a named face may bring named kin.
+func _recast_and_kin() -> void:
+	var w := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0, "recast": { "chance": 1.0 } } } })
+	w.advance_days(5)
+	var town: String = w.s.notables.keys()[0]
+	var ids: Array = [w.people.promote(town, "").id, w.people.promote(town, "").id]
+	check(ids.size() >= 2, "set up: a town with named people")
+	if ids.size() < 2:
+		return
+	var a: Dictionary = w.s.agents[ids[0]]
+	var b: Dictionary = w.s.agents[ids[1]]
+	for x: Dictionary in [a, b]:
+		x.state = "faded"
+		w.s.notables[town].erase(x.id)
+		w.people.note_faded(x)
+	a.fame = 0.0
+	b.fame = 5.0
+	var back := w.people.promote(town, "")
+	check(back.id == b.id and b.state == "idle" and w.s.notables[town].has(b.id), "the better remembered one comes back, not a stranger")
+	var back2 := w.people.promote(town, "")
+	check(back2.id == a.id, "then the next one")
+	# Kin: a face named in a meeting brings a named spouse (and maybe a child).
+	var w2 := people_vale({ "people": { "notables": { "max": 60, "marry": 0.0, "child": 0.0, "death": 0.0 } }, "meetings": { "kin": { "spouse": 1.0, "child": 1.0 } } })
+	w2.advance_days(2)
+	var t2: String = w2.s.notables.keys()[0]
+	w2.agents.add_agent({ "id": "pl", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": t2 })
+	var id := w2.meetings.meet("pl", t2, "saved", "face_kin")
+	var f: Dictionary = w2.agents.agent(id)
+	check(str(f.get("spouse", "")) != "" and w2.agents.agent(f.spouse).spouse == f.id and w2.agents.agent(f.spouse).origin == "kin",
+		"a named face brings a named spouse")
+	# The same future after a load, with recasting on.
+	var b2 := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0, "recast": { "chance": 1.0 } } } })
+	b2.advance_days(30)
+	var b3 := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0, "recast": { "chance": 1.0 } } } })
+	b3.from_bytes(b2.to_bytes())
+	b2.advance_days(60)
+	b3.advance_days(60)
+	check(var_to_bytes(b2.s.agents) == var_to_bytes(b3.s.agents), "the same people after a load, with recasting")
 
 
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.
