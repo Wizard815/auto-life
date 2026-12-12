@@ -21,6 +21,7 @@ Numbers are PROPOSED tuning, not canon.
 | `weather` | climate and weather per region: snow, storms, floods, harvests (section "Weather" below) |
 | `terrain`, `biomes` | slower roads over mountains and through marsh, places' biomes and what they give (section "Terrain and biomes" below) |
 | `lineage` | the lineage book: ancestry, the long dead kept compactly, blood claims (section "Lineage" below) |
+| `profile`, `lite`, `reactions`, `opinions`, `memory` | Auto-Life Lite for small games (section "Lite" below, docs/15-lite.md) |
 | `rules` | tuning numbers (below) |
 | `contract_rules` | the response ladder's numbers (below) |
 | `diplomacy` | optional: `peace_after_days`, `peace_chance`, `war_chance` |
@@ -346,6 +347,26 @@ people there tell it (`heard: true`); without it, what happened within `reach` d
 player, agent or party id, or `"gm"`) filters by the events' `vis` (`world.history.may_know(event, who)`). Returns
 `[{ id, day, date, place, kind, text, because, salience, heard }]`. LifeTalk: `talk.since_count()`, `talk.since(i)`
 (from `talk.since_day`). A TTRPG between-session report builds on it (the kit's).
+
+## Lite: reactions, mood, opinions, memory (`reactions`, `opinions`, `memory`, `lite`; docs/15-lite.md)
+
+Any world may use these. Leave them out and nothing changes. `LifeWorld.lite(config)` fills small defaults (`profile:
+"lite"`, ordered places with no links, a calendar of `days_per_year`, no deaths of old age, `memory { keep: 12, dates:
+false }`, `opinions { repeat: "refresh", cap: 20 }`, no marching).
+- `opinions`: `{ repeat: "stack" | "refresh" | "add", cap }`. A repeated reason (same `why`) makes a new entry (stack,
+  the default), replaces the old one and starts its time again (refresh), or adds to it and starts its time again
+  (add). No single reason goes past ±`cap` (0 = none).
+- `memory`: `{ keep: 30, dates: true }`: memories kept per person, and whether each starts with the date.
+- `lite`: `{ hour_seconds: 1.0 }`: game seconds per engine hour (`world.advance_seconds`, and `seconds` in reactions).
+- `reactions`: `{ traits, alike_middle: 0.64, kinds: { <kind>: [{ who: a|both, about: mood|b, value, why, why_bad,
+  hours|days|seconds, minds: { <trait>: n }, alike, jitter, memory }] }, mood: { repeat, cap }, bonds: [{ id, both_at,
+  either_below, mark }], leave: { mood_below, hours|days|seconds, with, with_mood_below }, prune_days: 7 }`. Reasons
+  made from these (and `agents.add_opinion(..., hours)`) wear off by the hour (`until_h`).
+API: `world.reactions.react(kind, a, b, name_b)`, `mood`, `mood_reasons`, `add_mood`, `opinion`, `reasons`, `bond`,
+`bonded`, `mark`, `memories`, `traits`, `main_trait`, `alike`, `join`, `leave`, `who_leaves`, `talk_ctx`, signal
+`new_year(year)`. `LifeLines` picks talk lines from the game's own lines. `LifeWorld`: `events_since(id, kinds)`,
+`last_event_id`, `find_agents(role, faction, all)`, `pool` / `set_pool`, `faction_alive` / `set_alive`, `place_owner` /
+`set_owner`, `next_count`, `advance_to`, `advance_seconds`, `year_hours`.
 
 ## Extensions (shared with Auto-Life-Mod)
 

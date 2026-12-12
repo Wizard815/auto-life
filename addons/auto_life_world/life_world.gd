@@ -35,7 +35,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden", "states"]
+const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden", "states", "reactions"]
 
 var data: Dictionary
 var map: LifeMap
@@ -66,6 +66,8 @@ var lineage: LifeLineage
 var hidden: LifeHidden
 var weather: LifeWeather
 var states: LifeStates
+## Lite (docs/15-lite.md): reactions, mood, bonds; off without data "reactions".
+var reactions: LifeReactions
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 ## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
@@ -106,12 +108,13 @@ func _init(world_data: Dictionary) -> void:
 	hidden = LifeHidden.new(self)
 	weather = LifeWeather.new(self)
 	states = LifeStates.new(self)
+	reactions = LifeReactions.new(self)   # Lite
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, weather, states]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, weather, states, reactions]:
 		m.setup()
 
 
@@ -160,7 +163,7 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	var out: Array = [history, weather, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, states]
+	var out: Array = [history, weather, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, states, reactions]
 	if not _extra_list.is_empty():
 		out.append_array(_extra_list)
 	return out
@@ -644,3 +647,135 @@ func from_dict(state: Dictionary) -> void:
 		map.closed[key] = true
 	map.passes = s.get("link_passes", {}).duplicate(true)
 	map.clear_cache()
+
+
+# --- Lite (Auto-Life Lite, docs/15-lite.md) ---------------------------------------------
+# A small game's profile: the same engine with small defaults, and public calls so a game never touches w.s.
+# Nothing here runs unless called; full worlds are unchanged.
+
+## World data for a small game: config (any world data) over the Lite defaults below. config may also carry
+##   days_per_year (360): a calendar of one month of that many days, unless config has its own "calendar";
+##   hour_seconds (1.0): game seconds one engine hour stands for (kept in data "lite"; advance_seconds, "seconds");
+##   places: ids or place dictionaries, in order; no links are needed (default: one place "here").
+static func lite_data(config := {}) -> Dictionary:
+	var d := config.duplicate(true)
+	var dpy := int(d.get("days_per_year", 360))
+	d.erase("days_per_year")
+	var lc: Dictionary = d.get("lite", {})
+	lc.hour_seconds = float(d.get("hour_seconds", lc.get("hour_seconds", 1.0)))
+	d.erase("hour_seconds")
+	d.lite = lc
+	d.profile = "lite"
+	if not d.has("calendar"):
+		d.calendar = { "start": [1, 1, 1], "days_per_month": dpy, "months": 1 }
+	var places := []
+	for i in d.get("places", ["here"]).size():
+		var p = d.get("places", ["here"])[i]
+		var pd: Dictionary = { "id": str(p) } if not p is Dictionary else p.duplicate(true)
+		pd.merge({ "kind": "town", "region": "here", "at": [i, 0] }, false)
+		places.append(pd)
+	d.places = places
+	d.merge({ "seed": 1, "lifespan": { "old_age": 1000000 }, "memory": { "keep": 12, "dates": false },
+		"opinions": { "repeat": "refresh", "cap": 20.0 } }, false)
+	var rules: Dictionary = d.get("rules", {})
+	rules.merge({ "march_every": 1000000, "allegiance_every": 1000000, "max_events": 400 }, false)
+	d.rules = rules
+	return d
+
+
+## A new Lite world (see lite_data).
+static func lite(config := {}) -> LifeWorld:
+	return LifeWorld.new(lite_data(config))
+
+
+func is_lite() -> bool:
+	return str(data.get("profile", "")) == "lite"
+
+
+## Game seconds per engine hour (data lite.hour_seconds; 1.0 when not set).
+func hour_seconds() -> float:
+	return float(data.get("lite", {}).get("hour_seconds", 1.0))
+
+
+## Hours in this world's year (from the calendar).
+func year_hours() -> int:
+	return history._year_days(history.year()) * 24
+
+
+## Runs to an hour (nothing when it is already past).
+func advance_to(target_hour: int) -> void:
+	if target_hour > hour:
+		advance(target_hour - hour)
+
+
+## Runs on by game seconds; the part of an hour left over is kept (in the save) for the next call.
+func advance_seconds(seconds: float) -> void:
+	var t := float(s.get("lite_carry", 0.0)) + seconds / maxf(0.000001, hour_seconds())
+	var n := int(floor(t + 0.000001))
+	s.lite_carry = t - n
+	advance(n)
+
+
+## The id of the newest event (0 before any). Events have rising ids; the list keeps only the newest (max_events).
+func last_event_id() -> int:
+	return int(s.next_event) - 1
+
+
+## Events newer than an id, oldest first (only these kinds when kinds is not empty).
+func events_since(after_id: int, kinds: Array = []) -> Array:
+	var out := []
+	for i in range(s.events.size() - 1, -1, -1):
+		var e: Dictionary = s.events[i]
+		if int(e.id) <= after_id:
+			break
+		if kinds.is_empty() or kinds.has(e.kind):
+			out.push_front(e)
+	return out
+
+
+## Named people by role and faction ("" = any), living only unless all, sorted by id.
+func find_agents(role := "", faction := "", all := false) -> Array:
+	var out := []
+	for a: Dictionary in s.agents.values():
+		if (role == "" or a.get("role", "") == role) and (faction == "" or a.get("faction", "") == faction) \
+				and (all or agents.alive(a.id)):
+			out.append(a)
+	out.sort_custom(func(x, y): return str(x.id) < str(y.id))
+	return out
+
+
+## A faction's men (its pool).
+func pool(f: String) -> float:
+	return float(s.factions.get(f, {}).get("pool", 0.0))
+
+
+func set_pool(f: String, men: float) -> void:
+	if s.factions.has(f):
+		s.factions[f].pool = men
+
+
+func faction_alive(f: String) -> bool:
+	return bool(s.factions.get(f, {}).get("alive", false))
+
+
+## Raises or ends a faction without any event (a game's own story did it).
+func set_alive(f: String, alive: bool) -> void:
+	if s.factions.has(f):
+		s.factions[f].alive = alive
+
+
+## Gives a place to a faction quietly (no event, no history; hand_over and factions.change_owner tell the world).
+func set_owner(place: String, f: String) -> void:
+	if s.settlements.has(place):
+		s.settlements[place].owner = f
+		s.place_changed[place] = int(s.hour)
+
+
+func place_owner(place: String) -> String:
+	return str(s.settlements.get(place, {}).get("owner", ""))
+
+
+## A new number for making ids (the same counter the engine uses for its new people's ids, saved).
+func next_count() -> int:
+	s.gen_count = int(s.get("gen_count", 0)) + 1
+	return int(s.gen_count)

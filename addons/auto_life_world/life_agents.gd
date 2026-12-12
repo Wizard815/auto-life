@@ -105,34 +105,46 @@ func alive(id: String) -> bool:
 	return s.agents.has(id) and not s.agents[id].state in ["dead", "faded"]
 
 
+## Lite (docs/15-lite.md): data "memory" { keep: 30, dates: true } sets how many memories are kept and whether each
+## starts with the date. Without it, as always: 30, dated.
 func remember(a: Dictionary, text: String) -> void:
-	a.memory.append("%s: %s" % [w.date_string(), text])
-	if a.memory.size() > 30:
+	var mc: Dictionary = data.get("memory", {})
+	a.memory.append("%s: %s" % [w.date_string(), text] if mc.get("dates", true) else text)
+	while a.memory.size() > int(mc.get("keep", 30)):
 		a.memory.pop_front()
 
 
 # --- Opinions (timed reasons) ------------------------------------------------------
 
-func add_opinion(of: String, about: String, value: float, why: String, days := 365) -> void:
+## hours >= 0 (Lite, docs/15-lite.md): the reason lasts that many hours, not days. With data "opinions"
+## { repeat: "stack" | "refresh" | "add", cap } a repeated reason refreshes or adds up instead of stacking, and no
+## reason goes past +-cap (LifeReactions.put_reason). Without both, as always: a new entry for every reason.
+func add_opinion(of: String, about: String, value: float, why: String, days := 365, hours := -1) -> void:
 	if not s.agents.has(of):
 		return
 	var ops: Dictionary = s.agents[of].opinions
 	if not ops.has(about):
 		ops[about] = []
+	if hours >= 0 or data.has("opinions"):
+		LifeReactions.put_reason(ops[about], value, why, w.hour, hours if hours >= 0 else days * 24 + 24 - w.hour % 24, data.get("opinions", {}))
+		return
 	ops[about].append({ "value": value, "why": why, "until": w.day() + days })
 
 
+## A reason is in force while its day ("until") has not passed, and, for a reason timed by the hour (Lite), its hour.
 func opinion(of: String, about: String) -> float:
 	var total := 0.0
+	var today := w.day()
 	for m: Dictionary in s.agents.get(of, {}).get("opinions", {}).get(about, []):
-		if int(m.until) >= w.day():
+		if int(m.until) >= today and (not m.has("until_h") or int(m.until_h) > w.hour):
 			total += float(m.value)
 	return total
 
 
 ## [{ "value", "why" }] still active: what the game shows when a player asks "why does he hate me?".
 func opinion_reasons(of: String, about: String) -> Array:
-	return s.agents.get(of, {}).get("opinions", {}).get(about, []).filter(func(m): return int(m.until) >= w.day())
+	var today := w.day()
+	return s.agents.get(of, {}).get("opinions", {}).get(about, []).filter(func(m): return int(m.until) >= today and (not m.has("until_h") or int(m.until_h) > w.hour))
 
 
 func motives(id: String) -> Dictionary:

@@ -1,0 +1,624 @@
+{
+ "seed": 11,
+ "hour_seconds": 1.0,
+ "days_per_year": 360,
+ "places": [
+  "square",
+  "mill"
+ ],
+ "factions": {
+  "village": {
+   "kind": "free"
+  }
+ },
+ "agents": [
+  {
+   "id": "v00",
+   "name": "PLACEHOLDER villager 0",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.36,
+    "bravery": 0.22,
+    "loyalty": 0.62,
+    "honor": 0.16,
+    "ambition": 0.53
+   }
+  },
+  {
+   "id": "v01",
+   "name": "PLACEHOLDER villager 1",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.39,
+    "bravery": 0.15,
+    "loyalty": 0.51,
+    "honor": 0.13,
+    "ambition": 0.45
+   }
+  },
+  {
+   "id": "v02",
+   "name": "PLACEHOLDER villager 2",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.16,
+    "bravery": 0.17,
+    "loyalty": 0.44,
+    "honor": 0.76,
+    "ambition": 0.2
+   }
+  },
+  {
+   "id": "v03",
+   "name": "PLACEHOLDER villager 3",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.28,
+    "bravery": 0.6,
+    "loyalty": 0.86,
+    "honor": 0.56,
+    "ambition": 0.42
+   }
+  },
+  {
+   "id": "v04",
+   "name": "PLACEHOLDER villager 4",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.88,
+    "bravery": 0.14,
+    "loyalty": 0.79,
+    "honor": 0.33,
+    "ambition": 0.22
+   }
+  },
+  {
+   "id": "v05",
+   "name": "PLACEHOLDER villager 5",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.19,
+    "bravery": 0.35,
+    "loyalty": 0.75,
+    "honor": 0.24,
+    "ambition": 0.57
+   }
+  },
+  {
+   "id": "v06",
+   "name": "PLACEHOLDER villager 6",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.61,
+    "bravery": 0.4,
+    "loyalty": 0.54,
+    "honor": 0.15,
+    "ambition": 0.15
+   }
+  },
+  {
+   "id": "v07",
+   "name": "PLACEHOLDER villager 7",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.26,
+    "bravery": 0.64,
+    "loyalty": 0.44,
+    "honor": 0.35,
+    "ambition": 0.57
+   }
+  },
+  {
+   "id": "v08",
+   "name": "PLACEHOLDER villager 8",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.46,
+    "bravery": 0.34,
+    "loyalty": 0.74,
+    "honor": 0.66,
+    "ambition": 0.3
+   }
+  },
+  {
+   "id": "v09",
+   "name": "PLACEHOLDER villager 9",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.56,
+    "bravery": 0.52,
+    "loyalty": 0.8,
+    "honor": 0.68,
+    "ambition": 0.33
+   }
+  },
+  {
+   "id": "v10",
+   "name": "PLACEHOLDER villager 10",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.88,
+    "bravery": 0.19,
+    "loyalty": 0.43,
+    "honor": 0.71,
+    "ambition": 0.22
+   }
+  },
+  {
+   "id": "v11",
+   "name": "PLACEHOLDER villager 11",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.49,
+    "bravery": 0.13,
+    "loyalty": 0.63,
+    "honor": 0.71,
+    "ambition": 0.56
+   }
+  },
+  {
+   "id": "v12",
+   "name": "PLACEHOLDER villager 12",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.8,
+    "bravery": 0.35,
+    "loyalty": 0.66,
+    "honor": 0.58,
+    "ambition": 0.56
+   }
+  },
+  {
+   "id": "v13",
+   "name": "PLACEHOLDER villager 13",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.46,
+    "bravery": 0.77,
+    "loyalty": 0.86,
+    "honor": 0.48,
+    "ambition": 0.63
+   }
+  },
+  {
+   "id": "v14",
+   "name": "PLACEHOLDER villager 14",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.15,
+    "bravery": 0.66,
+    "loyalty": 0.62,
+    "honor": 0.89,
+    "ambition": 0.76
+   }
+  },
+  {
+   "id": "v15",
+   "name": "PLACEHOLDER villager 15",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.33,
+    "bravery": 0.41,
+    "loyalty": 0.63,
+    "honor": 0.12,
+    "ambition": 0.47
+   }
+  },
+  {
+   "id": "v16",
+   "name": "PLACEHOLDER villager 16",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.23,
+    "bravery": 0.19,
+    "loyalty": 0.15,
+    "honor": 0.71,
+    "ambition": 0.2
+   }
+  },
+  {
+   "id": "v17",
+   "name": "PLACEHOLDER villager 17",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.3,
+    "bravery": 0.41,
+    "loyalty": 0.8,
+    "honor": 0.16,
+    "ambition": 0.46
+   }
+  },
+  {
+   "id": "v18",
+   "name": "PLACEHOLDER villager 18",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.54,
+    "bravery": 0.81,
+    "loyalty": 0.76,
+    "honor": 0.79,
+    "ambition": 0.32
+   }
+  },
+  {
+   "id": "v19",
+   "name": "PLACEHOLDER villager 19",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.43,
+    "bravery": 0.39,
+    "loyalty": 0.81,
+    "honor": 0.87,
+    "ambition": 0.22
+   }
+  },
+  {
+   "id": "v20",
+   "name": "PLACEHOLDER villager 20",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.24,
+    "bravery": 0.29,
+    "loyalty": 0.29,
+    "honor": 0.49,
+    "ambition": 0.57
+   }
+  },
+  {
+   "id": "v21",
+   "name": "PLACEHOLDER villager 21",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.31,
+    "bravery": 0.1,
+    "loyalty": 0.44,
+    "honor": 0.4,
+    "ambition": 0.55
+   }
+  },
+  {
+   "id": "v22",
+   "name": "PLACEHOLDER villager 22",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.86,
+    "bravery": 0.65,
+    "loyalty": 0.51,
+    "honor": 0.59,
+    "ambition": 0.64
+   }
+  },
+  {
+   "id": "v23",
+   "name": "PLACEHOLDER villager 23",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.14,
+    "bravery": 0.82,
+    "loyalty": 0.72,
+    "honor": 0.8,
+    "ambition": 0.74
+   }
+  },
+  {
+   "id": "v24",
+   "name": "PLACEHOLDER villager 24",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.41,
+    "bravery": 0.42,
+    "loyalty": 0.18,
+    "honor": 0.61,
+    "ambition": 0.15
+   }
+  },
+  {
+   "id": "v25",
+   "name": "PLACEHOLDER villager 25",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.15,
+    "bravery": 0.27,
+    "loyalty": 0.23,
+    "honor": 0.37,
+    "ambition": 0.14
+   }
+  },
+  {
+   "id": "v26",
+   "name": "PLACEHOLDER villager 26",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.1,
+    "bravery": 0.22,
+    "loyalty": 0.18,
+    "honor": 0.39,
+    "ambition": 0.12
+   }
+  },
+  {
+   "id": "v27",
+   "name": "PLACEHOLDER villager 27",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.8,
+    "bravery": 0.59,
+    "loyalty": 0.22,
+    "honor": 0.3,
+    "ambition": 0.38
+   }
+  },
+  {
+   "id": "v28",
+   "name": "PLACEHOLDER villager 28",
+   "role": "villager",
+   "faction": "village",
+   "home": "mill",
+   "traits": {
+    "greed": 0.39,
+    "bravery": 0.2,
+    "loyalty": 0.78,
+    "honor": 0.89,
+    "ambition": 0.47
+   }
+  },
+  {
+   "id": "v29",
+   "name": "PLACEHOLDER villager 29",
+   "role": "villager",
+   "faction": "village",
+   "home": "square",
+   "traits": {
+    "greed": 0.49,
+    "bravery": 0.17,
+    "loyalty": 0.18,
+    "honor": 0.37,
+    "ambition": 0.31
+   }
+  }
+ ],
+ "reactions": {
+  "alike_middle": 0.64,
+  "kinds": {
+   "joined": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": 10.0,
+     "why": "PLACEHOLDER new job",
+     "seconds": 600
+    }
+   ],
+   "raise": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": 15.0,
+     "why": "PLACEHOLDER got a raise",
+     "seconds": 900
+    }
+   ],
+   "hurt": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": -4.0,
+     "why": "PLACEHOLDER got hurt",
+     "seconds": 600,
+     "memory": "PLACEHOLDER downed on a job"
+    }
+   ],
+   "won": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": 6.0,
+     "why": "PLACEHOLDER won a job",
+     "seconds": 600,
+     "memory": "PLACEHOLDER cleared a job"
+    }
+   ],
+   "lost": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": -8.0,
+     "why": "PLACEHOLDER lost a job",
+     "seconds": 600
+    }
+   ],
+   "paid": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": 2.0,
+     "why": "PLACEHOLDER paid on time",
+     "seconds": 300
+    }
+   ],
+   "unpaid": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": -10.0,
+     "why": "PLACEHOLDER not paid",
+     "seconds": 600
+    }
+   ],
+   "overworked": [
+    {
+     "who": "a",
+     "about": "mood",
+     "value": -3.0,
+     "why": "PLACEHOLDER worked too hard",
+     "seconds": 300
+    }
+   ],
+   "won_with": [
+    {
+     "who": "a",
+     "about": "b",
+     "value": 3.0,
+     "why": "PLACEHOLDER won together",
+     "seconds": 900
+    }
+   ],
+   "road_with": [
+    {
+     "who": "a",
+     "about": "b",
+     "value": 12.0,
+     "why": "PLACEHOLDER on the road together",
+     "seconds": 1800,
+     "alike": true
+    }
+   ],
+   "saved_by": [
+    {
+     "who": "a",
+     "about": "b",
+     "value": 10.0,
+     "why": "PLACEHOLDER saved me",
+     "seconds": 1200,
+     "memory": "PLACEHOLDER %s saved me"
+    }
+   ],
+   "kill_taken": [
+    {
+     "who": "a",
+     "about": "b",
+     "value": -5.0,
+     "why": "PLACEHOLDER stole my kill",
+     "seconds": 900,
+     "minds": {
+      "greed": 0.5,
+      "ambition": 0.6
+     }
+    }
+   ],
+   "loot_envy": [
+    {
+     "who": "a",
+     "about": "b",
+     "value": -6.0,
+     "why": "PLACEHOLDER got the best loot",
+     "seconds": 900,
+     "minds": {
+      "greed": 0.6
+     }
+    }
+   ],
+   "teamup": [
+    {
+     "who": "both",
+     "about": "b",
+     "value": 4.0,
+     "why": "PLACEHOLDER fought side by side",
+     "seconds": 900
+    }
+   ],
+   "chat": [
+    {
+     "who": "both",
+     "about": "b",
+     "value": 40.0,
+     "why": "PLACEHOLDER talks",
+     "why_bad": "PLACEHOLDER grates on me",
+     "seconds": 3600,
+     "alike": true,
+     "jitter": 3.0
+    }
+   ],
+   "insult": [
+    {
+     "who": "a",
+     "about": "b",
+     "value": -15.0,
+     "why": "PLACEHOLDER insulted me",
+     "seconds": 3600
+    }
+   ]
+  },
+  "bonds": [
+   {
+    "id": "lover",
+    "mark": "lover",
+    "both_at": 10
+   },
+   {
+    "id": "sworn",
+    "both_at": 60
+   },
+   {
+    "id": "friend",
+    "both_at": 25
+   },
+   {
+    "id": "rival",
+    "either_below": -25
+   }
+  ],
+  "leave": {
+   "mood_below": -15,
+   "seconds": 120,
+   "with": "friend",
+   "with_mood_below": 0
+  }
+ }
+}
