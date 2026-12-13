@@ -1287,6 +1287,18 @@ world["draws"] = {
               + [{"id": "trophies", "kind": "relic_blade", "item_kind": "trophy_blade", "fame": 0.5}],
     "fame": {"fade": 0.005, "steps": [0.5, 0.8], "reach": 0.5}, "host_days": 1.0}
 
+# --- Lair home, range and return (Auto-Life, research report #16): lairs prowl their home range (bands meet traders
+# on the roads), bands too long away stray and settle, bands whose lair is gone join kin or settle. No random numbers
+# here. Numbers PROPOSED.
+for _f, _ro in {"goblins": {"prowl": 0.15, "prowl_share": 0.15, "return_days": 20, "late": "settle", "homeless": "join"},
+                "beastkin": {"prowl": 0.1, "prowl_share": 0.15, "return_days": 25, "late": "settle", "homeless": "join"},
+                "trolls": {"prowl": 0.05, "prowl_share": 0.2, "homeless": "settle"},
+                "outlaws": {"prowl": 0.2, "prowl_share": 0.2, "return_days": 15, "late": "scatter", "homeless": "settle"},
+                "free_lances": {"prowl": 0.1, "prowl_share": 0.2, "return_days": 15, "late": "scatter", "homeless": "settle"},
+                "barrow_dead": {"homeless": "scatter"}}.items():
+    if _f in world["factions"]:
+        world["factions"][_f]["roam"] = _ro
+
 # --- Event fields (Auto-Life, research report #1, #2, #5; shared with the TTRPG kit): who may know, why, how much it
 # matters. Everyone may know by default; rumours of relics and seekers are for the GM; salience by kind. PROPOSED.
 world["events"] = {"vis": {"default": ["all"], "kinds": {"relic_rumour": ["gm"], "relic_seekers": ["gm"], "threat": ["gm"]}},

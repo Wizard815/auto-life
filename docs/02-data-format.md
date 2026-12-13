@@ -97,6 +97,21 @@ Lair factions can also have:
 
 A lair faction with empty `needs` never starves, and comes for the people.
 
+Home, range and return (research report #16; optional, a lair faction's `roam`): `{ range_days, prowl, prowl_share,
+linger_hours, prowl_kinds, return_days, late, homeless }`.
+- `range_days`: the lair's home range. Its raids and prowls go no further (default `raid_range`).
+- `prowl`: the chance a day that a fed lair sends one band (`prowl_share` of its members, default 0.15) to a place in
+  its range that is not a town (of `prowl_kinds`, default any). It waits `linger_hours` (12) and comes back, meeting
+  whoever is on the roads on the way.
+- `return_days`: a deadline. A band out longer than this (raiding, prowling, lying in wait) strays (`lair_strays`), and
+  its lair stops waiting for it. `late`: `"settle"` (default; it makes a lair where it stands, or joins one of its own
+  there) or `"scatter"` (it is gone).
+- `homeless`: what a band does when its lair was destroyed while it was out (without `roam`, such bands scatter at
+  once, as before): `"join"` (default; the nearest lair of its own faction in range takes it in, else it settles),
+  `"settle"` (a new lair where it stands) or `"scatter"`. Event `lair_rehomed { lair, to, how }`.
+- API: `world.factions.lair_range(place)`, `in_range(lair, place)`, `bands_of(lair)`. Prowling bands are groups of kind
+  `prowlers` with job `prowl`.
+
 ## People, laws, items (optional; leave them out and nothing changes)
 
 Scale setting: `people.notables.quiet_every` (default 1). Above 1, named people with no renown, post or spouse (not children) are looked at only every that many looks, with that many looks' worth of chances: the same over time for a fraction of the work. 4 is a good value for thousands of named people. Rule `max_events` (default 2000) is how many events stay in memory; older ones leave through `world.event_archived` and, after `world.set_archive(path)`, into that file, where `history.story_at` and `world.archived(place, since_day, reach)` still find them.

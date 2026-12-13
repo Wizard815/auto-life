@@ -1181,7 +1181,14 @@
      "bonus": 0.2
     }
    },
-   "max_gear_bonus": 0.8
+   "max_gear_bonus": 0.8,
+   "roam": {
+    "prowl": 0.15,
+    "prowl_share": 0.15,
+    "return_days": 20,
+    "late": "settle",
+    "homeless": "join"
+   }
   },
   "trolls": {
    "kind": "monster",
@@ -1197,7 +1204,12 @@
    "raid_fraction": 0.4,
    "raid_hunger": 0.3,
    "carry": 2.0,
-   "caution": 0.7
+   "caution": 0.7,
+   "roam": {
+    "prowl": 0.05,
+    "prowl_share": 0.2,
+    "homeless": "settle"
+   }
   },
   "beastkin": {
    "kind": "monster",
@@ -1212,7 +1224,14 @@
    "raid_range": 0.8,
    "raid_fraction": 0.4,
    "raid_hunger": 0.3,
-   "carry": 2
+   "carry": 2,
+   "roam": {
+    "prowl": 0.1,
+    "prowl_share": 0.15,
+    "return_days": 25,
+    "late": "settle",
+    "homeless": "join"
+   }
   },
   "barrow_dead": {
    "kind": "monster",
@@ -1229,7 +1248,10 @@
     "winter": 1.5
    },
    "carry": 0,
-   "caution": 0.8
+   "caution": 0.8,
+   "roam": {
+    "homeless": "scatter"
+   }
   },
   "wyrm": {
    "kind": "monster",
@@ -1311,7 +1333,14 @@
     "wait_hours": 48
    },
    "home": "nercrags",
-   "pool": 30
+   "pool": 30,
+   "roam": {
+    "prowl": 0.2,
+    "prowl_share": 0.2,
+    "return_days": 15,
+    "late": "scatter",
+    "homeless": "settle"
+   }
   },
   "free_lances": {
    "kind": "bandit",
@@ -1328,7 +1357,14 @@
    "carry": 2,
    "caution": 1.2,
    "home": "pracrags",
-   "pool": 20
+   "pool": 20,
+   "roam": {
+    "prowl": 0.1,
+    "prowl_share": 0.2,
+    "return_days": 15,
+    "late": "scatter",
+    "homeless": "settle"
+   }
   },
   "cult": {
    "kind": "bandit",
