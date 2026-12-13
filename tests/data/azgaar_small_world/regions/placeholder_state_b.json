@@ -1,0 +1,257 @@
+{
+ "_read_me": "Region placeholder_state_b of an imported Azgaar map: its places, roads, markets, towns, sites, lairs and dungeons.",
+ "places": [
+  {
+   "id": "placeholder_burg_4",
+   "name": "PLACEHOLDER Burg 4",
+   "kind": "town",
+   "region": "placeholder_state_b",
+   "at": [
+    660.0,
+    360.0
+   ],
+   "biome": "grassland",
+   "culture": "culture_placeholder_culture_b",
+   "religion": "PLACEHOLDER Faith B",
+   "capital": true,
+   "port": true,
+   "population": 9600
+  },
+  {
+   "id": "placeholder_burg_5",
+   "name": "PLACEHOLDER Burg 5",
+   "kind": "town",
+   "region": "placeholder_state_b",
+   "at": [
+    750.0,
+    480.0
+   ],
+   "biome": "wetland",
+   "culture": "culture_placeholder_culture_b",
+   "religion": "PLACEHOLDER Faith B",
+   "population": 2100
+  },
+  {
+   "id": "placeholder_burg_6",
+   "name": "PLACEHOLDER Burg 6",
+   "kind": "village",
+   "region": "placeholder_state_b",
+   "at": [
+    600.0,
+    510.0
+   ],
+   "biome": "taiga",
+   "culture": "culture_placeholder_culture_b",
+   "religion": "PLACEHOLDER Faith B",
+   "population": 500
+  },
+  {
+   "id": "placeholder_deep_hole",
+   "name": "PLACEHOLDER Deep Hole",
+   "kind": "dungeon",
+   "region": "placeholder_state_b",
+   "at": [
+    690.0,
+    600.0
+   ],
+   "marker": "dungeons",
+   "biome": "taiga",
+   "culture": "culture_placeholder_culture_b"
+  },
+  {
+   "id": "placeholder_burg_4_something_new",
+   "name": "placeholder_burg_4 something new",
+   "kind": "wild",
+   "region": "placeholder_state_b",
+   "at": [
+    705.0,
+    420.0
+   ],
+   "marker": "something-new",
+   "biome": "wetland",
+   "culture": "culture_placeholder_culture_b"
+  }
+ ],
+ "links": [
+  {
+   "a": "placeholder_burg_4",
+   "b": "placeholder_burg_4_sea_monsters",
+   "by": "sea",
+   "days": 2.53
+  },
+  {
+   "a": "placeholder_burg_4",
+   "b": "placeholder_burg_4_something_new",
+   "by": "road",
+   "days": 2.5
+  },
+  {
+   "a": "placeholder_burg_4_something_new",
+   "b": "placeholder_burg_5",
+   "by": "road",
+   "days": 2.5
+  },
+  {
+   "a": "placeholder_burg_5",
+   "b": "placeholder_burg_6",
+   "by": "trail",
+   "days": 6.8
+  },
+  {
+   "a": "placeholder_burg_6",
+   "b": "placeholder_deep_hole",
+   "by": "trail",
+   "days": 7.35
+  }
+ ],
+ "markets": {
+  "placeholder_burg_4": {
+   "produce": {
+    "grain": 59.14,
+    "fish": 5.8,
+    "salt": 2.87,
+    "wool": 0.79
+   },
+   "consume": {
+    "grain": 25.6,
+    "salt": 1.92,
+    "tools": 2.897,
+    "fish": 3.8,
+    "ale": 5.704,
+    "timber": 2.56,
+    "cloth": 0.0,
+    "wool": 0.64,
+    "weapons": 2.972
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 8.5
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 4.3
+    },
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 3.2
+    }
+   ],
+   "trades": [
+    "iron",
+    "salt"
+   ]
+  },
+  "placeholder_burg_5": {
+   "produce": {
+    "grain": 12.94
+   },
+   "consume": {
+    "grain": 5.6,
+    "salt": 0.42,
+    "tools": 0.616,
+    "fish": 0.8,
+    "ale": 1.248,
+    "timber": 0.56,
+    "cloth": 0.0,
+    "wool": 0.14
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "placeholder_burg_6": {
+   "produce": {
+    "grain": 5.54,
+    "timber": 4.73
+   },
+   "consume": {
+    "grain": 2.4,
+    "salt": 0.18,
+    "tools": 0.254,
+    "fish": 0.4,
+    "ale": 0.535,
+    "timber": 0.24,
+    "cloth": 0.0,
+    "wool": 0.06
+   },
+   "workshops": [],
+   "trades": []
+  }
+ },
+ "settlements": {
+  "placeholder_burg_4": {
+   "owner": "placeholder_state_b",
+   "loyal_to": "placeholder_state_b",
+   "stubborn": 0.4,
+   "guards": 44.4,
+   "guard_cap": 59.2,
+   "guard_growth": 0.43,
+   "fort": 2.0,
+   "tax": 12.8,
+   "size": 3.2,
+   "treasury": 900,
+   "rebuild_days": 240,
+   "population": 9600,
+   "culture": "culture_placeholder_culture_b"
+  },
+  "placeholder_burg_5": {
+   "owner": "placeholder_state_b",
+   "loyal_to": "placeholder_state_b",
+   "stubborn": 0.69,
+   "guards": 14.4,
+   "guard_cap": 19.2,
+   "guard_growth": 0.13,
+   "fort": 1.0,
+   "tax": 2.8,
+   "size": 0.7,
+   "treasury": 275,
+   "rebuild_days": 240,
+   "population": 2100,
+   "culture": "culture_placeholder_culture_b"
+  },
+  "placeholder_burg_6": {
+   "owner": "placeholder_state_b",
+   "loyal_to": "placeholder_state_b",
+   "stubborn": 0.37,
+   "guards": 9.6,
+   "guard_cap": 12.8,
+   "guard_growth": 0.09,
+   "fort": 1.0,
+   "tax": 1.2,
+   "size": 0.3,
+   "treasury": 175,
+   "rebuild_days": 240,
+   "population": 500,
+   "culture": "culture_placeholder_culture_b"
+  }
+ },
+ "sites": [],
+ "lairs": [],
+ "dungeons": [
+  {
+   "id": "placeholder_deep_hole",
+   "place": "placeholder_deep_hole",
+   "type": "real",
+   "monsters": {
+    "faction": "deep_things",
+    "size": 6
+   },
+   "rebirth_days": 20
+  }
+ ]
+}

@@ -1,0 +1,490 @@
+{
+ "_read_me": "PLACEHOLDER world imported from an Azgaar Fantasy Map Generator map (PLACEHOLDER Testland) by Auto-Life/tools/import_azgaar.py. Places, roads, sides, cultures and names come from the map; goods and numbers are made by rules (see _import). Positions in km. Numbers PROPOSED.",
+ "_import": {
+  "source": "azgaar_small.json",
+  "map": "PLACEHOLDER Testland",
+  "fmg_version": "1.99",
+  "km_per_px": 3.0,
+  "people_per_unit": 1000.0,
+  "speeds": {
+   "road": 30.0,
+   "trail": 22.5,
+   "sea": 90.0
+  },
+  "range_scale": 13.7,
+  "counts": {
+   "towns": 8,
+   "places": 15,
+   "links": 16,
+   "factions": 7,
+   "cultures": 3,
+   "name_cultures": 3
+  },
+  "guessed": [
+   "marker type 'something-new' unknown: a wild place",
+   "placeholder_burg_8 was cut off: a road to placeholder_burg_3 added",
+   "iron: not enough made in the map, placeholder_burg_1 makes the rest",
+   "goods, workshops and town numbers made by rules from size, biome and ports"
+  ]
+ },
+ "seed": 4242,
+ "calendar": {
+  "start": [
+   812,
+   4,
+   1
+  ],
+  "leap": "gregorian",
+  "month_days": [
+   31,
+   28,
+   31,
+   30,
+   31,
+   30,
+   31,
+   31,
+   30,
+   31,
+   30,
+   31
+  ],
+  "season_of_month": [
+   "winter",
+   "winter",
+   "spring",
+   "spring",
+   "spring",
+   "summer",
+   "summer",
+   "summer",
+   "autumn",
+   "autumn",
+   "autumn",
+   "winter"
+  ]
+ },
+ "speeds": {
+  "road": 30.0,
+  "trail": 22.5,
+  "sea": 90.0
+ },
+ "rules": {
+  "price_smoothing": 0.15,
+  "price_elasticity": 0.7,
+  "craft_markup": 1.25,
+  "days_cover": 20,
+  "transport_per_day": 0.047,
+  "flow_reach": 21.92,
+  "flow_per_pair": 14,
+  "fight_luck": 0.3,
+  "news_speed": 1.5,
+  "max_events": 6000,
+  "siege_days_per_fort": 4,
+  "allegiance_every": 15,
+  "allegiance_reach": 12.74,
+  "defect_chance": 0.08,
+  "retake_cooldown": 120,
+  "march_every": 45,
+  "neutral_join_factor": 0.25,
+  "rebuild_days": 240,
+  "refugee_reach": 8.22,
+  "nest_range": 4.79
+ },
+ "contract_rules": {
+  "escalate_days": 8,
+  "ask_again_days": 15,
+  "base_reward": 120,
+  "reward_per_strength": 6
+ },
+ "diplomacy": {
+  "peace_after_days": 240,
+  "peace_chance": 0.005,
+  "war_chance": 0.004
+ },
+ "war_goods": {
+  "weapons": 1.6,
+  "grain": 1.1,
+  "iron": 1.2
+ },
+ "lifespan": {
+  "old_age": 55,
+  "death_per_year_after": 0.05
+ },
+ "goods": {
+  "grain": {
+   "base": 2,
+   "spoil": 0.0005,
+   "days_cover": 200,
+   "seasons": {
+    "winter": {
+     "produce": 0.5,
+     "demand": 1.1
+    },
+    "spring": {
+     "produce": 0.4
+    },
+    "summer": {
+     "produce": 0.8
+    },
+    "autumn": {
+     "produce": 2.3
+    }
+   }
+  },
+  "fish": {
+   "base": 2,
+   "spoil": 0.02,
+   "days_cover": 10,
+   "seasons": {
+    "winter": {
+     "produce": 0.5
+    }
+   }
+  },
+  "salt": {
+   "base": 3
+  },
+  "timber": {
+   "base": 2
+  },
+  "iron": {
+   "base": 8
+  },
+  "wool": {
+   "base": 4
+  },
+  "cloth": {
+   "base": 14
+  },
+  "ale": {
+   "base": 4
+  },
+  "tools": {
+   "base": 18
+  },
+  "weapons": {
+   "base": 30
+  }
+ },
+ "factions": {
+  "free": {
+   "kind": "free",
+   "might": 1.0
+  },
+  "placeholder_state_a": {
+   "kind": "kingdom",
+   "name": "PLACEHOLDER Kingdom of State A",
+   "might": 1.13,
+   "pool": 340,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 32.06,
+   "aggression": 0.023,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "selor_ravene",
+   "seat": "placeholder_burg_1",
+   "house": "Selor",
+   "form": "Kingdom",
+   "culture": "culture_placeholder_culture_a"
+  },
+  "placeholder_state_b": {
+   "kind": "kingdom",
+   "name": "PLACEHOLDER Duchy of State B",
+   "might": 1.02,
+   "pool": 270,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 32.06,
+   "aggression": 0.02,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "lord": "kan_drakkon",
+   "seat": "placeholder_burg_4",
+   "house": "Kan",
+   "form": "Duchy",
+   "culture": "culture_placeholder_culture_b"
+  },
+  "free_towns": {
+   "kind": "kingdom",
+   "name": "PLACEHOLDER free towns",
+   "might": 1.0,
+   "pool": 70,
+   "recruit_per_town": 0.12,
+   "army_fraction": 0.4,
+   "war_range": 32.06,
+   "aggression": 0.002,
+   "margin": 1.3,
+   "max_armies": 1,
+   "march_every": 30,
+   "neutral": true,
+   "seat": "placeholder_burg_7"
+  },
+  "outlaws": {
+   "kind": "bandit",
+   "might": 1.0,
+   "needs": {
+    "grain": 0.15,
+    "iron": 0.03
+   },
+   "growth": 0.02,
+   "starve": 0.04,
+   "cap": 50,
+   "raid_range": 12.88,
+   "raid_fraction": 0.5,
+   "raid_hunger": 0.25,
+   "carry": 2.5,
+   "caution": 1.4,
+   "crafts": [
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": "weapons",
+     "per_day": 1
+    }
+   ],
+   "gear": {
+    "weapons": {
+     "bonus": 0.25
+    }
+   },
+   "max_gear_bonus": 1.0
+  },
+  "beasts": {
+   "kind": "monster",
+   "might": 1.2,
+   "needs": {
+    "grain": 0.1,
+    "fish": 0.05
+   },
+   "growth": 0.015,
+   "starve": 0.02,
+   "cap": 120,
+   "raid_range": 10.96,
+   "raid_fraction": 0.4,
+   "raid_hunger": 0.3,
+   "carry": 2
+  },
+  "deep_things": {
+   "kind": "monster",
+   "might": 1.2,
+   "nest": {
+    "per_dungeon": 1,
+    "wait_hours": 24,
+    "kind": "deep things"
+   }
+  }
+ },
+ "wars": [
+  [
+   "placeholder_state_a",
+   "placeholder_state_b"
+  ]
+ ],
+ "agents": [
+  {
+   "id": "selor_ravene",
+   "name": "Selor Ravene",
+   "role": "lord",
+   "faction": "placeholder_state_a",
+   "home": "placeholder_burg_1",
+   "born": 772,
+   "gender": "male",
+   "house": "Selor",
+   "traits": {
+    "ambition": 0.25,
+    "loyalty": 0.25,
+    "honor": 0.26,
+    "bravery": 0.42,
+    "greed": 0.29
+   }
+  },
+  {
+   "id": "kan_drakkon",
+   "name": "Kan Drakkon",
+   "role": "lord",
+   "faction": "placeholder_state_b",
+   "home": "placeholder_burg_4",
+   "born": 777,
+   "gender": "male",
+   "house": "Kan",
+   "traits": {
+    "ambition": 0.74,
+    "loyalty": 0.78,
+    "honor": 0.43,
+    "bravery": 0.6,
+    "greed": 0.36
+   }
+  }
+ ],
+ "floors": [
+  {
+   "role": "merchant",
+   "min": 12,
+   "template": {
+    "faction": "free",
+    "money": 500,
+    "capacity": 50,
+    "reach": 38.36
+   }
+  },
+  {
+   "role": "adventurer",
+   "min": 2,
+   "template": {
+    "faction": "free",
+    "power": 20,
+    "reach": 26.03
+   }
+  },
+  {
+   "role": "mercenary",
+   "min": 2,
+   "template": {
+    "faction": "free",
+    "power": 35,
+    "reach": 31.51,
+    "min_fee": 300
+   }
+  }
+ ],
+ "dungeon_rules": {
+  "warn_fraction": 0.7,
+  "rebirth_days": 20,
+  "crumble_hours": 2
+ },
+ "terrain": {
+  "factor": {
+   "wetland": 1.4,
+   "taiga": 1.15,
+   "temperate_deciduous_forest": 1.1,
+   "temperate_rainforest": 1.2,
+   "tropical_rainforest": 1.3,
+   "tropical_seasonal_forest": 1.15,
+   "hot_desert": 1.2,
+   "cold_desert": 1.2,
+   "tundra": 1.2,
+   "glacier": 1.6
+  },
+  "from_biome": true
+ },
+ "cultures": {
+  "culture_wildlands": {
+   "name": "Wildlands",
+   "type": "Generic",
+   "base": 1
+  },
+  "culture_placeholder_culture_a": {
+   "name": "PLACEHOLDER Culture A",
+   "type": "Naval",
+   "base": 0
+  },
+  "culture_placeholder_culture_b": {
+   "name": "PLACEHOLDER Culture B",
+   "type": "Highland",
+   "base": 1
+  }
+ },
+ "names": {
+  "cultures": {
+   "culture_placeholder_culture_a": {
+    "samples": [
+     "Lirava",
+     "Melosa",
+     "Talinor",
+     "Serivan",
+     "Olamire",
+     "Velisa",
+     "Marovel",
+     "Taniel",
+     "Selora",
+     "Livanor",
+     "Amorel",
+     "Nerivan",
+     "Pelisa",
+     "Ravolin",
+     "Simara",
+     "Teloria",
+     "Valorin",
+     "Lomira",
+     "Saverin",
+     "Moralis",
+     "Ilavene",
+     "Torisel",
+     "Navela",
+     "Elorin",
+     "Mirasel"
+    ],
+    "min": 4,
+    "max": 9
+   },
+   "culture_placeholder_culture_b": {
+    "samples": [
+     "Krogar",
+     "Durnak",
+     "Brakka",
+     "Gorvek",
+     "Thrandok",
+     "Kazgor",
+     "Rugnar",
+     "Drakkel",
+     "Borgun",
+     "Hrothak",
+     "Grimdal",
+     "Vorkan",
+     "Tarkus",
+     "Brodnek",
+     "Kargun",
+     "Dolgrim",
+     "Hakkon",
+     "Murdak",
+     "Gorrak",
+     "Skarnok",
+     "Bruntek",
+     "Rokvar",
+     "Zurgan",
+     "Throkk",
+     "Dagmor"
+    ],
+    "min": 3,
+    "max": 8
+   },
+   "culture_wildlands": {
+    "samples": [
+     "Krogar",
+     "Durnak",
+     "Brakka",
+     "Gorvek",
+     "Thrandok",
+     "Kazgor",
+     "Rugnar",
+     "Drakkel",
+     "Borgun",
+     "Hrothak",
+     "Grimdal",
+     "Vorkan",
+     "Tarkus",
+     "Brodnek",
+     "Kargun",
+     "Dolgrim",
+     "Hakkon",
+     "Murdak",
+     "Gorrak",
+     "Skarnok",
+     "Bruntek",
+     "Rokvar",
+     "Zurgan",
+     "Throkk",
+     "Dagmor"
+    ],
+    "min": 3,
+    "max": 8
+   }
+  },
+  "default_culture": "culture_placeholder_culture_a"
+ }
+}

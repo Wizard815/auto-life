@@ -4,6 +4,7 @@ A living-world (A-Life) add-on for Godot 4.7 in plain GDScript. It is not tied t
 
 - **Demo worlds:** the random continent (below), and the fantasy vale the tests use. A game's own world (the owner's Japan setting is one) lives in that game's project and loads the same way.
 - **Second demo world: a random continent** (owner, 2026-12-06), in `worlds/continent/`, made by `tools/make_continent.py` from a seed. It has no real history or story behind it: a Europe-style continent about two Skyrims big at 1:100, starting 1300-04-01 after a random 500-year past (wars, usurpers, divided realms, rebels, a holy order, a league of free cities). It uses every part of the add-on. See `worlds/continent/README.md`.
+- **Azgaar import:** `tools/import_azgaar.py --in map.json --out worlds/mymap` turns an Azgaar Fantasy Map Generator full JSON export into a world folder: burgs become towns, states kingdoms (wars and allies from their diplomacy), routes roads and sea lanes with travel days, markers wild places, ruins, dungeons, lairs and mines, and each culture names its people from the map's name bases (`names.cultures`). See docs/14-building-worlds.md.
 - **Test world:** a small fantasy valley (the goblin story).
 - **Historical example:** Japan 1866.
 

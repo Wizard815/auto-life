@@ -406,7 +406,7 @@ func _floors() -> void:
 		var home: String = homes[w.rng.randi() % homes.size()]
 		s.gen_count = int(s.gen_count) + 1
 		var d: Dictionary = f.get("template", {}).duplicate(true)
-		var nm := w.new_name()
+		var nm := w.new_name("", { "place": home, "role": f.role })
 		d.merge({ "id": "%s_%d" % [f.role, s.gen_count], "name": nm if nm != "" else "PLACEHOLDER %s %d" % [f.role, s.gen_count], "role": f.role,
 			"home": home, "born": year() - w.rng.randi_range(18, 35) }, true)
 		var a := w.agents.add_agent(d)

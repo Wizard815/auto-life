@@ -1,6 +1,6 @@
 # 14. Building a world for a game
 
-Design, 2026-12-10. **Not built.** The owner answered L60–L64 the same day (section 11); the sections above follow them.
+Design, 2026-12-10. **Mostly not built** (built so far: 4a Azgaar import, 6a-6c). The owner answered L60–L64 the same day (section 11); the sections above follow them.
 
 Owner, 2026-12-10: "How to build the Auto life system and have it modular for other worlds. how to import towns and world
 and lore and population and arcs ... how to import the map with markers and distance and heightmap and weather and temps
@@ -84,6 +84,36 @@ One JSON file per world, next to its inputs (`Japan/world.recipe.json`). Example
 | **Lore kinds** | a small map of tags/folders to kinds (`lore_kinds.json`: "town" → settlement, "npc" → person, "clan" → house...) | how the adapter sorts pages; each world's tags differ, so this is data, never code |
 | **Arcs** (history, plans, fated events) | timeline events and story pages | `past`, house renown, grudges, `fate` entries, `plan` steps (all PROPOSED until the owner makes them canon) |
 | **Reference docs** (Wikipedia, period books, facts sheets) | build time only | not read by the sim. People (or an AI helper, section 8) use them to fill table fields: "this town was a post station" → a rest-stop tag |
+
+### 4a. Azgaar import (built 2026-12-12: `tools/import_azgaar.py`)
+
+The first map-maker adapter (research report item 17). It reads an Azgaar Fantasy Map Generator "full JSON" export
+(File > Export > JSON, full) and writes a world folder like `worlds/continent` (`world.json` + `regions/*.json`), which
+`LifeWorld.load_world_dir` loads.
+
+```
+python3 tools/import_azgaar.py --in map.json --out worlds/mymap [--speed 30] [--sea-speed 90] [--scale 1000] [--min-pop 0] [--seed 1]
+```
+
+- `--speed`: km a day on roads (default 30, walking pace; trails 3/4 of it). The demos use a game pace of about 190.
+- `--sea-speed`: km a day by sea (default 3 x speed).
+- `--scale`: people per unit of burg population. Azgaar keeps it in thousands: the default is the map's own
+  `populationRate` x `urbanization` (1000 x 1 in a default map).
+- `--min-pop`: burgs with fewer people are left out (never a capital). `--seed`: the world's seed (default the map's).
+
+| Azgaar | Becomes |
+|---|---|
+| burgs | places: `city` (10,000+), `town` (2,000+), `village`; `capital`, `port`, `population`, `culture`, `religion`, `biome` (from the cell); region = province, else state, else `wilds`. Each also gets a market and a settlement (size = people / 3000; citadel and walls make the fort) |
+| states | `kingdom` factions with `culture`, `form`, a lord at the capital. Diplomacy: Enemy -> `wars`, Rival -> `rivals`, Ally/Friendly -> `likes`, Suspicion -> `hates`. Burgs of no state -> `free_towns` |
+| cultures, nameBases | `culture` on places, settlements and factions; `names.cultures` from each culture's name base (the `b` samples, `min`, `max`); `default_culture` = the most populous |
+| routes | links between the burgs and marked places a route passes: days = length x distanceScale (km, mi, nmi, league...) / speed. roads `road`, trails `trail`, sea routes `sea`. No routes (older maps): nearest towns joined by road |
+| markers | volcanoes, sacred places, springs... `wild`; ruins, necropolises, battlefields `ruin`; dungeons, portals, rifts `dungeon` (with a `dungeons` entry); caves `cave`; brigands, pirates (outlaws) and monsters (beasts) `lair`; mines `site` making iron. Inns, bridges, fairs and the like are `marks` on the nearest town. Unknown types: `wild`. Names from the map's notes |
+
+Everything the map lacks (goods, workshops, guards, ranges) is made by rules; ranges are the continent's, scaled by how
+far apart this map's towns are. A place cut off from the rest is joined to the nearest town. All of it is listed in
+`world.json` `_import.guessed`. **Checked only on a hand-written fixture** (`tests/data/azgaar_small.json`, with
+`tests/test_import_azgaar.py` and `tests/test_azgaar.gd`, which loads the output and runs 30 days); it should be checked
+again on a real FMG export (the owner can export one), since the real file may differ in details from memory.
 
 ## 5. One frame for the sim and the game
 
@@ -186,7 +216,8 @@ that stand for bundles of numbers, fits here too: `tags/*.json`.)
 2. **Climate and weather** (6b), with Japan's `climate.json` as its first data.
 3. **Terrain and biomes** (6c).
 4. **The recipe and builder** (7): first the continent as a recipe (no inputs), then Japan moved over in steps.
-5. **Adapters**: LegendKeeper first (from `lk_reader.py`), then CSV tables; others when a world needs them.
+5. **Adapters**: LegendKeeper first (from `lk_reader.py`), then CSV tables; others when a world needs them. Azgaar
+   maps: built (4a).
 6. The LLM proposal step (8), inside the builder UI.
 7. The builder UI (7) as a Godot editor plugin, then live changes with DM approval (L64).
 

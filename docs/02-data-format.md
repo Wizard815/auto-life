@@ -10,7 +10,7 @@ Numbers are PROPOSED tuning, not canon.
 |---|---|
 | `seed` | random seed (the same seed and data always give the same history) |
 | `calendar` | `start` [year, month, day], `leap` ("gregorian" or none), and either `month_days` (e.g. [31, 28, ...]) or `days_per_month` × `months`; `season_of_month` (one season name per month) |
-| `names` | `{ surnames, male, female }`: name pools for newcomers and heirs |
+| `names` | `{ surnames, male, female }`: name pools for newcomers and heirs; optional `cultures` and `default_culture`: names made per culture (below) |
 | `past` | optional: `[{ year, text, place, kind }]`, the world's history before it starts (from a history generator); read with `history.past(place)`. Towns keep their own lines in settlement `history` |
 | `settings` | sliders `[{ id, label, min, max, step, default }]`: a slider with a rule's id replaces it; others are knobs that fields name (`aggression_knob`, ...) |
 | `dungeons`, `dungeon_rules`, `spoils`, `loot`, `species_lore` | see "Dungeons" below |
@@ -427,6 +427,18 @@ Gates asked today: "war", "peace", "ruin", "death", "marry", "pass_law", "defect
 skipped). `world.namer` (a Callable, default none): asked for the name of anyone the engine creates
 (`namer.call(ctx) -> String`, ctx `{ gender, place, faction, class, house, role }` as far as the caller knows; "" keeps
 the engine's own name from data "names"); `world.new_name(gender, ctx)`, `world.name_for(ctx)`.
+
+**Per-culture names** (`life_names.gd`, off without the data). `names.cultures`: `{ <culture id>: { samples, min, max,
+order, tries, keep } }`. `samples` is `{ given_m, given_f, given, family, place }` lists, or one list used for every kind
+(a missing kind uses a near one: given_m <-> given_f, family <- given). New names are made from the samples by a small
+letter chain (which letter follows the last `order` letters, default 2), with the world's rng: `min`/`max` letters
+(3, 12), never a sample itself, no stutters ("Annna"), not one of the culture's last `keep` (200) made names
+(`s.made_names`, saved). `names.default_culture`: the culture for someone nothing else points to. The culture comes from
+ctx `culture`, else the place's `culture` (place data, then its settlement), else the place owner's, else ctx `faction`'s
+(faction data `culture`), else the default. Full names are "Family Given" like the plain lists; a `house` in ctx is kept
+as the family. A game's `namer` still goes first. Without `cultures`, the plain lists work as before with the same rng
+draws. `world.culture_name(culture, kind = "", gender = "")`: a full name, or one word of a kind (`place` for a game
+naming its own new villages). `tools/import_azgaar.py` writes these from an Azgaar map's name bases.
 
 
 ## Feats and epithets (`renown.feats`)

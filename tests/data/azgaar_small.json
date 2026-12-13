@@ -1,0 +1,98 @@
+{
+  "info": { "version": "1.99", "description": "Hand-written test map shaped like an Azgaar FMG full JSON export. All names are made up PLACEHOLDERs.", "mapName": "PLACEHOLDER Testland", "width": 320, "height": 240, "seed": "4242" },
+  "settings": { "distanceUnit": "km", "distanceScale": 3, "areaUnit": "square", "populationRate": 1000, "urbanization": 1, "mapName": "PLACEHOLDER Testland",
+    "options": { "year": 812, "era": "PLACEHOLDER Era", "eraShort": "PE" } },
+  "mapCoordinates": { "latT": 20, "latN": 55, "latS": 35, "lonT": 25, "lonW": -10, "lonE": 15 },
+  "pack": {
+    "cells": [
+      { "i": 0, "p": [10, 10], "h": 5, "biome": 0, "burg": 0, "state": 0, "culture": 0, "religion": 0, "province": 0, "pop": 0 },
+      { "i": 1, "p": [100, 100], "h": 24, "biome": 4, "burg": 1, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 30 },
+      { "i": 2, "p": [140, 110], "h": 30, "biome": 4, "burg": 2, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 12 },
+      { "i": 3, "p": [120, 150], "h": 38, "biome": 6, "burg": 3, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 6 },
+      { "i": 4, "p": [220, 120], "h": 22, "biome": 4, "burg": 4, "state": 2, "culture": 2, "religion": 2, "province": 0, "pop": 25 },
+      { "i": 5, "p": [250, 160], "h": 21, "biome": 12, "burg": 5, "state": 2, "culture": 2, "religion": 2, "province": 0, "pop": 8 },
+      { "i": 6, "p": [200, 170], "h": 45, "biome": 9, "burg": 6, "state": 2, "culture": 2, "religion": 2, "province": 0, "pop": 4 },
+      { "i": 7, "p": [160, 200], "h": 33, "biome": 3, "burg": 7, "state": 0, "culture": 0, "religion": 0, "province": 0, "pop": 2 },
+      { "i": 8, "p": [60, 200], "h": 28, "biome": 4, "burg": 8, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 1 },
+      { "i": 10, "p": [120, 105], "h": 26, "biome": 4, "burg": 0, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 5 },
+      { "i": 11, "p": [180, 115], "h": 27, "biome": 4, "burg": 0, "state": 2, "culture": 2, "religion": 2, "province": 0, "pop": 5 },
+      { "i": 12, "p": [235, 140], "h": 23, "biome": 12, "burg": 0, "state": 2, "culture": 2, "religion": 2, "province": 0, "pop": 3 },
+      { "i": 13, "p": [160, 165], "h": 52, "biome": 6, "burg": 0, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 2 },
+      { "i": 14, "p": [90, 180], "h": 80, "biome": 10, "burg": 0, "state": 1, "culture": 1, "religion": 0, "province": 1, "pop": 0 },
+      { "i": 15, "p": [170, 140], "h": 40, "biome": 6, "burg": 0, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 1 },
+      { "i": 16, "p": [230, 200], "h": 60, "biome": 9, "burg": 0, "state": 2, "culture": 2, "religion": 2, "province": 0, "pop": 0 },
+      { "i": 17, "p": [150, 160], "h": 44, "biome": 6, "burg": 0, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 1 },
+      { "i": 18, "p": [110, 60], "h": 65, "biome": 10, "burg": 0, "state": 1, "culture": 1, "religion": 1, "province": 1, "pop": 0 },
+      { "i": 19, "p": [270, 90], "h": 10, "biome": 0, "burg": 0, "state": 0, "culture": 0, "religion": 0, "province": 0, "pop": 0 },
+      { "i": 20, "p": [140, 70], "h": 8, "biome": 0, "burg": 0, "state": 0, "culture": 0, "religion": 0, "province": 0, "pop": 0 },
+      { "i": 21, "p": [190, 75], "h": 8, "biome": 0, "burg": 0, "state": 0, "culture": 0, "religion": 0, "province": 0, "pop": 0 }
+    ],
+    "features": [0, { "i": 1, "land": false, "border": true, "type": "ocean", "cells": 500 }, { "i": 2, "land": true, "border": false, "type": "island", "cells": 300 }],
+    "cultures": [
+      { "i": 0, "name": "Wildlands", "base": 1, "type": "Generic", "center": 0 },
+      { "i": 1, "name": "PLACEHOLDER Culture A", "base": 0, "type": "Naval", "center": 1, "code": "PA", "expansionism": 1.2 },
+      { "i": 2, "name": "PLACEHOLDER Culture B", "base": 1, "type": "Highland", "center": 4, "code": "PB", "expansionism": 1.0 },
+      { "i": 3, "name": "PLACEHOLDER Gone Culture", "base": 0, "removed": true }
+    ],
+    "burgs": [
+      {},
+      { "i": 1, "name": "PLACEHOLDER Burg 1", "cell": 1, "x": 100, "y": 100, "state": 1, "culture": 1, "population": 14.2, "capital": 1, "port": 1, "citadel": 1, "walls": 1, "plaza": 1, "temple": 1, "shanty": 0, "type": "Naval", "feature": 2 },
+      { "i": 2, "name": "PLACEHOLDER Burg 2", "cell": 2, "x": 140, "y": 110, "state": 1, "culture": 1, "population": 3.4, "capital": 0, "port": 0, "citadel": 0, "walls": 1, "plaza": 1, "temple": 0, "shanty": 0, "type": "Generic", "feature": 2 },
+      { "i": 3, "name": "PLACEHOLDER Burg 3", "cell": 3, "x": 120, "y": 150, "state": 1, "culture": 1, "population": 0.8, "capital": 0, "port": 0, "type": "Generic", "feature": 2 },
+      { "i": 4, "name": "PLACEHOLDER Burg 4", "cell": 4, "x": 220, "y": 120, "state": 2, "culture": 2, "population": 9.6, "capital": 1, "port": 1, "citadel": 1, "walls": 1, "plaza": 1, "temple": 1, "shanty": 1, "type": "Naval", "feature": 2 },
+      { "i": 5, "name": "PLACEHOLDER Burg 5", "cell": 5, "x": 250, "y": 160, "state": 2, "culture": 2, "population": 2.1, "capital": 0, "port": 0, "type": "Lake", "feature": 2 },
+      { "i": 6, "name": "PLACEHOLDER Burg 6", "cell": 6, "x": 200, "y": 170, "state": 2, "culture": 2, "population": 0.5, "capital": 0, "port": 0, "type": "Highland", "feature": 2 },
+      { "i": 7, "name": "PLACEHOLDER Burg 7", "cell": 7, "x": 160, "y": 200, "state": 0, "culture": 0, "population": 0.3, "capital": 0, "port": 0, "type": "Generic", "feature": 2 },
+      { "i": 8, "name": "PLACEHOLDER Burg 8", "cell": 8, "x": 60, "y": 200, "state": 1, "culture": 1, "population": 0.4, "capital": 0, "port": 0, "type": "Generic", "feature": 2 },
+      { "i": 9, "name": "PLACEHOLDER Burg Removed", "cell": 13, "x": 160, "y": 165, "state": 1, "culture": 1, "population": 1.0, "capital": 0, "removed": true }
+    ],
+    "states": [
+      { "i": 0, "name": "Neutrals", "urban": 0.3, "rural": 1 },
+      { "i": 1, "name": "PLACEHOLDER State A", "fullName": "PLACEHOLDER Kingdom of State A", "form": "Monarchy", "formName": "Kingdom", "capital": 1, "center": 1, "culture": 1, "type": "Naval", "expansionism": 1.3,
+        "diplomacy": ["x", "x", "Enemy", "Suspicion"], "neighbors": [2] },
+      { "i": 2, "name": "PLACEHOLDER State B", "fullName": "PLACEHOLDER Duchy of State B", "form": "Monarchy", "formName": "Duchy", "capital": 4, "center": 4, "culture": 2, "type": "Highland", "expansionism": 1.0,
+        "diplomacy": ["x", "Enemy", "x", "Ally"], "neighbors": [1] },
+      { "i": 3, "name": "PLACEHOLDER State Gone", "capital": 0, "culture": 2, "removed": true, "diplomacy": ["x", "Suspicion", "Ally", "x"] }
+    ],
+    "provinces": [0, { "i": 1, "state": 1, "center": 1, "burg": 1, "name": "PLACEHOLDER Province 1", "formName": "Shire", "fullName": "PLACEHOLDER Shire of Province 1" }],
+    "religions": [
+      { "i": 0, "name": "No religion" },
+      { "i": 1, "name": "PLACEHOLDER Faith A", "type": "Organized", "form": "Church" },
+      { "i": 2, "name": "PLACEHOLDER Faith B", "type": "Folk", "form": "Shamanism" }
+    ],
+    "rivers": [{ "i": 1, "name": "PLACEHOLDER River", "source": 13, "mouth": 1, "length": 40 }],
+    "markers": [
+      { "i": 0, "type": "volcanoes", "icon": "🌋", "x": 90, "y": 180, "cell": 14 },
+      { "i": 1, "type": "ruins", "icon": "🏺", "x": 170, "y": 140, "cell": 15 },
+      { "i": 2, "type": "dungeons", "icon": "🗝️", "x": 230, "y": 200, "cell": 16 },
+      { "i": 3, "type": "brigands", "icon": "💰", "x": 150, "y": 160, "cell": 17 },
+      { "i": 4, "type": "mines", "icon": "⛏️", "x": 110, "y": 60, "cell": 18 },
+      { "i": 5, "type": "inns", "icon": "🍻", "x": 120, "y": 105, "cell": 10 },
+      { "i": 6, "type": "sea-monsters", "icon": "🦑", "x": 270, "y": 90, "cell": 19 },
+      { "i": 7, "type": "something-new", "icon": "?", "x": 235, "y": 140, "cell": 12 }
+    ],
+    "routes": [
+      { "i": 0, "group": "roads", "feature": 2, "points": [[100, 100, 1], [120, 105, 10], [140, 110, 2], [180, 115, 11], [220, 120, 4]] },
+      { "i": 1, "group": "roads", "feature": 2, "points": [[220, 120, 4], [235, 140, 12], [250, 160, 5]] },
+      { "i": 2, "group": "trails", "feature": 2, "points": [[140, 110, 2], [120, 150, 3], [160, 165, 13], [200, 170, 6], [250, 160, 5]] },
+      { "i": 3, "group": "trails", "feature": 2, "points": [[120, 150, 3], [160, 200, 7]] },
+      { "i": 4, "group": "searoutes", "feature": 1, "points": [[100, 100, 1], [140, 70, 20], [190, 75, 21], [220, 120, 4]] },
+      { "i": 5, "group": "roads", "feature": 2, "points": [[300, 230, 99], [310, 235, 98]] }
+    ]
+  },
+  "biomesData": {
+    "i": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "name": ["Marine", "Hot desert", "Cold desert", "Savanna", "Grassland", "Tropical seasonal forest", "Temperate deciduous forest", "Tropical rainforest", "Temperate rainforest", "Taiga", "Tundra", "Glacier", "Wetland"]
+  },
+  "notes": [
+    { "id": "marker0", "name": "PLACEHOLDER Fire Mount", "legend": "PLACEHOLDER a smoking peak" },
+    { "id": "marker2", "name": "PLACEHOLDER Deep Hole", "legend": "PLACEHOLDER an old dungeon" },
+    { "id": "burg1", "name": "PLACEHOLDER Burg 1", "legend": "PLACEHOLDER the capital of State A" }
+  ],
+  "nameBases": [
+    { "name": "PLACEHOLDER Base Soft", "i": 0, "min": 4, "max": 9, "d": "lns", "m": 0.1,
+      "b": "Lirava,Melosa,Talinor,Serivan,Olamire,Velisa,Marovel,Taniel,Selora,Livanor,Amorel,Nerivan,Pelisa,Ravolin,Simara,Teloria,Valorin,Lomira,Saverin,Moralis,Ilavene,Torisel,Navela,Elorin,Mirasel" },
+    { "name": "PLACEHOLDER Base Hard", "i": 1, "min": 3, "max": 8, "d": "kgr", "m": 0.2,
+      "b": "Krogar,Durnak,Brakka,Gorvek,Thrandok,Kazgor,Rugnar,Drakkel,Borgun,Hrothak,Grimdal,Vorkan,Tarkus,Brodnek,Kargun,Dolgrim,Hakkon,Murdak,Gorrak,Skarnok,Bruntek,Rokvar,Zurgan,Throkk,Dagmor" }
+  ]
+}
