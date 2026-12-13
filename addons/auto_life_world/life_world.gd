@@ -372,6 +372,9 @@ func event(kind: String, place: String, text: String, extra := {}) -> Dictionary
 		history._chronicle(text, place, kind)
 	gossip.happened(e)
 	event_added.emit(e)
+	# Heralds cry big events in the towns in reach (LifeRoam; only with data "heralds").
+	if data.has("heralds") and factions.roam != null:
+		factions.roam.herald(e)
 	return e
 
 

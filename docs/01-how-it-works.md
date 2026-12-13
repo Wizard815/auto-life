@@ -59,6 +59,7 @@ A lair is a camp of a monster or bandit faction at a fort, ruin or wild place.
   - **buys:** the money is spent on things: magic for smart goblins, rifles for rōnin bought through Nagasaki or Shimonoseki.
   - **caution:** a smart faction weighs guards more and picks weaker targets. A reckless one raids anything when hungry.
 - **Full lairs swarm:** a band leaves to found a new lair nearby, so the problem spreads if it is ignored.
+- **Home and range** (optional, faction `roam`): a lair keeps to its range. Raids pick targets within `range_days` of home, and with `site_weights` they are weighed by the places it likes (water, fields, roads), with some chance in the pick. Prowling bands wander the range a few stops, pick up what they find, fight whoever they meet on the roads and come back. A band out too long turns home (`turn_days`); if the road is shut it waits; past `return_days` it strays and settles a new lair or scatters. A band whose lair was destroyed joins kin or makes a new lair. Towns near a band see it: a `sighting` names the area and the kind, never the lair, so players find the lair by putting sightings together. Heralds (data `heralds`) cry big events in the towns around, and a rising some days before it starts.
 
 The same rules give very different monsters. Tune needs, crafts, fence, buys and caution in the data, and you get mindless raiders, a goblin trading clan, or rōnin arming themselves with Western rifles.
 

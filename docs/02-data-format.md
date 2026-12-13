@@ -97,20 +97,62 @@ Lair factions can also have:
 
 A lair faction with empty `needs` never starves, and comes for the people.
 
-Home, range and return (research report #16; optional, a lair faction's `roam`): `{ range_days, prowl, prowl_share,
-linger_hours, prowl_kinds, return_days, late, homeless }`.
-- `range_days`: the lair's home range. Its raids and prowls go no further (default `raid_range`).
-- `prowl`: the chance a day that a fed lair sends one band (`prowl_share` of its members, default 0.15) to a place in
-  its range that is not a town (of `prowl_kinds`, default any). It waits `linger_hours` (12) and comes back, meeting
-  whoever is on the roads on the way.
-- `return_days`: a deadline. A band out longer than this (raiding, prowling, lying in wait) strays (`lair_strays`), and
-  its lair stops waiting for it. `late`: `"settle"` (default; it makes a lair where it stands, or joins one of its own
-  there) or `"scatter"` (it is gone).
-- `homeless`: what a band does when its lair was destroyed while it was out (without `roam`, such bands scatter at
-  once, as before): `"join"` (default; the nearest lair of its own faction in range takes it in, else it settles),
-  `"settle"` (a new lair where it stands) or `"scatter"`. Event `lair_rehomed { lair, to, how }`.
-- API: `world.factions.lair_range(place)`, `in_range(lair, place)`, `bands_of(lair)`. Prowling bands are groups of kind
-  `prowlers` with job `prowl`.
+### Home, range, prowls, sightings and heralds (`roam`, `heralds`; `life_roam.gd`)
+
+Research report #16 (Rain World's dens, Project Zomboid's heard-of hordes). Off without the data; nothing changes then
+(no new keys, no random draws). The code is `LifeRoam`, reached as `world.factions.roam`.
+
+A lair faction's `roam` (every key optional): `{ range_days, site_weights: { <key>: weight, default: 1.0 },
+pick: "weighted" | "best", prowl, prowl_share: 0.15, linger_hours: 12, prowl_kinds, stops: 1, finds: { good: per head
+per stop }, turn_days, return_days, late: "settle" | "scatter", settle_kinds, homeless: "join" | "settle" | "scatter",
+sight: { reach_days: 1.0, every_hours: 24, chance: 1.0, text: { seen, struck } } }`.
+- `range_days`: the lair's home range. Its raids and prowls go no further (default `raid_range`; never more than it).
+- `site_weights`: how much the faction likes a place. Keys a place matches: its kind, biome, region, `tags`, the kinds
+  and terrains of its links (road, sea, river, forest...), `market`, `site` (it has sites) and the goods its sites make.
+  Matched keys add up; a place matching none weighs `default`. Weight 0 = never. With it, each raid target's usual score
+  is multiplied by the place's weight and the target is drawn at random by score (`pick: "best"` takes the top one;
+  without `site_weights` the top one is the default, as before), and prowl stops are drawn by weight.
+- `prowl`: the chance a day that a fed lair (hunger at most 0.8, 4+ members, no band already prowling) sends one band
+  (`prowl_share` of its members) to a place in its range that is not a town (of `prowl_kinds`, default any). It waits
+  `linger_hours` there, goes on to `stops` places in all (default 1), picks up `finds` at each stop (per head) and
+  comes home with them. It fights hostile groups it meets on the roads (traders, travellers, players' parties), like
+  raiders do. Prowling bands are groups of kind `prowlers` with job `prowl`; the lair counts them in `prowl`.
+- `turn_days`: a soft deadline. A raid or prowl band out this long (it carries `turn_by`, an hour) turns home at its
+  next stop. With no way home (a closed road) it waits where it is and tries again each hour.
+- `return_days`: the hard deadline (default 0 = none; `turn_days` x 2 when only `turn_days` is given). A band out
+  longer than this (raiding, prowling, lying in wait, waiting for a road) strays (`lair_strays { lair, band }`), and
+  its lair stops waiting for it. `late`: `"settle"` (default; it makes a lair where it stands, at `settle_kinds` places
+  if given, never in a town; or joins one of its own there) or `"scatter"` (it is gone).
+- `homeless`: what a band does when its lair was destroyed (or starved) while it was out, once it gets back (without
+  `roam`, such bands scatter at once, as before): `"join"` (default; the nearest lair of its own faction in range takes
+  it in, else it settles), `"settle"` (a new lair where it stands) or `"scatter"`. Event `lair_rehomed { lair, to, how }`.
+- A band beaten in a fight no longer counts as out of its lair. (Without `roam`, a lair whose raiders are beaten keeps
+  waiting for them and never raids again; this is fixed for `roam` factions only, so worlds without it stay the same.)
+- `sight`: when a band of the faction reaches a stop with a town or market within `reach_days`, at most once per
+  `every_hours` (and by `chance`), and whenever it strikes (a raid), there is an event `sighting` at the place it
+  stands: `{ faction, what (group kind), how: "seen" | "struck", near (the nearest town), count }`, `_because`
+  `sighted:<how>`. It never carries the lair (no `lair` or `home` key; never at a lair). It spreads like any event
+  (gossip, news). Players find the lair by putting sightings together. Note: the older `raid` and `lair_strays` events
+  still carry `lair`, because towns' threats and contracts are built from it; a game should not show that key.
+
+`heralds` (world data): `[{ on: event kind or [kinds], major: true (only major events), min_salience (needs data
+`events`), factions: [...], reach_days: 5, max_towns: 10, key (a text key for the game), text: "heralds cry: %s"
+(%s = the event's text), days_before, text_before: "heralds warn: the %s will rise in %d days" }]`.
+- When a matching event happens, an event `herald` goes out in each town within `reach_days` of it (all towns for an
+  event with no place), nearest first, up to `max_towns`: `{ about (event id), on (event kind), key, faction }`,
+  `_because` `herald:<kind>`.
+- `days_before` (with `on: "rising_wakes"`): `days_before` days before a rising's start, a `herald` goes out in the
+  towns of its `regions` (or near its first `from_places`, or everywhere): `{ on, rising, key, faction, days_before }`.
+  For dungeons, herald `dungeon_humming` (it comes before a break) or `dungeon_break` itself.
+
+API: `world.factions.lair_range(place)`, `in_range(lair, place)`, `bands_of(lair)` (also on `world.factions.roam`),
+`world.factions.roam.weight(faction, place)`, `roam.stamp(faction)` (the `turn_by` a band gets), `roam.seen(group)`.
+State (only with the data): groups `turn_by`, `stops_left`, `visited`, `seen_hour`; lairs `prowl`.
+
+Two sessions built this at once and were merged into one: the keys above are the first's (`range_days`, `prowl`,
+`return_days`, `late`, `homeless`) plus the second's weights, multi-stop `finds`, soft deadline, `settle_kinds`,
+sightings and heralds. The second's own names (`every_hours`, `share`, `wait_hours`, `kind`, `out_hours`,
+`hard_hours`, `stranded`, job `forage`, lair `roaming`) are not read.
 
 ## People, laws, items (optional; leave them out and nothing changes)
 

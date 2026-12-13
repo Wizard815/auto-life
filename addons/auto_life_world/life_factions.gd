@@ -17,12 +17,16 @@ extends LifeModule
 ##
 ## Groups travel the map hour by hour: { id, faction, kind, strength, at, path, leg_left, job, target, home, cargo,
 ## agent, contract, threat, returning, shown_by }. Hostile groups standing at the same place fight. Jobs: trade,
-## travel, raid, attack (a settlement), clear (a lair), settle (found a lair / reinforce), return.
+## travel, raid, attack (a settlement), clear (a lair), settle (found a lair / reinforce), return, prowl (LifeRoam).
 
-const FIGHTERS := ["raid", "attack", "clear", "settle", "patrol", "siege", "roam", "lie_in_wait", "take", "relic"]
+const FIGHTERS := ["raid", "attack", "clear", "settle", "patrol", "siege", "roam", "lie_in_wait", "take", "relic", "prowl"]
+
+## A lair's home, range and return, sightings and heralds (LifeRoam; off without faction "roam" / data "heralds").
+var roam: LifeRoam
 
 
 func setup() -> void:
+	roam = LifeRoam.new(w)
 	s.factions = {}
 	for id: String in data.get("factions", {}):
 		var fd: Dictionary = data.factions[id]
@@ -226,6 +230,9 @@ func send(faction: String, kind_name: String, from: String, to: String, strength
 
 
 func go_home(g: Dictionary) -> void:
+	# A roaming lair's band with a turn_by waits for a way home instead of walking through a closed road (LifeRoam).
+	if g.has("turn_by") and roam.home_blocked(g):
+		return
 	g.returning = true
 	g.job = "return"
 	g.target = g.home
@@ -250,6 +257,9 @@ func remove(g: Dictionary) -> void:
 ## The group was beaten (by the sim or by the game via hand_back).
 func group_lost(g: Dictionary, by: String) -> void:
 	remove(g)
+	# A roaming lair stops waiting for a beaten band (else it would count it as out for ever and never raid again).
+	if g.job != "settle" and lairfolk(g.faction) and roam.on(g.faction):
+		roam.unhome(g)
 	w.risings.on_loss(g.faction, g, by)
 	_remains(g)
 	if g.agent != "":
@@ -266,6 +276,8 @@ func hourly() -> void:
 	for g: Dictionary in s.groups.duplicate():
 		if g.shown_by != "" or not s.groups.has(g):
 			continue
+		if g.has("turn_by") and roam.check(g):
+			continue
 		if float(g.leg_left) > 0.0:
 			g.leg_left = float(g.leg_left) - w.weather.pace(g)   # 1.0 without weather; snow and storms slow, 0 = snowed in
 			if float(g.leg_left) <= 0.0:
@@ -273,6 +285,8 @@ func hourly() -> void:
 				g.at = g.path.pop_front()
 				g.changed = w.hour
 				w.gossip.group_moved(g, was, g.at)
+				if roam.sighted.has(g.faction):
+					roam.seen(g)
 				# A checkpoint may stop a traveller without a seal (LifeSeals).
 				if w.seals.at_stop(g):
 					continue
@@ -295,7 +309,8 @@ func hourly() -> void:
 			g.changed = w.hour
 		elif int(g.get("wait_until", -1)) >= 0 and w.hour >= int(g.wait_until):
 			g.wait_until = -1
-			go_home(g)
+			if g.job != "prowl" or not roam.prowl_next(g):
+				go_home(g)
 	_meetings()
 
 
@@ -355,7 +370,9 @@ func _arrive(g: Dictionary) -> void:
 			w.plans.take_arrive(g)
 		"relic":
 			w.relics.team_arrive(g)
-		"roam", "patrol", "prowl":
+		"prowl":
+			roam.prowl_arrive(g)
+		"roam", "patrol":
 			g.wait_until = w.hour + int(g.get("wait_hours", 24))
 		"ambush":
 			g.job = "lie_in_wait"
@@ -371,7 +388,7 @@ func _disband(g: Dictionary) -> void:
 		return
 	if lairfolk(g.faction) and not _roam(g.faction).is_empty() and not (s.lairs.has(g.home) and s.lairs[g.home].faction == g.faction) \
 			and not s.settlements.has(g.home):
-		_rehome(g, "homeless")
+		roam.rehome(g, "homeless")
 		return
 	if s.lairs.has(g.home) and s.lairs[g.home].faction == g.faction:
 		var l: Dictionary = s.lairs[g.home]
@@ -409,7 +426,7 @@ func destroy_lair(place: String, by: String) -> void:
 	w.event("lair_cleared", place, "the %s lair at %s is destroyed by %s" % [f, place, by], { "faction": f, "by": by })
 	w.sites.free_sites_of_lair(place, by)
 	w.contracts.lair_gone(place, by)
-	# Its raiders out in the world scatter (with "roam", they look for a new home when they get back; see _rehome).
+	# Its raiders out in the world scatter (with "roam", they look for a new home when they get back; see LifeRoam.rehome).
 	var keep := str(_roam(f).get("homeless", "scatter" if _roam(f).is_empty() else "join")) != "scatter"
 	for g: Dictionary in s.groups.duplicate():
 		if g.home == place and g.faction == f and not keep:
@@ -454,8 +471,8 @@ func _lairs_daily() -> void:
 		if float(l.members) >= cap * 0.95 and w.rng.randf() < float(fd.get("swarm_chance", 0.05)):
 			_swarm(place, l, fd)
 		if fd.has("roam"):
-			_prowl(place, l, fd.roam)
-	_deadlines()
+			roam.prowl_daily(place, l)
+	roam.deadlines()
 
 
 ## What a lair does with its loot beyond eating it (data per faction, so each kind of monster acts its own way):
@@ -502,20 +519,9 @@ func _lair_uses(place: String, l: Dictionary, fd: Dictionary) -> void:
 			w.event("lair_bought", place, "the %s at %s get %s" % [l.faction, place, b.item], { "faction": l.faction, "item": b.item })
 
 
-# --- Home, range and return (research report #16) -------------------------------------------------
-## A lair faction's "roam": { range_days, prowl, prowl_share, linger_hours, prowl_kinds, return_days, late, homeless }:
-##   range_days    the lair's home range: raids (and prowls) go no further (default raid_range)
-##   prowl         chance a day that a fed lair sends a small band to wander its range (default 0): it goes to a
-##                 place there (of prowl_kinds, default any place that is not a town), waits linger_hours (12), comes
-##                 back; on the way it meets whoever is on the roads (traders, travellers, players' parties)
-##   prowl_share   share of the lair's members in a band (0.15)
-##   return_days   a deadline: a band out longer than this (raid, prowl, swarm) strays (default 0: none)
-##   late          what a band past its deadline does: "settle" (makes a lair where it is, if no town and no lair is
-##                 there, else as homeless) or "scatter" (it is gone); default "settle"
-##   homeless      a band whose lair is gone when it gets back: "join" (the nearest lair of its own in range, else
-##                 settle), "settle" (makes a lair there) or "scatter"; default "join"
-## Without "roam" lairs act as before. API: lair_range(place), in_range(lair, place), bands_of(lair).
-## Events: lair_strays { lair, band }, lair_rehomed { lair, to, how }.
+# --- Home, range and return (research report #16; the code is in LifeRoam, w.factions.roam) ----------
+## A lair faction's "roam" sets its home range, prowling bands, return deadlines, what homeless bands do and
+## sightings; data "heralds" cries big events in towns. See life_roam.gd and docs/02. Without them lairs act as before.
 
 func _roam(f: String) -> Dictionary:
 	return fdata(f).get("roam", {})
@@ -523,124 +529,16 @@ func _roam(f: String) -> Dictionary:
 
 ## How far a lair's home range goes, in days.
 func lair_range(place: String) -> float:
-	var l: Dictionary = s.lairs.get(place, {})
-	if l.is_empty():
-		return 0.0
-	var fd := fdata(l.faction)
-	var r := float(fd.get("raid_range", 4.0))
-	var ro: Dictionary = fd.get("roam", {})
-	return minf(r, float(ro.range_days)) if ro.has("range_days") else r
+	return roam.lair_range(place)
 
 
 func in_range(lair: String, place: String) -> bool:
-	return s.lairs.has(lair) and w.map.days(lair, place) <= lair_range(lair)
+	return roam.in_range(lair, place)
 
 
-## The bands of a lair that are out (raiders, prowlers, swarms), by group id.
+## The bands of a lair that are out (raiders, prowlers, swarms).
 func bands_of(lair: String) -> Array:
-	var out: Array = []
-	for g: Dictionary in s.groups:
-		if g.home == lair and lairfolk(g.faction):
-			out.append(g)
-	return out
-
-
-func _prowl(place: String, l: Dictionary, ro: Dictionary) -> void:
-	var chance := float(ro.get("prowl", 0.0))
-	if chance <= 0.0 or float(l.hunger) > 0.8 or float(l.members) < 4.0 or float(l.get("prowl", 0.0)) > 0.0:
-		return
-	if w.rng.randf() >= chance:
-		return
-	var kinds: Array = ro.get("prowl_kinds", [])
-	var spots: Array = []
-	for near: Dictionary in w.map.within(place, lair_range(place), kinds):
-		if near.id != place and not s.settlements.has(near.id):
-			spots.append(near.id)
-	if spots.is_empty():
-		return
-	var to: String = spots[w.rng.randi() % spots.size()]
-	var n := float(l.members) * float(ro.get("prowl_share", 0.15))
-	var g := send(l.faction, "prowlers", place, to, n, "prowl", { "members": 0.0, "wait_hours": int(ro.get("linger_hours", 12)) })
-	if g.is_empty():
-		return
-	l.members = float(l.members) - n
-	l.prowl = float(l.get("prowl", 0.0)) + n
-
-
-## Bands out past their lair's return_days stray (once a day; groups the game has spawned are the game's).
-var _roam_any := -1
-
-
-func _deadlines() -> void:
-	if _roam_any < 0:
-		_roam_any = 0
-		for f: String in data.get("factions", {}):
-			if float(data.factions[f].get("roam", {}).get("return_days", 0.0)) > 0.0:
-				_roam_any = 1
-	if _roam_any == 0:
-		return
-	var late: Array = []
-	for g: Dictionary in s.groups:
-		if g.shown_by != "" or not lairfolk(g.faction) or g.has("warlord") or g.has("rampage"):
-			continue
-		var ro := _roam(g.faction)
-		var days := float(ro.get("return_days", 0.0))
-		if days > 0.0 and w.day() - int(g.left_day) > days and float(g.leg_left) <= 0.0:
-			late.append(g)
-	for g: Dictionary in late:
-		var home := str(g.home)
-		w.event("lair_strays", str(g.at), "a %s band from %s strays at %s" % [g.faction, home, g.at],
-			{ "faction": g.faction, "lair": home, "band": int(g.id), "_because": "deadline" })
-		_unhome(g)
-		if str(_roam(g.faction).get("late", "settle")) == "scatter":
-			remove(g)
-		else:
-			_rehome(g, "late")
-
-
-## The lair no longer waits for this band: what it took out is gone from its count.
-func _unhome(g: Dictionary) -> void:
-	var l: Dictionary = s.lairs.get(str(g.home), {})
-	if l.is_empty() or l.faction != g.faction:
-		return
-	if g.kind == "prowlers":
-		l.prowl = maxf(0.0, float(l.get("prowl", 0.0)) - float(g.strength))
-	else:
-		l.out = maxf(0.0, float(l.out) - float(g.get("members", g.strength)))
-
-
-## A band with no lair to go back to: joins one of its own in range, or makes a lair where it stands, or scatters.
-func _rehome(g: Dictionary, why: String) -> void:
-	remove(g)
-	var place := str(g.at)
-	var how := str(_roam(g.faction).get("homeless", "join")) if why == "homeless" else "settle"
-	if how == "scatter":
-		w.event("lair_rehomed", place, "the %s band scatters" % g.faction, { "faction": g.faction, "lair": g.home, "to": "", "how": "scatter", "_because": why })
-		return
-	if how == "join":
-		for near: Dictionary in w.map.within(place, float(_roam(g.faction).get("range_days", fdata(g.faction).get("raid_range", 4.0)))):
-			var l: Dictionary = s.lairs.get(near.id, {})
-			if not l.is_empty() and l.faction == g.faction:
-				l.members = float(l.members) + float(g.strength)
-				for good: String in g.cargo:
-					l.stock[good] = float(l.stock.get(good, 0.0)) + float(g.cargo[good])
-				w.event("lair_rehomed", near.id, "the %s band joins the lair at %s" % [g.faction, near.id],
-					{ "faction": g.faction, "lair": g.home, "to": near.id, "how": "join", "_because": why })
-				return
-	if not s.settlements.has(place) and not s.lairs.has(place):
-		make_lair(place, g.faction, float(g.strength))
-		for good: String in g.cargo:
-			s.lairs[place].stock[good] = float(s.lairs[place].stock.get(good, 0.0)) + float(g.cargo[good])
-		w.event("lair_rehomed", place, "the %s band makes a new lair at %s" % [g.faction, place],
-			{ "faction": g.faction, "lair": g.home, "to": place, "how": "settle", "_because": why })
-		return
-	var lr: Dictionary = s.lairs.get(place, {})
-	if not lr.is_empty() and lr.faction == g.faction:
-		lr.members = float(lr.members) + float(g.strength)
-		w.event("lair_rehomed", place, "the %s band joins the lair at %s" % [g.faction, place],
-			{ "faction": g.faction, "lair": g.home, "to": place, "how": "join", "_because": why })
-		return
-	w.event("lair_rehomed", place, "the %s band scatters" % g.faction, { "faction": g.faction, "lair": g.home, "to": "", "how": "scatter", "_because": why })
+	return roam.bands_of(lair)
 
 
 func _lair_raid(place: String, l: Dictionary, fd: Dictionary) -> void:
@@ -654,6 +552,9 @@ func _lair_raid(place: String, l: Dictionary, fd: Dictionary) -> void:
 	var carry := strength * float(fd.get("carry", 2.0))
 	var best := ""
 	var best_score := 0.0
+	# A roaming lair with site_weights (LifeRoam): each target's score x the place's weight, drawn at random by score.
+	var weighs := fd.has("roam") and roam.weighs(l.faction)
+	var scored := []
 	for near: Dictionary in w.map.within(place, lair_range(place)):
 		var value := 0.0
 		var guard := 0.0
@@ -676,19 +577,29 @@ func _lair_raid(place: String, l: Dictionary, fd: Dictionary) -> void:
 			continue
 		var desperate := (1.0 + float(l.hunger) * 2.0) / float(fd.get("caution", 1.0))
 		var score: float = value / (1.0 + float(near.days)) / (1.0 + guard / maxf(1.0, strength * might(l.faction)) * 3.0 / desperate)
+		if weighs:
+			scored.append({ "id": near.id, "score": score * roam.weight(l.faction, near.id) })
+			continue
 		if score > best_score:
 			best_score = score
 			best = near.id
+	var extra := { "members": strength, "wants": wants, "carry": carry }
+	if fd.has("roam"):
+		if weighs:
+			best = roam.pick(l.faction, scored)
+		extra.merge(roam.stamp(l.faction))
 	if best == "":
 		return
 	l.members = float(l.members) - strength
 	l.out = strength
 	# Raiders carry the lair's gear with them; "strength" counts it, "members" does not.
-	send(l.faction, "raiders", place, best, strength * gear_bonus(l), "raid", { "members": strength, "wants": wants, "carry": carry })
+	send(l.faction, "raiders", place, best, strength * gear_bonus(l), "raid", extra)
 
 
 func _raid_arrive(g: Dictionary) -> void:
 	var place: String = g.at
+	if roam.sighted.has(g.faction):
+		roam.seen(g, "struck")
 	var res := {}
 	var site_ids: Array = w.sites.sites_at(place).filter(func(id): return s.sites[id].lair != g.home)
 	if not site_ids.is_empty():
@@ -1125,7 +1036,13 @@ func make_peace(a: String, b: String, because := "") -> bool:
 	return true
 
 
+func loaded() -> void:
+	roam.s = s
+
+
 func daily() -> void:
+	if data.has("heralds"):
+		roam.heralds_daily()
 	_diplomacy_daily()
 	_kingdoms_daily()
 	_sieges_daily()
