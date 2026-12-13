@@ -64,7 +64,7 @@ The owner's idea, "match the idea of Delicious in Dungeon": a dungeon is a food 
 - **Species** are data: a tier (0 prey, 1 hunter, 2 big hunter, 3 top = the boss's kind), what they eat, a home region (L72: they also spill into regions next to it, never farther), the mana they live in, a harvest (L73).
 - **Floors**: mana is denser deeper down, so the strong live deep. Each floor has a terrain (picked from data), a room, and a share of that room for each kind on it.
 - **Small dungeons** (rank below `full_chain_from`) are one small kind plus a boss; bigger ranks get the full chain (L74).
-- **Every day**: prey breed, hunters eat, the boss holds the top. No boss: the kind below it booms. A floor over its room pushes the surplus up a floor; off floor 1 it leaks out as that species, in its faction. Hunters with nothing to eat starve and climb (so overhunting pushes them up too).
+- **Every day**: prey breed, hunters eat, the boss holds the top. No boss: the kind below it booms (unless the region is tamed and `quiet_when_tamed` is on: then it stays quiet). A floor over its room pushes the surplus up a floor; off floor 1 it leaks out as that species, in its faction. Hunters with nothing to eat starve and climb (so overhunting pushes them up too).
 - **Crowding is part of the break timer** (L71): it adds to neglect, so an unbalanced dungeon breaks sooner; its flood is made of whatever is crowded.
 - **Players** `hunt` heads for harvests and `clear_floor` thins the floors they clear; `ecology(id)` gives the game the per-floor picture.
 

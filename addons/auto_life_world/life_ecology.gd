@@ -12,7 +12,8 @@ extends RefCounted
 ## Data: "species": { id: { tier, faction, home, spill, mana: [min, max], terrains, eats, breed, hunger, size, harvest } }
 ##       "dungeon_rules.ecology": { mana: { base, per_floor, by_rank }, terrains: [{ id, weight, min_depth, max_depth, room }],
 ##         room, full_chain_from, cast, shares, spill, own_faction, start, eat_max, starve, climb, starving_at, boom,
-##         prey_over, push, crowd_to_neglect, leak_heads, clear_take, news_days }
+##         prey_over, push, crowd_to_neglect, leak_heads, clear_take, news_days,
+##         quiet_when_tamed: false | true | { relic_states, when } (true: rebirth_block's states and when) }
 ## State per dungeon ("eco"): { cast, top, boomer, floors: [{ terrain, mana, room, cap, heads, crowded, starving, moving }],
 ##         out, pushed, crowd, hunted, told }
 
@@ -315,7 +316,7 @@ func moved_in(d: Dictionary, faction: String) -> void:
 
 ## One day of the food chain. Per floor: hunters eat (the boss first, on the deepest floor), starving hunters shrink
 ## and some climb; everyone fed grows toward its share of the room; with no boss the kind below it booms toward
-## room x boom. A floor over its room pushes the surplus of those over their share up one floor; off floor 1 it
+## room x boom (none while quiet_when_tamed holds: see _quiet). A floor over its room pushes the surplus of those over their share up one floor; off floor 1 it
 ## leaks out. Overcrowding adds to neglect (L71).
 func tick(d: Dictionary) -> void:
 	var e: Dictionary = d.eco
@@ -324,7 +325,7 @@ func tick(d: Dictionary) -> void:
 	var n := floors.size()
 	var boss: bool = d.boss_alive
 	var top: String = e.top
-	var boomer: String = "" if boss else str(e.boomer)
+	var boomer: String = "" if boss or _quiet(d) else str(e.boomer)
 	var eat_max := float(r.get("eat_max", 0.1))
 	var starve := float(r.get("starve", 0.3))
 	var climb := float(r.get("climb", 0.5))
@@ -560,6 +561,19 @@ func cleared(d: Dictionary, count: int) -> void:
 				h.erase(id)
 
 
+## A bossless dungeon in a tamed region doesn't boom (dungeon_rules.ecology.quiet_when_tamed, owner DG-21: "stay quiet
+## when tamed"). Checked every day, so the boom comes back when the region is wild again. Off by default.
+func _quiet(d: Dictionary) -> bool:
+	var q: Variant = rules().get("quiet_when_tamed", false)
+	if not (q is Dictionary) and not bool(q):
+		return false
+	var rb: Dictionary = dm.data.get("dungeon_rules", {}).get("rebirth_block", {})
+	var qd: Dictionary = q if q is Dictionary else {}
+	var states: Array = qd.get("relic_states", rb.get("relic_states", []))
+	var when := str(qd.get("when", rb.get("when", "all")))
+	return dm.region_tamed(dm.w.map.region_of(str(d.place)), states, when)
+
+
 ## The game's picture of a dungeon: per floor its terrain, mana, room, heads per species (rounded; the top kind is the
 ## boss, one head on the deepest floor while it lives), and which species are crowded, starving or moving up.
 func picture(d: Dictionary) -> Dictionary:
@@ -577,5 +591,5 @@ func picture(d: Dictionary) -> Dictionary:
 			heads[e.top] = 1
 		floors.append({ "floor": i + 1, "terrain": f.terrain, "mana": f.mana, "room": f.room, "heads": heads,
 			"exact": f.heads.duplicate(), "crowded": f.crowded.duplicate(), "starving": f.starving.duplicate(), "moving": f.moving.duplicate() })
-	return { "cast": e.cast.duplicate(), "top": e.top, "booming": e.boomer if not d.boss_alive else "", "crowd": e.crowd,
+	return { "cast": e.cast.duplicate(), "top": e.top, "booming": e.boomer if not d.boss_alive and not _quiet(d) else "", "crowd": e.crowd,
 		"waiting": e.out.duplicate(), "hunted": e.hunted.duplicate(), "floors": floors }
