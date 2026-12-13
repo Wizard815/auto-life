@@ -946,7 +946,7 @@ func _diplomacy_daily() -> void:
 				continue
 			var mood := maxf(0.0, 1.0 + hate(f, r) * 3.0 - like(f, r))
 			if float(s.factions[f].pool) * might(f) > float(s.factions[r].pool) * might(r) * 1.2 \
-					and w.rng.randf() < float(dip.get("war_chance", 0.002)) * w.agents.lord_aggression(f) * mood:
+					and w.rng.randf() < float(dip.get("war_chance", 0.002)) * w.agents.lord_aggression(f) * mood * w.states.factor(f, "war_chance"):
 				declare_war(f, r, "rival" if fdata(f).get("rivals", []).has(r) else "hatred")
 
 

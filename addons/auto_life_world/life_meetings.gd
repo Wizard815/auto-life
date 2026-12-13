@@ -15,7 +15,7 @@ extends LifeModule
 ## met is famous there), so an officer who fights beside a hero climbs toward the next empty seat (LifeRenown).
 ##
 ## Data "meetings": { name_at: 1.0, forget_days: 90, faces_per_place: 40, famous_bonus: 0.02, ties_fade: 0.15 (share a week),
-##   keep_at: 0.3,
+##   keep_at: 0.3, kin: { spouse: 0.4, child: 0.3 } (a named face brings named kin; off without it),
 ##   kinds: { kind: { weight, fame, opinion, remember: true } } }
 ## API: meet(by, place, kind, face := "", agent_id := "", cls := "") -> agent id or "" (still a face).
 ## Events: "named" when a face becomes a person (minor, unless the kind is "major").
@@ -92,6 +92,7 @@ func _face(by: String, place: String, kind: String, kd: Dictionary, face: String
 	a.origin = "met"
 	a.ties = float(f.weight)
 	s.faced[face] = a.id
+	_kin(a, place)
 	if not s.has("met_ids"):
 		s.met_ids = []
 	s.met_ids.append(a.id)
@@ -102,6 +103,34 @@ func _face(by: String, place: String, kind: String, kd: Dictionary, face: String
 		{ "agent": a.id, "by": by, "kind_of_meeting": kind, "major": kd.get("major", false) })
 	named.emit(a.id, by, kind)
 	return a.id
+
+
+## Kin come along (research report #8, data "meetings.kin": { spouse: 0.4, child: 0.3 }): someone from the crowd who
+## gets a name may bring a named spouse and a child, so a family is there to meet, inherit and mourn.
+func _kin(a: Dictionary, place: String) -> void:
+	var kc: Dictionary = _cfg().get("kin", {})
+	if kc.is_empty() or not s.get("notables", {}).has(place) or str(a.get("spouse", "x")) != "":
+		return
+	var cls := str(a.get("class", ""))
+	if w.rng.randf() < float(kc.get("spouse", 0.4)):
+		var b: Dictionary = w.people.promote(place, cls, "" if str(a.faction) == "free" else str(a.faction), "", int(a.born) + w.rng.randi_range(-5, 5))
+		if not b.is_empty() and b.id != a.id and str(b.get("spouse", "")) == "":
+			b.gender = "female" if a.get("gender", "male") == "male" else "male"
+			a.spouse = b.id
+			b.spouse = a.id
+			b.house = a.get("house", b.house)
+			b.origin = "kin"
+			w.agents.add_opinion(a.id, b.id, 30, "married", 3650)
+			w.agents.add_opinion(b.id, a.id, 30, "married", 3650)
+	if w.rng.randf() < float(kc.get("child", 0.3)) and w.history.year() - int(a.born) > 20:
+		var c: Dictionary = w.people.promote(place, cls, "", str(a.get("house", "")), w.history.year() - w.rng.randi_range(1, 15))
+		if not c.is_empty() and c.id != a.id:
+			c.role = "child"
+			c.origin = "kin"
+			c.parents = [a.id] + ([a.spouse] if str(a.get("spouse", "")) != "" else [])
+			a.children.append(c.id)
+			if str(a.get("spouse", "")) != "":
+				w.agents.agent(a.spouse).children.append(c.id)
 
 
 func _touch(a: Dictionary, by: String, kind: String, kd: Dictionary, place: String) -> void:
@@ -157,6 +186,7 @@ func daily() -> void:
 			continue   # they stand on their own now: no longer only a face someone met
 		if float(a.ties) < keep:
 			a.state = "faded"
+			w.people.note_faded(a)
 			if s.notables.has(a.home):
 				s.notables[a.home].erase(id)
 			continue

@@ -254,6 +254,13 @@ func _ncfg() -> Dictionary:
 func promote(p: String, cls: String, faction := "", house := "", born := -1) -> Dictionary:
 	if s.notables.values().reduce(func(acc, l): return acc + l.size(), 0) >= int(_ncfg().get("max", 300)) and not _make_room():
 		return {}
+	# Recast before create (research report #8): someone of this place who faded back into the crowd may be the one
+	# who is needed again, so a face players knew comes back instead of a stranger (data "notables.recast").
+	var rc: Dictionary = _ncfg().get("recast", {})
+	if not rc.is_empty() and house == "" and w.rng.randf() < float(rc.get("chance", 0.5)):
+		var back := _recast(p, cls)
+		if not back.is_empty():
+			return back
 	var gender := "female" if w.rng.randf() < 0.5 else "male"
 	var custom := w.name_for({ "gender": gender, "place": p, "class": cls, "faction": faction, "house": house }) if w.namer.is_valid() else ""
 	var nm := custom if custom != "" else w.random_name(gender)
@@ -271,6 +278,71 @@ func promote(p: String, cls: String, faction := "", house := "", born := -1) -> 
 		w.lineage.on_promote(a)   # of an old house's blood, maybe (data "lineage")
 	s.notables[p].append(id)
 	return a
+
+
+## People of each place who faded back into the crowd: place -> { id: true }. Built from the saved state when first
+## needed and kept up to date on every fade and return; the pick from it does not depend on its order.
+var _faded := {}
+var _faded_built := false
+
+
+func loaded() -> void:
+	_faded_built = false
+	_faded = {}
+
+
+func _faded_index() -> void:
+	if _faded_built:
+		return
+	_faded_built = true
+	_faded = {}
+	for a: Dictionary in s.agents.values():
+		if a.state == "faded" and s.notables.has(str(a.get("home", ""))):
+			note_faded(a)
+
+
+func note_faded(a: Dictionary) -> void:
+	if not _faded_built:
+		return
+	var p := str(a.get("home", ""))
+	if not _faded.has(p):
+		_faded[p] = {}
+	_faded[p][a.id] = true
+
+
+## Brings back the best-remembered faded person of this place (and class): most renowned, then most remembered, then
+## the lowest id, so the pick is the same in a loaded world.
+func _recast(p: String, cls: String) -> Dictionary:
+	_faded_index()
+	var best := {}
+	for id: String in _faded.get(p, {}):
+		var a: Dictionary = s.agents.get(id, {})
+		if a.is_empty() or a.state != "faded" or (cls != "" and str(a.get("class", "")) != cls):
+			continue
+		if best.is_empty() or _better(a, best):
+			best = a
+	if best.is_empty():
+		return {}
+	_faded[p].erase(best.id)
+	best.state = "idle"
+	best.at = p
+	s.notables[p].append(best.id)
+	w.agents.note(best)
+	w.agents.remember(best, "comes back to notice")
+	return best
+
+
+## Most renowned first, then most remembered, then the lower id.
+func _better(a: Dictionary, b: Dictionary) -> bool:
+	var fa := float(a.get("fame", 0.0))
+	var fb := float(b.get("fame", 0.0))
+	if fa != fb:
+		return fa > fb
+	var ma: int = a.get("memory", []).size()
+	var mb: int = b.get("memory", []).size()
+	if ma != mb:
+		return ma > mb
+	return str(a.id) < str(b.id)
 
 
 ## At the cap: the least remembered named person (no spouse, children, fame or items; the oldest of them) fades
@@ -295,6 +367,7 @@ func _make_room() -> bool:
 			continue
 		pick.state = "faded"
 		s.notables[pick.home].erase(pick.id)
+		note_faded(pick)
 		return true
 	return false
 

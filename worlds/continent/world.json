@@ -19987,6 +19987,82 @@
    "snowed_in": "PLACEHOLDER travellers snowed in, in %s"
   }
  },
+ "states": {
+  "kinds": {
+   "famine": {
+    "target": "town",
+    "pending": 5,
+    "active": 30,
+    "recovering": 20,
+    "effects": {
+     "produce": 0.8,
+     "unrest": 0.004
+    },
+    "again_after": 60
+   },
+   "boom": {
+    "target": "town",
+    "pending": 5,
+    "active": 40,
+    "recovering": 20,
+    "effects": {
+     "produce": 1.15,
+     "unrest": -0.003
+    },
+    "again_after": 90
+   },
+   "unrest": {
+    "target": "town",
+    "pending": 3,
+    "active": 20,
+    "recovering": 15,
+    "effects": {
+     "produce": 0.85
+    },
+    "again_after": 45
+   },
+   "war_weary": {
+    "target": "faction",
+    "pending": 0,
+    "active": 90,
+    "recovering": 60,
+    "effects": {
+     "war_chance": 0.2
+    }
+   }
+  },
+  "triggers": [
+   {
+    "on": "peace",
+    "state": "war_weary",
+    "target": "both"
+   }
+  ],
+  "checks": [
+   {
+    "state": "famine",
+    "when": {
+     "staple_above": 1.8
+    },
+    "chance": 0.3
+   },
+   {
+    "state": "boom",
+    "when": {
+     "staple_below": 0.7,
+     "at_war": false
+    },
+    "chance": 0.15
+   },
+   {
+    "state": "unrest",
+    "when": {
+     "unrest_above": 0.6
+    },
+    "chance": 0.4
+   }
+  ]
+ },
  "events": {
   "vis": {
    "default": [

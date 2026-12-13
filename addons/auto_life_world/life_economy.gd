@@ -390,14 +390,16 @@ func target_price(place: String, g: String) -> float:
 func daily() -> void:
 	_deliver()
 	var record := w.day() % int(w.rule("price_history_every", 5)) == 0
+	var states_on := w.states.on()
 	for id: String in s.markets:
 		var md: Dictionary = data.markets[id]
 		var m: Dictionary = s.markets[id]
 		var owner_ok := not w.factions.is_occupied(id)
 		var ruin_f := _ruin_factor(id)
+		var states_f := w.states.factor(id, "produce") if states_on else 1.0
 		var prod := produce_of(id)
 		for g: String in prod:
-			var made := float(prod[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f * w.weather.yield_of(id, g)
+			var made := float(prod[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f * w.weather.yield_of(id, g) * states_f
 			add_stock(id, g, made)
 		_workshops(id, md, m)
 		var st := _static(id)

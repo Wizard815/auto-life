@@ -21,6 +21,7 @@ Numbers are PROPOSED tuning, not canon.
 | `weather` | climate and weather per region: snow, storms, floods, harvests (section "Weather" below) |
 | `terrain`, `biomes` | slower roads over mountains and through marsh, places' biomes and what they give (section "Terrain and biomes" below) |
 | `lineage` | the lineage book: ancestry, the long dead kept compactly, blood claims (section "Lineage" below) |
+| `profile`, `lite`, `reactions`, `opinions`, `memory` | Auto-Life Lite for small games (section "Lite" below, docs/15-lite.md) |
 | `rules` | tuning numbers (below) |
 | `contract_rules` | the response ladder's numbers (below) |
 | `diplomacy` | optional: `peace_after_days`, `peace_chance`, `war_chance` |
@@ -316,6 +317,27 @@ law_passed (`needed`, `decreed`), happening (`on:<event kind>`, `date`, `chance`
 `spread`), death (`old_age`, `illness`, `battle`, `host_broken`, `happening:<id>`, `scripted`), hidden places (how
 found; `vis` = the finder). Without `events`, events are exactly as before.
 
+## People with ties: recast before create, kin with a face
+
+Research report #8. `people.notables.recast: { chance: 0.5 }`: when a town needs a new named person (promote), with that
+chance the best remembered person of that town (and class) who faded back into the crowd comes back instead of a
+stranger (most renowned, then most remembered, then the lower id), so a face players once knew returns.
+`meetings.kin: { spouse: 0.4, child: 0.3 }`: someone from the crowd who gets a name in a meeting may bring a named
+spouse and a child (`origin: "kin"`), so there is family to meet, inherit and mourn. Both off without the data.
+
+## Timed states (`states`, `life_states.gd`)
+
+Research report #7 (the Elite Dangerous background sim's states). A town or a side can be in a state, each going
+pending → active → recovering → over, for days set per kind. `states`: `{ kinds: { <state>: { target: "town" | "faction",
+pending, active, recovering (days), effects: { produce (x), unrest (+ a day), war_chance (x) }, recovering_effects (default
+half way to none), again_after (days) } }, triggers: [{ on: <event kind>, state, target: "place" | "faction" | "a" | "b"
+| "from" | "both", chance }], checks: [{ state, when: { staple_above, staple_below, unrest_above, unrest_below, at_war,
+ruined, besieged }, chance (a week) }] }`. Effects: LifeEconomy multiplies a town's output by `factor(town, "produce")`,
+LifeFactions a side's war chance by `factor(f, "war_chance")`, and the states add `unrest` a day. Happenings may require
+`{ "state": id }` (the town's, active) or `{ "faction_state": id }` (its owner's). API: `world.states.start(target, state,
+why)`, `end`, `has(target, state, phase)`, `phase`, `states_of`, `factor(target, key)`, `add(target, key)`. Events
+`state` with `{ state, phase, target }`. Off without data.
+
 ## Since you were here: the digest
 
 `world.history.digest(place, since_day, who = "", count = 10, reach = 1.0)` (owner 2026-12-10, research report #6):
@@ -325,6 +347,26 @@ people there tell it (`heard: true`); without it, what happened within `reach` d
 player, agent or party id, or `"gm"`) filters by the events' `vis` (`world.history.may_know(event, who)`). Returns
 `[{ id, day, date, place, kind, text, because, salience, heard }]`. LifeTalk: `talk.since_count()`, `talk.since(i)`
 (from `talk.since_day`). A TTRPG between-session report builds on it (the kit's).
+
+## Lite: reactions, mood, opinions, memory (`reactions`, `opinions`, `memory`, `lite`; docs/15-lite.md)
+
+Any world may use these. Leave them out and nothing changes. `LifeWorld.lite(config)` fills small defaults (`profile:
+"lite"`, ordered places with no links, a calendar of `days_per_year`, no deaths of old age, `memory { keep: 12, dates:
+false }`, `opinions { repeat: "refresh", cap: 20 }`, no marching).
+- `opinions`: `{ repeat: "stack" | "refresh" | "add", cap }`. A repeated reason (same `why`) makes a new entry (stack,
+  the default), replaces the old one and starts its time again (refresh), or adds to it and starts its time again
+  (add). No single reason goes past ±`cap` (0 = none).
+- `memory`: `{ keep: 30, dates: true }`: memories kept per person, and whether each starts with the date.
+- `lite`: `{ hour_seconds: 1.0 }`: game seconds per engine hour (`world.advance_seconds`, and `seconds` in reactions).
+- `reactions`: `{ traits, alike_middle: 0.64, kinds: { <kind>: [{ who: a|both, about: mood|b, value, why, why_bad,
+  hours|days|seconds, minds: { <trait>: n }, alike, jitter, memory }] }, mood: { repeat, cap }, bonds: [{ id, both_at,
+  either_below, mark }], leave: { mood_below, hours|days|seconds, with, with_mood_below }, prune_days: 7 }`. Reasons
+  made from these (and `agents.add_opinion(..., hours)`) wear off by the hour (`until_h`).
+API: `world.reactions.react(kind, a, b, name_b)`, `mood`, `mood_reasons`, `add_mood`, `opinion`, `reasons`, `bond`,
+`bonded`, `mark`, `memories`, `traits`, `main_trait`, `alike`, `join`, `leave`, `who_leaves`, `talk_ctx`, signal
+`new_year(year)`. `LifeLines` picks talk lines from the game's own lines. `LifeWorld`: `events_since(id, kinds)`,
+`last_event_id`, `find_agents(role, faction, all)`, `pool` / `set_pool`, `faction_alive` / `set_alive`, `place_owner` /
+`set_owner`, `next_count`, `advance_to`, `advance_seconds`, `year_hours`.
 
 ## Extensions (shared with Auto-Life-Mod)
 
@@ -395,7 +437,35 @@ Dungeons v2 (design: [12-dungeons.md](12-dungeons.md), owner L35–L39).
 - Signal `dungeon_changed(id, what, detail)`, `what` from: born, humming, leak, broken, claimed, claim_moved, boss_beaten, spoil, cleared_floor, crumbling, gone, reborn, moved_in, healing, healed. Each is also an event (`dungeon_born`, `dungeon_humming`, `dungeon_leak`, `dungeon_break`, `dungeon_claimed`, `dungeon_claim_moved`, `boss_beaten`, `dungeon_spoil`, `dungeon_floor_cleared`, `dungeon_crumbling`, `dungeon_gone`, `dungeon_reborn`, `dungeon_moved_in`, `dungeon_healing`, `dungeon_healed`; `dungeon_spread` for a spread).
 - A faction's `nest`: `{ per_dungeon, wait_hours, kind }`: its monsters roam out of ancient dungeons with a living boss whose `monsters.faction` is it.
 - A faction's `makes_dungeons`: `{ every_days, every_knob, first_day, max, max_knob, max_range, block_relic_states, block_range, places, rank, break_days, rebirth_days, monsters }`. It opens mana dungeons; `max` counts only its open mana ones (one that broke and turned ancient frees the slot). `max_knob`: a setting that scales `max` (rounded), so a relic's state can move the cap (`relic_rules.effects`); `max_range`: `[low, high]` it stays within. `block_relic_states`: it skips places within `block_range` days (default `heal.range`, else `rules.nest_range`) of a relic in one of these states, and uses them again when the state changes (default: off). `rank`, `break_days` and `rebirth_days` can be a list to pick from.
-- Tamed regions (owner 2026-12-10, via the dungeons chat): `block_by: "region"` (with `block_relic_states`) makes the maker skip every place whose region is tamed: a region is tamed when its relics are in those states, `tame_when` `"all"` (default) or `"any"`; a region with no relic never is (`world.dungeons.region_tamed(region, states, when)`). `dungeon_rules.rebirth_block: { relic_states, when }`: no boss is born again in an empty ancient dungeon of a tamed region; it stays empty (and is reborn on schedule once the region is wild again). Monsters from elsewhere can still move in (`move_in`), and with `dungeon_rules.wander_claims: true` a walking boss (after a break) takes over an empty ancient dungeon within `walk_range` days (default twice `move_in_range`), across region borders, before it makes new ground. `world.dungeons.seal(id, by)`: a cleared ancient dungeon (open, no boss, no holder) closes for good: events `dungeon_sealed` and `dungeon_gone`, signal `dungeon_changed(id, "sealed", by)`; false when it can't be sealed. Who may seal is the game's call. Healing (`heal`) is unchanged.
+- Tamed regions (owner 2026-12-10, via the dungeons chat): `block_by: "region"` (with `block_relic_states`) makes the maker skip every place whose region is tamed: a region is tamed when its relics are in those states, `tame_when` `"all"` (default) or `"any"`; a region with no relic never is (`world.dungeons.region_tamed(region, states, when)`). `dungeon_rules.rebirth_block: { relic_states, when }`: no boss is born again in an empty ancient dungeon of a tamed region; it stays empty (and is reborn on schedule once the region is wild again). Monsters from elsewhere can still move in (`move_in`), and with `dungeon_rules.wander_claims: true` a walking boss (after a break) takes over an empty ancient dungeon within `walk_range` days (default twice `move_in_range`), across region borders, before it makes new ground. `world.dungeons.seal(id, by)`: a cleared ancient dungeon (open, no boss, no holder) closes for good: events `dungeon_sealed` and `dungeon_gone`, signal `dungeon_changed(id, "sealed", by)`; false when it can't be sealed. Who may seal is the game's call. Healing (`heal`) is unchanged. `makes_dungeons.region_max: N` (scaled by the setting `region_max_knob`): the maker skips places in a region that already holds N open dungeons it made (mana or ancient), so a region that stays wild doesn't fill up; a slot frees when one closes.
+
+### Dungeon ecosystems (owner L71–L74, `life_ecology.gd`)
+
+All optional: without `species`, dungeons work exactly as before (no `eco` state, no extra random draws).
+
+- `species`: `{ id: { tier, faction, home, spill, mana, terrains, eats, breed, hunger, size, harvest } }`. Names and descriptions are the game's (a `name` key is ignored by the engine).
+  - `tier`: 0 small/prey, 1 hunter, 2 big hunter, 3 top (the boss's kind). Anything with `eats` is a hunter.
+  - `faction`: the monster faction its groups belong to outside (leaks, floods). Missing or unknown: the dungeon's `monsters.faction`.
+  - `home`: a region id, or a list of them (L72). Weight 1 there, `spill` (default `ecology.spill`, else 0.3) in a region joined to it by a map link, 0 farther away. No home: it lives anywhere (weight 1), handy for a generic placeholder small kind.
+  - `mana: [min, max]`: the floor density it lives in (picks its floors). `terrains: [ids]`: the floor terrains it lives on (optional).
+  - `eats: [species ids]`, `breed` (growth per day: default 0.3 for prey, 0.2 for hunters), `hunger` (heads eaten per head per day, default 0.05), `size` (strength of one head outside, default 1), `harvest: { good: amount per head }` (L73).
+- `dungeon_rules.ecology` (all optional):
+  - `mana: { base: 0, per_floor: 1, by_rank: { rank: factor } }`: floor `n`'s density is `(base + per_floor × n) × factor` (floor 1 is the top floor; the boss lives on the deepest).
+  - `terrains: [{ id, weight, min_depth, max_depth, room }]`: one picked per floor (layouts can read it); `room` multiplies that floor's room.
+  - `room` (20): heads a floor holds. A dungeon's own `room` overrides it.
+  - `full_chain_from` ("C"): ranks below it get one tier-0 kind and a boss (L74); from it on, `cast` (default `{ "0": 2, "1": 1, "2": 1, "3": 1 }`) kinds per tier.
+  - `shares` (`{ "0": 4, "1": 2, "2": 1, "3": 1 }`): how a floor's room splits between the kinds on it, by tier. A kind's share is the level it settles at.
+  - `own_faction` (3): weight multiplier for a species whose faction is the dungeon's `monsters.faction`. `start` (1): heads at birth, as a share of each share.
+  - `eat_max` (0.1): the most of its food a hunter can take in a day. `starve` (0.3): share lost per day at no food (less when partly fed); `climb` (0.5): of those lost, the share that climbs a floor instead of dying. `starving_at` (0.5): fed below this, a kind is listed (and told) as starving.
+  - `boom` (1.5): with no boss, the kind the top eats (else the highest tier under it) grows toward room × boom on every floor and hunts boom × harder.
+  - `prey_over` (1): prey grow toward share × this; above 1, prey that nothing eats crowd the floor.
+  - `push` (1): the share of a floor's surplus pushed up each day. `crowd_to_neglect` (0.25): neglect added per day per floor-room of overcrowding (L71). `leak_heads` (3): heads that gather off floor 1 before they leave as one group. `clear_take` (0.5): share of every kind `clear_floor` takes off each floor cleared (from the top). `news_days` (7): the same floor, list and species is told at most once in this many days.
+- A dungeon in `dungeons` (or a maker's `makes_dungeons`) may give `species: [ids]` to fix its cast (a placed dungeon). Otherwise the cast is picked by region, tier, mana and terrain at birth.
+- Each day, per floor: hunters eat (the top tier first; the boss, one head, on the deepest floor), a hunter short of food shrinks and some climb up, fed kinds grow toward their share, the boomer booms while there's no boss. A floor over its room pushes the surplus of every kind over its share up one floor; what goes off floor 1 leaves as a roaming group of that species, in its faction, toward a place within `rules.nest_range` (up to `leak_max` groups out; if it can't leave, it stays on floor 1). This replaces the random hourly leak for that dungeon. Overcrowding adds to neglect (hum and break as before; the hourly timer stays). A break's `flood` groups take the faction of the kind pushed most that day (else the boomer, else the dungeon's monsters), with `species` on the group.
+- A group that moves in makes its faction's highest-tier species the new top kind; a walking boss takes its kind along (a new dungeon gets the old cast; a taken-over one gets its top). A reborn boss is a new head of the top kind and ends the boom.
+- State per dungeon: `eco: { cast, top, boomer, floors: [{ terrain, mana, room, cap, heads, crowded, starving, moving }], out, pushed, crowd, hunted, told }`. Heads are floats.
+- Calls: `w.dungeons.hunt(id, floor, species, heads, by)` takes up to `heads` whole heads off floor `floor` (1 = top) and returns `{ good: amount × heads taken }` from `harvest` (`{}` for the top kind, a missing floor or no species data). `w.dungeons.ecology(id)`: `{ cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana, room, heads: { species: whole heads }, exact: { species: float }, crowded, starving, moving }] }` (the boss shows as one head of `top` on the deepest floor while it lives). `w.dungeons.ecology_on()`.
+- Signal `dungeon_changed(id, what, species)` with `what` from: crowded, starving, moved_up, hunted (and leak, with the species in the event). Events: `dungeon_crowded`, `dungeon_starving`, `dungeon_moved_up` (each with `floor`, `species`), `dungeon_hunted` (`by`, `floor`, `species`, `heads`, `harvest`), `dungeon_leak` (now also `species`, `heads`).
 
 ## Overlays (secrets, mods, scenarios)
 

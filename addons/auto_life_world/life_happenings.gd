@@ -195,6 +195,10 @@ func _requires(rq: Dictionary, p: String) -> bool:
 		return false
 	if rq.has("has_law") and not w.laws.has_law(owner, rq.has_law):
 		return false
+	if rq.has("state") and not w.states.has(p, str(rq.state), "active"):
+		return false   # a timed state of the town (LifeStates), active
+	if rq.has("faction_state") and not w.states.has(owner, str(rq.faction_state), "active"):
+		return false
 	if rq.has("min_size") and float(data.settlements[p].get("size", 1.0)) < float(rq.min_size):
 		return false
 	if rq.has("lair_within"):

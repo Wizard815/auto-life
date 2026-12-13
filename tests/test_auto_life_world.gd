@@ -30,6 +30,7 @@ func _init() -> void:
 	_ported()
 	_dungeons_v2()
 	_dungeons_tamed()
+	_dungeon_region_max()
 	_relics()
 	_relic_rules()
 	_people()
@@ -63,6 +64,8 @@ func _init() -> void:
 	_load_order()
 	_event_fields()
 	_digest()
+	_timed_states()
+	_recast_and_kin()
 	_weather()
 	_terrain()
 	_feats()
@@ -302,6 +305,32 @@ func _dungeons_tamed() -> void:
 		"a cleared ancient dungeon is sealed (a mana one can't be)")
 	ws.advance_days(5)
 	check(ws.dungeons.dungeon("a").state == "gone" and not ws.dungeons.dungeon("a").boss_alive, "a sealed dungeon never comes back")
+
+
+## A per-region cap for a dungeon maker (region_max): a region full of the maker's open dungeons gets no more, another
+## region still does, and a slot frees when one closes.
+func _dungeon_region_max() -> void:
+	var md := _dungeon_vale([])
+	for p: Dictionary in md.places:
+		p.region = "east" if p.id in ["wilds", "old_fort"] else "vale"
+	md.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 1, "first_day": 1, "max": 9, "break_days": 900, "region_max": 1,
+		"places": ["old_fort", "wilds", "deepcut"], "monsters": { "faction": "beasts", "size": 3 } } }
+	var w := LifeWorld.new(md)
+	w.advance_days(10)
+	var open: Array = w.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.state == "open")
+	var regs: Array = open.map(func(x): return w.map.region_of(x.place))
+	check(open.size() == 2 and regs.count("east") == 1 and regs.count("vale") == 1, "one open dungeon per region, and the other region still forms one (%s)" % [regs])
+	var east: Dictionary = open.filter(func(x): return w.map.region_of(x.place) == "east")[0]
+	east.state = "gone"
+	w.advance_days(3)
+	check(w.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.state == "open" and w.map.region_of(x.place) == "east").size() == 1,
+		"when it closes, the slot frees and a new one forms there")
+	var plain := _dungeon_vale([])
+	plain.factions.mother = { "kind": "free", "makes_dungeons": { "every_days": 1, "first_day": 1, "max": 9, "break_days": 900,
+		"places": ["old_fort", "wilds", "deepcut"], "monsters": { "faction": "beasts", "size": 3 } } }
+	var wp := LifeWorld.new(plain)
+	wp.advance_days(10)
+	check(wp.s.dungeons.values().filter(func(x): return x.made_by == "mother" and x.state == "open").size() == 3, "without region_max, as before")
 
 
 func _dungeons_v2() -> void:
@@ -1975,6 +2004,89 @@ func _join_gate() -> void:
 	var was: String = a.faction
 	w.ambition._seek_service(a)
 	check(a.faction == was and asked.all(func(c): return c.agent == "joiner" and c.has("to")), "a gate saying no to every side: they take service nowhere (asked %d times)" % asked.size())
+
+
+## Timed states (research report #7): pending, active, recovering, over; started by events, weekly checks or the game;
+## their effects on a town's output, unrest and a side's wish for war; happenings can require one.
+func _timed_states() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["states"] = { "kinds": {
+		"famine": { "target": "town", "pending": 2, "active": 5, "recovering": 4, "effects": { "produce": 0.5, "unrest": 0.02 } },
+		"weary": { "target": "faction", "pending": 0, "active": 10, "recovering": 0, "effects": { "war_chance": 0.0 }, "again_after": 30 } },
+		"triggers": [{ "on": "peace", "state": "weary", "target": "both" }],
+		"checks": [{ "state": "famine", "when": { "unrest_above": 0.5 }, "chance": 1.0 }] }
+	var w := LifeWorld.new(d)
+	var phases := []
+	w.event_added.connect(func(e: Dictionary) -> void: if e.kind == "state" and e.target == "kingsreach": phases.append(e.phase))
+	check(w.states.start("kingsreach", "famine", "test") and not w.states.start("kingsreach", "famine"), "a state starts once on a town")
+	check(w.states.has("kingsreach", "famine", "pending") and w.states.factor("kingsreach", "produce") == 1.0, "pending: no effect yet")
+	w.advance_days(3)   # the day's tick of day 0, 1, 2: pending for 2 days, active on day 2
+	check(w.states.has("kingsreach", "famine", "active") and w.states.factor("kingsreach", "produce") == 0.5, "active: the town makes half")
+	var u0 := float(w.s.settlements.kingsreach.unrest)
+	w.advance_days(5)
+	check(w.states.has("kingsreach", "famine", "recovering") and is_equal_approx(w.states.factor("kingsreach", "produce"), 0.75) and float(w.s.settlements.kingsreach.unrest) > u0,
+		"recovering: half way back; unrest rose while it lasted")
+	w.advance_days(4)
+	check(not w.states.has("kingsreach", "famine") and phases == ["pending", "active", "recovering", "over"], "then it is over (%s)" % [phases])
+	# Triggers: a peace makes both sides weary of war for a while (no war wish), and not again too soon.
+	w.factions.declare_war("crown", "goblins")
+	w.factions.make_peace("crown", "goblins")
+	check(w.states.has("crown", "weary", "active") and w.states.has("goblins", "weary") and w.states.factor("crown", "war_chance") == 0.0, "a peace: both sides weary of war")
+	w.states.end("crown", "weary")
+	check(not w.states.start("crown", "weary"), "not again before again_after days")
+	# Weekly checks: a restless town falls into famine.
+	w.s.settlements.ironford.unrest = 0.9
+	w.advance_days(8)
+	check(w.states.has("ironford", "famine"), "a weekly check starts a state where its conditions hold")
+	# Saves keep states.
+	var b := LifeWorld.new(d)
+	b.from_bytes(w.to_bytes())
+	w.advance_days(10)
+	b.advance_days(10)
+	check(JSON.stringify(b.s.states) == JSON.stringify(w.s.states), "the same states after a load")
+	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	check(not plain.states.on() and plain.states.factor("kingsreach", "produce") == 1.0 and not plain.s.has("states"), "no data: off")
+
+
+## People with ties (research report #8): someone who faded back into the crowd may be the one named again (recast,
+## the best remembered first), and a named face may bring named kin.
+func _recast_and_kin() -> void:
+	var w := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0, "recast": { "chance": 1.0 } } } })
+	w.advance_days(5)
+	var town: String = w.s.notables.keys()[0]
+	var ids: Array = [w.people.promote(town, "").id, w.people.promote(town, "").id]
+	check(ids.size() >= 2, "set up: a town with named people")
+	if ids.size() < 2:
+		return
+	var a: Dictionary = w.s.agents[ids[0]]
+	var b: Dictionary = w.s.agents[ids[1]]
+	for x: Dictionary in [a, b]:
+		x.state = "faded"
+		w.s.notables[town].erase(x.id)
+		w.people.note_faded(x)
+	a.fame = 0.0
+	b.fame = 5.0
+	var back := w.people.promote(town, "")
+	check(back.id == b.id and b.state == "idle" and w.s.notables[town].has(b.id), "the better remembered one comes back, not a stranger")
+	var back2 := w.people.promote(town, "")
+	check(back2.id == a.id, "then the next one")
+	# Kin: a face named in a meeting brings a named spouse (and maybe a child).
+	var w2 := people_vale({ "people": { "notables": { "max": 60, "marry": 0.0, "child": 0.0, "death": 0.0 } }, "meetings": { "kin": { "spouse": 1.0, "child": 1.0 } } })
+	w2.advance_days(2)
+	var t2: String = w2.s.notables.keys()[0]
+	w2.agents.add_agent({ "id": "pl", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": t2 })
+	var id := w2.meetings.meet("pl", t2, "saved", "face_kin")
+	var f: Dictionary = w2.agents.agent(id)
+	check(str(f.get("spouse", "")) != "" and w2.agents.agent(f.spouse).spouse == f.id and w2.agents.agent(f.spouse).origin == "kin",
+		"a named face brings a named spouse")
+	# The same future after a load, with recasting on.
+	var b2 := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0, "recast": { "chance": 1.0 } } } })
+	b2.advance_days(30)
+	var b3 := people_vale({ "people": { "notables": { "max": 8, "marry": 0.0, "child": 0.0, "death": 0.0, "recast": { "chance": 1.0 } } } })
+	b3.from_bytes(b2.to_bytes())
+	b2.advance_days(60)
+	b3.advance_days(60)
+	check(var_to_bytes(b2.s.agents) == var_to_bytes(b3.s.agents), "the same people after a load, with recasting")
 
 
 ## Extensions shared with Auto-Life-Mod: extra modules, has_module, gates.
