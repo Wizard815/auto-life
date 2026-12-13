@@ -316,7 +316,7 @@ func moved_in(d: Dictionary, faction: String) -> void:
 
 ## One day of the food chain. Per floor: hunters eat (the boss first, on the deepest floor), starving hunters shrink
 ## and some climb; everyone fed grows toward its share of the room; with no boss the kind below it booms toward
-## room x boom (none while quiet_when_tamed holds: see _quiet). A floor over its room pushes the surplus of those over their share up one floor; off floor 1 it
+## room x boom; prey past its share only where something on the floor eats it (none while quiet_when_tamed holds: see _quiet). A floor over its room pushes the surplus of those over their share up one floor; off floor 1 it
 ## leaks out. Overcrowding adds to neglect (L71).
 func tick(d: Dictionary) -> void:
 	var e: Dictionary = d.eco
@@ -351,6 +351,9 @@ func tick(d: Dictionary) -> void:
 		var moved := {}
 		var starving := []
 		var crowded := []
+		# Who is eaten on this floor (DG-30): prey grows past its share (prey_over) only where something eats it; on a
+		# floor with no hunter of it, it settles at its share, so a healthy small dungeon isn't crowded for ever.
+		var hunted := {}
 		# Eating: the top tier first.
 		for k in range(cast.size() - 1, -1, -1):
 			var id: String = cast[k]
@@ -366,6 +369,7 @@ func tick(d: Dictionary) -> void:
 			var food := 0.0
 			for x: String in eats:
 				food += float(h.get(x, 0.0))
+				hunted[x] = true
 			var eaten := minf(want, food * eat_max * (boom if id == boomer else 1.0))
 			if eaten > 0.0:
 				for x: String in eats:
@@ -392,7 +396,7 @@ func tick(d: Dictionary) -> void:
 			var got := float(fed.get(id, 1.0))
 			if cnt <= 0.0 or (hunter and got < 1.0 - 1e-6 and not booms):
 				continue
-			var target := room * boom if booms else float(cap.get(id, 0.0)) * (1.0 if hunter else prey_over)
+			var target := room * boom if booms else float(cap.get(id, 0.0)) * (prey_over if not hunter and hunted.has(id) else 1.0)
 			var rate := float(sd.get("breed", HUNTER_BREED if hunter else PREY_BREED)) * (minf(1.0, got) if booms else 1.0)
 			if target > cnt:
 				h[id] = cnt + rate * cnt * (1.0 - cnt / target)
@@ -400,8 +404,12 @@ func tick(d: Dictionary) -> void:
 		var total := 0.0
 		for id: String in h:
 			total += float(h[id])
+		# Crowding that speeds a break (L71) counts past room; while the boss lives, past room x prey_over: a healthy
+		# chain always overshoots a little and passes it up, which is not crowding (DG-30).
+		var crowd_at := room * (maxf(1.0, prey_over) if boss else 1.0)
+		if total > crowd_at:
+			crowd += (total - crowd_at) / room
 		if total > room:
-			crowd += (total - room) / room
 			var over_by := {}
 			var sum := 0.0
 			for id: String in cast:
@@ -468,7 +476,8 @@ func _news(d: Dictionary, i: int, what: String, now: Array, before: Array, text:
 
 
 ## What was pushed off floor 1 leaves as a roaming group of that species, in its faction (else the dungeon's), once
-## there is at least leak_heads of it. With leak_max groups already out, it stays on floor 1.
+## there is at least leak_heads of it. With leak_max groups already out (or no place near), it stays on floor 1 as far
+## as the floor holds (room x prey_over) and the rest scatters.
 func _leaks(d: Dictionary) -> void:
 	var e: Dictionary = d.eco
 	if e.out.is_empty():
@@ -480,8 +489,18 @@ func _leaks(d: Dictionary) -> void:
 		var heads := float(e.out[id])
 		e.out.erase(id)
 		if not _leak_species(d, id, heads):
-			var h: Dictionary = e.floors[0].heads
-			h[id] = float(h.get(id, 0.0)) + heads
+			# It can't leave (leak_max groups out, or nowhere near): it goes back on floor 1 only as far as the floor
+			# holds (room x prey_over); the rest scatters in the dark (DG-30: a blocked leak used to pile up on floor 1,
+			# crowding it ever more and breaking the dungeon every few days).
+			var f0: Dictionary = e.floors[0]
+			var h: Dictionary = f0.heads
+			var total := 0.0
+			for k: String in h:
+				total += float(h[k])
+			var fits := maxf(0.0, float(f0.room) * maxf(1.0, float(rules().get("prey_over", 1.0))) - total)
+			var back := minf(heads, fits)
+			if back > TINY:
+				h[id] = float(h.get(id, 0.0)) + back
 	for id: String in e.out.keys():
 		if not e.cast.has(id):
 			e.out.erase(id)

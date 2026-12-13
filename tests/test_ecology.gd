@@ -20,6 +20,7 @@ func _init() -> void:
 	_eat_and_starve()
 	_boss_dies()
 	_quiet_when_tamed()
+	_blocked_leaks()
 	_crowding_neglect()
 	_hunt()
 	_regions()
@@ -209,12 +210,40 @@ func _quiet_when_tamed() -> void:
 	check(var_to_str(a.s) == var_to_str(b.s) and not a.events_of("dungeon_leak").is_empty(), "knob off or absent: same world as before, booms in a tamed region")
 
 
+## DG-30: a leak that can't leave (leak_max groups out) goes back on floor 1 only as far as the floor holds; the rest
+## scatters. Before, it piled up on floor 1 and the crowding broke the dungeon every few days.
+func _blocked_leaks() -> void:
+	var dd := _vale([{ "id": "d", "place": "deepcut", "type": "ancient", "rank": "C", "break_days": 60, "rebirth_days": 900,
+		"species": ["small_a", "top_a"], "monsters": { "faction": "beasts", "size": 2 } }], { "prey_over": 1.5 })
+	dd.dungeon_rules.leak_max = 0
+	var w := LifeWorld.new(dd)
+	var worst := 0.0
+	for day in 200:
+		w.advance_days(1)
+		var f0: Dictionary = w.dungeons.dungeon("d").eco.floors[0]
+		var total := 0.0
+		for k: String in f0.heads:
+			total += float(f0.heads[k])
+		worst = maxf(worst, total)
+	check(worst <= 20.0 * 1.5 + 0.01, "a blocked leak never piles floor 1 past room x prey_over (worst %.1f)" % worst)
+	check(w.events_of("dungeon_leak").is_empty(), "with leak_max 0 nothing leaks out")
+	var breaks := w.events_of("dungeon_break").size()
+	dd.dungeon_rules.ecology.crowd_to_neglect = 0.0
+	var tw := LifeWorld.new(dd)
+	tw.advance_days(200)
+	var timer_only := tw.events_of("dungeon_break").size()
+	check(breaks <= timer_only, "it breaks no more often than its timer alone (%d vs %d in 200 days)" % [breaks, timer_only])
+
+
 ## L71: overcrowding adds to neglect (the timer stays), so a crowded dungeon breaks sooner.
 func _crowding_neglect() -> void:
+	# A real imbalance: the boss is beaten, the kind below booms and crowds until a new boss is born (DG-30: a healthy
+	# chain with its boss overshooting by prey_over is not crowding).
 	var broke_at := func(to_neglect: float) -> int:
-		var w := LifeWorld.new(_vale([{ "id": "d", "place": "deepcut", "type": "ancient", "rank": "F", "break_days": 20,
+		var w := LifeWorld.new(_vale([{ "id": "d", "place": "deepcut", "type": "ancient", "rank": "F", "break_days": 20, "rebirth_days": 6,
 			"species": ["small_a", "top_a"], "monsters": { "faction": "beasts", "size": 2 } }], { "prey_over": 2.0, "crowd_to_neglect": to_neglect }))
-		for i in 40 * 24:
+		w.dungeons.beat_boss("d", "player_1")
+		for i in 60 * 24:
 			w.advance(1)
 			if int(w.dungeons.dungeon("d").breaks) > 0:
 				return w.hour
@@ -222,7 +251,17 @@ func _crowding_neglect() -> void:
 	var plain: int = broke_at.call(0.0)
 	var crowded: int = broke_at.call(0.5)
 	check(plain > 0 and crowded > 0 and crowded < plain - 48, "overcrowding adds to neglect: it breaks sooner (%d vs %d hours)" % [crowded, plain])
-	check(abs(plain - 20 * 24) <= 2, "with crowd_to_neglect 0 the timer is as before (%d)" % plain)
+	var steady := func(to_neglect: float) -> int:
+		var w := LifeWorld.new(_vale([{ "id": "d", "place": "deepcut", "type": "ancient", "rank": "F", "break_days": 20,
+			"species": ["small_a", "top_a"], "monsters": { "faction": "beasts", "size": 2 } }], { "prey_over": 2.0, "crowd_to_neglect": to_neglect }))
+		for i in 40 * 24:
+			w.advance(1)
+			if int(w.dungeons.dungeon("d").breaks) > 0:
+				return w.hour
+		return -1
+	var calm: int = steady.call(0.0)
+	check(abs(calm - 20 * 24) <= 2, "with crowd_to_neglect 0 the timer is as before (%d)" % calm)
+	check(steady.call(0.5) == calm, "with its boss, a chain that overshoots by prey_over doesn't speed the break (DG-30)")
 
 
 ## L73: hunt takes heads and returns the harvest from data; the boss can't be hunted.

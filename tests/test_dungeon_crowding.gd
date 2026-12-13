@@ -168,8 +168,17 @@ func _ecology() -> void:
 			"ecology": { "room": 20, "prey_over": 2.0, "crowd_to_neglect": 0.2, "mana": { "base": 0, "per_floor": 1 } } }, _lay(n, 0, 900))
 		data.species = { "small_a": { "tier": 0, "faction": "beasts", "mana": [0, 10] },
 			"top_a": { "tier": 3, "faction": "beasts", "eats": ["small_a"] } }
+		for dd: Dictionary in data.dungeons:
+			dd.type = "ancient"
+			dd.rebirth_days = 900
 		var w := LifeWorld.new(data)
-		w.advance_days(15)
+		# A real imbalance: no boss, the kind below booms (DG-30: a living boss's chain overshooting by prey_over isn't
+		# crowding).
+		var ids: Array = w.s.dungeons.keys()
+		ids.sort()
+		for id: String in ids:
+			w.dungeons.beat_boss(id, "player_1")
+		w.advance_days(6)
 		check(int(w.dungeons.dungeon("dn1").breaks) == 0, "ecology: no break yet (%d open)" % n)
 		return float(w.dungeons.dungeon("dn1").neglect)
 	var alone: float = run.call(1)

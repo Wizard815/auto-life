@@ -80,6 +80,8 @@ The owner's idea, "match the idea of Delicious in Dungeon": a dungeon is a food 
 - **Crowding is part of the break timer** (L71): it adds to neglect, so an unbalanced dungeon breaks sooner; its flood is made of whatever is crowded.
 - **Players** `hunt` heads for harvests and `clear_floor` thins the floors they clear; `ecology(id)` gives the game the per-floor picture.
 
+Fix (DG-30, 2026-12-12): prey overshoot only where hunted; with a living boss, crowding counts only past room × `prey_over`; a blocked leak no longer piles up on floor 1 (it used to break small dungeons every few days).
+
 Choices made where the design was open (2026-12-12): floor 1 is the top floor; the boss is one head on the deepest floor and never starves; a kind settles at its tier share of the room (`shares`), and only the boomer (no boss) and prey with `prey_over` > 1 grow past it; starving hunters lose a share and half of those climb; leaks gather `leak_heads` (3) before a group leaves, and wait on floor 1 while `leak_max` groups are out; crowd neglect builds even while the dungeon has no boss (it can then break soon after a new boss comes), capped at 1; events on a floor are told once per `news_days`; a species with no home lives anywhere.
 
 ## Crowding (owner DG-27, built 2026-12-12)
