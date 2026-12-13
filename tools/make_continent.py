@@ -1265,6 +1265,28 @@ world["states"] = {
                {"state": "boom", "when": {"staple_below": 0.7, "at_war": False}, "chance": 0.15},
                {"state": "unrest", "when": {"unrest_above": 0.6}, "chance": 0.4}]}
 
+# --- Draws (Auto-Life LifeDraws, AL-17): places and items that pull visitors. The old stones draw pilgrims (by their
+# state: a corrupted stone draws few, a destroyed one none), the three biggest towns hold a fair that brings traders in
+# spring and summer, and every trophy blade draws a crowd wherever its bearer goes. No random numbers here, so the rest
+# of the world stays as it was. Numbers PROPOSED.
+_fair_towns = sorted(town_ids, key=lambda t: (-tid[t]["size"], t))[:3]
+world["draws"] = {
+    "kinds": {"old_stone": {"strength": 1.0, "range_days": 3, "rate": 0.6, "classes": {"clergy": 4.0, "peasant": 1.0, "hedge_mage": 3.0},
+                            "roles": {"priest": 1.0, "mystic": 1.0, "commoner": 0.2}, "named": 0.03, "stay_days": 3, "spend": 0.4,
+                            "uses": {"grain": 0.01}, "settle": 0.002, "settle_class": "clergy",
+                            "relic_states": {"hidden": 0.0, "known": 0.5, "found": 0.8, "attuned": 1.5, "corrupted": 0.2, "poisoned": 0.2, "destroyed": 0.0},
+                            "fame_from": {"relic_attuned": 0.2, "relic_captured": 0.1}},
+              "fair": {"strength": 1.5, "range_days": 2.5, "classes": {"burgher": 3.0, "peasant": 0.5}, "roles": {"commoner": 0.3},
+                       "named": 0.02, "stay_days": 2, "spend": 0.8, "uses": {"ale": 0.02}, "unrest": 0.01,
+                       "seasons": {"spring": 1.5, "summer": 1.3, "autumn": 0.8, "winter": 0.2}, "states": {"boom": 1.3, "famine": 0.5, "unrest": 0.6},
+                       "fame_from": {"happening": 0.02}},
+              "relic_blade": {"strength": 0.6, "range_days": 1.5, "classes": {"knight": 2.0, "lance": 2.0, "peasant": 0.3},
+                              "roles": {"knight": 0.5, "sellsword": 0.5}, "named": 0.02, "stay_days": 1, "spend": 0.3}},
+    "places": [{"id": "pilgrims_" + r["id"], "kind": "old_stone", "relic": r["id"], "fame": 0.4 if r["state"] in ("attuned", "found") else 0.2} for r in relics]
+              + [{"id": "fair_" + t, "kind": "fair", "place": t, "fame": 0.5} for t in _fair_towns]
+              + [{"id": "trophies", "kind": "relic_blade", "item_kind": "trophy_blade", "fame": 0.5}],
+    "fame": {"fade": 0.005, "steps": [0.5, 0.8], "reach": 0.5}, "host_days": 1.0}
+
 # --- Event fields (Auto-Life, research report #1, #2, #5; shared with the TTRPG kit): who may know, why, how much it
 # matters. Everyone may know by default; rumours of relics and seekers are for the GM; salience by kind. PROPOSED.
 world["events"] = {"vis": {"default": ["all"], "kinds": {"relic_rumour": ["gm"], "relic_seekers": ["gm"], "threat": ["gm"]}},

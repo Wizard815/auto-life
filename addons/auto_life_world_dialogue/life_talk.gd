@@ -21,7 +21,7 @@ extends RefCounted
 ##   changed_count, changed, since_count, since (the most important since the player was here), job_count, job, fate_hold, fate_text, motive, their_traits, has_trait, player_has_trait,
 ##   chemistry (personality), unclaimed_here (the player's deeds told here without their name), their_line,
 ##   line_at_least, famous_ancestor, kin (the lineage book), hint_count, hint, knows_hidden, guide_fee (hidden places), weather_here, cold, snowing, storm,
-##   roads_closed_near (weather).
+##   roads_closed_near (weather), draw_here, draw_count, draw, visiting, crowd_here (draws: shrines, fairs, famous items).
 ## Changing the world (run them where the world lives, the server; clients only show lines): meet, feat, remember,
 ##   like, take_job, push_fate, tell_news, claim_here (the player says it was them), show_way, hire_guide.
 ## A face (crowd member, given a key by the game) becomes a named person after enough meetings; meet() returns true
@@ -377,6 +377,36 @@ func hire_guide(now := false) -> bool:
 	var hp := _way_known()
 	return hp != "" and world.hidden.hire(player_id, hp, agent_id, now)
 
+
+
+## The draw at this place (a shrine, a fair, a famous item someone here carries), or "".
+func draw_here() -> String:
+	var d := world.draws.draws_at(place)
+	return str(d[0]) if not d.is_empty() else ""
+
+
+## How many draws pull people from here (word of them has reached this place).
+func draw_count() -> int:
+	return world.draws.draws_near(place).size()
+
+
+## The i-th draw that pulls people from here (its id; the words come from the game's data).
+func draw(i := 0) -> String:
+	var all := world.draws.draws_near(place)
+	return str(all[i]) if i < all.size() else ""
+
+
+## The draw they are on their way to or visiting now, or "".
+func visiting() -> String:
+	return world.draws.drawn_to(agent_id) if agent_id != "" else ""
+
+
+## Visitors last week at the draws here (0 if none).
+func crowd_here() -> float:
+	var n := 0.0
+	for id: String in world.draws.draws_at(place):
+		n += world.draws.visitors(id)
+	return n
 
 ## How many tales (songs about old events) are sung here.
 func tale_count() -> int:

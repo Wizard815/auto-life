@@ -20063,6 +20063,171 @@
    }
   ]
  },
+ "draws": {
+  "kinds": {
+   "old_stone": {
+    "strength": 1.0,
+    "range_days": 3,
+    "rate": 0.6,
+    "classes": {
+     "clergy": 4.0,
+     "peasant": 1.0,
+     "hedge_mage": 3.0
+    },
+    "roles": {
+     "priest": 1.0,
+     "mystic": 1.0,
+     "commoner": 0.2
+    },
+    "named": 0.03,
+    "stay_days": 3,
+    "spend": 0.4,
+    "uses": {
+     "grain": 0.01
+    },
+    "settle": 0.002,
+    "settle_class": "clergy",
+    "relic_states": {
+     "hidden": 0.0,
+     "known": 0.5,
+     "found": 0.8,
+     "attuned": 1.5,
+     "corrupted": 0.2,
+     "poisoned": 0.2,
+     "destroyed": 0.0
+    },
+    "fame_from": {
+     "relic_attuned": 0.2,
+     "relic_captured": 0.1
+    }
+   },
+   "fair": {
+    "strength": 1.5,
+    "range_days": 2.5,
+    "classes": {
+     "burgher": 3.0,
+     "peasant": 0.5
+    },
+    "roles": {
+     "commoner": 0.3
+    },
+    "named": 0.02,
+    "stay_days": 2,
+    "spend": 0.8,
+    "uses": {
+     "ale": 0.02
+    },
+    "unrest": 0.01,
+    "seasons": {
+     "spring": 1.5,
+     "summer": 1.3,
+     "autumn": 0.8,
+     "winter": 0.2
+    },
+    "states": {
+     "boom": 1.3,
+     "famine": 0.5,
+     "unrest": 0.6
+    },
+    "fame_from": {
+     "happening": 0.02
+    }
+   },
+   "relic_blade": {
+    "strength": 0.6,
+    "range_days": 1.5,
+    "classes": {
+     "knight": 2.0,
+     "lance": 2.0,
+     "peasant": 0.3
+    },
+    "roles": {
+     "knight": 0.5,
+     "sellsword": 0.5
+    },
+    "named": 0.02,
+    "stay_days": 1,
+    "spend": 0.3
+   }
+  },
+  "places": [
+   {
+    "id": "pilgrims_relic_corwell",
+    "kind": "old_stone",
+    "relic": "relic_corwell",
+    "fame": 0.4
+   },
+   {
+    "id": "pilgrims_relic_nertomb",
+    "kind": "old_stone",
+    "relic": "relic_nertomb",
+    "fame": 0.4
+   },
+   {
+    "id": "pilgrims_relic_falstone",
+    "kind": "old_stone",
+    "relic": "relic_falstone",
+    "fame": 0.4
+   },
+   {
+    "id": "pilgrims_relic_brewell",
+    "kind": "old_stone",
+    "relic": "relic_brewell",
+    "fame": 0.2
+   },
+   {
+    "id": "pilgrims_relic_bretomb",
+    "kind": "old_stone",
+    "relic": "relic_bretomb",
+    "fame": 0.2
+   },
+   {
+    "id": "pilgrims_relic_moraltar",
+    "kind": "old_stone",
+    "relic": "relic_moraltar",
+    "fame": 0.2
+   },
+   {
+    "id": "pilgrims_relic_beltomb",
+    "kind": "old_stone",
+    "relic": "relic_beltomb",
+    "fame": 0.2
+   },
+   {
+    "id": "fair_kelolia",
+    "kind": "fair",
+    "place": "kelolia",
+    "fame": 0.5
+   },
+   {
+    "id": "fair_wyney",
+    "kind": "fair",
+    "place": "wyney",
+    "fame": 0.5
+   },
+   {
+    "id": "fair_vengard",
+    "kind": "fair",
+    "place": "vengard",
+    "fame": 0.5
+   },
+   {
+    "id": "trophies",
+    "kind": "relic_blade",
+    "item_kind": "trophy_blade",
+    "fame": 0.5
+   }
+  ],
+  "fame": {
+   "fade": 0.005,
+   "steps": [
+    0.5,
+    0.8
+   ],
+   "reach": 0.5
+  },
+  "host_days": 1.0
+ },
  "events": {
   "vis": {
    "default": [

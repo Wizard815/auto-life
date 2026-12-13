@@ -44,6 +44,7 @@ The whole world runs as numbers, whether or not a player is nearby. When a playe
 - **Terrain and biomes** (optional, `terrain`, `biomes`): roads over mountains, through forest or marsh are slower and climbing costs days; high roads snow shut sooner; biomes add what the land gives and say where a people's monsters wake.
 - **Weather** (optional, `weather`): climate per region, a simple model or an air-mass sim; snow closes high roads and snows travellers in, storms and floods, harvests follow the warmth.
 - **Timed states** (optional, `states`): famine, boom, unrest, war weariness... on towns and sides, each pending, active, then recovering, started by events, weekly checks or the game, changing output, unrest and the wish for war.
+- **Draws** (optional, `draws`): shrines, fairs, ruins and famous items that pull visitors from towns in reach (by fame, season, state, a relic's state); visitors spend, eat, stir unrest and some stay; named people go and come home; an item's crowd follows its bearer.
 - **Hidden places** (optional, `hidden`): places that live but aren't on public maps; nearby towns know something is near, a few people know the way, players learn it, hire a guide, search or stumble on it.
 - **Word of mouth** (optional, `gossip`): news goes only where people carry it: armies, caravans, couriers, trade, people moving house, players. Each town has its own talk that cools and is forgotten, great events stay as legends, and every rumour remembers who told whom. A town nobody visits hears nothing. Renown travels with the word, and something huge is known everywhere at once. Retellings drift a little (a name lost, the place moved, the deed grown), some facts stay fixed, and what people cared about becomes a song (a tale) months or years later. Stories have lore tiers (rumour, story, legend, myth): they earn higher tiers by growing, being sung and being liked by those who hear them (their traits, their side), travel further and are never forgotten. A name lost on the way leaves the renown unclaimed until the doer is recognised; impostors may claim it and be found out.
 - **Ruin:** a faction marked `ruins` (a giant beast, a great fire) wrecks the towns it beats.
@@ -119,6 +120,7 @@ addons/auto_life_world/life_meetings.gd   faces named by meetings; renown for he
 addons/auto_life_world/life_fate.gd       fated events with rarity tiers that the world and players can turn
 tests/run_health.gd       runs a world for years on several seeds and fails on collapse
 addons/auto_life_world/life_relics.gd     relics: hidden, found, attuned, poisoned, destroyed; seekers; effects
+addons/auto_life_world/life_draws.gd      draws: places and items that pull visitors (pilgrims, traders, seekers)
 data/japan_1866.json      historical example (real 1866 domains and people)
 tests/data/fantasy_vale.json  the test world (goblins, iron mine, civil war)
 tests/test_auto_life_world.gd 95 checks (see below)
