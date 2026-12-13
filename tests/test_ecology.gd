@@ -19,6 +19,7 @@ func _init() -> void:
 	_mana_and_floors()
 	_eat_and_starve()
 	_boss_dies()
+	_quiet_when_tamed()
 	_crowding_neglect()
 	_hunt()
 	_regions()
@@ -162,6 +163,50 @@ func _boss_dies() -> void:
 		"a break floods with whatever is crowded (%s)" % [floods.map(func(g): return [g.faction, g.get("species", "")])])
 	# A reborn boss is a new head of the top kind; the boom stops.
 	check(fw.dungeons.ecology("f").booming == "" and fw.dungeons.ecology("f").floors[0].heads.get("top_a", 0) == 1, "a reborn boss ends the boom")
+
+
+## DG-21 (owner: "stay quiet when tamed"): with ecology.quiet_when_tamed, a bossless dungeon in a tamed region doesn't
+## boom; untamed it booms as before; untaming it brings the boom back; the knob off changes nothing.
+func _quiet_when_tamed() -> void:
+	var make := func(heart: String, quiet: Variant, block := true) -> LifeWorld:
+		var eco := {} if quiet == null else { "quiet_when_tamed": quiet }
+		var dd := _vale([{ "id": "d", "place": "deepcut", "type": "ancient", "rank": "F", "break_days": 900, "rebirth_days": 900,
+			"species": ["small_a", "top_a"], "monsters": { "faction": "crawlers", "size": 2 } }], eco)
+		if block:
+			dd.dungeon_rules.rebirth_block = { "relic_states": ["attuned"], "when": "all" }
+		dd.relics = [{ "id": "heart", "place": "wilds", "state": heart }]
+		var w: LifeWorld = LifeWorld.new(dd)
+		w.dungeons.beat_boss("d", "player_1")
+		return w
+	var stirred := func(w: LifeWorld) -> int:
+		return w.events_of("dungeon_crowded").size() + w.events_of("dungeon_leak").size() + w.events_of("dungeon_moved_up").size()
+	var tw: LifeWorld = make.call("attuned", true)
+	check(tw.dungeons.ecology("d").booming == "", "tamed and quiet: nothing booms (%s)" % tw.dungeons.ecology("d").booming)
+	tw.advance_days(60)
+	check(stirred.call(tw) == 0 and float(tw.dungeons.dungeon("d").eco.crowd) == 0.0 and _heads(tw, "d", "small_a") <= 20.0 + 0.01,
+		"tamed and quiet: no crowding, no leaks over 60 days (%d events, %.1f heads)" % [stirred.call(tw), _heads(tw, "d", "small_a")])
+	check(not tw.dungeons.dungeon("d").boss_alive, "and still no boss is born (rebirth_block)")
+	var uw: LifeWorld = make.call("known", true)
+	check(uw.dungeons.ecology("d").booming == "small_a", "untamed: the kind below booms as before")
+	uw.advance_days(60)
+	check(not uw.events_of("dungeon_leak").is_empty() and float(uw.dungeons.dungeon("d").eco.crowd) > 0.0, "untamed: it crowds and leaks as before")
+	var bw: LifeWorld = make.call("attuned", true)
+	bw.advance_days(30)
+	check(stirred.call(bw) == 0, "quiet while tamed")
+	bw.relics.set_state("heart", "known", "goblins")
+	check(bw.dungeons.ecology("d").booming == "small_a", "untamed mid-run: the boom is back the same day")
+	bw.advance_days(30)
+	check(not bw.events_of("dungeon_leak").is_empty(), "untamed mid-run: it crowds and leaks again (%d leaks)" % bw.events_of("dungeon_leak").size())
+	# Its own states, without rebirth_block.
+	var ow: LifeWorld = make.call("attuned", { "relic_states": ["attuned"] }, false)
+	ow.advance_days(30)
+	check(ow.dungeons.ecology("d").booming == "" and ow.events_of("dungeon_leak").is_empty(), "quiet_when_tamed can name its own relic states")
+	# Off (false or left out): the same future as today.
+	var a: LifeWorld = make.call("attuned", null)
+	var b: LifeWorld = make.call("attuned", false)
+	a.advance_days(40)
+	b.advance_days(40)
+	check(var_to_str(a.s) == var_to_str(b.s) and not a.events_of("dungeon_leak").is_empty(), "knob off or absent: same world as before, booms in a tamed region")
 
 
 ## L71: overcrowding adds to neglect (the timer stays), so a crowded dungeon breaks sooner.

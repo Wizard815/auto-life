@@ -66,6 +66,7 @@ func _init() -> void:
 	_digest()
 	_timed_states()
 	_recast_and_kin()
+	_draws()
 	_weather()
 	_terrain()
 	_feats()
@@ -2046,6 +2047,89 @@ func _timed_states() -> void:
 	check(JSON.stringify(b.s.states) == JSON.stringify(w.s.states), "the same states after a load")
 	var plain := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
 	check(not plain.states.on() and plain.states.factor("kingsreach", "produce") == 1.0 and not plain.s.has("states"), "no data: off")
+
+
+## Draws (AL-17): places and items that pull visitors. A shrine brings pilgrims (coin, food, unrest, settlers) from
+## towns in reach, fame grows from events and widens the reach, named people set off and come home, an item's crowd
+## follows its holder, a relic's state sets the pull, a hidden place pulls only near towns. Off without data.
+func _draws() -> void:
+	var dr := { "kinds": {
+			"shrine": { "strength": 2.0, "range_days": 4, "classes": { "priest": 3.0, "farmer": 1.0 }, "roles": { "priest": 1.0, "commoner": 1.0 },
+				"named": 1.0, "stay_days": 2, "spend": 1.0, "uses": { "food": 0.01 }, "unrest": 0.5, "settle": 0.01,
+				"settle_class": "priest", "fame_from": { "miracle": 0.3 }, "seasons": {} },
+			"relic_draw": { "strength": 1.0, "range_days": 3, "relic_states": { "destroyed": 0.0, "poisoned": 0.2 } },
+			"blade": { "strength": 1.0, "range_days": 3 } },
+		"places": [{ "id": "holy_well", "kind": "shrine", "place": "millbrook", "fame": 0.3 },
+			{ "id": "fort_ruin", "kind": "shrine", "place": "old_fort", "host": "ironford", "fame": 0.0, "roles": {} },
+			{ "id": "blades", "kind": "blade", "item_kind": "great_blade" }],
+		"fame": { "fade": 0.0, "steps": [0.5, 0.8] } }
+	var w := people_vale({ "draws": dr })
+	check(w.draws.on() and w.draws.ids().slice(0, 2) == ["holy_well", "fort_ruin"], "draws are on, place draws first")
+	check(w.draws.host_of("holy_well") == "millbrook" and w.draws.host_of("fort_ruin") == "ironford", "a town hosts its own draw; a wild one names its host")
+	var r0 := w.draws.reach("holy_well")
+	var tr0 := float(w.s.settlements.millbrook.treasury)
+	w.advance_days(4)   # day 3: the first week's visitors
+	check(w.draws.visitors("holy_well") > 0.0 and float(w.s.settlements.millbrook.treasury) > tr0, "pilgrims come and spend (%.1f)" % w.draws.visitors("holy_well"))
+	var famed := []
+	w.event_added.connect(func(e: Dictionary) -> void: if e.kind == "draw_famed": famed.append(e.draw))
+	w.event("miracle", "millbrook", "PLACEHOLDER a miracle")
+	check(is_equal_approx(w.draws.fame("holy_well"), 0.6) and famed == ["holy_well"] and w.draws.reach("holy_well") > r0, "a miracle there: more fame, word of it, a wider reach")
+	check(w.draws.draws_near("kingsreach").has("holy_well"), "the well's pull reaches Kingsreach")
+	var talk := LifeTalk.new(w, "", "player_x", "kingsreach", "a_face")
+	check(talk.draw_count() >= 1 and talk.draw(0) != "" and LifeTalk.new(w, "", "player_x", "millbrook", "a_face").draw_here() == "holy_well"
+		and LifeTalk.new(w, "", "player_x", "millbrook", "a_face").crowd_here() > 0.0, "talk: the draws people here speak of, and the crowd at one")
+	# Named people (priests) set off, stay, and come home.
+	var trips := []
+	w.event_added.connect(func(e: Dictionary) -> void: if e.kind == "draw_visit": trips.append(e.agent))
+	w.advance_days(7)
+	check(not trips.is_empty(), "named priests set off for the well (%d)" % trips.size())
+	if not trips.is_empty():
+		var aid: String = trips[0]
+		check(w.draws.drawn_to(aid) == "holy_well" and w.draws.visiting("holy_well").has(aid) and LifeTalk.new(w, aid, "player_x", "").visiting() == "holy_well", "they are on a visit")
+		var home := str(w.s.draw_trips[aid].home)
+		var a: Dictionary = w.s.agents[aid]
+		var seen := []
+		for i in 12:
+			w.advance_days(1)
+			if seen.is_empty() or seen[-1] != str(a.at):
+				seen.append(str(a.at))
+		check(seen.has("millbrook") and seen[-1] == home, "they get there, stay, and come home (%s, home %s)" % [seen, home])
+	# A relic draw: the relic's state sets the pull.
+	var d2 := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d2["relics"] = [{ "id": "stone", "place": "old_fort", "state": "known" }]
+	d2["draws"] = { "kinds": dr.kinds, "places": [{ "id": "stone_draw", "kind": "relic_draw", "relic": "stone", "host": "ironford" }] }
+	var w2 := LifeWorld.new(d2)
+	var p_known := w2.draws.pull("stone_draw")
+	w2.relics.set_state("stone", "poisoned", "test")
+	check(p_known > 0.0 and is_equal_approx(w2.draws.pull("stone_draw"), p_known * 0.2) and w2.draws.place_of("stone_draw") == "old_fort", "a poisoned relic draws a fifth as many")
+	w2.relics.set_state("stone", "destroyed", "test")
+	check(w2.draws.pull("stone_draw") == 0.0, "a destroyed one draws nobody")
+	# The game moves a place draw.
+	var moved := []
+	w2.event_added.connect(func(e: Dictionary) -> void: if e.kind == "draw_moved": moved.append(e.to))
+	w2.draws.move("stone_draw", "fenwick", "test")
+	check(w2.draws.place_of("stone_draw") == "fenwick" and moved == ["fenwick"], "moved by the game: it is where it was taken")
+	# Items: every great blade draws; the crowd follows its holder.
+	var blade := w.items.make("great_blade", "kingsreach")
+	var bid := "blades:" + str(blade.id)
+	check(w.draws.ids().has(bid), "a new blade is a draw of its own")
+	var holder := str(blade.owner)
+	var at0 := w.draws.place_of(bid)
+	w.advance_days(7)
+	var bmoves := []
+	w.event_added.connect(func(e: Dictionary) -> void: if e.kind == "draw_moved" and e.draw == bid: bmoves.append(e.to))
+	w.items.give(str(blade.id), "jarl")
+	check(w.draws.place_of(bid) == "stonegate", "given to the jarl: the draw is in Stonegate (was %s, held by %s)" % [at0, holder])
+	w.advance_days(7)
+	check(bmoves == ["stonegate"], "and the move is news (%s)" % [bmoves])
+	# Saves keep draws; the same run after a load.
+	var b := people_vale({ "draws": dr })
+	b.from_bytes(w.to_bytes())
+	w.advance_days(15)
+	b.advance_days(15)
+	check(JSON.stringify(b.s.draws) == JSON.stringify(w.s.draws) and JSON.stringify(b.s.draw_trips) == JSON.stringify(w.s.draw_trips), "the same draws after a load")
+	var plain := vale()
+	check(not plain.draws.on() and not plain.s.has("draws") and plain.draws.ids().is_empty() and plain.draws.pull("x") == 0.0, "no data: off")
 
 
 ## People with ties (research report #8): someone who faded back into the crowd may be the one named again (recast,

@@ -338,6 +338,39 @@ LifeFactions a side's war chance by `factor(f, "war_chance")`, and the states ad
 why)`, `end`, `has(target, state, phase)`, `phase`, `states_of`, `factor(target, key)`, `add(target, key)`. Events
 `state` with `{ state, phase, target }`. Off without data.
 
+## Draws: places and items that pull people (`draws`, `life_draws.gd`)
+
+AL-17 (research report). A draw is a place or an item that brings visitors: a shrine pilgrims walk to, a fair that
+brings traders, a ruin seekers go to, a famous blade whose bearer draws a crowd. (`sites` are resource mines; a draw is
+about people coming.) `draws`: `{ kinds: { <kind>: { strength (1.0), range_days (4), rate (1.0), classes: { <class>:
+weight }, roles: { <role>: weight }, traits: { <trait>: x }, named (0.05 a week per person), stay_days (3), spend (0.5 coin
+per visitor), uses: { <good>: per visitor }, unrest (per 100 visitors), settle (share who stay), settle_class, crowd_at,
+seasons: { <season>: x }, states: { <state>: x }, relic_states: { <state>: x }, fame_from: { <event kind>: fame } } },
+places: [{ id, kind, place | relic | item | item_kind, host, fame (0.3), and any kind key to override }], fame: { fade
+(0.01 a week), steps ([0.5, 0.8]), reach (0.5), max (1.0) }, host_days (1.0) }`.
+
+- **Pull** = strength × (0.25 + fame) × season × the host town's active timed states × a linked relic's state (default
+  destroyed 0). **Reach** = range_days × (fame.reach + fame), so word of a famous draw has gone further.
+- **Weekly** (day % 7 == 3), every town in reach sends visitors: population / 1000 × pull × rate / (1 + days away),
+  weighted by the kind's `classes` when the world has LifePeople. They reach the **host** (the draw's place if it is a
+  town, else `host`, else the nearest town within `host_days`): coin to its treasury, goods eaten from its market,
+  unrest, and a share who stay (into `settle_class`).
+- **Named people** of the kind's `roles` (times `traits` with LifePersonality) who are idle at home in reach may set off
+  (`draw_visit`), stay `stay_days`, and go home.
+- **Fame**: events at the draw's place of a `fame_from` kind add fame; it fades a little each week; crossing a step
+  is a `draw_famed` event, so word of mouth carries it. `add_fame(id, x, why)` for the game.
+- **Hidden places** (LifeHidden) pull only towns within their `near_days`, at half, and named people only if they
+  know the way.
+- **Items**: `item` names one item; `item_kind` makes every item of that kind a draw (id `<entry>:<item id>`). It is
+  where its holder is, so giving, looting or carrying it moves the crowd (`draw_moved`, `because: carried`). `relic`:
+  the relic's place and state. `move(id, place, by)` moves a place draw (the game's call).
+
+API: `world.draws.on()`, `ids()`, `entry(id)`, `place_of(id)`, `host_of(id)`, `pull(id)`, `reach(id)`, `fame(id)`,
+`add_fame`, `set_strength(id, x)`, `visitors(id)` (last week), `total(id)`, `draws_at(place)`, `draws_near(place, days)`,
+`drawn_to(agent)`, `visiting(id)`, `move`. Signal `draw_changed(id, what)`. Events `draw_famed`, `draw_moved`,
+`draw_visit`, `draw_crowd`. LifeTalk: `draw_here()`, `draw_count()`, `draw(i)`, `visiting()`, `crowd_here()`. State in
+`s.draws` and `s.draw_trips`. Off without data `draws.places`.
+
 ## Since you were here: the digest
 
 `world.history.digest(place, since_day, who = "", count = 10, reach = 1.0)` (owner 2026-12-10, research report #6):
@@ -458,6 +491,7 @@ All optional: without `species`, dungeons work exactly as before (no `eco` state
   - `own_faction` (3): weight multiplier for a species whose faction is the dungeon's `monsters.faction`. `start` (1): heads at birth, as a share of each share.
   - `eat_max` (0.1): the most of its food a hunter can take in a day. `starve` (0.3): share lost per day at no food (less when partly fed); `climb` (0.5): of those lost, the share that climbs a floor instead of dying. `starving_at` (0.5): fed below this, a kind is listed (and told) as starving.
   - `boom` (1.5): with no boss, the kind the top eats (else the highest tier under it) grows toward room × boom on every floor and hunts boom × harder.
+  - `quiet_when_tamed` (false; owner DG-21, "stay quiet when tamed"): `true`, or `{ relic_states, when }`. A bossless dungeon in a tamed region (`region_tamed`, with these states, else `rebirth_block`'s) doesn't boom: its kinds keep to their shares, so it doesn't crowd or leak, and `ecology(id).booming` is `""`. Checked every day, so the boom comes back when the region is wild again. Move-ins, wandering bosses and breaks are unchanged.
   - `prey_over` (1): prey grow toward share × this; above 1, prey that nothing eats crowd the floor.
   - `push` (1): the share of a floor's surplus pushed up each day. `crowd_to_neglect` (0.25): neglect added per day per floor-room of overcrowding (L71). `leak_heads` (3): heads that gather off floor 1 before they leave as one group. `clear_take` (0.5): share of every kind `clear_floor` takes off each floor cleared (from the top). `news_days` (7): the same floor, list and species is told at most once in this many days.
 - A dungeon in `dungeons` (or a maker's `makes_dungeons`) may give `species: [ids]` to fix its cast (a placed dungeon). Otherwise the cast is picked by region, tier, mana and terrain at birth.
