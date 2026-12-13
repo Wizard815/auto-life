@@ -23,6 +23,12 @@ func _init() -> void:
 	_ranges()
 	_saves()
 	_old_save_rng()
+	_rounding()
+	_money_is_whole()
+	_transfers_exact()
+	_old_save_money()
+	_scale()
+	_offline_money()
 	print("dice and money: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -183,3 +189,163 @@ func _old_save_rng() -> void:
 	var off := LifeOffline.new({ "jobs": {} })
 	off.from_dict({ "rng_state": "123456" })
 	check(off.rng.state == LifeRng.new(123456).state, "an old offline save the same way")
+
+
+# --- Money ----------------------------------------------------------------------
+
+func _rounding() -> void:
+	check(LifeWorld.units_of(0.125, 100) == 12 and LifeWorld.units_of(0.375, 100) == 38, "half to even: 12.5 -> 12, 37.5 -> 38")
+	check(LifeWorld.units_of(-0.125, 100) == -12 and LifeWorld.units_of(-0.375, 100) == -38, "and below zero the same")
+	check(LifeWorld.units_of(2.5, 1) == 2 and LifeWorld.units_of(3.5, 1) == 4 and LifeWorld.units_of(3.49, 1) == 3 and LifeWorld.units_of(3.51, 1) == 4, "whole halves")
+	check(LifeWorld.units_of(0.1, 100) == 10 and LifeWorld.units_of(0.29, 100) == 29, "float noise (0.1 * 100) still gives the right unit")
+	check(LifeWorld.share_units(1005, 0.1) == 100 and LifeWorld.share_units(1015, 0.1) == 102, "a share: 100.5 -> 100, 101.5 -> 102")
+	var w := vale()
+	check(w.money_scale == 100 and w.to_units(1.25) == 125 and w.coins(125) == 1.25, "default scale 100: to_units and coins")
+
+
+func _ints(w: LifeWorld) -> bool:
+	var ok := true
+	for a: Dictionary in w.s.agents.values():
+		ok = ok and typeof(a.money) == TYPE_INT
+	for f: Dictionary in w.s.factions.values():
+		ok = ok and typeof(f.money) == TYPE_INT
+	for st: Dictionary in w.s.settlements.values():
+		ok = ok and typeof(st.treasury) == TYPE_INT
+	for l: Dictionary in w.s.get("lairs", {}).values():
+		ok = ok and (not l.has("money") or typeof(l.money) == TYPE_INT)
+	for c: Dictionary in w.s.get("contracts", {}).values():
+		ok = ok and (not c.has("paid") or typeof(c.paid) == TYPE_INT)
+	for g: Dictionary in w.s.groups:
+		ok = ok and (not g.has("paid") or typeof(g.paid) == TYPE_INT)
+	return ok
+
+
+func _total(w: LifeWorld) -> int:
+	var n := 0
+	for a: Dictionary in w.s.agents.values():
+		n += int(a.money)
+	for f: Dictionary in w.s.factions.values():
+		n += int(f.money)
+	for st: Dictionary in w.s.settlements.values():
+		n += int(st.treasury)
+	return n
+
+
+func _money_is_whole() -> void:
+	var vd := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	vd.seed = 1   # a run where a contract is paid to an NPC
+	var w := LifeWorld.new(vd)
+	check(_ints(w), "a new world keeps money as whole units")
+	check(w.s.settlements.kingsreach.treasury == w.to_units(float(w.data.settlements.kingsreach.get("treasury", 200))), "a treasury is the data's coins times the scale")
+	w.advance_days(200)
+	check(_ints(w), "200 days on, every stored balance is still a whole number of units")
+	check(not w.events_of("contract_done").is_empty() and w.s.contracts.values().any(func(c): return c.has("paid")), "(contracts were paid in the run)")
+	var paid := []
+	var w2 := LifeWorld.new(vd)
+	w2.contract_paid.connect(func(_cid, _actor, amount): paid.append(amount))
+	w2.advance_days(200)
+	check(not paid.is_empty() and paid.all(func(x): return typeof(x) == TYPE_FLOAT), "contract_paid still gives coins")
+	check(w2.s.contracts.values().all(func(c): return typeof(c.reward) == TYPE_FLOAT), "a contract's reward is still in coins")
+	var b := vale()
+	b.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
+	check(_ints(b) and _total(b) == _total(w), "a JSON load gives whole units back (JSON reads numbers as floats)")
+
+
+## Only transfers between holders: the total never moves, not by one unit, over a long run of odd amounts.
+func _transfers_exact() -> void:
+	var w := vale()
+	var holders := []
+	for id: String in w.s.agents.keys():
+		holders.append([w.s.agents[id], "money"])
+	for id: String in w.s.factions.keys():
+		holders.append([w.s.factions[id], "money"])
+	for id: String in w.s.settlements.keys():
+		holders.append([w.s.settlements[id], "treasury"])
+	var start := _total(w)
+	var r := LifeRng.new(77)
+	var float_total := 0.0
+	var float_bal := []
+	for h: Array in holders:
+		float_bal.append(w.coins(h[0][h[1]]))
+		float_total += w.coins(h[0][h[1]])
+	for i in 100000:
+		var a: int = r.randi() % holders.size()
+		var b: int = r.randi() % holders.size()
+		var coins := r.randf() * 7.3   # odd amounts with fractions
+		w.pay(holders[a][0], holders[a][1], holders[b][0], holders[b][1], w.to_units(coins))
+		float_bal[a] -= coins
+		float_bal[b] += coins
+	check(_total(w) == start, "100000 transfers of odd amounts: the total is exact (%d units)" % start)
+	var after := 0.0
+	for x: float in float_bal:
+		after += x
+	print("  (the same transfers in float coins end %.12f off)" % (after - float_total))
+	# Inheritance and fines move money between holders without making or losing any.
+	var v := vale()
+	var kid := v.agents.add_agent({ "id": "kid", "name": "PLACEHOLDER kid", "role": "commoner", "faction": "free", "home": "kingsreach", "money": 0.37 })
+	var mum := v.agents.add_agent({ "id": "mum", "name": "PLACEHOLDER mum", "role": "commoner", "faction": "free", "home": "kingsreach", "money": 123.45, "children": ["kid"] })
+	var t0 := _total(v)
+	v.people.on_death(mum)
+	check(kid.money == 37 + 12345 and mum.money == 0 and _total(v) == t0, "an heir gets exactly the money (12382 units)")
+
+
+func _strip_units(d: Dictionary, scale: float) -> void:
+	for a: Dictionary in d.agents.values():
+		a.money = float(a.money) / scale
+	for f: Dictionary in d.factions.values():
+		f.money = float(f.money) / scale
+	for st: Dictionary in d.settlements.values():
+		st.treasury = float(st.treasury) / scale + 0.004   # an old float, a little off a whole cent
+	for l: Dictionary in d.get("lairs", {}).values():
+		if l.has("money"):
+			l.money = float(l.money) / scale
+	for c: Dictionary in d.get("contracts", {}).values():
+		if c.has("paid"):
+			c.paid = float(c.paid) / scale
+	for g: Dictionary in d.groups:
+		if g.has("paid"):
+			g.paid = float(g.paid) / scale
+	d.erase("money_units")
+
+
+## A save from before exact money: float coins, no money_units (and Godot's dice). Converted once on load.
+func _old_save_money() -> void:
+	var w := vale()
+	w.advance_days(60)
+	var units := w.to_dict()
+	var old := w.to_dict()
+	_strip_units(old, 100.0)
+	old.erase("rng_kind")
+	var o := vale()
+	o.from_dict(old)
+	var same := true
+	for id: String in units.agents:
+		same = same and o.s.agents[id].money == int(units.agents[id].money)
+	for id: String in units.settlements:
+		same = same and o.s.settlements[id].treasury == int(units.settlements[id].treasury)
+	check(_ints(o) and same and o.s.money_units, "an old save: float coins become the same whole units, flagged")
+	var again := vale()
+	again.from_dict(o.to_dict())
+	check(_total(again) == _total(o), "and a second load doesn't convert again")
+	o.advance_days(30)
+	check(_ints(o), "and it runs on in whole units")
+
+
+func _scale() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d.money = { "scale": 1000 }
+	var w := LifeWorld.new(d)
+	check(w.money_scale == 1000 and w.s.settlements.kingsreach.treasury == int(float(d.settlements.kingsreach.get("treasury", 200)) * 1000), "data money.scale: 1000 units per coin")
+	check(w.treasury_of("kingsreach") == float(d.settlements.kingsreach.get("treasury", 200)), "treasury_of reads coins")
+
+
+func _offline_money() -> void:
+	var cfg := { "jobs": { "dig": { "per_hour": 1.0, "unit_weight": 0.1, "unit_value": 0.333, "wage_per_hour": 0.125 } },
+		"rules": { "capacity": 10.0, "damage": [0.1, 0.2], "travel_floor": 0.1, "death_tool_wear": 0.2, "repair_cost": 5.0,
+			"rest_heal_per_hour": 0.1, "trip_hours": 1, "sleeper_danger_per_hour": 0.0 } }
+	var off := LifeOffline.new(cfg)
+	off.from_dict({ "records": { "p1": { "card": {}, "hours": 3, "money": 12.345, "follow": false, "events": [] } } })
+	check(off.records.p1.money == 1234, "an old offline save: float coins to units (1234.5 -> 1234, half to even)")
+	var b := LifeOffline.new(cfg)
+	b.from_dict(off.to_dict())
+	check(b.records.p1.money == 1234, "a new offline save keeps units")

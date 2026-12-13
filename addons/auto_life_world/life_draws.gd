@@ -398,7 +398,7 @@ func _arrive(id: String, d: Dictionary, n: float) -> void:
 	if host == "" or n <= 0.0:
 		return
 	var st: Dictionary = s.settlements[host]
-	st.treasury = float(st.treasury) + n * float(_opt(d, "spend", 0.5))
+	w.add_money(st, "treasury", w.to_units(n * float(_opt(d, "spend", 0.5))))
 	var uses: Dictionary = _opt(d, "uses", {})
 	for g: String in uses:
 		w.economy.add_stock(host, g, -n * float(uses[g]))

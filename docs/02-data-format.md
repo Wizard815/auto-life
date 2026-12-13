@@ -8,7 +8,8 @@ Numbers are PROPOSED tuning, not canon.
 
 | Key | What |
 |---|---|
-| `seed` | random seed (the same seed and data always give the same history) |
+| `seed` | random seed (the same seed and data always give the same history, on any machine: the dice are the engine's own PCG32, `LifeRng`, see "Dice and money" below) |
+| `money` | `{ scale: 100 }`: units per coin. Data writes money in coins; the engine stores every balance as whole units (section "Dice and money" below) |
 | `calendar` | `start` [year, month, day], `leap` ("gregorian" or none), and either `month_days` (e.g. [31, 28, ...]) or `days_per_month` × `months`; `season_of_month` (one season name per month) |
 | `names` | `{ surnames, male, female }`: name pools for newcomers and heirs; optional `cultures` and `default_culture`: names made per culture (below) |
 | `past` | optional: `[{ year, text, place, kind }]`, the world's history before it starts (from a history generator); read with `history.past(place)`. Towns keep their own lines in settlement `history` |
@@ -642,9 +643,33 @@ a party) sees a monster kind as the unknown text until they learn it, even after
 
 **player:** a player band or house. It is a normal faction, so ownership, hostility and contracts all apply to it.
 
+## Dice and money (docs/19-dice-and-money.md)
+
+**Dice.** `w.rng` is a `LifeRng`: PCG32 (pcg-c, 64-bit state, XSH RR output), default stream 54, seeded from `seed`.
+`randf()` is `randi() * 2^-32`; `randi_range(a, b)` is unbiased (pcg-c's bounded draw); `randfn` is Box-Muller from
+two draws. The exact formulas and test vectors for ports are in docs/19. Saves keep `rng_seed`, `rng_state`,
+`rng_stream` and `rng_kind: "pcg32"`.
+
+**Money.** Data is written in coins, as before: settlement `treasury` and `tax`, faction `money`, agent `money`,
+`min_fee`, `contract_rules` `base_reward` / `reward_per_strength` / `per_loss`, seal `cost`, plan `recruit_cost`, lair
+`buys` `cost`, draw `spend`, happening `treasury`, goods `base` prices. The engine keeps every stored balance as a
+whole number of units: `units = coins * money.scale` (default 100: a hundredth of a coin, the smallest fraction the
+data uses, e.g. `transport_per_day` 0.12 or `spend` 0.5; and a 64-bit int still holds 9e16 coins). Amounts worked out
+as floats (prices, shares, wages) are rounded half to even at the moment they move or are stored.
+
+| Stored in units (int) | Read in coins |
+|---|---|
+| `s.agents[id].money` | `w.money_of(id)` |
+| `s.settlements[place].treasury` | `w.treasury_of(place)` |
+| `s.factions[f].money` | `w.faction_money(f)` |
+| `s.lairs[place].money`, `s.contracts[id].paid`, a caravan group's `paid` | `w.coins(x)` |
+
+Still in coins (floats), as before: prices (`economy.price`, `economy.base_price`), a contract's `reward`, the
+`contract_paid` signal's amount, a `stopped` event's `fine`, a guide's `fee`, event texts.
+
 ## Agents
 
-- Every agent: `id`, `name`, `role`, `faction`, `home`, `born` (year), `traits` { greed, bravery, loyalty, honor, ambition } (random when left out), `money`, `power`.
+- Every agent: `id`, `name`, `role`, `faction`, `home`, `born` (year), `traits` { greed, bravery, loyalty, honor, ambition } (random when left out), `money` (coins; kept in units, see "Dice and money"), `power`.
 - **merchant:** `capacity`, `reach` (days), `min_profit`, `guards`
 - **mercenary / adventurer:** `power`, `reach`, `min_fee`
 - **lord:** `heir` (agent id). A faction's `lord` names who leads it.

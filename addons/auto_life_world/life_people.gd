@@ -578,7 +578,6 @@ func on_death(a: Dictionary) -> void:
 		heir = a.spouse
 	if heir != "":
 		var h := w.agents.agent(heir)
-		h.money = float(h.money) + float(a.get("money", 0.0))
-		a.money = 0.0
+		w.pay(a, "money", h, "money", int(a.get("money", 0)))
 		w.agents.remember(h, "inherited from " + a.get("name", a.id))
 	w.items.on_death(a, heir)

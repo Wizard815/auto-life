@@ -88,7 +88,7 @@ func situation(f: String) -> Dictionary:
 	for p: String in towns:
 		crime += w.people.crime(p)
 		unrest += float(s.settlements[p].unrest)
-		treasury += float(s.settlements[p].treasury)
+		treasury += w.coins(s.settlements[p].treasury)
 		for c: String in s.people.get(p, {}).get("pop", {}):
 			by_class[c] = float(by_class.get(c, 0.0)) + float(s.people[p].pop[c])
 			pop += float(s.people[p].pop[c])

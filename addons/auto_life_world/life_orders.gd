@@ -114,7 +114,7 @@ static func endpoint(card: Dictionary, here: String, known: Array, safe: Array, 
 ##   | "back_to_work" | "supplies", ... }.
 ## world: { "jobs": {id: job}, "rules": {...}, "known": [], "safe": [], "home": place, "hours": Callable }
 ##   job: { "per_hour", "unit_weight", "unit_value", "wear_per_hour", "danger_per_hour", "wage_per_hour", "tool" }
-##   rules: { "capacity", "damage": [min, max], "travel_floor", "death_tool_wear", "repair_cost",
+##   rules: { "capacity", "damage": [min, max], "travel_floor", "death_tool_wear", "repair_cost", "money_scale" (100),
 ##     "rest_heal_per_hour", "trip_hours", "sleeper_danger_per_hour" }
 ## rng: a LifeRng (LifeOffline.rng), or anything with the same methods (a Godot RandomNumberGenerator still works).
 static func run(card: Dictionary, rec: Dictionary, hours: int, world: Dictionary, rng) -> Array:
@@ -160,7 +160,7 @@ static func _work_hour(rec: Dictionary, job: Dictionary, rules: Dictionary, even
 	units = minf(units, maxf(room, 0.0))
 	rec.haul = float(rec.haul) + units
 	rec.weight = minf(float(rec.weight) + units * float(job.get("unit_weight", 0.0)) / float(rules.capacity), 1.0)
-	rec.money = float(rec.money) + float(job.get("wage_per_hour", 0.0))
+	rec.money = int(rec.money) + LifeWorld.units_of(float(job.get("wage_per_hour", 0.0)), int(rules.get("money_scale", 100)))
 	if float(rec.tool) > 0.0:
 		rec.tool = maxf(float(rec.tool) - float(job.get("wear_per_hour", 0.0)), 0.0)
 		if float(rec.tool) == 0.0:
@@ -237,7 +237,7 @@ static func _arrive(card: Dictionary, rec: Dictionary, world: Dictionary, events
 		return
 	if rec.safe_here and float(rec.haul) > 0.0:
 		var worth := float(rec.haul) * float(job.get("unit_value", 0.0))
-		rec.money = float(rec.money) + worth
+		rec.money = int(rec.money) + LifeWorld.units_of(worth, int(rules.get("money_scale", 100)))
 		events.append({ "hour": h, "kind": "sold", "units": rec.haul, "worth": worth })
 		rec.haul = 0.0
 		rec.weight = 0.0
@@ -246,7 +246,7 @@ static func _arrive(card: Dictionary, rec: Dictionary, world: Dictionary, events
 	var repaired := false
 	if rec.safe_here and float(rec.tool) >= 0.0 and (str(rec.want) == "repair" or float(rec.tool) <= float(card.get("limits", {}).get("tool", 0.0))) and _has_line(card, "repair"):
 		rec.tool = 1.0
-		rec.money = float(rec.money) - float(rules.repair_cost)
+		rec.money = int(rec.money) - LifeWorld.units_of(float(rules.repair_cost), int(rules.get("money_scale", 100)))
 		repaired = true
 		events.append({ "hour": h, "kind": "repaired", "cost": rules.repair_cost })
 	var broken := float(rec.tool) == 0.0 and not repaired

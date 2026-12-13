@@ -700,10 +700,10 @@ func _people() -> void:
 	# Inheritance: a parent dies, the child gets the money.
 	if not kid.is_empty():
 		var mother := w.agents.agent(kid.parents[1])
-		mother.money = 500.0
-		var before := float(kid.money)
+		mother.money = w.to_units(500.0)   # stored money is in units (docs/19)
+		var before := int(kid.money)
 		w.agents.kill(mother.id, "test")
-		check(float(kid.money) >= before + 500.0 or float(w.agents.agent(kid.parents[0]).money) >= 500.0, "the heir inherits")
+		check(int(kid.money) >= before + w.to_units(500.0) or int(w.agents.agent(kid.parents[0]).money) >= w.to_units(500.0), "the heir inherits")
 	# Items: a town that makes weapons forges a great blade; its owner is stronger and it has a history.
 	check(not w.s.items.is_empty(), "notable items are made (%d)" % w.s.items.size())
 	var it: Dictionary = w.s.items.values()[0] if not w.s.items.is_empty() else {}
@@ -1114,11 +1114,11 @@ func _heard() -> void:
 func _seals() -> void:
 	var w := LifeWorld.new(_seal_vale())
 	var t := w.agents.agent("trader_1")
-	t.money = 100.0
+	t.money = w.to_units(100.0)
 	var g := w.factions.send("free", "traveller", "kingsreach", "stonegate", 1.0, "travel", { "agent": "trader_1" })
 	t.state = "away"
 	w.advance_days(5)
-	check(w.events_of("stopped").size() >= 1 and float(t.money) < 100.0, "no seal: stopped at the checkpoint and fined")
+	check(w.events_of("stopped").size() >= 1 and w.money_of(t.id) < 100.0, "no seal: stopped at the checkpoint and fined")
 	check(not w.s.groups.has(g) or g.returning, "and turned back")
 	check(w.seals.has_right(t, "pass", "rebels") or w.events_of("seal_granted").size() >= 0, "they ask for one after")
 	var t2 := w.agents.agent("trader_4")
@@ -1130,8 +1130,8 @@ func _seals() -> void:
 	check(not w.events_of("stopped").any(func(e): return e.agent == "trader_4"), "with a seal from its lord, they pass")
 	# Earning one: by paying, by renown, by service; losing it by going over.
 	var rich := w.agents.agent("trader_0")
-	rich.money = 400.0
-	check(w.seals.ask(rich, "trade", "rebels") and float(rich.money) == 250.0, "a merchant buys a trade seal")
+	rich.money = w.to_units(400.0)
+	check(w.seals.ask(rich, "trade", "rebels") and rich.money == w.to_units(250.0) and w.money_of("trader_0") == 250.0, "a merchant buys a trade seal")
 	check(w.seals.trade_factor(rich, "stonegate") > 1.0 and w.seals.trade_factor(rich, "kingsreach") == 1.0, "it gives better prices in that lord's towns only")
 	var soldier := _man(w, "sealed", { "loyalty": 0.0 }, 20.0)
 	w.renown._appoint("crown")
@@ -1146,7 +1146,7 @@ func _seals() -> void:
 	# Forged seals: caught at the checkpoint, held.
 	var w2 := LifeWorld.new(_seal_vale({ "seals": { "forge": { "chance": 1.0, "caught": 1.0 } } }))
 	var crook := w2.agents.agent("trader_2")
-	crook.money = 0.0
+	crook.money = 0
 	crook.traits.greed = 1.0
 	crook.traits.honor = 0.0
 	check(w2.seals.ask(crook, "pass", "rebels") and crook.seals.any(func(x): return x.forged), "a greedy, dishonest, broke merchant forges one")

@@ -105,6 +105,6 @@ func summary() -> Array:
 		out.append({ "id": id, "name": a.get("name", id), "role": a.get("role", ""), "faction": a.get("faction", ""), "alive": w.agents.alive(id),
 			"fame": snappedf(float(a.get("fame", 0.0)), 0.1), "post": a.get("post", ""), "title": a.get("title", ""),
 			"epithets": a.get("epithets", []).map(func(e): return e.text), "feats": a.get("feats", []).size(),
-			"named_others": w.events_of("named").filter(func(e): return e.get("by", "") == id).size(), "money": int(a.get("money", 0)),
+			"named_others": w.events_of("named").filter(func(e): return e.get("by", "") == id).size(), "money": int(w.coins(a.get("money", 0))),
 			"sides": int(a.get("sides", 0)) })
 	return out

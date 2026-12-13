@@ -78,3 +78,81 @@ Each column starts from a freshly seeded generator. More, from fresh generators:
 dice are started with `set_seed(old rng_state)` on the default stream. They can't continue the old sequence (the
 formulas differ), so a loaded old save runs on differently than it would have before; it is still the same each
 time it is loaded.
+
+## Money (`LifeWorld` helpers)
+
+Data is written in coins, exactly as before (treasury 200, tax 5, an agent's money 600, prices, fees, costs). The
+engine keeps every **stored balance** as a whole number of **units**:
+
+```
+units = coins * scale          data "money": { "scale": 100 }   (default 100: one unit is a hundredth of a coin)
+```
+
+Why 100: the data's smallest fractions are hundredths (`transport_per_day` 0.12, `spend` 0.5, prices like 1.37), so
+a hundredth keeps every amount the data can say, and a 64-bit int still holds 9e16 coins. A world that wants finer
+money sets a bigger scale.
+
+Prices, shares and wages are still worked out as floats; they become units the moment money moves or is stored,
+rounded **half to even**:
+
+```
+units_of(coins, scale):  v = coins * scale; f = floor(v); n = f; d = v - f
+                         if d > 0.5 or (d == 0.5 and n is odd): n += 1
+```
+
+| Helper | What |
+|---|---|
+| `w.money_scale` | units per coin (from data) |
+| `w.to_units(coins) -> int`, `LifeWorld.units_of(coins, scale)` | coins to units, half to even |
+| `w.coins(units) -> float` | units / scale, for reading and showing |
+| `LifeWorld.share_units(units, share) -> int` | a share of an amount (a 10% fine), half to even |
+| `w.pay(from, from_key, to, to_key, units)` | moves exactly `units` between two holders (`"money"`, `"treasury"`): nothing made, nothing lost |
+| `w.add_money(holder, key, units)` | money from or to outside the holders (tax, a market, visitors, a fire) |
+| `w.money_of(agent_id)`, `w.treasury_of(place)`, `w.faction_money(f)` | readers in coins |
+
+Transfers between holders (a seal's price, a checkpoint fine, an inheritance, a bounty into a contract, a town
+paying a contract) are exact, so the total over holders only changes by taxes, trade and other outside money.
+`tests/test_dice_money.gd` runs 100000 odd-sized transfers and checks the total doesn't move by one unit.
+
+## Moving to exact money
+
+What a game or the kit reading the engine must change. Writing world data: nothing (still coins).
+
+| Field | Before | Now | Read coins with |
+|---|---|---|---|
+| `s.agents[id].money` | float coins | int units | `w.money_of(id)` or `w.coins(a.money)` |
+| `s.settlements[p].treasury` | float coins | int units | `w.treasury_of(p)` |
+| `s.factions[f].money` | float coins | int units | `w.faction_money(f)` |
+| `s.lairs[p].money` | float coins | int units | `w.coins(l.money)` |
+| `s.contracts[id].paid` | float coins | int units | `w.coins(c.paid)` |
+| caravan group `paid` | float coins | int units | `w.coins(g.paid)` |
+| `agents.paid(id, amount, c)` | amount in coins | amount in units | |
+| `contracts.add_bounty(agent, f, amount)` | amount in coins | amount in units | |
+| `seals.st_money(f, amount)` | amount in coins | amount in units | |
+| `LifeOffline` record `money` | float coins | int units (`rules.money_scale`, 100) | `come_back()`'s `money` (whole coins, as before) or `money_units` |
+| a game writing `a.money = 500.0` | coins | write `w.to_units(500.0)` | |
+
+Unchanged (still coins, floats): `economy.price`, `economy.base_price`, a contract's `reward` (the kit shows it as
+an int and sorts by it), the `contract_paid` signal's amount, a `stopped` event's `fine`, `hidden` guide `fee`s,
+the limbo brain's blackboard `money`, `add_agent({ "money": ... })` (give coins; it stores units), every data field.
+
+**Old saves** (no `money_units` in the save) load: every stored balance above is turned from float coins into units
+once (`to_units`), and the save is flagged `s.money_units = true` so it never happens again. A JSON load of a new
+save (JSON reads every number as a float) is made whole ints again. `LifeOffline` saves do the same with their own
+`money_units` flag.
+
+## Fingerprints
+
+The switch changed every world once. `tests/fingerprint.gd` (the exact save after N days, hashed):
+
+| Run | Before (Godot's generator, float money) | After |
+|---|---|---|
+| `world=japan seed=2 days=120 players=30` | `501759ef6bd3b0e8` (1692 events) | `9abddaf482d3d3bf` (1466 events) |
+| `world=continent seed=1 days=120 players=50` | `649b8279e143438c` (2246 events) | `de46caeb4336e6fc` (2294 events) |
+
+Each was run twice with the same result; `save_load_check` (japan seed 666 at 60, 120, 200; continent seed 3 at 40,
+90) finds 0 that differ. (After the dice alone, before exact money, japan was `89ea3a475954e437`.)
+
+Speed: a `LifeRng` call costs about 0.5 µs (`randf`) to 0.9 µs (`randi_range`) against Godot's 0.06 µs, but the
+japan fingerprint run makes only about 28 000 draws, so the cost is some 15 ms of a 25-45 s run: not measurable
+(runs before and after, interleaved on the same machine, were within a second of each other).

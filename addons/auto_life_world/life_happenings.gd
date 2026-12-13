@@ -240,7 +240,7 @@ func happen(id: String, place: String, spread_from := "", subject := "", because
 	if fx.has("unrest"):
 		st.unrest = clampf(float(st.unrest) + float(fx.unrest), 0.0, 1.0)
 	if fx.has("treasury"):
-		st.treasury = maxf(0.0, float(st.treasury) + float(fx.treasury))
+		st.treasury = maxi(0, int(st.treasury) + w.to_units(float(fx.treasury)))
 	if fx.has("guards"):
 		st.guards = float(st.guards) * float(fx.guards)
 	var pp: Dictionary = s.get("people", {}).get(place, {})

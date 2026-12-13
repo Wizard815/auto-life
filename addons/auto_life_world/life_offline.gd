@@ -126,7 +126,7 @@ func go_offline(owner: String, place: String, health: float, follow_only := fals
 	var rec := {
 		"card": card, "phase": "asleep" if card.lines.is_empty() else "work", "at": place, "work_at": place, "dest": place,
 		"hours_left": 0.0, "health": clampf(health, 0.0, 1.0), "tool": tool_of(owner, tool) if tool != "" else -1.0,
-		"haul": 0.0, "weight": 0.0, "shift": 0.0, "money": 0.0, "want": "", "safe_here": safe.has(place),
+		"haul": 0.0, "weight": 0.0, "shift": 0.0, "money": 0, "want": "", "safe_here": safe.has(place),
 		"follow": follow_only or card.lines.any(func(l: Dictionary) -> bool: return l.then == "follow"), "events": [], "hours": 0, "shown": false,
 	}
 	records[owner] = rec
@@ -201,7 +201,9 @@ func _world_for(owner: String, rec: Dictionary) -> Dictionary:
 		"home": homes.get(owner, str(rec.at)), "hours": hours }
 
 
-## The player is back: what happened. { "hours", "place", "health", "money", "follow", "events" }.
+## The player is back: what happened. { "hours", "place", "health", "money", "money_units", "follow", "events" }.
+## money: earned minus spent in whole coins (rounded half to even); money_units: exactly, in units (rules.money_scale,
+## default 100 per coin; docs/19-dice-and-money.md).
 ## Tool wear is kept here; money and moving the character are the game's.
 func come_back(owner: String) -> Dictionary:
 	if not records.has(owner):
@@ -213,8 +215,12 @@ func come_back(owner: String) -> Dictionary:
 		if not tools.has(owner):
 			tools[owner] = {}
 		tools[owner][tool] = float(rec.tool)
-	return { "hours": int(rec.hours), "place": str(rec.at), "health": float(rec.health), "money": int(round(float(rec.money))),
+	return { "hours": int(rec.hours), "place": str(rec.at), "health": float(rec.health), "money": LifeWorld.units_of(float(rec.money) / float(_scale()), 1), "money_units": int(rec.money),
 		"follow": bool(rec.follow), "events": rec.events }
+
+
+func _scale() -> int:
+	return maxi(1, int(config.get("rules", {}).get("money_scale", 100)))
 
 
 # --- Saves ----------------------------------------------------------------------
@@ -222,7 +228,8 @@ func come_back(owner: String) -> Dictionary:
 func to_dict() -> Dictionary:
 	return { "cards": cards.duplicate(true), "known": known.duplicate(true), "homes": homes.duplicate(),
 		"tools": tools.duplicate(true), "records": records.duplicate(true), "part_hour": _part_hour, "rng_state": str(rng.state),
-		"rng_seed": str(rng.seed), "rng_stream": str(rng.stream), "rng_kind": "pcg32" }
+		"rng_seed": str(rng.seed), "rng_stream": str(rng.stream), "rng_kind": "pcg32",
+		"money_units": true }
 
 
 func from_dict(state: Dictionary) -> void:
@@ -235,6 +242,9 @@ func from_dict(state: Dictionary) -> void:
 		records[owner].hours = int(records[owner].get("hours", 0))
 		records[owner].follow = bool(records[owner].get("follow", false))
 		records[owner].safe_here = bool(records[owner].get("safe_here", false))
+		# Money is kept in units; an old save (no money_units) held float coins: converted once.
+		var m := float(records[owner].get("money", 0))
+		records[owner].money = int(m) if state.get("money_units", false) else LifeWorld.units_of(m, _scale())
 		# Bodies aren't in a freshly loaded world until the game shows them again.
 		records[owner].shown = false
 	_part_hour = float(state.get("part_hour", 0.0))
