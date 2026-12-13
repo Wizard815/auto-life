@@ -35,6 +35,7 @@ extends LifeModule
 ##                          claim_kinds, heal: { relic_states, range, days, empty_factor, stop_states },
 ##                          rebirth_block: { relic_states, when: "all" | "any" }, wander_claims: false, walk_range }
 ##       "spoils": [{ id, kind, weight, ranks, min_rank, tags, effects }]   (or dungeon_rules.spoils)
+##       "loot": { rarities, bases, effects, tables, from }   loot pools (life_loot.gd); with it, spoils roll from these
 ##       faction "nest": { per_dungeon, wait_hours, kind }
 ##       faction "makes_dungeons": { every_days, every_knob, first_day, max, max_knob, max_range, places, rank, break_days,
 ##                                  rebirth_days, monsters, block_relic_states, block_range, block_by: "range" | "region",
@@ -182,8 +183,9 @@ func _eco() -> LifeEcology:
 
 
 ## Players hunt heads of a species on a floor (1 = top). Returns the harvest { good: amount } (L73); {} if none taken.
-func hunt(id: String, floor_no: int, species: String, heads: int, by: String) -> Dictionary:
-	return _eco().hunt(dungeon(id), floor_no, species, heads, by) if ecology_on() else {}
+## with: the tools the hunters carry (ids); a harvest entry with "needs" is given only when one of them is here.
+func hunt(id: String, floor_no: int, species: String, heads: int, by: String, with: Array = []) -> Dictionary:
+	return _eco().hunt(dungeon(id), floor_no, species, heads, by, with) if ecology_on() else {}
 
 
 ## A dungeon's food chain for the game: { cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana,
@@ -295,7 +297,14 @@ func _spoil_table() -> Array:
 
 
 ## Rolls one spoil by rank and tags: { id, from_boss, dungeon, rank, kind, effects, known, holder, known_by }.
+## With data "loot" it is rolled from the loot pools (source "boss") and also keeps base and rarity, and its effects are
+## [{ id, power }]; without it, from "spoils" as before.
 func _make_spoil(d: Dictionary, boss: String, by: String) -> Dictionary:
+	if _loot().on():
+		var sp := _store_spoil(_loot().roll("boss", str(d.rank), d.get("tags", [])), str(d.rank), by, d.id, boss)
+		_tell(d, "spoil", "dungeon_spoil", "%s took something from the boss of the dungeon near %s" % [by, d.place], sp.id,
+			{ "by": by, "spoil": sp.id })
+		return spoil(sp.id)
 	var ri := rank_index(d.rank)
 	var choices := []
 	var total := 0.0
@@ -331,14 +340,57 @@ func _make_spoil(d: Dictionary, boss: String, by: String) -> Dictionary:
 	return spoil(sp.id)
 
 
-## A spoil as its holder sees it: kind and effects only once known.
+## A spoil as its holder sees it: kind and effects (and a loot spoil's base and rarity) only once known.
 func spoil(id: String) -> Dictionary:
 	var sp: Dictionary = s.spoils.get(id, {})
 	var out := sp.duplicate(true)
 	if not sp.is_empty() and not sp.known:
 		out.kind = ""
 		out.effects = []
+		if sp.has("base"):
+			out.base = ""
+			out.rarity = ""
 	return out
+
+
+# --- Loot pools (life_loot.gd) ----------------------------------------------------------
+
+var _loot_helper: LifeLoot
+
+
+func _loot() -> LifeLoot:
+	if _loot_helper == null:
+		_loot_helper = LifeLoot.new(self)
+	return _loot_helper
+
+
+## True when the data has "loot".
+func loot_on() -> bool:
+	return _loot().on()
+
+
+## A plain roll from the loot pools for the game (a chest, a hunt, a shop): { base, kind, rarity, effects: [{ id, power }] }
+## or {} (no "loot" data, or nothing fits). source_or_table: a "from" source ("boss", "chest", "hunt", ...) or a table
+## id; "" rolls the whole base pool. Nothing is saved; use spoil_from to keep it as an unknown spoil.
+func roll_loot(source_or_table: String, rank: String, tags: Array = []) -> Dictionary:
+	return _loot().roll(source_or_table, rank, tags)
+
+
+## Rolls loot and keeps it as a spoil held by holder, unknown until identify (as a boss's spoil). Returns it as the
+## holder sees it; {} when nothing was rolled. No event: the game tells its own chests.
+func spoil_from(source_or_table: String, rank: String, tags: Array, holder: String, dungeon_id := "") -> Dictionary:
+	var r := _loot().roll(source_or_table, rank, tags)
+	if r.is_empty():
+		return {}
+	return spoil(_store_spoil(r, rank, holder, dungeon_id, "").id)
+
+
+func _store_spoil(r: Dictionary, rank: String, by: String, dungeon_id: String, boss: String) -> Dictionary:
+	var sp := { "id": "spoil_%d" % w.new_id(), "from_boss": boss, "dungeon": dungeon_id, "rank": rank,
+		"kind": str(r.get("kind", "")), "base": str(r.get("base", "")), "rarity": str(r.get("rarity", "")),
+		"effects": r.get("effects", []).duplicate(true), "known": false, "holder": by, "known_by": [] }
+	s.spoils[sp.id] = sp
+	return sp
 
 
 func spoils_of(holder_id: String) -> Array:

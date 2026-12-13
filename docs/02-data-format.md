@@ -13,7 +13,7 @@ Numbers are PROPOSED tuning, not canon.
 | `names` | `{ surnames, male, female }`: name pools for newcomers and heirs |
 | `past` | optional: `[{ year, text, place, kind }]`, the world's history before it starts (from a history generator); read with `history.past(place)`. Towns keep their own lines in settlement `history` |
 | `settings` | sliders `[{ id, label, min, max, step, default }]`: a slider with a rule's id replaces it; others are knobs that fields name (`aggression_knob`, ...) |
-| `dungeons`, `dungeon_rules`, `spoils` | see "Dungeons" below |
+| `dungeons`, `dungeon_rules`, `spoils`, `loot`, `species_lore` | see "Dungeons" below |
 | `rumours` | `{ max_age_days, headline_kinds }` |
 | `gossip` | word of mouth: news goes only where people carry it (section below) |
 | `personality` | named personality traits per person (section "Personality" below) |
@@ -481,7 +481,7 @@ All optional: without `species`, dungeons work exactly as before (no `eco` state
   - `faction`: the monster faction its groups belong to outside (leaks, floods). Missing or unknown: the dungeon's `monsters.faction`.
   - `home`: a region id, or a list of them (L72). Weight 1 there, `spill` (default `ecology.spill`, else 0.3) in a region joined to it by a map link, 0 farther away. No home: it lives anywhere (weight 1), handy for a generic placeholder small kind.
   - `mana: [min, max]`: the floor density it lives in (picks its floors). `terrains: [ids]`: the floor terrains it lives on (optional).
-  - `eats: [species ids]`, `breed` (growth per day: default 0.3 for prey, 0.2 for hunters), `hunger` (heads eaten per head per day, default 0.05), `size` (strength of one head outside, default 1), `harvest: { good: amount per head }` (L73).
+  - `eats: [species ids]`, `breed` (growth per day: default 0.3 for prey, 0.2 for hunters), `hunger` (heads eaten per head per day, default 0.05), `size` (strength of one head outside, default 1), `harvest: { good: amount per head }` (L73), or a list `[{ good, per_head, needs: [tool ids] }]` (DG-24/25, see "Harvest that needs a tool" below).
 - `dungeon_rules.ecology` (all optional):
   - `mana: { base: 0, per_floor: 1, by_rank: { rank: factor } }`: floor `n`'s density is `(base + per_floor × n) × factor` (floor 1 is the top floor; the boss lives on the deepest).
   - `terrains: [{ id, weight, min_depth, max_depth, room }]`: one picked per floor (layouts can read it); `room` multiplies that floor's room.
@@ -498,8 +498,69 @@ All optional: without `species`, dungeons work exactly as before (no `eco` state
 - Each day, per floor: hunters eat (the top tier first; the boss, one head, on the deepest floor), a hunter short of food shrinks and some climb up, fed kinds grow toward their share, the boomer booms while there's no boss. A floor over its room pushes the surplus of every kind over its share up one floor; what goes off floor 1 leaves as a roaming group of that species, in its faction, toward a place within `rules.nest_range` (up to `leak_max` groups out; if it can't leave, it stays on floor 1). This replaces the random hourly leak for that dungeon. Overcrowding adds to neglect (hum and break as before; the hourly timer stays). A break's `flood` groups take the faction of the kind pushed most that day (else the boomer, else the dungeon's monsters), with `species` on the group.
 - A group that moves in makes its faction's highest-tier species the new top kind; a walking boss takes its kind along (a new dungeon gets the old cast; a taken-over one gets its top). A reborn boss is a new head of the top kind and ends the boom.
 - State per dungeon: `eco: { cast, top, boomer, floors: [{ terrain, mana, room, cap, heads, crowded, starving, moving }], out, pushed, crowd, hunted, told }`. Heads are floats.
-- Calls: `w.dungeons.hunt(id, floor, species, heads, by)` takes up to `heads` whole heads off floor `floor` (1 = top) and returns `{ good: amount × heads taken }` from `harvest` (`{}` for the top kind, a missing floor or no species data). `w.dungeons.ecology(id)`: `{ cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana, room, heads: { species: whole heads }, exact: { species: float }, crowded, starving, moving }] }` (the boss shows as one head of `top` on the deepest floor while it lives). `w.dungeons.ecology_on()`.
+- Calls: `w.dungeons.hunt(id, floor, species, heads, by, with := [])` takes up to `heads` whole heads off floor `floor` (1 = top) and returns `{ good: amount × heads taken }` from `harvest` (`{}` for the top kind, a missing floor or no species data). `w.dungeons.ecology(id)`: `{ cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana, room, heads: { species: whole heads }, exact: { species: float }, crowded, starving, moving }] }` (the boss shows as one head of `top` on the deepest floor while it lives). `w.dungeons.ecology_on()`.
 - Signal `dungeon_changed(id, what, species)` with `what` from: crowded, starving, moved_up, hunted (and leak, with the species in the event). Events: `dungeon_crowded`, `dungeon_starving`, `dungeon_moved_up` (each with `floor`, `species`), `dungeon_hunted` (`by`, `floor`, `species`, `heads`, `harvest`), `dungeon_leak` (now also `species`, `heads`).
+
+### Harvest that needs a tool (DG-24/25, `life_ecology.gd`)
+
+A species' `harvest` can be a list instead of `{ good: n }`: `[{ good, per_head (default 1), needs: [tool ids] }]`.
+`hunt(id, floor, species, heads, by, with)` gives every entry without `needs`, and every entry with `needs` when `with`
+(the tools the hunters carry, ids the game chooses) holds at least one of them. Any one listed tool is enough (owner:
+"crystal, spell, or both: all"), and carrying two of them still gives the entry once. Two entries for the same good add
+up. The old `{ good: n }` form is unchanged and ignores `with`. The `dungeon_hunted` event gets `with` when it is not
+empty. `w.dungeons._eco().harvest_of(species, heads, with)` shows a harvest without hunting.
+
+### Loot pools (DG-3, `life_loot.gd`)
+
+Optional: without `loot`, spoils are rolled from `spoils` exactly as before (no extra random draws). With it, every
+beaten boss's spoil is rolled from the loot pools instead. Ids and numbers only: names and what an effect does are the
+game's data.
+
+- `loot`: `{ rarities, bases, effects, tables, from }`
+  - `rarities: [{ id, weight, min_rank, by_rank: { rank: weight factor }, effects: [min, max] }]`, listed low to high (the
+    order `min_rarity` compares by). `effects` is how many special effects an item of that rarity gets (default none).
+  - `bases: [{ id, kind, weight, ranks, min_rank, tags: { tag: weight factor } }]`: the item pool. `kind` is a free word
+    effects can match on.
+  - `effects: [{ id, weight, kinds: [base kinds], min_rarity, power }]`: the special effects. `power` is `[min, max]`, or
+    `{ rarity id: [min, max], default: [min, max] }`, or a number (default 1); rolled to 0.01.
+  - `tables: { id: [{ base: id | table: id, weight }] }`: gen tables; an entry can be another table (nesting). A loop or
+    a table with nothing that fits gives nothing and is skipped by the table above it (at most 8 deep).
+  - `from: { <source>: table id | { tags: { tag: table id }, ranks: { rank: table id }, table: default id } }`. The engine
+    uses the source `boss`; a game can use `chest`, `hunt` or any word. A tag match (in the dungeon's tag order) comes
+    first, then the rank, then `table`. A source not in `from` uses a table of that name, else the whole base pool.
+- A roll: table, then a base (by weight, rank and tags), then a rarity (by weight × `by_rank`, above its `min_rank`),
+  then that many effects from the ones that fit the base's kind and the rarity, never the same one twice.
+- A loot spoil keeps `{ base, kind, rarity, effects: [{ id, power }] }` besides the usual fields; `spoil(id)` hides base,
+  rarity, kind and effects until `identify` (as before).
+- Calls: `w.dungeons.roll_loot(source_or_table, rank, tags := [])` returns `{ base, kind, rarity, effects }` (or `{}`) and
+  keeps nothing, for the game's own chests and drops. `w.dungeons.spoil_from(source_or_table, rank, tags, holder,
+  dungeon := "")` rolls and keeps it as an unknown spoil (no event). `w.dungeons.loot_on()`.
+
+### Species knowledge (DG-19, `species_lore`, `life_species_lore.gd`)
+
+Optional: without `species_lore`, nothing is saved and every kind shows its name. With it, each player (any id: a player,
+a party) sees a monster kind as the unknown text until they learn it, even after killing it (owner DG-19).
+
+- `species_lore`: `{ unknown: "???", research_chance: 0.3, research_days: 1.0, fee: 0, ask_chance: (research_chance),
+  roles: ["hunter"], clue_bonus: 0.1, needed: 0, text: { learned: "%s ... %s" (who, the kind's name) },
+  species: { <species id>: { the same keys, per kind } } }`. The real name is the kind's `name` in `species` (else its id).
+- Clues: `clue(who, species, n := 1)` counts kills and sightings; every `hunt` adds one for the hunter. Clues never reveal
+  a kind. Each adds `clue_bonus` to the chance of research and asking (capped at 1), and below `needed` clues neither
+  can work. `clues(who, species)`, `chance(who, species, "research" | "ask")`.
+- `research(who, town, species := "")`: in a town (a settlement) in or next to one of the kind's home regions (region
+  neighbours as for ecosystems; a kind with no home fits anywhere). Returns `{ species, learned, days, fee, why }`; the
+  game spends `days` and `fee` (the engine moves no time or money). `why` is `""` when it was tried, else `off`,
+  `not_town`, `far`, `known`, `clues` or `none`. With no species named it looks into the unknown kind the player has the
+  most clues of that fits the town.
+- `ask(who, npc, species := "")`: a named person of one of `roles` whose home region is or touches the kind's home
+  knows it (`knows_kind(npc, species)`). Returns `{ species, learned, why }` (`why` also `no_local`). With no species
+  named the player asks about the unknown kind they have most clues of that this person knows (so at least one clue).
+- `tell(from, to, species)`: someone who knows passes it on. `learn(who, species, how, by)`: the game or a GM.
+- Reading: `known(who, species)`, `name_for(who, species)`, `known_kinds(who)` (`{ species: { day, how, by } }`),
+  `fits_region(species, region)`.
+- State: `s.species_lore = { known: { who: { species: { day, how, by } } }, clues: { who: { species: n } } }`. Signals
+  `species_learned(who, species, how, by)` (how: research, asked, told, or the game's word) and `species_clue(who,
+  species, count)`; event `species_learned` (with `because` = how and `vis` = that player) when `text.learned` is set.
 
 ## Overlays (secrets, mods, scenarios)
 

@@ -43,6 +43,7 @@ Old data keeps working: `artificial` reads as `mana`, `real` as `ancient`.
 - `kind` and `effects` are rolled from data tables (`spoils`) by rank and by the dungeon's tags. The kind can be an item, a curse, a buff or a debuff, and one spoil can be good and bad at once (a strong item with a drawback). A tag like `vex` weights the roll toward curses.
 - `known` stays false until the holder uses a reveal (`identify(spoil, by)`, a game's detect-magic spell). Equipping it unknown is allowed, and the risk is the player's.
 - The add-on holds only ids and numbers. Names, descriptions and real effects are the game's data, written by the owner.
+- Loot pools (DG-3, 2026-12-12): with data `loot`, spoils come from an item pool, a rarity list, a special-effect list and gen tables that nest (`02-data-format.md`, "Loot pools"); a game rolls its own chests and hunts with `roll_loot`. A harvest can need a tool (DG-24/25), and with `species_lore` players see monster kinds as "???" until they research them in a town, ask a local or are told (DG-19).
 
 ## Signals and events
 

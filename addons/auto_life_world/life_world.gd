@@ -21,6 +21,7 @@ extends RefCounted
 ##   weather    climate and weather: snow closes high roads, storms and snow slow travel, harvests follow the warmth
 ##   states     timed states of towns and sides (famine, boom, unrest...): pending, active, recovering
 ##   draws      places and items that pull visitors: pilgrims, traders, seekers; fame, crowds, items that move
+##   species_lore  what players know of monster kinds: unknown text until researched in a town, asked of a local, told
 ##   hidden     hidden places: known nearby only by hints, the way known to a few; found by asking, guides, searching
 ## Also here: world-settings sliders, reputation per actor, rumours, a change list per region for servers.
 ##
@@ -36,7 +37,7 @@ signal group_seen(group_id: int, watcher: String)
 ## also writes it to a file that history.story_at reads back.
 signal event_archived(e: Dictionary)
 
-const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden", "states", "reactions", "draws"]
+const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons", "plans", "relics", "laws", "people", "items", "renown", "seals", "ambition", "fate", "risings", "happenings", "meetings", "stories", "gossip", "contracts", "agents", "personality", "lineage", "hidden", "states", "reactions", "draws", "species_lore"]
 
 var data: Dictionary
 var map: LifeMap
@@ -71,6 +72,8 @@ var states: LifeStates
 var reactions: LifeReactions
 ## Draws: places and items that pull visitors (pilgrims, traders, seekers); off without data "draws".
 var draws: LifeDraws
+## Species knowledge per player (DG-19): a kind shows as the data's unknown text until learned; off without "species_lore".
+var species_lore: LifeSpeciesLore
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 ## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
@@ -113,12 +116,13 @@ func _init(world_data: Dictionary) -> void:
 	states = LifeStates.new(self)
 	reactions = LifeReactions.new(self)   # Lite
 	draws = LifeDraws.new(self)
+	species_lore = LifeSpeciesLore.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
 	s.place_changed = {}
 	s.removed = []
-	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, weather, states, reactions, draws]:
+	for m: LifeModule in [history, factions, sites, economy, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, weather, states, reactions, draws, species_lore]:
 		m.setup()
 
 
@@ -167,7 +171,7 @@ static func merge_data(base: Dictionary, overlay: Dictionary) -> Dictionary:
 
 
 func _modules() -> Array:
-	var out: Array = [history, weather, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, states, reactions, draws]
+	var out: Array = [history, weather, economy, sites, factions, dungeons, plans, relics, laws, people, items, renown, seals, ambition, fate, risings, happenings, meetings, stories, gossip, contracts, agents, personality, lineage, hidden, states, reactions, draws, species_lore]
 	if not _extra_list.is_empty():
 		out.append_array(_extra_list)
 	return out

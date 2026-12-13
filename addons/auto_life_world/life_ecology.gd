@@ -525,7 +525,10 @@ func flood_species(d: Dictionary) -> String:
 
 ## Players take heads of a species off a floor (1 = the top floor). Returns the harvest { good: amount } from the
 ## species' data, times the heads taken (L73). The top kind is the boss: use beat_boss.
-func hunt(d: Dictionary, floor_no: int, id: String, heads: int, by: String) -> Dictionary:
+## A harvest is { good: amount per head } or a list [{ good, per_head, needs: [tool ids] }] (DG-24/25): an entry with
+## "needs" is given only when "with" (what the hunters carry) holds at least one of those tools (any one will do, so a
+## good taken "with a crystal, a spell, or both" lists both); an entry without "needs" is always given.
+func hunt(d: Dictionary, floor_no: int, id: String, heads: int, by: String, with: Array = []) -> Dictionary:
 	if d.is_empty() or d.state != "open" or not d.has("eco") or heads <= 0 or id == "" or id == d.eco.top:
 		return {}
 	var floors: Array = d.eco.floors
@@ -540,12 +543,32 @@ func hunt(d: Dictionary, floor_no: int, id: String, heads: int, by: String) -> D
 	if float(h[id]) < TINY:
 		h.erase(id)
 	d.eco.hunted[id] = int(d.eco.hunted.get(id, 0)) + taken
-	var harvest := {}
-	var table: Dictionary = _sp(id).get("harvest", {})
-	for good: String in table:
-		harvest[good] = float(table[good]) * taken
+	var harvest := harvest_of(id, taken, with)
 	dm._tell(d, "hunted", "dungeon_hunted", "%s hunted %d %s on floor %d of the dungeon near %s" % [by, taken, id, floor_no, d.place], id,
-		{ "by": by, "floor": floor_no, "species": id, "heads": taken, "harvest": harvest })
+		{ "by": by, "floor": floor_no, "species": id, "heads": taken, "harvest": harvest } if with.is_empty() else
+		{ "by": by, "floor": floor_no, "species": id, "heads": taken, "harvest": harvest, "with": with.duplicate() })
+	# Species knowledge (life_species_lore.gd): a kill is a clue to what it was, never the name itself.
+	if dm.w.species_lore.on():
+		dm.w.species_lore.clue(by, id, 1)
+	return harvest
+
+
+## What heads of a species give with these tools: { good: amount }.
+func harvest_of(id: String, heads: int, with: Array = []) -> Dictionary:
+	var harvest := {}
+	var table: Variant = _sp(id).get("harvest", {})
+	if table is Dictionary:
+		for good: String in table:
+			harvest[good] = float(table[good]) * heads
+	elif table is Array:
+		for e: Variant in table:
+			if not e is Dictionary or str(e.get("good", "")) == "":
+				continue
+			var needs: Array = e.get("needs", [])
+			if not needs.is_empty() and not needs.any(func(t): return with.has(t)):
+				continue
+			var good := str(e.good)
+			harvest[good] = float(harvest.get(good, 0.0)) + float(e.get("per_head", 1.0)) * heads
 	return harvest
 
 
