@@ -128,9 +128,11 @@ func daily() -> void:
 	var rng := w.rng
 	var towns: Array[String] = []
 	var sizes: Array[float] = []
+	var size_sum := 0.0
 	for p: String in s.settlements:
 		towns.append(p)
 		sizes.append(float(data.settlements[p].get("size", 1.0)))
+		size_sum += sizes[-1]
 	for h: Dictionary in _defs():
 		if h.has("seasons") and not h.seasons.has(season):
 			continue
@@ -145,10 +147,25 @@ func daily() -> void:
 		elif h.has("per_year"):
 			var base := float(h.per_year) / 365.0
 			var by_size: bool = h.get("by_size", false)
+			var why := ("requires:" + ",".join(h.requires.keys())) if not h.get("requires", {}).is_empty() else "chance"
+			# Each town's chance is base (x size). While they add up to under 1, one roll a day picks at most one town,
+			# each with exactly its own chance (two towns on one day is all that is given up); else a roll per town.
+			var total := base * (size_sum if by_size else float(towns.size()))
+			if total < 1.0:
+				var u := rng.randf()
+				if u >= total:
+					continue
+				for i in towns.size():
+					u -= base * (sizes[i] if by_size else 1.0)
+					if u < 0.0:
+						if _fits(h, towns[i]):
+							happen(h.id, towns[i], "", "", why)
+						break
+				continue
 			for i in towns.size():
 				var chance := base * (sizes[i] if by_size else 1.0)
 				if rng.randf() < chance and _fits(h, towns[i]):
-					happen(h.id, towns[i], "", "", ("requires:" + ",".join(h.requires.keys())) if not h.get("requires", {}).is_empty() else "chance")
+					happen(h.id, towns[i], "", "", why)
 
 
 func _def(id: String) -> Dictionary:

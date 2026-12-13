@@ -19,6 +19,7 @@ func check(ok: bool, what: String) -> void:
 func _init() -> void:
 	_reference()
 	_vectors()
+	_pinned()
 	_round_trip()
 	_ranges()
 	_saves()
@@ -31,6 +32,43 @@ func _init() -> void:
 	_offline_money()
 	print("dice and money: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+
+static func _bits(f: float) -> String:
+	var b := PackedByteArray()
+	b.resize(8)
+	b.encode_double(0, f)
+	return str(b.decode_s64(0))
+
+
+static func _run_vector(vec: Dictionary) -> Dictionary:
+	var d := LifeRng.new(str(vec.seed).to_int(), int(vec.get("stream", 54)))
+	var out := []
+	for roll: Array in vec.rolls:
+		match str(roll[0]):
+			"randi": out.append(d.randi())
+			"randf": out.append(_bits(d.randf()))
+			"randi_range": out.append(d.randi_range(int(roll[1]), int(roll[2])))
+			"randf_range": out.append(_bits(d.randf_range(float(roll[1]), float(roll[2]))))
+			"randfn": out.append(_bits(d.randfn(float(roll[1]), float(roll[2]))))
+	return { "out": out, "state": str(d.state) }
+
+
+## tests/data/dice_vectors.json: the same file `node tools/life_dice.mjs --check` checks (the JavaScript twin).
+## `-- write` rewrites its expected outputs (only on purpose: they pin the dice).
+func _pinned() -> void:
+	var path := "res://tests/data/dice_vectors.json"
+	var vectors: Array = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if "write" in OS.get_cmdline_user_args():
+		for vec: Dictionary in vectors:
+			vec.merge(_run_vector(vec), true)
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(JSON.stringify(vectors) + "\n")
+	for vec: Dictionary in vectors:
+		var got := _run_vector(vec)
+		# JSON reads every number as a float: compare as text.
+		check(JSON.stringify(got.out) == JSON.stringify(vec.out.map(func(x): return int(x) if x is float else x)) and got.state == str(vec.state),
+			"pinned vector %s" % vec.name)
 
 
 func _draws(r: LifeRng, n: int) -> Array:
@@ -88,8 +126,10 @@ func _vectors() -> void:
 	r = LifeRng.new(42)
 	var n1 := r.randfn(0.0, 1.0)
 	var n2 := r.randfn(0.0, 1.0)
-	check(absf(n1 - -1.4012867007922727) < 1e-12 and absf(n2 - -1.6043128766874446) < 1e-12, "seed 42: randfn (Box-Muller) %f %f" % [n1, n2])
-	check(r.state == -1459273380013869420, "randfn uses two draws each")
+	check(n1 == 1.340085102012381 and n2 == -0.4450572144705802, "seed 42: randfn (Irwin-Hall), exact %s %s" % [n1, n2])
+	check(r.state == 2374603583655398880, "randfn uses twelve draws each")
+	r = LifeRng.new(1)
+	check(r.randfn(0.0, 1.0) == -0.5733692005742341 and r.randfn(0.0, 1.0) == -0.10695864004082978, "seed 1: randfn")
 
 
 func _round_trip() -> void:

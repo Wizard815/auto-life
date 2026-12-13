@@ -40,14 +40,16 @@ same bits (it may print negative); right shifts are masked so they act as logica
 | `randf()` | `randi() * 2^-32`: in [0, 1), never 1.0. Exact in a double (`u / 4294967296`). One draw. |
 | `randf_range(a, b)` | `a + (b - a) * randf()`. One draw. |
 | `randi_range(a, b)` | both ends included; if `a > b` they are swapped. `n = b - a + 1` (at most 2^32). If `n == 1`: `a`, no draw. Else unbiased as pcg-c's `pcg32_boundedrand_r`: `threshold = (2^32 - n) % n`; draw `r = randi()` until `r >= threshold`; return `a + r % n`. |
-| `randfn(mean, dev)` | Box-Muller, two draws, nothing cached: `u1 = randf()`, `u2 = randf()`, `mean + dev * sqrt(-2 * ln(1 - u1)) * cos(2 * pi * u2)`. |
+| `randfn(mean, dev)` | Irwin-Hall, twelve draws: `sum = r1 + ... + r12` (raw `randi()` values added as doubles: exact, under 2^36), `mean + dev * (sum * 2^-32 - 6)`. Mean and deviation exact; never past 6 deviations. |
 
 `randi() % n` (used in many places to pick from a list) is the plain remainder of the 32-bit value; ports must do
 the same (it is slightly biased for big lists, but the same everywhere).
 
-`randfn` is the only call that uses `ln` and `cos`: the C library and JavaScript engines agree on these to the last
-bit almost always, but no standard promises it. Only weather uses `randfn` today. The integer calls and
-`randf`/`randf_range` are exact everywhere.
+Every call is plain integer and double arithmetic (no `ln`, `sqrt` or `cos`), so all of them are exact everywhere.
+
+**JavaScript twin:** `tools/life_dice.mjs` (class `LifeRng`, BigInt state) follows this page. `tests/data/dice_vectors.json`
+pins both sides: `node tools/life_dice.mjs --check`, and `tests/test_dice_money.gd` checks the same file in GDScript
+(floats are kept there as their 64-bit patterns, so JSON can't round them).
 
 ### Test vectors (checked against a separate Python port; `tests/test_dice_money.gd` checks them in GDScript)
 
@@ -65,8 +67,8 @@ pcg-c's own demo, `pcg32_srandom_r(42, 54)`: `0xa15c02b7 0x7b47f409 0xba1d3330 0
 Each column starts from a freshly seeded generator. More, from fresh generators:
 
 - seed 42: `randf_range(-2.5, 7.25)` x 3 = 3.6455246490077116, 2.1952750291093253, 4.588328544981778
-- seed 42: `randfn(0, 1)` x 2 = -1.4012867007922727, -1.6043128766874446 (state after: -1459273380013869420)
-- seed 1: `randfn(0, 1)` x 2 = 1.3061459162459705, -1.8113133005467439
+- seed 42: `randfn(0, 1)` x 2 = 1.340085102012381, -0.4450572144705802 (state after: 2374603583655398880)
+- seed 1: `randfn(0, 1)` x 2 = -0.5733692005742341, -0.10695864004082978
 
 ### Saves
 
@@ -147,12 +149,20 @@ The switch changed every world once. `tests/fingerprint.gd` (the exact save afte
 
 | Run | Before (Godot's generator, float money) | After |
 |---|---|---|
-| `world=japan seed=2 days=120 players=30` | `501759ef6bd3b0e8` (1692 events) | `9abddaf482d3d3bf` (1466 events) |
-| `world=continent seed=1 days=120 players=50` | `649b8279e143438c` (2246 events) | `de46caeb4336e6fc` (2294 events) |
+| `world=japan seed=2 days=120 players=30` | `501759ef6bd3b0e8` (1692 events) | `5d6b36142ed8abb7` (1454 events) |
+| `world=continent seed=1 days=120 players=50` | `649b8279e143438c` (2246 events) | `2c47baa29d41aa8b` (2122 events) |
 
 Each was run twice with the same result; `save_load_check` (japan seed 666 at 60, 120, 200; continent seed 3 at 40,
-90) finds 0 that differ. (After the dice alone, before exact money, japan was `89ea3a475954e437`.)
+90) finds 0 that differ. (Steps on the way: the dice alone gave japan `89ea3a475954e437`; with exact money japan `9abddaf482d3d3bf`,
+continent `de46caeb4336e6fc`; the table is the final switch, with the Irwin-Hall `randfn` and the one-roll
+happenings below.)
 
 Speed: a `LifeRng` call costs about 0.5 µs (`randf`) to 0.9 µs (`randi_range`) against Godot's 0.06 µs, but the
 japan fingerprint run makes only about 28 000 draws, so the cost is some 15 ms of a 25-45 s run: not measurable
 (runs before and after, interleaved on the same machine, were within a second of each other).
+
+The continent made about 46 000 draws a day, 45 000 of them in one loop: `per_year` happenings rolled once per
+town per happening per day. Now, while a happening's town chances add up to under 1, it rolls once a day and walks
+the towns to the one the roll lands on (each town keeps exactly its own chance; only two towns on the same day is
+given up); otherwise it rolls per town as before. The continent is down to about 1 000 draws a day, and a year has
+the same number of happenings (2526 against 2460 before, one seed).

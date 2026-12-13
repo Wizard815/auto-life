@@ -646,8 +646,9 @@ a party) sees a monster kind as the unknown text until they learn it, even after
 ## Dice and money (docs/19-dice-and-money.md)
 
 **Dice.** `w.rng` is a `LifeRng`: PCG32 (pcg-c, 64-bit state, XSH RR output), default stream 54, seeded from `seed`.
-`randf()` is `randi() * 2^-32`; `randi_range(a, b)` is unbiased (pcg-c's bounded draw); `randfn` is Box-Muller from
-two draws. The exact formulas and test vectors for ports are in docs/19. Saves keep `rng_seed`, `rng_state`,
+`randf()` is `randi() * 2^-32`; `randi_range(a, b)` is unbiased (pcg-c's bounded draw); `randfn` is Irwin-Hall
+(twelve draws, no maths-library calls). The exact formulas and test vectors for ports are in docs/19; the JavaScript
+twin is `tools/life_dice.mjs`. Saves keep `rng_seed`, `rng_state`,
 `rng_stream` and `rng_kind: "pcg32"`.
 
 **Money.** Data is written in coins, as before: settlement `treasury` and `tax`, faction `money`, agent `money`,

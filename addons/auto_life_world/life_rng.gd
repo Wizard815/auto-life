@@ -116,12 +116,14 @@ func randi_range(from: int, to: int) -> int:
 	return from
 
 
-## Normal (Box-Muller, two draws, nothing cached): u1 = randf(), u2 = randf(),
-## mean + deviation * sqrt(-2 * ln(1 - u1)) * cos(2 * PI * u2).
+## Near-normal (Irwin-Hall, twelve draws): sum = r1 + ... + r12 (the raw randi() values, added as floats: exact,
+## under 2^36), mean + deviation * (sum * 2^-32 - 6). No ln, sqrt or cos, so every machine and port gives the same
+## bits. Mean and deviation are exact; it never goes past 6 deviations.
 func randfn(mean := 0.0, deviation := 1.0) -> float:
-	var u1 := float(_next()) * _TO_UNIT
-	var u2 := float(_next()) * _TO_UNIT
-	return mean + deviation * sqrt(-2.0 * log(1.0 - u1)) * cos(TAU * u2)
+	var sum := 0.0
+	for i in 12:
+		sum += float(_next())
+	return mean + deviation * (sum * _TO_UNIT - 6.0)
 
 
 ## A generator for an old save that held a Godot RandomNumberGenerator: set_seed(old state), default stream. The

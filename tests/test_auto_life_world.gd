@@ -68,6 +68,7 @@ func _init() -> void:
 	_recast_and_kin()
 	_draws()
 	_lair_home_range()
+	_chance_happenings()
 	_weather()
 	_terrain()
 	_feats()
@@ -2691,3 +2692,21 @@ func _engine_is_generic() -> void:
 		for word: String in words:
 			var re := RegEx.create_from_string("\\b" + word + "\\b")
 			check(re.search(text) == null, "%s has no game word '%s'" % [f, word])
+
+
+## Chance happenings: one roll a day picks at most one town, each town still at its own rate.
+func _chance_happenings() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["happenings"] = [{ "id": "small", "per_year": 18.25, "text": "PLACEHOLDER small at %s", "effects": {} },
+		{ "id": "big", "per_year": 9.125, "by_size": true, "text": "PLACEHOLDER big at %s", "effects": {} }]
+	var hw := LifeWorld.new(d)
+	hw.advance_days(1000)
+	var n: int = hw.s.settlements.size()
+	var small := hw.events_of("happening").filter(func(e): return e.what == "small").size()
+	var by_town := {}
+	for e: Dictionary in hw.events_of("happening"):
+		if e.what == "small":
+			by_town[e.place] = true
+	var want := 0.05 * n * 1000.0
+	check(absf(small - want) < want * 0.2 and by_town.size() == n, "a per-town chance happens at its rate (%d, about %d) in every town" % [small, int(want)])
+
