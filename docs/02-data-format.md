@@ -13,7 +13,7 @@ Numbers are PROPOSED tuning, not canon.
 | `names` | `{ surnames, male, female }`: name pools for newcomers and heirs |
 | `past` | optional: `[{ year, text, place, kind }]`, the world's history before it starts (from a history generator); read with `history.past(place)`. Towns keep their own lines in settlement `history` |
 | `settings` | sliders `[{ id, label, min, max, step, default }]`: a slider with a rule's id replaces it; others are knobs that fields name (`aggression_knob`, ...) |
-| `dungeons`, `dungeon_rules`, `spoils` | see "Dungeons" below |
+| `dungeons`, `dungeon_rules`, `spoils`, `loot`, `species_lore` | see "Dungeons" below |
 | `rumours` | `{ max_age_days, headline_kinds }` |
 | `gossip` | word of mouth: news goes only where people carry it (section below) |
 | `personality` | named personality traits per person (section "Personality" below) |
@@ -469,8 +469,12 @@ Dungeons v2 (design: [12-dungeons.md](12-dungeons.md), owner L35–L39).
 - Calls: `beat_boss(id, by)` returns the spoil (as `by` sees it), `clear_floor(id, by, floors)`, `transfer_claim(id, to, kind)` (false when `kind` isn't in `claim_kinds`; left "" it's group for a monster faction, faction, agent or boss), `holder(id)`, `spoil(id)` (kind and effects hidden until known), `identify(spoil_id, by)`, `spoils_of(holder)`, `give_spoil(id, to)`.
 - Signal `dungeon_changed(id, what, detail)`, `what` from: born, humming, leak, broken, claimed, claim_moved, boss_beaten, spoil, cleared_floor, crumbling, gone, reborn, moved_in, healing, healed. Each is also an event (`dungeon_born`, `dungeon_humming`, `dungeon_leak`, `dungeon_break`, `dungeon_claimed`, `dungeon_claim_moved`, `boss_beaten`, `dungeon_spoil`, `dungeon_floor_cleared`, `dungeon_crumbling`, `dungeon_gone`, `dungeon_reborn`, `dungeon_moved_in`, `dungeon_healing`, `dungeon_healed`; `dungeon_spread` for a spread).
 - A faction's `nest`: `{ per_dungeon, wait_hours, kind }`: its monsters roam out of ancient dungeons with a living boss whose `monsters.faction` is it.
-- A faction's `makes_dungeons`: `{ every_days, every_knob, first_day, max, max_knob, max_range, block_relic_states, block_range, places, rank, break_days, rebirth_days, monsters }`. It opens mana dungeons; `max` counts only its open mana ones (one that broke and turned ancient frees the slot). `max_knob`: a setting that scales `max` (rounded), so a relic's state can move the cap (`relic_rules.effects`); `max_range`: `[low, high]` it stays within. `block_relic_states`: it skips places within `block_range` days (default `heal.range`, else `rules.nest_range`) of a relic in one of these states, and uses them again when the state changes (default: off). `rank`, `break_days` and `rebirth_days` can be a list to pick from.
+- A faction's `makes_dungeons`: `{ every_days, every_knob, first_day, max, max_knob, max_range, block_relic_states, block_range, block_by, tame_when, tame_states, start_after, region_max, region_max_knob, places, rank, break_days, rebirth_days, monsters, species }`. It opens mana dungeons; `max` counts only its open mana ones (one that broke and turned ancient frees the slot). `max_knob`: a setting that scales `max` (rounded), so a relic's state can move the cap (`relic_rules.effects`); `max_range`: `[low, high]` it stays within. `block_relic_states`: it skips places within `block_range` days (default `heal.range`, else `rules.nest_range`) of a relic in one of these states, and uses them again when the state changes (default: off). `rank`, `break_days` and `rebirth_days` can be a list to pick from.
 - Tamed regions (owner 2026-12-10, via the dungeons chat): `block_by: "region"` (with `block_relic_states`) makes the maker skip every place whose region is tamed: a region is tamed when its relics are in those states, `tame_when` `"all"` (default) or `"any"`; a region with no relic never is (`world.dungeons.region_tamed(region, states, when)`). `dungeon_rules.rebirth_block: { relic_states, when }`: no boss is born again in an empty ancient dungeon of a tamed region; it stays empty (and is reborn on schedule once the region is wild again). Monsters from elsewhere can still move in (`move_in`), and with `dungeon_rules.wander_claims: true` a walking boss (after a break) takes over an empty ancient dungeon within `walk_range` days (default twice `move_in_range`), across region borders, before it makes new ground. `world.dungeons.seal(id, by)`: a cleared ancient dungeon (open, no boss, no holder) closes for good: events `dungeon_sealed` and `dungeon_gone`, signal `dungeon_changed(id, "sealed", by)`; false when it can't be sealed. Who may seal is the game's call. Healing (`heal`) is unchanged. `makes_dungeons.region_max: N` (scaled by the setting `region_max_knob`): the maker skips places in a region that already holds N open dungeons it made (mana or ancient), so a region that stays wild doesn't fill up; a slot frees when one closes.
+- Start dungeons (owner DG-5, 2026-12-12: "about 100 dungeons in the world at the start, random, at random places"): `dungeon_rules.start: { count, places, ranks, pick, type, neglect, claimed, break_days, rebirth_days, monsters, tags, species }`. At day 0 (world setup), after the placed `dungeons`, `count` dungeons open at random free places, seeded: never a town, a relic's place or a site's place, one per place, and only places whose kind is in `places` when given (place kinds, e.g. `["wild", "hill"]`). Fewer free places: fewer dungeons. `ranks`: a list (one picked at random) or `{ rank: weight }` (weighted), default `dungeon_rules.ranks`; with `region_pool`, only ranks that fit what is left in the place's region can be picked, and a place whose region can pay for none is skipped. `pick: "highest"` takes the highest rank that fits the pool instead of a random one. `type` (default `"mana"`, or a list), `break_days`, `rebirth_days` and `monsters` (or a list of them) are picked like a placed dungeon's. `neglect: [low, high]`: each starts at a random neglect in that range (kept below 1), so some already hum. `claimed` (default 1, all): the share that start with their boss; the rest are empty ancient dungeons waiting for a boss (`rebirth_days`) or a group to move in. Ids are `start_1`, `start_2`, ...; no `born` event at day 0. Without `start` nothing is drawn.
+- First-tame gate (DG-5, "no more spawn until the first Heart is tamed"): `makes_dungeons.start_after: "first_tame"`: the maker makes nothing until any region is tamed (all its relics in `tame_states`, default the maker's `block_relic_states`, else `rebirth_block.relic_states`). Before that no knob counts (`every_knob`, `max_knob`, `region_max_knob` are not even read), so no relic speeds or slows it. When a region is first tamed the gate opens for good: the day is kept in the save (`s.maker_open[faction]`, read with `world.dungeons.maker_opened(faction)`, -1 while closed) and told once (event `dungeon_makers_open`, with `faction`). It stays open even if that region goes wild again. The first new dungeon comes `every_days` after the gate opens (or at `first_day`, if later), then every `every_days` as before.
+- Region rank pool (DG-6, "a max rank for the whole region; a new dungeon uses what is left"): `dungeon_rules.region_pool: { default, by_region: { region: points }, cost: { rank: points } }`. Each region has `by_region[region]` points, else `default` (no number: no limit there). Every dungeon that isn't gone holds its rank's cost from its own region's pool: start dungeons, made ones, placed ones and a game's own `make` calls. A rank missing from `cost` costs its place in `dungeon_rules.ranks` counting from 1 (F = 1 ... S = 7 with the usual list); rank `""` costs 0. Points come back when a dungeon is gone (crumbled, sealed or healed); one that broke and turned ancient still holds its points. A maker (its `rank`, a single rank or a list) takes the highest rank that fits what is left in the place's region and skips regions that can't pay for any; a walking boss doesn't claim new ground in a region that can't pay for its rank. Placed data is never refused, so a region can start over its pool (left below 0) and then gets nothing new until enough is gone. `region_max` keeps working as before, and both can be used together. Calls: `world.dungeons.pool_on()`, `pool_size(region)`, `pool_used(region)`, `pool_left(region)` (`INF` without a pool), `pool_fits(region, rank)` (always true without a pool), `rank_cost(rank)`. Nothing is stored: the pool is read from the open dungeons.
+- Partial taming (DG-13, "one tamed = half of the effect in that region; a bad dungeon cannot spawn next to a tamed Heart"): `world.dungeons.tame_share(region, states)` is the share of the region's relics in those states (0, 0.5, 1, ...; 0 with no relic). `makes_dungeons.block_by: "share"` (with `block_relic_states`): a fully tamed region gets no new dungeon; in a partly tamed one, when the maker has picked a place there, it opens with chance `1 - share` (else nothing this time); and on top of that it never picks a place within `block_range` days of a relic in `block_relic_states` (both rules at once). `tame_when` is not used by `"share"`. `block_by: "region"` stays exactly as it was (all-or-nothing, no range rule), so worlds using it don't change. `rebirth_block` and `ecology.quiet_when_tamed` still act only on a fully tamed region (share 1, their `when: "all"`).
 
 ### Dungeon ecosystems (owner L71–L74, `life_ecology.gd`)
 
@@ -481,7 +485,7 @@ All optional: without `species`, dungeons work exactly as before (no `eco` state
   - `faction`: the monster faction its groups belong to outside (leaks, floods). Missing or unknown: the dungeon's `monsters.faction`.
   - `home`: a region id, or a list of them (L72). Weight 1 there, `spill` (default `ecology.spill`, else 0.3) in a region joined to it by a map link, 0 farther away. No home: it lives anywhere (weight 1), handy for a generic placeholder small kind.
   - `mana: [min, max]`: the floor density it lives in (picks its floors). `terrains: [ids]`: the floor terrains it lives on (optional).
-  - `eats: [species ids]`, `breed` (growth per day: default 0.3 for prey, 0.2 for hunters), `hunger` (heads eaten per head per day, default 0.05), `size` (strength of one head outside, default 1), `harvest: { good: amount per head }` (L73).
+  - `eats: [species ids]`, `breed` (growth per day: default 0.3 for prey, 0.2 for hunters), `hunger` (heads eaten per head per day, default 0.05), `size` (strength of one head outside, default 1), `harvest: { good: amount per head }` (L73), or a list `[{ good, per_head, needs: [tool ids] }]` (DG-24/25, see "Harvest that needs a tool" below).
 - `dungeon_rules.ecology` (all optional):
   - `mana: { base: 0, per_floor: 1, by_rank: { rank: factor } }`: floor `n`'s density is `(base + per_floor × n) × factor` (floor 1 is the top floor; the boss lives on the deepest).
   - `terrains: [{ id, weight, min_depth, max_depth, room }]`: one picked per floor (layouts can read it); `room` multiplies that floor's room.
@@ -498,8 +502,69 @@ All optional: without `species`, dungeons work exactly as before (no `eco` state
 - Each day, per floor: hunters eat (the top tier first; the boss, one head, on the deepest floor), a hunter short of food shrinks and some climb up, fed kinds grow toward their share, the boomer booms while there's no boss. A floor over its room pushes the surplus of every kind over its share up one floor; what goes off floor 1 leaves as a roaming group of that species, in its faction, toward a place within `rules.nest_range` (up to `leak_max` groups out; if it can't leave, it stays on floor 1). This replaces the random hourly leak for that dungeon. Overcrowding adds to neglect (hum and break as before; the hourly timer stays). A break's `flood` groups take the faction of the kind pushed most that day (else the boomer, else the dungeon's monsters), with `species` on the group.
 - A group that moves in makes its faction's highest-tier species the new top kind; a walking boss takes its kind along (a new dungeon gets the old cast; a taken-over one gets its top). A reborn boss is a new head of the top kind and ends the boom.
 - State per dungeon: `eco: { cast, top, boomer, floors: [{ terrain, mana, room, cap, heads, crowded, starving, moving }], out, pushed, crowd, hunted, told }`. Heads are floats.
-- Calls: `w.dungeons.hunt(id, floor, species, heads, by)` takes up to `heads` whole heads off floor `floor` (1 = top) and returns `{ good: amount × heads taken }` from `harvest` (`{}` for the top kind, a missing floor or no species data). `w.dungeons.ecology(id)`: `{ cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana, room, heads: { species: whole heads }, exact: { species: float }, crowded, starving, moving }] }` (the boss shows as one head of `top` on the deepest floor while it lives). `w.dungeons.ecology_on()`.
+- Calls: `w.dungeons.hunt(id, floor, species, heads, by, with := [])` takes up to `heads` whole heads off floor `floor` (1 = top) and returns `{ good: amount × heads taken }` from `harvest` (`{}` for the top kind, a missing floor or no species data). `w.dungeons.ecology(id)`: `{ cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana, room, heads: { species: whole heads }, exact: { species: float }, crowded, starving, moving }] }` (the boss shows as one head of `top` on the deepest floor while it lives). `w.dungeons.ecology_on()`.
 - Signal `dungeon_changed(id, what, species)` with `what` from: crowded, starving, moved_up, hunted (and leak, with the species in the event). Events: `dungeon_crowded`, `dungeon_starving`, `dungeon_moved_up` (each with `floor`, `species`), `dungeon_hunted` (`by`, `floor`, `species`, `heads`, `harvest`), `dungeon_leak` (now also `species`, `heads`).
+
+### Harvest that needs a tool (DG-24/25, `life_ecology.gd`)
+
+A species' `harvest` can be a list instead of `{ good: n }`: `[{ good, per_head (default 1), needs: [tool ids] }]`.
+`hunt(id, floor, species, heads, by, with)` gives every entry without `needs`, and every entry with `needs` when `with`
+(the tools the hunters carry, ids the game chooses) holds at least one of them. Any one listed tool is enough (owner:
+"crystal, spell, or both: all"), and carrying two of them still gives the entry once. Two entries for the same good add
+up. The old `{ good: n }` form is unchanged and ignores `with`. The `dungeon_hunted` event gets `with` when it is not
+empty. `w.dungeons._eco().harvest_of(species, heads, with)` shows a harvest without hunting.
+
+### Loot pools (DG-3, `life_loot.gd`)
+
+Optional: without `loot`, spoils are rolled from `spoils` exactly as before (no extra random draws). With it, every
+beaten boss's spoil is rolled from the loot pools instead. Ids and numbers only: names and what an effect does are the
+game's data.
+
+- `loot`: `{ rarities, bases, effects, tables, from }`
+  - `rarities: [{ id, weight, min_rank, by_rank: { rank: weight factor }, effects: [min, max] }]`, listed low to high (the
+    order `min_rarity` compares by). `effects` is how many special effects an item of that rarity gets (default none).
+  - `bases: [{ id, kind, weight, ranks, min_rank, tags: { tag: weight factor } }]`: the item pool. `kind` is a free word
+    effects can match on.
+  - `effects: [{ id, weight, kinds: [base kinds], min_rarity, power }]`: the special effects. `power` is `[min, max]`, or
+    `{ rarity id: [min, max], default: [min, max] }`, or a number (default 1); rolled to 0.01.
+  - `tables: { id: [{ base: id | table: id, weight }] }`: gen tables; an entry can be another table (nesting). A loop or
+    a table with nothing that fits gives nothing and is skipped by the table above it (at most 8 deep).
+  - `from: { <source>: table id | { tags: { tag: table id }, ranks: { rank: table id }, table: default id } }`. The engine
+    uses the source `boss`; a game can use `chest`, `hunt` or any word. A tag match (in the dungeon's tag order) comes
+    first, then the rank, then `table`. A source not in `from` uses a table of that name, else the whole base pool.
+- A roll: table, then a base (by weight, rank and tags), then a rarity (by weight × `by_rank`, above its `min_rank`),
+  then that many effects from the ones that fit the base's kind and the rarity, never the same one twice.
+- A loot spoil keeps `{ base, kind, rarity, effects: [{ id, power }] }` besides the usual fields; `spoil(id)` hides base,
+  rarity, kind and effects until `identify` (as before).
+- Calls: `w.dungeons.roll_loot(source_or_table, rank, tags := [])` returns `{ base, kind, rarity, effects }` (or `{}`) and
+  keeps nothing, for the game's own chests and drops. `w.dungeons.spoil_from(source_or_table, rank, tags, holder,
+  dungeon := "")` rolls and keeps it as an unknown spoil (no event). `w.dungeons.loot_on()`.
+
+### Species knowledge (DG-19, `species_lore`, `life_species_lore.gd`)
+
+Optional: without `species_lore`, nothing is saved and every kind shows its name. With it, each player (any id: a player,
+a party) sees a monster kind as the unknown text until they learn it, even after killing it (owner DG-19).
+
+- `species_lore`: `{ unknown: "???", research_chance: 0.3, research_days: 1.0, fee: 0, ask_chance: (research_chance),
+  roles: ["hunter"], clue_bonus: 0.1, needed: 0, text: { learned: "%s ... %s" (who, the kind's name) },
+  species: { <species id>: { the same keys, per kind } } }`. The real name is the kind's `name` in `species` (else its id).
+- Clues: `clue(who, species, n := 1)` counts kills and sightings; every `hunt` adds one for the hunter. Clues never reveal
+  a kind. Each adds `clue_bonus` to the chance of research and asking (capped at 1), and below `needed` clues neither
+  can work. `clues(who, species)`, `chance(who, species, "research" | "ask")`.
+- `research(who, town, species := "")`: in a town (a settlement) in or next to one of the kind's home regions (region
+  neighbours as for ecosystems; a kind with no home fits anywhere). Returns `{ species, learned, days, fee, why }`; the
+  game spends `days` and `fee` (the engine moves no time or money). `why` is `""` when it was tried, else `off`,
+  `not_town`, `far`, `known`, `clues` or `none`. With no species named it looks into the unknown kind the player has the
+  most clues of that fits the town.
+- `ask(who, npc, species := "")`: a named person of one of `roles` whose home region is or touches the kind's home
+  knows it (`knows_kind(npc, species)`). Returns `{ species, learned, why }` (`why` also `no_local`). With no species
+  named the player asks about the unknown kind they have most clues of that this person knows (so at least one clue).
+- `tell(from, to, species)`: someone who knows passes it on. `learn(who, species, how, by)`: the game or a GM.
+- Reading: `known(who, species)`, `name_for(who, species)`, `known_kinds(who)` (`{ species: { day, how, by } }`),
+  `fits_region(species, region)`.
+- State: `s.species_lore = { known: { who: { species: { day, how, by } } }, clues: { who: { species: n } } }`. Signals
+  `species_learned(who, species, how, by)` (how: research, asked, told, or the game's word) and `species_clue(who,
+  species, count)`; event `species_learned` (with `because` = how and `vis` = that player) when `text.learned` is set.
 
 ## Overlays (secrets, mods, scenarios)
 

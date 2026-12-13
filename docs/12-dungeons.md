@@ -43,6 +43,7 @@ Old data keeps working: `artificial` reads as `mana`, `real` as `ancient`.
 - `kind` and `effects` are rolled from data tables (`spoils`) by rank and by the dungeon's tags. The kind can be an item, a curse, a buff or a debuff, and one spoil can be good and bad at once (a strong item with a drawback). A tag like `vex` weights the roll toward curses.
 - `known` stays false until the holder uses a reveal (`identify(spoil, by)`, a game's detect-magic spell). Equipping it unknown is allowed, and the risk is the player's.
 - The add-on holds only ids and numbers. Names, descriptions and real effects are the game's data, written by the owner.
+- Loot pools (DG-3, 2026-12-12): with data `loot`, spoils come from an item pool, a rarity list, a special-effect list and gen tables that nest (`02-data-format.md`, "Loot pools"); a game rolls its own chests and hunts with `roll_loot`. A harvest can need a tool (DG-24/25), and with `species_lore` players see monster kinds as "???" until they research them in a town, ask a local or are told (DG-19).
 
 ## Signals and events
 
@@ -56,6 +57,17 @@ Old data keeps working: `artificial` reads as `mana`, `real` as `ancient`.
 - A transferred claim moves the dungeon's holder, and beating the new holder counts.
 - `identify` reveals a spoil's effects; an unknown spoil hides them.
 - v1 data (`artificial` / `real`) loads and acts as before, where v2 rules don't change it.
+
+## Start dungeons, the first-tame gate, region pools and partial taming (owner DG-5, DG-6, DG-13, built 2026-12-12)
+
+Data and calls: `02-data-format.md`, "Dungeons". Each part is off without its data key, and then the world is the same as before, bit for bit.
+
+- **Start dungeons** (`dungeon_rules.start`). The owner wants about 100 dungeons in the world from day 0, random, at random places. They open at world setup on free places (never a town, a relic's place or a site's place, one per place), with ranks picked from a list or by weight. Some start partly neglected, so they already hum. A share of them start empty: those are ancient dungeons waiting for a boss.
+- **The first-tame gate** (`makes_dungeons.start_after: "first_tame"`). No new dungeon forms anywhere until the first region is tamed, and before then no Heart speeds a maker up or slows it down. Once a region is tamed the gate stays open for good (kept in the save). The first new dungeon comes one `every_days` later.
+- **Region pools** (`dungeon_rules.region_pool`). Each region has a number of points, and each rank costs some. Every dungeon that isn't gone holds its rank's cost from its region, whoever made it. A maker takes the highest of its ranks that still fits, or skips the region. When a dungeon is gone (crumbled, sealed or healed) its points come back. Nothing extra is saved, because the pool is counted from the dungeons themselves. `region_max` still works, alone or together with a pool.
+- **Partial taming** (`block_by: "share"`). Some regions have two Hearts. The tame share is the part of a region's relics in the tame states (one of two = 0.5). A maker using "share" opens a dungeon in a half-tamed region at half the chance, none in a fully tamed one, and never one within `block_range` days of a tamed Heart. Rebirth blocking and quiet dungeons (`quiet_when_tamed`) still need the whole region tamed, as the owner said ("half taming is fine as is").
+
+Choices made where the design was open: start dungeons are mana by default and the empty ones are ancient (an empty mana dungeon would crumble); start ids are `start_N`; a rank with no cost in the pool costs its place in the rank list (from 1); placed data is never refused, even over the pool; a walking boss doesn't make new ground in a region that can't pay; partial taming is a new `block_by` value ("share"), so worlds with `block_by: "region"` keep their results; the gate's tame states default to the maker's `block_relic_states`.
 
 ## Ecosystems (owner L71–L74, built 2026-12-12)
 

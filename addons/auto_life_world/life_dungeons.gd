@@ -33,12 +33,18 @@ extends LifeModule
 ##                          leak_chance, leak_size, leak_max, leak_wait_hours, breaks, after_break, flood_days,
 ##                          flood_groups, clear_drop, rebirth_days, crumble_hours, move_in_chance, move_in_range,
 ##                          claim_kinds, heal: { relic_states, range, days, empty_factor, stop_states },
-##                          rebirth_block: { relic_states, when: "all" | "any" }, wander_claims: false, walk_range }
+##                          rebirth_block: { relic_states, when: "all" | "any" }, wander_claims: false, walk_range,
+##                          start: { count, places, ranks, pick, type, neglect, claimed, break_days, rebirth_days, monsters },
+##                          region_pool: { default, by_region, cost: { rank: points } } }
 ##       "spoils": [{ id, kind, weight, ranks, min_rank, tags, effects }]   (or dungeon_rules.spoils)
+##       "loot": { rarities, bases, effects, tables, from }   loot pools (life_loot.gd); with it, spoils roll from these
 ##       faction "nest": { per_dungeon, wait_hours, kind }
 ##       faction "makes_dungeons": { every_days, every_knob, first_day, max, max_knob, max_range, places, rank, break_days,
 ##                                  rebirth_days, monsters, block_relic_states, block_range, block_by: "range" | "region",
-##                                  tame_when: "all" | "any", region_max, region_max_knob }
+##                                  tame_when: "all" | "any", region_max, region_max_knob, start_after: "first_tame", tame_states }
+##       block_by "share": a region's tame_share cuts the chance (1 - share), none at 1, and the range rule holds too.
+## Start dungeons (DG-5) open at day 0 at random free places; a "first_tame" maker waits for the first tamed region.
+## A region pool (DG-6) gives each region points; every dungeon not gone holds its rank's cost (pool_left(region)).
 ##       (break_days / rebirth_days / rank can be a list to pick from)
 ## Ecosystems (owner L71-L74, LifeEcology in life_ecology.gd): with data "species", every dungeon is a food chain per
 ## floor (dungeon_rules.ecology). Overcrowding adds to neglect, what is pushed off floor 1 replaces the random leak, a
@@ -60,6 +66,8 @@ func setup() -> void:
 			{ "species": d.get("species", []), "room": float(d.get("room", -1.0)) })
 		made.tags = d.get("tags", []).duplicate()
 		made.boss_name = d.get("boss_name", "")
+	if _rules().has("start"):
+		_start_dungeons(_rules().start)
 
 
 ## Old saves (v1) get the v2 fields.
@@ -182,14 +190,127 @@ func _eco() -> LifeEcology:
 
 
 ## Players hunt heads of a species on a floor (1 = top). Returns the harvest { good: amount } (L73); {} if none taken.
-func hunt(id: String, floor_no: int, species: String, heads: int, by: String) -> Dictionary:
-	return _eco().hunt(dungeon(id), floor_no, species, heads, by) if ecology_on() else {}
+## with: the tools the hunters carry (ids); a harvest entry with "needs" is given only when one of them is here.
+func hunt(id: String, floor_no: int, species: String, heads: int, by: String, with: Array = []) -> Dictionary:
+	return _eco().hunt(dungeon(id), floor_no, species, heads, by, with) if ecology_on() else {}
 
 
 ## A dungeon's food chain for the game: { cast, top, booming, crowd, waiting, hunted, floors: [{ floor, terrain, mana,
 ## room, heads, exact, crowded, starving, moving }] }; {} without species data.
 func ecology(id: String) -> Dictionary:
 	return _eco().picture(dungeon(id)) if ecology_on() else {}
+
+
+# --- Start dungeons (DG-5) ------------------------------------------------------------
+
+## dungeon_rules.start: { count, places: [place kinds], ranks: [ranks] or { rank: weight }, pick: "random" | "highest",
+## type, neglect: [low, high], claimed, break_days, rebirth_days, monsters, tags, species }. At day 0, count dungeons
+## open at random free places (never a town, a relic's or a site's place, one per place; only these place kinds when
+## given), seeded. A claimed one (share "claimed", default all) holds its boss; the rest are empty ancient ones waiting
+## for a boss. Ids start_1, start_2, ... With region_pool each takes its rank's cost; a place whose region can't pay
+## for any allowed rank is skipped.
+func _start_dungeons(st: Dictionary) -> void:
+	var kinds: Array = st.get("places", [])
+	var ids: Array = w.map.places.keys()
+	ids.sort()
+	var cands := []
+	for p: String in ids:
+		if (kinds.is_empty() or kinds.has(w.map.kind_of(p))) and _open_ground(p) and at(p).is_empty():
+			cands.append(p)
+	var count := int(st.get("count", 0))
+	var made := 0
+	while made < count and not cands.is_empty():
+		var p: String = cands.pop_at(w.rng.randi() % cands.size())
+		var rank := _start_rank(st, w.map.region_of(p))
+		if rank.is_empty():
+			continue
+		var claimed := not st.has("claimed") or w.rng.randf() < float(st.claimed)
+		var type := str(_pick_any(st.get("type", "mana"))) if claimed else "ancient"
+		made += 1
+		var d := make("start_%d" % made, p, type, _pick(st.get("break_days", -1.0)), _pick_any(st.get("monsters", {})).duplicate(), "", false,
+			_pick(st.get("rebirth_days", -1.0)), str(rank[0]), 0, { "species": st.get("species", []) })
+		d.tags = st.get("tags", []).duplicate()
+		var ng: Array = st.get("neglect", [])
+		if ng.size() == 2:
+			d.neglect = clampf(float(ng[0]) + w.rng.randf() * (float(ng[1]) - float(ng[0])), 0.0, 0.999)
+		if not claimed:
+			_set_claim(d, "", "")
+			_start_rebirth(d)
+
+
+## A start dungeon's rank for a region: [rank], or [] when the region's pool can't pay for any allowed one.
+func _start_rank(st: Dictionary, region: String) -> Array:
+	var allowed: Variant = st.get("ranks", ranks() if not ranks().is_empty() else [""])
+	var list: Array = allowed.keys() if allowed is Dictionary else allowed
+	if str(st.get("pick", "random")) == "highest":
+		return _pool_best(region, list)
+	var fits := list.filter(func(r): return pool_fits(region, str(r)))
+	if fits.is_empty():
+		return []
+	if allowed is Dictionary:
+		var total := 0.0
+		for r: Variant in fits:
+			total += float(allowed[r])
+		var roll := w.rng.randf() * total
+		for r: Variant in fits:
+			roll -= float(allowed[r])
+			if roll < 0.0:
+				return [str(r)]
+		return [str(fits.back())]
+	return [str(fits[w.rng.randi() % fits.size()])]
+
+
+# --- Region rank pool (DG-6) -----------------------------------------------------------
+
+## True when dungeon_rules.region_pool is set.
+func pool_on() -> bool:
+	return _rules().has("region_pool")
+
+
+## A region's whole pool: region_pool.by_region[region], else region_pool.default; INF with no pool for it.
+func pool_size(region: String) -> float:
+	var rp: Dictionary = _rules().get("region_pool", {})
+	var by: Dictionary = rp.get("by_region", {})
+	if by.has(region):
+		return float(by[region])
+	return float(rp.default) if rp.has("default") else INF
+
+
+## What a rank costs: region_pool.cost[rank], else its place in dungeon_rules.ranks counting from 1; "" costs 0.
+func rank_cost(rank: String) -> float:
+	var cost: Dictionary = _rules().get("region_pool", {}).get("cost", {})
+	if cost.has(rank):
+		return float(cost[rank])
+	return float(rank_index(rank) + 1) if rank != "" else 0.0
+
+
+## Points the region's dungeons hold now: every dungeon there that isn't gone (start, made, placed or the game's own).
+func pool_used(region: String) -> float:
+	var used := 0.0
+	for d: Dictionary in s.dungeons.values():
+		if d.state != "gone" and w.map.region_of(d.place) == region:
+			used += rank_cost(str(d.rank))
+	return used
+
+
+## Points left in a region's pool (INF with no pool; below 0 when placed data holds more than the pool).
+func pool_left(region: String) -> float:
+	var size := pool_size(region)
+	return size if is_inf(size) else size - pool_used(region)
+
+
+## True when a dungeon of this rank fits what is left in the region's pool (always without region_pool).
+func pool_fits(region: String, rank: String) -> bool:
+	return not pool_on() or pool_left(region) >= rank_cost(rank)
+
+
+## The highest of these ranks that fits the region's pool: [rank], or [] when none does.
+func _pool_best(region: String, allowed: Array) -> Array:
+	var best := []
+	for r: Variant in allowed:
+		if pool_fits(region, str(r)) and (best.is_empty() or rank_index(str(r)) > rank_index(str(best[0]))):
+			best = [str(r)]
+	return best
 
 
 func at(place: String) -> Array:
@@ -295,7 +416,14 @@ func _spoil_table() -> Array:
 
 
 ## Rolls one spoil by rank and tags: { id, from_boss, dungeon, rank, kind, effects, known, holder, known_by }.
+## With data "loot" it is rolled from the loot pools (source "boss") and also keeps base and rarity, and its effects are
+## [{ id, power }]; without it, from "spoils" as before.
 func _make_spoil(d: Dictionary, boss: String, by: String) -> Dictionary:
+	if _loot().on():
+		var sp := _store_spoil(_loot().roll("boss", str(d.rank), d.get("tags", [])), str(d.rank), by, d.id, boss)
+		_tell(d, "spoil", "dungeon_spoil", "%s took something from the boss of the dungeon near %s" % [by, d.place], sp.id,
+			{ "by": by, "spoil": sp.id })
+		return spoil(sp.id)
 	var ri := rank_index(d.rank)
 	var choices := []
 	var total := 0.0
@@ -331,14 +459,57 @@ func _make_spoil(d: Dictionary, boss: String, by: String) -> Dictionary:
 	return spoil(sp.id)
 
 
-## A spoil as its holder sees it: kind and effects only once known.
+## A spoil as its holder sees it: kind and effects (and a loot spoil's base and rarity) only once known.
 func spoil(id: String) -> Dictionary:
 	var sp: Dictionary = s.spoils.get(id, {})
 	var out := sp.duplicate(true)
 	if not sp.is_empty() and not sp.known:
 		out.kind = ""
 		out.effects = []
+		if sp.has("base"):
+			out.base = ""
+			out.rarity = ""
 	return out
+
+
+# --- Loot pools (life_loot.gd) ----------------------------------------------------------
+
+var _loot_helper: LifeLoot
+
+
+func _loot() -> LifeLoot:
+	if _loot_helper == null:
+		_loot_helper = LifeLoot.new(self)
+	return _loot_helper
+
+
+## True when the data has "loot".
+func loot_on() -> bool:
+	return _loot().on()
+
+
+## A plain roll from the loot pools for the game (a chest, a hunt, a shop): { base, kind, rarity, effects: [{ id, power }] }
+## or {} (no "loot" data, or nothing fits). source_or_table: a "from" source ("boss", "chest", "hunt", ...) or a table
+## id; "" rolls the whole base pool. Nothing is saved; use spoil_from to keep it as an unknown spoil.
+func roll_loot(source_or_table: String, rank: String, tags: Array = []) -> Dictionary:
+	return _loot().roll(source_or_table, rank, tags)
+
+
+## Rolls loot and keeps it as a spoil held by holder, unknown until identify (as a boss's spoil). Returns it as the
+## holder sees it; {} when nothing was rolled. No event: the game tells its own chests.
+func spoil_from(source_or_table: String, rank: String, tags: Array, holder: String, dungeon_id := "") -> Dictionary:
+	var r := _loot().roll(source_or_table, rank, tags)
+	if r.is_empty():
+		return {}
+	return spoil(_store_spoil(r, rank, holder, dungeon_id, "").id)
+
+
+func _store_spoil(r: Dictionary, rank: String, by: String, dungeon_id: String, boss: String) -> Dictionary:
+	var sp := { "id": "spoil_%d" % w.new_id(), "from_boss": boss, "dungeon": dungeon_id, "rank": rank,
+		"kind": str(r.get("kind", "")), "base": str(r.get("base", "")), "rarity": str(r.get("rarity", "")),
+		"effects": r.get("effects", []).duplicate(true), "known": false, "holder": by, "known_by": [] }
+	s.spoils[sp.id] = sp
+	return sp
 
 
 func spoils_of(holder_id: String) -> Array:
@@ -514,6 +685,8 @@ func _boss_walks(d: Dictionary) -> void:
 			_tell(e, "claimed", "dungeon_claimed", "the boss of the dungeon near %s takes over the empty dungeon near %s" % [d.place, e.place], boss,
 				{ "from_dungeon": d.id })
 			return
+	if pool_on():
+		free = free.filter(func(p): return pool_fits(w.map.region_of(p), str(d.rank)))
 	if free.is_empty():
 		return
 	var to: String = free[w.rng.randi() % free.size()]
@@ -644,8 +817,22 @@ func _nest(f: String, nest: Dictionary) -> void:
 
 ## A region is tamed when its relics are in these states: "all" of them (default) or "any" one. No relic: never tamed.
 func region_tamed(region: String, states: Array, when := "all") -> bool:
-	if region == "" or states.is_empty():
+	var c := _tame_count(region, states)
+	if c.x == 0:
 		return false
+	return c.y > 0 if when == "any" else c.y == c.x
+
+
+## How tamed a region is (DG-13): its relics in these states / all its relics (0, 0.5, 1 ...); 0 with no relic.
+func tame_share(region: String, states: Array) -> float:
+	var c := _tame_count(region, states)
+	return float(c.y) / float(c.x) if c.x > 0 else 0.0
+
+
+## (relics in the region, those of them in the states); (0, 0) for no region or no states.
+func _tame_count(region: String, states: Array) -> Vector2i:
+	if region == "" or states.is_empty():
+		return Vector2i.ZERO
 	var n := 0
 	var tamed := 0
 	for id: String in s.relics:
@@ -654,9 +841,44 @@ func region_tamed(region: String, states: Array, when := "all") -> bool:
 		n += 1
 		if states.has(s.relics[id].state):
 			tamed += 1
-	if n == 0:
-		return false
-	return tamed > 0 if when == "any" else tamed == n
+	return Vector2i(n, tamed)
+
+
+## True when any region is tamed (all its relics in these states).
+func any_tamed(states: Array) -> bool:
+	var regions := []
+	for id: String in s.relics:
+		var r := w.map.region_of(w.relics.place_of(id))
+		if r != "" and not regions.has(r):
+			regions.append(r)
+	regions.sort()
+	for r: String in regions:
+		if region_tamed(r, states):
+			return true
+	return false
+
+
+## A maker with start_after "first_tame" (DG-5) waits until any region is tamed (relics in tame_states, else its
+## block_relic_states, else rebirth_block's states). Once open it stays open: the day is kept in s.maker_open[faction].
+## Returns that day, or -1 while it waits.
+func maker_opened(f: String) -> int:
+	if s.has("maker_open") and s.maker_open.has(f):
+		return int(s.maker_open[f])
+	return -1
+
+
+func _maker_gate(f: String, m: Dictionary) -> int:
+	var day := maker_opened(f)
+	if day >= 0:
+		return day
+	var states: Array = m.get("tame_states", m.get("block_relic_states", _rules().get("rebirth_block", {}).get("relic_states", [])))
+	if not any_tamed(states):
+		return -1
+	if not s.has("maker_open"):
+		s.maker_open = {}
+	s.maker_open[f] = w.day()
+	_tell_world("dungeon_makers_open", "with a region tamed, new dungeons can form again", { "faction": f })
+	return w.day()
 
 
 ## No boss is born again while the dungeon's region is tamed (dungeon_rules.rebirth_block).
@@ -700,22 +922,38 @@ func max_made(m: Dictionary) -> int:
 
 ## Opens a new mana dungeon every few days at one of its places, up to "max" open mana ones at once. One that broke
 ## (now ancient) no longer counts, so new ones keep forming (owner, 2026-12-09).
+## start_after "first_tame": nothing (and no knob) counts until the gate opens; the first one comes every_days later.
+## block_by "share" (DG-13): a fully tamed region gets none, a partly tamed one (tame_share) gets one only with chance
+## 1 - share, and never within block_range of a relic in block_relic_states (both rules at once).
+## With region_pool (DG-6): the highest of its ranks that fits what is left in the place's region; regions that can't
+## pay for any are skipped.
 func _maker(f: String, m: Dictionary) -> void:
+	var opened := -1
+	if str(m.get("start_after", "")) == "first_tame":
+		opened = _maker_gate(f, m)
+		if opened < 0:
+			return
 	var k := w.knob(m.get("every_knob", ""))
 	if k <= 0.0:
 		return
 	var every := maxf(1.0, float(m.get("every_days", 10.0)) / k)
-	if w.day() < int(m.get("first_day", every)) or (w.day() - int(m.get("first_day", every))) % int(every) != 0:
+	var first := int(m.get("first_day", every))
+	if opened >= 0:
+		first = maxi(first, opened + int(every))
+	if w.day() < first or (w.day() - first) % int(every) != 0:
 		return
 	var mine: Array = s.dungeons.values().filter(func(d): return d.made_by == f and d.state == "open" and d.type == "mana")
 	if mine.size() >= max_made(m):
 		return
 	var block: Array = m.get("block_relic_states", [])
 	var block_range := float(m.get("block_range", _rules().get("heal", {}).get("range", w.rule("nest_range", 1.5))))
-	var by_region := str(m.get("block_by", "range")) == "region"
+	var block_by := str(m.get("block_by", "range"))
+	var by_region := block_by == "region"
+	var by_share := block_by == "share"
 	var when := str(m.get("tame_when", "all"))
 	var free: Array = m.get("places", []).filter(func(p): return at(p).is_empty() and not (not block.is_empty() and \
-		(region_tamed(w.map.region_of(p), block, when) if by_region else relic_near(p, block, block_range))))
+		(region_tamed(w.map.region_of(p), block, when) if by_region else \
+		((tame_share(w.map.region_of(p), block) >= 1.0 or relic_near(p, block, block_range)) if by_share else relic_near(p, block, block_range)))))
 	# A cap per region (region_max, scaled by region_max_knob): a region already holding that many open dungeons this
 	# maker made (mana or ancient) gets no more, so a region that stays wild doesn't fill up.
 	if m.has("region_max"):
@@ -726,11 +964,25 @@ func _maker(f: String, m: Dictionary) -> void:
 				var r := w.map.region_of(d.place)
 				per[r] = int(per.get(r, 0)) + 1
 		free = free.filter(func(p): return int(per.get(w.map.region_of(p), 0)) < cap)
+	var allowed: Array = m.rank if m.get("rank", "") is Array else [m.get("rank", "")]
+	if pool_on():
+		free = free.filter(func(p): return not _pool_best(w.map.region_of(p), allowed).is_empty())
 	if free.is_empty():
 		return
 	var place: String = free[w.rng.randi() % free.size()]
-	make("%s_%d" % [f, w.hour], place, "mana", _pick(m.get("break_days", 20.0)), m.get("monsters", {}), f, true,
-		_pick(m.get("rebirth_days", -1.0)), str(_pick_any(m.get("rank", ""))), 0, { "species": m.get("species", []) })
+	if by_share and not block.is_empty():
+		var share := tame_share(w.map.region_of(place), block)
+		if share > 0.0 and w.rng.randf() >= 1.0 - share:
+			return
+	var break_days := _pick(m.get("break_days", 20.0))
+	var rebirth_days := _pick(m.get("rebirth_days", -1.0))
+	var rank := str(_pool_best(w.map.region_of(place), allowed)[0]) if pool_on() else str(_pick_any(m.get("rank", "")))
+	make("%s_%d" % [f, w.hour], place, "mana", break_days, m.get("monsters", {}), f, true, rebirth_days, rank, 0,
+		{ "species": m.get("species", []) })
+
+
+func _tell_world(kind: String, text: String, extra: Dictionary) -> void:
+	w.event(kind, "", text, extra)
 
 
 func _tell(d: Dictionary, what: String, kind: String, text: String, detail := "", extra := {}) -> void:
