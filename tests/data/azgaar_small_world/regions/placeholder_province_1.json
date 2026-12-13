@@ -1,0 +1,379 @@
+{
+ "_read_me": "Region placeholder_province_1 of an imported Azgaar map: its places, roads, markets, towns, sites, lairs and dungeons.",
+ "places": [
+  {
+   "id": "placeholder_burg_1",
+   "name": "PLACEHOLDER Burg 1",
+   "kind": "city",
+   "region": "placeholder_province_1",
+   "at": [
+    300.0,
+    300.0
+   ],
+   "biome": "grassland",
+   "culture": "culture_placeholder_culture_a",
+   "religion": "PLACEHOLDER Faith A",
+   "capital": true,
+   "port": true,
+   "population": 14200,
+   "marks": [
+    "inn"
+   ]
+  },
+  {
+   "id": "placeholder_burg_2",
+   "name": "PLACEHOLDER Burg 2",
+   "kind": "town",
+   "region": "placeholder_province_1",
+   "at": [
+    420.0,
+    330.0
+   ],
+   "biome": "grassland",
+   "culture": "culture_placeholder_culture_a",
+   "religion": "PLACEHOLDER Faith A",
+   "population": 3400
+  },
+  {
+   "id": "placeholder_burg_3",
+   "name": "PLACEHOLDER Burg 3",
+   "kind": "village",
+   "region": "placeholder_province_1",
+   "at": [
+    360.0,
+    450.0
+   ],
+   "biome": "temperate_deciduous_forest",
+   "culture": "culture_placeholder_culture_a",
+   "religion": "PLACEHOLDER Faith A",
+   "population": 800
+  },
+  {
+   "id": "placeholder_burg_8",
+   "name": "PLACEHOLDER Burg 8",
+   "kind": "village",
+   "region": "placeholder_province_1",
+   "at": [
+    180.0,
+    600.0
+   ],
+   "biome": "grassland",
+   "culture": "culture_placeholder_culture_a",
+   "religion": "PLACEHOLDER Faith A",
+   "population": 400
+  },
+  {
+   "id": "placeholder_fire_mount",
+   "name": "PLACEHOLDER Fire Mount",
+   "kind": "wild",
+   "region": "placeholder_province_1",
+   "at": [
+    270.0,
+    540.0
+   ],
+   "marker": "volcanoes",
+   "biome": "tundra",
+   "culture": "culture_placeholder_culture_a"
+  },
+  {
+   "id": "placeholder_burg_2_ruins",
+   "name": "placeholder_burg_2 ruins",
+   "kind": "ruin",
+   "region": "placeholder_province_1",
+   "at": [
+    510.0,
+    420.0
+   ],
+   "marker": "ruins",
+   "biome": "temperate_deciduous_forest",
+   "culture": "culture_placeholder_culture_a"
+  },
+  {
+   "id": "placeholder_burg_3_brigands",
+   "name": "placeholder_burg_3 brigands",
+   "kind": "lair",
+   "region": "placeholder_province_1",
+   "at": [
+    450.0,
+    480.0
+   ],
+   "marker": "brigands",
+   "biome": "temperate_deciduous_forest",
+   "culture": "culture_placeholder_culture_a"
+  },
+  {
+   "id": "placeholder_burg_1_mines",
+   "name": "placeholder_burg_1 mines",
+   "kind": "site",
+   "region": "placeholder_province_1",
+   "at": [
+    330.0,
+    180.0
+   ],
+   "marker": "mines",
+   "biome": "tundra",
+   "culture": "culture_placeholder_culture_a"
+  }
+ ],
+ "links": [
+  {
+   "a": "placeholder_burg_1",
+   "b": "placeholder_burg_1_mines",
+   "by": "trail",
+   "days": 7.15
+  },
+  {
+   "a": "placeholder_burg_1",
+   "b": "placeholder_burg_2",
+   "by": "road",
+   "days": 4.12
+  },
+  {
+   "a": "placeholder_burg_1",
+   "b": "placeholder_burg_4",
+   "by": "sea",
+   "days": 5.14
+  },
+  {
+   "a": "placeholder_burg_2",
+   "b": "placeholder_burg_2_ruins",
+   "by": "trail",
+   "days": 7.35
+  },
+  {
+   "a": "placeholder_burg_2",
+   "b": "placeholder_burg_3",
+   "by": "trail",
+   "days": 5.96
+  },
+  {
+   "a": "placeholder_burg_2",
+   "b": "placeholder_burg_4",
+   "by": "road",
+   "days": 8.06
+  },
+  {
+   "a": "placeholder_burg_3",
+   "b": "placeholder_burg_3_brigands",
+   "by": "trail",
+   "days": 5.48
+  },
+  {
+   "a": "placeholder_burg_3",
+   "b": "placeholder_burg_6",
+   "by": "trail",
+   "days": 11.07
+  },
+  {
+   "a": "placeholder_burg_3",
+   "b": "placeholder_burg_7",
+   "by": "trail",
+   "days": 8.54
+  },
+  {
+   "a": "placeholder_burg_3",
+   "b": "placeholder_burg_8",
+   "by": "road",
+   "days": 9.76
+  },
+  {
+   "a": "placeholder_burg_8",
+   "b": "placeholder_fire_mount",
+   "by": "trail",
+   "days": 6.25
+  }
+ ],
+ "markets": {
+  "placeholder_burg_1": {
+   "produce": {
+    "grain": 25.08,
+    "fish": 8.56,
+    "salt": 4.24,
+    "wool": 1.16,
+    "iron": 18.51
+   },
+   "consume": {
+    "grain": 37.8,
+    "salt": 2.84,
+    "tools": 4.274,
+    "fish": 5.7,
+    "ale": 8.449,
+    "timber": 3.78,
+    "cloth": 0.0,
+    "wool": 0.95,
+    "weapons": 4.343
+   },
+   "workshops": [
+    {
+     "in": {
+      "grain": 2
+     },
+     "out": {
+      "ale": 1
+     },
+     "per_day": 12.6
+    },
+    {
+     "in": {
+      "iron": 1
+     },
+     "out": {
+      "tools": 1
+     },
+     "per_day": 6.3
+    },
+    {
+     "in": {
+      "iron": 2
+     },
+     "out": {
+      "weapons": 1
+     },
+     "per_day": 4.7
+    }
+   ],
+   "trades": [
+    "iron",
+    "salt"
+   ]
+  },
+  "placeholder_burg_2": {
+   "produce": {
+    "grain": 20.86,
+    "wool": 0.28
+   },
+   "consume": {
+    "grain": 9.0,
+    "salt": 0.68,
+    "tools": 1.014,
+    "fish": 1.4,
+    "ale": 1.996,
+    "timber": 0.9,
+    "cloth": 0.0,
+    "wool": 0.23
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "placeholder_burg_3": {
+   "produce": {
+    "grain": 5.54,
+    "timber": 4.73
+   },
+   "consume": {
+    "grain": 2.4,
+    "salt": 0.18,
+    "tools": 0.254,
+    "fish": 0.4,
+    "ale": 0.535,
+    "timber": 0.24,
+    "cloth": 0.0,
+    "wool": 0.06
+   },
+   "workshops": [],
+   "trades": []
+  },
+  "placeholder_burg_8": {
+   "produce": {
+    "grain": 5.54,
+    "wool": 0.07
+   },
+   "consume": {
+    "grain": 2.4,
+    "salt": 0.18,
+    "tools": 0.254,
+    "fish": 0.4,
+    "ale": 0.535,
+    "timber": 0.24,
+    "cloth": 0.0,
+    "wool": 0.06
+   },
+   "workshops": [],
+   "trades": []
+  }
+ },
+ "settlements": {
+  "placeholder_burg_1": {
+   "owner": "placeholder_state_a",
+   "loyal_to": "placeholder_state_a",
+   "stubborn": 0.33,
+   "guards": 62.8,
+   "guard_cap": 83.7,
+   "guard_growth": 0.62,
+   "fort": 2.0,
+   "tax": 18.9,
+   "size": 4.73,
+   "treasury": 1282,
+   "rebuild_days": 240,
+   "population": 14200,
+   "culture": "culture_placeholder_culture_a"
+  },
+  "placeholder_burg_2": {
+   "owner": "placeholder_state_a",
+   "loyal_to": "placeholder_state_a",
+   "stubborn": 0.65,
+   "guards": 19.6,
+   "guard_cap": 26.1,
+   "guard_growth": 0.19,
+   "fort": 1.6,
+   "tax": 4.5,
+   "size": 1.13,
+   "treasury": 382,
+   "rebuild_days": 240,
+   "population": 3400,
+   "culture": "culture_placeholder_culture_a"
+  },
+  "placeholder_burg_3": {
+   "owner": "placeholder_state_a",
+   "loyal_to": "placeholder_state_a",
+   "stubborn": 0.64,
+   "guards": 9.6,
+   "guard_cap": 12.8,
+   "guard_growth": 0.09,
+   "fort": 1.0,
+   "tax": 1.2,
+   "size": 0.3,
+   "treasury": 175,
+   "rebuild_days": 240,
+   "population": 800,
+   "culture": "culture_placeholder_culture_a"
+  },
+  "placeholder_burg_8": {
+   "owner": "placeholder_state_a",
+   "loyal_to": "placeholder_state_a",
+   "stubborn": 0.41,
+   "guards": 9.6,
+   "guard_cap": 12.8,
+   "guard_growth": 0.09,
+   "fort": 1.0,
+   "tax": 1.2,
+   "size": 0.3,
+   "treasury": 175,
+   "rebuild_days": 240,
+   "population": 400,
+   "culture": "culture_placeholder_culture_a"
+  }
+ },
+ "sites": [
+  {
+   "id": "placeholder_burg_1_mines",
+   "place": "placeholder_burg_1_mines",
+   "town": "placeholder_burg_1",
+   "produces": {
+    "iron": 10
+   },
+   "workers": 30,
+   "defense": 5,
+   "recover_days": 14,
+   "collapse_chance": 0.0003
+  }
+ ],
+ "lairs": [
+  {
+   "place": "placeholder_burg_3_brigands",
+   "faction": "outlaws",
+   "members": 20
+  }
+ ],
+ "dungeons": []
+}

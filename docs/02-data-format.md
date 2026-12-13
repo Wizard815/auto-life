@@ -10,7 +10,7 @@ Numbers are PROPOSED tuning, not canon.
 |---|---|
 | `seed` | random seed (the same seed and data always give the same history) |
 | `calendar` | `start` [year, month, day], `leap` ("gregorian" or none), and either `month_days` (e.g. [31, 28, ...]) or `days_per_month` × `months`; `season_of_month` (one season name per month) |
-| `names` | `{ surnames, male, female }`: name pools for newcomers and heirs |
+| `names` | `{ surnames, male, female }`: name pools for newcomers and heirs; optional `cultures` and `default_culture`: names made per culture (below) |
 | `past` | optional: `[{ year, text, place, kind }]`, the world's history before it starts (from a history generator); read with `history.past(place)`. Towns keep their own lines in settlement `history` |
 | `settings` | sliders `[{ id, label, min, max, step, default }]`: a slider with a rule's id replaces it; others are knobs that fields name (`aggression_knob`, ...) |
 | `dungeons`, `dungeon_rules`, `spoils`, `loot`, `species_lore` | see "Dungeons" below |
@@ -96,6 +96,63 @@ Lair factions can also have:
 - `prefers`: `[factions]`; towns those factions hold are worth three times as much as targets.
 
 A lair faction with empty `needs` never starves, and comes for the people.
+
+### Home, range, prowls, sightings and heralds (`roam`, `heralds`; `life_roam.gd`)
+
+Research report #16 (Rain World's dens, Project Zomboid's heard-of hordes). Off without the data; nothing changes then
+(no new keys, no random draws). The code is `LifeRoam`, reached as `world.factions.roam`.
+
+A lair faction's `roam` (every key optional): `{ range_days, site_weights: { <key>: weight, default: 1.0 },
+pick: "weighted" | "best", prowl, prowl_share: 0.15, linger_hours: 12, prowl_kinds, stops: 1, finds: { good: per head
+per stop }, turn_days, return_days, late: "settle" | "scatter", settle_kinds, homeless: "join" | "settle" | "scatter",
+sight: { reach_days: 1.0, every_hours: 24, chance: 1.0, text: { seen, struck } } }`.
+- `range_days`: the lair's home range. Its raids and prowls go no further (default `raid_range`; never more than it).
+- `site_weights`: how much the faction likes a place. Keys a place matches: its kind, biome, region, `tags`, the kinds
+  and terrains of its links (road, sea, river, forest...), `market`, `site` (it has sites) and the goods its sites make.
+  Matched keys add up; a place matching none weighs `default`. Weight 0 = never. With it, each raid target's usual score
+  is multiplied by the place's weight and the target is drawn at random by score (`pick: "best"` takes the top one;
+  without `site_weights` the top one is the default, as before), and prowl stops are drawn by weight.
+- `prowl`: the chance a day that a fed lair (hunger at most 0.8, 4+ members, no band already prowling) sends one band
+  (`prowl_share` of its members) to a place in its range that is not a town (of `prowl_kinds`, default any). It waits
+  `linger_hours` there, goes on to `stops` places in all (default 1), picks up `finds` at each stop (per head) and
+  comes home with them. It fights hostile groups it meets on the roads (traders, travellers, players' parties), like
+  raiders do. Prowling bands are groups of kind `prowlers` with job `prowl`; the lair counts them in `prowl`.
+- `turn_days`: a soft deadline. A raid or prowl band out this long (it carries `turn_by`, an hour) turns home at its
+  next stop. With no way home (a closed road) it waits where it is and tries again each hour.
+- `return_days`: the hard deadline (default 0 = none; `turn_days` x 2 when only `turn_days` is given). A band out
+  longer than this (raiding, prowling, lying in wait, waiting for a road) strays (`lair_strays { lair, band }`), and
+  its lair stops waiting for it. `late`: `"settle"` (default; it makes a lair where it stands, at `settle_kinds` places
+  if given, never in a town; or joins one of its own there) or `"scatter"` (it is gone).
+- `homeless`: what a band does when its lair was destroyed (or starved) while it was out, once it gets back (without
+  `roam`, such bands scatter at once, as before): `"join"` (default; the nearest lair of its own faction in range takes
+  it in, else it settles), `"settle"` (a new lair where it stands) or `"scatter"`. Event `lair_rehomed { lair, to, how }`.
+- A band beaten in a fight no longer counts as out of its lair. (Without `roam`, a lair whose raiders are beaten keeps
+  waiting for them and never raids again; this is fixed for `roam` factions only, so worlds without it stay the same.)
+- `sight`: when a band of the faction reaches a stop with a town or market within `reach_days`, at most once per
+  `every_hours` (and by `chance`), and whenever it strikes (a raid), there is an event `sighting` at the place it
+  stands: `{ faction, what (group kind), how: "seen" | "struck", near (the nearest town), count }`, `_because`
+  `sighted:<how>`. It never carries the lair (no `lair` or `home` key; never at a lair). It spreads like any event
+  (gossip, news). Players find the lair by putting sightings together. Note: the older `raid` and `lair_strays` events
+  still carry `lair`, because towns' threats and contracts are built from it; a game should not show that key.
+
+`heralds` (world data): `[{ on: event kind or [kinds], major: true (only major events), min_salience (needs data
+`events`), factions: [...], reach_days: 5, max_towns: 10, key (a text key for the game), text: "heralds cry: %s"
+(%s = the event's text), days_before, text_before: "heralds warn: the %s will rise in %d days" }]`.
+- When a matching event happens, an event `herald` goes out in each town within `reach_days` of it (all towns for an
+  event with no place), nearest first, up to `max_towns`: `{ about (event id), on (event kind), key, faction }`,
+  `_because` `herald:<kind>`.
+- `days_before` (with `on: "rising_wakes"`): `days_before` days before a rising's start, a `herald` goes out in the
+  towns of its `regions` (or near its first `from_places`, or everywhere): `{ on, rising, key, faction, days_before }`.
+  For dungeons, herald `dungeon_humming` (it comes before a break) or `dungeon_break` itself.
+
+API: `world.factions.lair_range(place)`, `in_range(lair, place)`, `bands_of(lair)` (also on `world.factions.roam`),
+`world.factions.roam.weight(faction, place)`, `roam.stamp(faction)` (the `turn_by` a band gets), `roam.seen(group)`.
+State (only with the data): groups `turn_by`, `stops_left`, `visited`, `seen_hour`; lairs `prowl`.
+
+Two sessions built this at once and were merged into one: the keys above are the first's (`range_days`, `prowl`,
+`return_days`, `late`, `homeless`) plus the second's weights, multi-stop `finds`, soft deadline, `settle_kinds`,
+sightings and heralds. The second's own names (`every_hours`, `share`, `wait_hours`, `kind`, `out_hours`,
+`hard_hours`, `stranded`, job `forage`, lair `roaming`) are not read.
 
 ## People, laws, items (optional; leave them out and nothing changes)
 
@@ -413,6 +470,18 @@ skipped). `world.namer` (a Callable, default none): asked for the name of anyone
 (`namer.call(ctx) -> String`, ctx `{ gender, place, faction, class, house, role }` as far as the caller knows; "" keeps
 the engine's own name from data "names"); `world.new_name(gender, ctx)`, `world.name_for(ctx)`.
 
+**Per-culture names** (`life_names.gd`, off without the data). `names.cultures`: `{ <culture id>: { samples, min, max,
+order, tries, keep } }`. `samples` is `{ given_m, given_f, given, family, place }` lists, or one list used for every kind
+(a missing kind uses a near one: given_m <-> given_f, family <- given). New names are made from the samples by a small
+letter chain (which letter follows the last `order` letters, default 2), with the world's rng: `min`/`max` letters
+(3, 12), never a sample itself, no stutters ("Annna"), not one of the culture's last `keep` (200) made names
+(`s.made_names`, saved). `names.default_culture`: the culture for someone nothing else points to. The culture comes from
+ctx `culture`, else the place's `culture` (place data, then its settlement), else the place owner's, else ctx `faction`'s
+(faction data `culture`), else the default. Full names are "Family Given" like the plain lists; a `house` in ctx is kept
+as the family. A game's `namer` still goes first. Without `cultures`, the plain lists work as before with the same rng
+draws. `world.culture_name(culture, kind = "", gender = "")`: a full name, or one word of a kind (`place` for a game
+naming its own new villages). `tools/import_azgaar.py` writes these from an Azgaar map's name bases.
+
 
 ## Feats and epithets (`renown.feats`)
 
@@ -475,6 +544,7 @@ Dungeons v2 (design: [12-dungeons.md](12-dungeons.md), owner L35–L39).
 - First-tame gate (DG-5, "no more spawn until the first Heart is tamed"): `makes_dungeons.start_after: "first_tame"`: the maker makes nothing until any region is tamed (all its relics in `tame_states`, default the maker's `block_relic_states`, else `rebirth_block.relic_states`). Before that no knob counts (`every_knob`, `max_knob`, `region_max_knob` are not even read), so no relic speeds or slows it. When a region is first tamed the gate opens for good: the day is kept in the save (`s.maker_open[faction]`, read with `world.dungeons.maker_opened(faction)`, -1 while closed) and told once (event `dungeon_makers_open`, with `faction`). It stays open even if that region goes wild again. The first new dungeon comes `every_days` after the gate opens (or at `first_day`, if later), then every `every_days` as before.
 - Region rank pool (DG-6, "a max rank for the whole region; a new dungeon uses what is left"): `dungeon_rules.region_pool: { default, by_region: { region: points }, cost: { rank: points } }`. Each region has `by_region[region]` points, else `default` (no number: no limit there). Every dungeon that isn't gone holds its rank's cost from its own region's pool: start dungeons, made ones, placed ones and a game's own `make` calls. A rank missing from `cost` costs its place in `dungeon_rules.ranks` counting from 1 (F = 1 ... S = 7 with the usual list); rank `""` costs 0. Points come back when a dungeon is gone (crumbled, sealed or healed); one that broke and turned ancient still holds its points. A maker (its `rank`, a single rank or a list) takes the highest rank that fits what is left in the place's region and skips regions that can't pay for any; a walking boss doesn't claim new ground in a region that can't pay for its rank. Placed data is never refused, so a region can start over its pool (left below 0) and then gets nothing new until enough is gone. `region_max` keeps working as before, and both can be used together. Calls: `world.dungeons.pool_on()`, `pool_size(region)`, `pool_used(region)`, `pool_left(region)` (`INF` without a pool), `pool_fits(region, rank)` (always true without a pool), `rank_cost(rank)`. Nothing is stored: the pool is read from the open dungeons.
 - Partial taming (DG-13, "one tamed = half of the effect in that region; a bad dungeon cannot spawn next to a tamed Heart"): `world.dungeons.tame_share(region, states)` is the share of the region's relics in those states (0, 0.5, 1, ...; 0 with no relic). `makes_dungeons.block_by: "share"` (with `block_relic_states`): a fully tamed region gets no new dungeon; in a partly tamed one, when the maker has picked a place there, it opens with chance `1 - share` (else nothing this time); and on top of that it never picks a place within `block_range` days of a relic in `block_relic_states` (both rules at once). `tame_when` is not used by `"share"`. `block_by: "region"` stays exactly as it was (all-or-nothing, no range rule), so worlds using it don't change. `rebirth_block` and `ecology.quiet_when_tamed` still act only on a fully tamed region (share 1, their `when: "all"`).
+- Crowding (DG-27, "if too many are in the area they feed on too much mana so they all break slower; it clutters the area/region"): `dungeon_rules.crowding: { free, per, min, count }`. Off without the key (no state, no draws, the same world). Each day (at the dungeons' daily tick) every region with a dungeon is recounted: `crowd = max(0, open dungeons in the region - free)` (`free` default 1), and every neglect gain of a dungeon there (the hourly timer, ecology's `crowd_to_neglect`, anything else that adds neglect) is multiplied by `max(min, 1 / (1 + per * crowd))` (`per` default 0.25, `min` default 0.25). Healing, clearing, `after_break`, leaks and floods are unchanged. `count: "pool"` (needs `region_pool`): the region's pool use share (`pool_used / pool_size`) over `free` (a share here, default 0.5), turned into dungeons: `crowd = n * (1 - free * size / used)`, n = the region's dungeons that hold pool points (not gone); with equal costs this is exactly "dungeons over the number that fills `free` of the pool", so `per` means the same; a region with no pool is never crowded. Today's factors are kept in `s.dungeon_crowding.factor` (a dungeon made mid-day in a region not counted today uses a live count), so closing dungeons speeds the rest back up from the next day. Call `world.dungeons.region_crowd(region)` -> `{ open, crowd, factor }` (live; factor 1 without crowding) and `neglect_gain(d, amount)`. Event `dungeons_cluttered` (fields `region`, `open`, `crowd`; at the region's first dungeon place) the first time a region's crowd goes above 0, and again only after it dropped back to 0 (`s.dungeon_crowding.cluttered`, only with crowding on).
 
 ### Dungeon ecosystems (owner L71–L74, `life_ecology.gd`)
 
@@ -496,7 +566,7 @@ All optional: without `species`, dungeons work exactly as before (no `eco` state
   - `eat_max` (0.1): the most of its food a hunter can take in a day. `starve` (0.3): share lost per day at no food (less when partly fed); `climb` (0.5): of those lost, the share that climbs a floor instead of dying. `starving_at` (0.5): fed below this, a kind is listed (and told) as starving.
   - `boom` (1.5): with no boss, the kind the top eats (else the highest tier under it) grows toward room × boom on every floor and hunts boom × harder.
   - `quiet_when_tamed` (false; owner DG-21, "stay quiet when tamed"): `true`, or `{ relic_states, when }`. A bossless dungeon in a tamed region (`region_tamed`, with these states, else `rebirth_block`'s) doesn't boom: its kinds keep to their shares, so it doesn't crowd or leak, and `ecology(id).booming` is `""`. Checked every day, so the boom comes back when the region is wild again. Move-ins, wandering bosses and breaks are unchanged.
-  - `prey_over` (1): prey grow toward share × this; above 1, prey that nothing eats crowd the floor.
+  - `prey_over` (1): prey grow toward share × this, but only on a floor where something eats them (elsewhere they settle at their share). While the boss lives, crowding that adds to neglect counts only past room × `prey_over` (a healthy chain overshoots a little and passes it up); with no boss it counts past room. A leak that can't leave (`leak_max` out, or no place near) goes back on floor 1 only as far as room × `prey_over` and the rest scatters (DG-30).
   - `push` (1): the share of a floor's surplus pushed up each day. `crowd_to_neglect` (0.25): neglect added per day per floor-room of overcrowding (L71). `leak_heads` (3): heads that gather off floor 1 before they leave as one group. `clear_take` (0.5): share of every kind `clear_floor` takes off each floor cleared (from the top). `news_days` (7): the same floor, list and species is told at most once in this many days.
 - A dungeon in `dungeons` (or a maker's `makes_dungeons`) may give `species: [ids]` to fix its cast (a placed dungeon). Otherwise the cast is picked by region, tier, mana and terrain at birth.
 - Each day, per floor: hunters eat (the top tier first; the boss, one head, on the deepest floor), a hunter short of food shrinks and some climb up, fed kinds grow toward their share, the boomer booms while there's no boss. A floor over its room pushes the surplus of every kind over its share up one floor; what goes off floor 1 leaves as a roaming group of that species, in its faction, toward a place within `rules.nest_range` (up to `leak_max` groups out; if it can't leave, it stays on floor 1). This replaces the random hourly leak for that dungeon. Overcrowding adds to neglect (hum and break as before; the hourly timer stays). A break's `flood` groups take the faction of the kind pushed most that day (else the boomer, else the dungeon's monsters), with `species` on the group.

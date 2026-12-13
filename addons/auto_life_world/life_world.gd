@@ -74,6 +74,8 @@ var reactions: LifeReactions
 var draws: LifeDraws
 ## Species knowledge per player (DG-19): a kind shows as the data's unknown text until learned; off without "species_lore".
 var species_lore: LifeSpeciesLore
+## Per-culture names from samples (data "names.cultures"; not a module, off without the data).
+var culture_names: LifeNames
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 ## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
@@ -117,6 +119,7 @@ func _init(world_data: Dictionary) -> void:
 	reactions = LifeReactions.new(self)   # Lite
 	draws = LifeDraws.new(self)
 	species_lore = LifeSpeciesLore.new(self)
+	culture_names = LifeNames.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
@@ -369,6 +372,9 @@ func event(kind: String, place: String, text: String, extra := {}) -> Dictionary
 		history._chronicle(text, place, kind)
 	gossip.happened(e)
 	event_added.emit(e)
+	# Heralds cry big events in the towns in reach (LifeRoam; only with data "heralds").
+	if data.has("heralds") and factions.roam != null:
+		factions.roam.herald(e)
 	return e
 
 
@@ -562,7 +568,8 @@ func name_for(ctx: Dictionary) -> String:
 	return ""
 
 
-## A name for someone new: the namer's, else one from data "names".
+## A name for someone new: the namer's, else one from data "names" (a culture's own names when the world has
+## "names.cultures" and ctx leads to one: ctx.culture, the place's, its owner's, ctx.faction's; LifeNames).
 func new_name(gender := "", ctx := {}) -> String:
 	if namer.is_valid():
 		var c := ctx.duplicate()
@@ -570,10 +577,24 @@ func new_name(gender := "", ctx := {}) -> String:
 		var n := name_for(c)
 		if n != "":
 			return n
-	return random_name(gender)
+	return random_name(gender, ctx)
 
 
-func random_name(gender := "") -> String:
+## A made name of a culture ("Family Given"), or one word with kind (given_m, given_f, family, place) for a game
+## naming its own things. "" without that culture's samples.
+func culture_name(culture: String, kind := "", gender := "") -> String:
+	if kind != "":
+		return culture_names.make(culture, kind)
+	return culture_names.person(culture, gender)
+
+
+func random_name(gender := "", ctx := {}) -> String:
+	if culture_names.on():
+		var cul := culture_names.culture_for(ctx)
+		if cul != "":
+			var made := culture_names.person(cul, gender, str(ctx.get("house", "")))
+			if made != "":
+				return made
 	var n: Dictionary = data.get("names", {})
 	var given: Array = n.get(gender, []) if gender != "" else n.get("male", []) + n.get("female", [])
 	var sur: Array = n.get("surnames", [])

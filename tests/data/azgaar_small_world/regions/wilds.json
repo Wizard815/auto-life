@@ -1,0 +1,78 @@
+{
+ "_read_me": "Region wilds of an imported Azgaar map: its places, roads, markets, towns, sites, lairs and dungeons.",
+ "places": [
+  {
+   "id": "placeholder_burg_7",
+   "name": "PLACEHOLDER Burg 7",
+   "kind": "village",
+   "region": "wilds",
+   "at": [
+    480.0,
+    600.0
+   ],
+   "biome": "savanna",
+   "culture": "culture_wildlands",
+   "population": 300
+  },
+  {
+   "id": "placeholder_burg_4_sea_monsters",
+   "name": "placeholder_burg_4 sea monsters",
+   "kind": "lair",
+   "region": "wilds",
+   "at": [
+    810.0,
+    270.0
+   ],
+   "marker": "sea-monsters",
+   "biome": "marine",
+   "culture": "culture_wildlands"
+  }
+ ],
+ "links": [],
+ "markets": {
+  "placeholder_burg_7": {
+   "produce": {
+    "grain": 5.54,
+    "wool": 0.07
+   },
+   "consume": {
+    "grain": 2.4,
+    "salt": 0.18,
+    "tools": 0.254,
+    "fish": 0.4,
+    "ale": 0.535,
+    "timber": 0.24,
+    "cloth": 0.0,
+    "wool": 0.06
+   },
+   "workshops": [],
+   "trades": []
+  }
+ },
+ "settlements": {
+  "placeholder_burg_7": {
+   "owner": "free_towns",
+   "loyal_to": "free_towns",
+   "stubborn": 0.41,
+   "guards": 9.6,
+   "guard_cap": 12.8,
+   "guard_growth": 0.09,
+   "fort": 1.0,
+   "tax": 1.2,
+   "size": 0.3,
+   "treasury": 175,
+   "rebuild_days": 240,
+   "population": 300,
+   "culture": "culture_wildlands"
+  }
+ },
+ "sites": [],
+ "lairs": [
+  {
+   "place": "placeholder_burg_4_sea_monsters",
+   "faction": "beasts",
+   "members": 30
+  }
+ ],
+ "dungeons": []
+}

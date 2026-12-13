@@ -263,7 +263,7 @@ func promote(p: String, cls: String, faction := "", house := "", born := -1) -> 
 			return back
 	var gender := "female" if w.rng.randf() < 0.5 else "male"
 	var custom := w.name_for({ "gender": gender, "place": p, "class": cls, "faction": faction, "house": house }) if w.namer.is_valid() else ""
-	var nm := custom if custom != "" else w.random_name(gender)
+	var nm := custom if custom != "" else w.random_name(gender, { "place": p, "faction": faction })
 	var surname := nm.split(" ")[0] if nm != "" else "PLACEHOLDER"
 	if house != "" and nm != "" and custom == "" and nm.contains(" "):
 		nm = "%s %s" % [house, nm.split(" ")[1]]

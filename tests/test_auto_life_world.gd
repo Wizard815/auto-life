@@ -67,6 +67,7 @@ func _init() -> void:
 	_timed_states()
 	_recast_and_kin()
 	_draws()
+	_lair_home_range()
 	_weather()
 	_terrain()
 	_feats()
@@ -2130,6 +2131,81 @@ func _draws() -> void:
 	check(JSON.stringify(b.s.draws) == JSON.stringify(w.s.draws) and JSON.stringify(b.s.draw_trips) == JSON.stringify(w.s.draw_trips), "the same draws after a load")
 	var plain := vale()
 	check(not plain.draws.on() and not plain.s.has("draws") and plain.draws.ids().is_empty() and plain.draws.pull("x") == 0.0, "no data: off")
+
+
+## Lair home, range and return (research report #16): a lair's raids and prowling bands stay in its home range; a band
+## out past the deadline strays (a new lair where it stands); a band whose lair is gone joins one of its own or
+## settles. Without "roam" lairs act as before.
+func _roam_vale(roam: Dictionary) -> LifeWorld:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["script"] = []
+	d.factions.goblins["roam"] = roam
+	d.factions.goblins["swarm_chance"] = 0.0
+	var w := LifeWorld.new(d)
+	w.factions.make_lair("wilds", "goblins", 40, false)
+	return w
+
+
+func _lair_home_range() -> void:
+	# The home range: from the wilds only the old fort (2 days) is in a 2-day range; no town to raid there.
+	var w := _roam_vale({ "range_days": 2.0 })
+	check(w.factions.lair_range("wilds") == 2.0 and w.factions.in_range("wilds", "old_fort") and not w.factions.in_range("wilds", "millbrook"), "a lair's home range")
+	w.s.lairs.wilds.stock = {}
+	w.advance_days(20)
+	var far := w.events_of("raid").filter(func(e): return e.get("lair", "") == "wilds")
+	check(far.is_empty(), "hungry, but no raids outside its range (%d)" % far.size())
+	var free := _roam_vale({})
+	free.s.lairs.wilds.stock = {}
+	check(free.factions.lair_range("wilds") == 4.0, "without roam: the raid range as before")
+	# Prowling: a band wanders the range and comes back.
+	var p := _roam_vale({ "range_days": 4.0, "prowl": 1.0, "prowl_share": 0.2, "linger_hours": 6 })
+	p.s.lairs.wilds.stock = { "food": 999.0, "iron_ore": 999.0 }
+	p.advance_days(1)
+	var bands := p.factions.bands_of("wilds").filter(func(g): return g.kind == "prowlers")
+	check(bands.size() == 1 and p.factions.in_range("wilds", str(bands[0].target)) and float(p.s.lairs.wilds.prowl) > 0.0, "a fed lair sends one band to prowl its range")
+	var m0 := float(p.s.lairs.wilds.members) + float(p.s.lairs.wilds.prowl)
+	var back := false
+	for i in 12:
+		p.advance_days(1)
+		if p.factions.bands_of("wilds").filter(func(g): return g.kind == "prowlers").is_empty() and float(p.s.lairs.wilds.get("prowl", 0.0)) == 0.0:
+			back = true
+			break
+	check(back and float(p.s.lairs.wilds.members) >= m0 * 0.9, "the band comes home and is counted in again")
+	# The return deadline: a band far from home too long strays and makes a lair where it stands.
+	var d := _roam_vale({ "range_days": 4.0, "return_days": 2.0, "late": "settle" })
+	d.s.lairs.wilds.stock = { "food": 999.0, "iron_ore": 999.0 }
+	var g := d.factions.send("goblins", "raiders", "wilds", "deepcut", 8.0, "ambush", { "members": 8.0, "wait_hours": 24 * 30 })
+	d.s.lairs.wilds.out = 8.0
+	d.advance_days(6)
+	var strays := d.events_of("lair_strays")
+	check(strays.size() == 1 and not d.s.groups.has(g), "past its deadline the band strays")
+	check(d.s.lairs.has("deepcut") and d.s.lairs.deepcut.faction == "goblins" and float(d.s.lairs.wilds.out) == 0.0, "it makes a lair where it stands, and home stops waiting for it")
+	# Homeless: the lair is gone when the band comes back; it joins the nearest lair of its own.
+	var h := _roam_vale({ "range_days": 4.0, "homeless": "join" })
+	h.factions.make_lair("old_fort", "goblins", 10, false)
+	var hg := h.factions.send("goblins", "raiders", "wilds", "old_fort", 6.0, "prowl", { "members": 0.0, "wait_hours": 1 })
+	h.factions.destroy_lair("wilds", "test")
+	var f1 := 0.0
+	var re := []
+	for i in 8:
+		h.advance_days(1)
+		re = h.events_of("lair_rehomed")
+		if not re.is_empty():
+			f1 = float(h.s.lairs.get("old_fort", {}).get("members", 0.0))
+			break
+	check(not h.s.groups.has(hg) and re.size() >= 1 and re[0].how == "join" and re[0].to == "old_fort" and f1 > 0.0,
+		"its lair gone, the band joins the old fort's lair (%s)" % [re.map(func(e): return e.how)])
+	var sc := _roam_vale({ "homeless": "scatter" })
+	var sg := sc.factions.send("goblins", "raiders", "wilds", "old_fort", 6.0, "prowl", { "members": 0.0, "wait_hours": 1 })
+	sc.factions.destroy_lair("wilds", "test")
+	sc.advance_days(8)
+	check(not sc.s.groups.has(sg) and sc.s.lairs.is_empty() or not sc.s.lairs.has("wilds"), "or it scatters")
+	# Saves keep it.
+	var b := _roam_vale({ "range_days": 4.0, "prowl": 1.0, "prowl_share": 0.2, "linger_hours": 6 })
+	b.from_bytes(p.to_bytes())
+	p.advance_days(15)
+	b.advance_days(15)
+	check(JSON.stringify(b.s.lairs) == JSON.stringify(p.s.lairs) and b.s.groups.size() == p.s.groups.size(), "the same lairs after a load")
 
 
 ## People with ties (research report #8): someone who faded back into the crowd may be the one named again (recast,
