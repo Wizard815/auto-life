@@ -83,7 +83,11 @@ func _init() -> void:
 
 
 func _story() -> void:
-	var w := vale()
+	# Seed 1: a run where an NPC takes the contract and is the one who clears the lair (on some dice the town's own
+	# guards or a lord's army get there first, and the contract is void; that is fine, but not this story).
+	var vd := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	vd.seed = 1
+	var w := LifeWorld.new(vd)
 	w.advance_days(4)
 	var iron_before := w.economy.price("ironford", "iron")
 	var tools_before := w.economy.price("ironford", "tools")
@@ -219,8 +223,9 @@ func _ported() -> void:
 	check(is_equal_approx(w.reputation_of("player_1", "crown"), 5.0), "reputation per actor")
 	w.set_hostile("crown", "goblins", false)
 	check(not w.factions.hostile("crown", "goblins"), "hostility can change at runtime")
-	w.hand_over("millbrook", "rebels", 6.0, "player_1")
-	check(w.factions.owner_of("millbrook") == "rebels" and w.history.town_history("millbrook").back().contains("hand_over"), "a player hands a town over (it goes in the town's history)")
+	var to := "crown" if w.factions.owner_of("millbrook") == "rebels" else "rebels"   # whoever doesn't hold it now
+	w.hand_over("millbrook", to, 6.0, "player_1")
+	check(w.factions.owner_of("millbrook") == to and w.history.town_history("millbrook").back().contains("hand_over"), "a player hands a town over (it goes in the town's history)")
 	w.watch("p1", "ironford", 1.5)
 	check(w.groups_seen_by("p1").all(func(g): return w.days_from("ironford", g) <= 1.5), "watchers see groups within their radius")
 
@@ -721,7 +726,8 @@ func _people() -> void:
 	var b := people_vale({ "factions": { "rebels": { "laws": ["ban_magic"] } } })
 	b.advance_days(60)
 	check(b.people.happiness("stonegate", "priest") < b.people.happiness("kingsreach", "priest") - 0.2, "a magic ban makes its people unhappy")
-	check(b.s.agents.values().all(func(a): return a.get("class", "") != "priest" or a.state == "dead" or b.s.settlements[a.at].owner != "rebels"), "named priests leave the banning lord's towns")
+	check(b.s.agents.values().all(func(a): return a.get("class", "") != "priest" or a.state == "dead" or a.role == "child" or b.s.settlements[a.at].owner != "rebels"),
+		"named priests leave the banning lord's towns (a child stays with the parent who stays)")
 	# A big masterless class in a lawless town marches out as a band and makes a lair.
 	var g := people_vale({ "people": { "classes": { "sellsword": { "band": { "at": 20 } } } }, "factions": { "crown": { "laws": [] } } })
 	g.s.people.ironford.crime = 0.9
@@ -1405,7 +1411,7 @@ func _gossip_drift() -> void:
 	# Tales: a great event people care about is sung after a month or so; a small one is not.
 	var d4 := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
 	d4["gossip"] = { "seen_days": 0.0, "cool": 0.05, "forget_at": 0.1,
-		"tales": { "min_days": 30, "care": 6.0, "chance": 1.0, "heat": 0.5, "kinds": { "town_taken": "PLACEHOLDER lament" },
+		"tales": { "min_days": 30, "care": 6.0, "chance": 1.0, "heat": 0.5, "keep": 100, "kinds": { "town_taken": "PLACEHOLDER lament" },
 			"text": "PLACEHOLDER a %s is sung at %s" } }
 	var w4 := LifeWorld.new(d4)
 	var born := []

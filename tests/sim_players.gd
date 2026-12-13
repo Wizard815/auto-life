@@ -11,7 +11,7 @@ extends RefCounted
 ## (LifeMeetings); soldiers on campaign fight beside their comrades.
 
 var w: LifeWorld
-var rng := RandomNumberGenerator.new()
+var rng := LifeRng.new()
 var ids: Array = []
 const MIX := [["soldier", 0.45], ["adventurer", 0.3], ["mercenary", 0.15], ["merchant", 0.1]]
 const MEET := [["talk", 0.5], ["trade", 0.25], ["quest", 0.15], ["helped", 0.08], ["saved", 0.02]]

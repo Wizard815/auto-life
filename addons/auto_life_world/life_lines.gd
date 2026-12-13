@@ -44,7 +44,8 @@ static func parse(text: String) -> Array:
 
 
 ## ctx: { cls, trait, feel } (LifeReactions.talk_ctx gives trait and feel). Returns the turns to say ([] if none fits).
-func pick(trigger: String, ctx: Dictionary, clock: float, rng: RandomNumberGenerator) -> Array:
+## rng: a LifeRng (w.rng), or anything with randi()/randf() (a Godot RandomNumberGenerator still works).
+func pick(trigger: String, ctx: Dictionary, clock: float, rng) -> Array:
 	var best := -1
 	var found: Array = []
 	for i in lines.size():

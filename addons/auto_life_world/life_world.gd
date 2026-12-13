@@ -41,7 +41,7 @@ const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons"
 
 var data: Dictionary
 var map: LifeMap
-var rng := RandomNumberGenerator.new()
+var rng := LifeRng.new()
 var economy: LifeEconomy
 var sites: LifeSites
 var factions: LifeFactions
@@ -650,6 +650,8 @@ func to_dict() -> Dictionary:
 	out.link_passes = map.passes.duplicate(true)
 	out.rng_seed = str(rng.seed)
 	out.rng_state = str(rng.state)
+	out.rng_stream = str(rng.stream)
+	out.rng_kind = "pcg32"
 	return out
 
 
@@ -664,13 +666,22 @@ func from_bytes(bytes: PackedByteArray) -> void:
 	from_dict(bytes_to_var(bytes))
 
 
+## Puts a save's dice back (docs/19-dice-and-money.md). A save from before LifeRng (no "rng_kind": it held Godot's
+## RandomNumberGenerator) gets set_seed(its old rng_state), default stream: it loads and runs, on a new sequence.
+static func load_rng(r: LifeRng, state: Dictionary) -> void:
+	if str(state.get("rng_kind", "")) == "pcg32":
+		r.set_seed(int(str(state.rng_seed)), int(str(state.get("rng_stream", LifeRng.DEFAULT_STREAM))))
+		r.state = int(str(state.rng_state))
+	else:
+		r.set_seed(int(str(state.get("rng_state", state.get("rng_seed", 1)))))
+
+
 func from_dict(state: Dictionary) -> void:
 	s = state.duplicate(true)
 	for m: LifeModule in _modules():
 		m.s = s
 		m.loaded()
-	rng.seed = int(str(s.rng_seed))
-	rng.state = int(str(s.rng_state))
+	load_rng(rng, s)
 	map.closed.clear()
 	for key: String in s.get("closed_links", []):
 		map.closed[key] = true

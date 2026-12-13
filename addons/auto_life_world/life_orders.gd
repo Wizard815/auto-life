@@ -116,7 +116,8 @@ static func endpoint(card: Dictionary, here: String, known: Array, safe: Array, 
 ##   job: { "per_hour", "unit_weight", "unit_value", "wear_per_hour", "danger_per_hour", "wage_per_hour", "tool" }
 ##   rules: { "capacity", "damage": [min, max], "travel_floor", "death_tool_wear", "repair_cost",
 ##     "rest_heal_per_hour", "trip_hours", "sleeper_danger_per_hour" }
-static func run(card: Dictionary, rec: Dictionary, hours: int, world: Dictionary, rng: RandomNumberGenerator) -> Array:
+## rng: a LifeRng (LifeOffline.rng), or anything with the same methods (a Godot RandomNumberGenerator still works).
+static func run(card: Dictionary, rec: Dictionary, hours: int, world: Dictionary, rng) -> Array:
 	var events := []
 	var rules: Dictionary = world.rules
 	var job: Dictionary = world.jobs.get(card.get("job", "sleep"), {})
@@ -167,8 +168,8 @@ static func _work_hour(rec: Dictionary, job: Dictionary, rules: Dictionary, even
 
 
 ## Something attacks: the character defends. floor: it can't drop below this (travelling).
-static func _attacked(rec: Dictionary, rules: Dictionary, rng: RandomNumberGenerator, events: Array, h: int, floor: float) -> void:
-	var hurt := rng.randf_range(float(rules.damage[0]), float(rules.damage[1]))
+static func _attacked(rec: Dictionary, rules: Dictionary, rng, events: Array, h: int, floor: float) -> void:
+	var hurt: float = rng.randf_range(float(rules.damage[0]), float(rules.damage[1]))
 	rec.health = maxf(float(rec.health) - hurt, floor)
 	events.append({ "hour": h, "kind": "attacked", "hurt": hurt })
 	if float(rec.health) <= 0.0:

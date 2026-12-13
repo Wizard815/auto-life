@@ -196,7 +196,7 @@ func _lines() -> void:
 	var lines := LifeLines.parse("# PLACEHOLDER\nchat | any | any | PLACEHOLDER a / PLACEHOLDER b\nchat | greed | rival | PLACEHOLDER c / PLACEHOLDER d\nteamup | any | friend | PLACEHOLDER e\nbad line\n")
 	check(lines.size() == 3, "lines parsed from the game's text")
 	var p := LifeLines.new(lines, 30.0)
-	var rng := RandomNumberGenerator.new()
+	var rng := LifeRng.new()
 	rng.seed = 1
 	check(p.pick("chat", { "cls": "PLACEHOLDER", "trait": "greed", "feel": "rival" }, 0.0, rng) == ["PLACEHOLDER c", "PLACEHOLDER d"], "the best fit wins")
 	check(p.pick("chat", { "trait": "greed", "feel": "rival" }, 1.0, rng) == ["PLACEHOLDER a", "PLACEHOLDER b"], "then the next best while it cools down")

@@ -21,7 +21,7 @@ var hours: Callable
 var links: Callable
 var danger: Callable
 var safe: Array = []
-var rng := RandomNumberGenerator.new()
+var rng := LifeRng.new()
 ## Owner -> orders card.
 var cards: Dictionary = {}
 ## Owner -> [places it knows].
@@ -221,7 +221,8 @@ func come_back(owner: String) -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return { "cards": cards.duplicate(true), "known": known.duplicate(true), "homes": homes.duplicate(),
-		"tools": tools.duplicate(true), "records": records.duplicate(true), "part_hour": _part_hour, "rng_state": str(rng.state) }
+		"tools": tools.duplicate(true), "records": records.duplicate(true), "part_hour": _part_hour, "rng_state": str(rng.state),
+		"rng_seed": str(rng.seed), "rng_stream": str(rng.stream), "rng_kind": "pcg32" }
 
 
 func from_dict(state: Dictionary) -> void:
@@ -238,4 +239,4 @@ func from_dict(state: Dictionary) -> void:
 		records[owner].shown = false
 	_part_hour = float(state.get("part_hour", 0.0))
 	if state.has("rng_state"):
-		rng.state = str(state.rng_state).to_int()
+		LifeWorld.load_rng(rng, state)   # an old save (Godot's generator) starts a new sequence from its old state
