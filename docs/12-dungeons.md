@@ -81,3 +81,14 @@ The owner's idea, "match the idea of Delicious in Dungeon": a dungeon is a food 
 - **Players** `hunt` heads for harvests and `clear_floor` thins the floors they clear; `ecology(id)` gives the game the per-floor picture.
 
 Choices made where the design was open (2026-12-12): floor 1 is the top floor; the boss is one head on the deepest floor and never starves; a kind settles at its tier share of the room (`shares`), and only the boomer (no boss) and prey with `prey_over` > 1 grow past it; starving hunters lose a share and half of those climb; leaks gather `leak_heads` (3) before a group leaves, and wait on floor 1 while `leak_max` groups are out; crowd neglect builds even while the dungeon has no boss (it can then break soon after a new boss comes), capped at 1; events on a floor are told once per `news_days`; a species with no home lives anywhere.
+
+## Crowding (owner DG-27, built 2026-12-12)
+
+The owner: "if too many are in the area they feed on too much mana so they all break slower; it clutters the area/region". Data and calls: `02-data-format.md`, "Dungeons" (`dungeon_rules.crowding`). Off without the key, and then the world is the same, bit for bit.
+
+- Every day each region's open dungeons are counted. Over `free`, each extra one is one point of crowd, and every bit of neglect a dungeon there gains (the timer, a crowded food chain) is multiplied by `max(min, 1 / (1 + per * crowd))`. So a crowded region's dungeons hum and break later; `min` keeps them from stopping.
+- Closing dungeons (beaten, sealed, healed) speeds the rest back up from the next day's count.
+- The first time a region goes over `free` the world is told (`dungeons_cluttered`); it is told again only after the region dropped back to `free` or below.
+
+Choices made where the design was open: the count is recounted once a day and kept in the save, so a mid-day save loads to the same future; crowding slows only neglect gains, never clearing, healing, `after_break`, leaks or floods; `count: "pool"` turns the pool's use share over `free` (a share) into dungeons of the region's average cost, so with equal costs it counts the same as `"open"` and `per` means the same; the event's place is the region's first dungeon place (so its `region` field is the region); defaults `free` 1 (0.5 for "pool"), `per` 0.25, `min` 0.25.
+

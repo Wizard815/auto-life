@@ -438,7 +438,7 @@ func tick(d: Dictionary) -> void:
 	e.pushed = pushed
 	e.crowd = crowd
 	if crowd > 0.0:
-		d.neglect = minf(1.0, float(d.neglect) + float(r.get("crowd_to_neglect", 0.25)) * crowd)
+		d.neglect = minf(1.0, float(d.neglect) + dm.neglect_gain(d, float(r.get("crowd_to_neglect", 0.25)) * crowd))
 	_leaks(d)
 
 

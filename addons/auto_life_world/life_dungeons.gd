@@ -28,6 +28,10 @@ extends LifeModule
 ## holder) is closed for good: sealed, then gone. One left unsealed stays open to wanderers.
 ## The add-on holds ids and numbers only: names, item text and real effects are the game's data.
 ##
+## Crowding (owner DG-27, 2026-12-12: "if too many are in the area they feed on too much mana so they all break slower; it
+## clutters the area/region"): with dungeon_rules.crowding, every bit of neglect a dungeon gains is multiplied by its
+## region's factor max(min, 1 / (1 + per * crowd)), crowd = open dungeons in the region over free (recounted each day).
+## So a crowded region's dungeons hum and break later. Event dungeons_cluttered when a region first goes over free.
 ## Data: "dungeons": [{ id, place, type, rank, floors, tags, break_days, rebirth_days, boss_name, monsters: { faction, size } }]
 ##       "dungeon_rules": { ranks, floors, speed, boss, break_knob, break_days, leak_at (or v1 warn_fraction),
 ##                          leak_chance, leak_size, leak_max, leak_wait_hours, breaks, after_break, flood_days,
@@ -35,7 +39,8 @@ extends LifeModule
 ##                          claim_kinds, heal: { relic_states, range, days, empty_factor, stop_states },
 ##                          rebirth_block: { relic_states, when: "all" | "any" }, wander_claims: false, walk_range,
 ##                          start: { count, places, ranks, pick, type, neglect, claimed, break_days, rebirth_days, monsters },
-##                          region_pool: { default, by_region, cost: { rank: points } } }
+##                          region_pool: { default, by_region, cost: { rank: points } },
+##                          crowding: { free, per, min, count: "open" | "pool" } }
 ##       "spoils": [{ id, kind, weight, ranks, min_rank, tags, effects }]   (or dungeon_rules.spoils)
 ##       "loot": { rarities, bases, effects, tables, from }   loot pools (life_loot.gd); with it, spoils roll from these
 ##       faction "nest": { per_dungeon, wait_hours, kind }
@@ -68,12 +73,16 @@ func setup() -> void:
 		made.boss_name = d.get("boss_name", "")
 	if _rules().has("start"):
 		_start_dungeons(_rules().start)
+	if crowding_on():
+		s.dungeon_crowding = { "factor": {}, "cluttered": [] }
 
 
 ## Old saves (v1) get the v2 fields.
 func loaded() -> void:
 	if not s.has("spoils"):
 		s.spoils = {}
+	if crowding_on() and not s.has("dungeon_crowding"):
+		s.dungeon_crowding = { "factor": {}, "cluttered": [] }
 	for d: Dictionary in s.dungeons.values():
 		if d.has("neglect"):
 			continue
@@ -258,6 +267,95 @@ func _start_rank(st: Dictionary, region: String) -> Array:
 				return [str(r)]
 		return [str(fits.back())]
 	return [str(fits[w.rng.randi() % fits.size()])]
+
+
+# --- Crowding (DG-27) -------------------------------------------------------------------
+
+## True when dungeon_rules.crowding is set.
+func crowding_on() -> bool:
+	return _rules().has("crowding")
+
+
+func _crowding() -> Dictionary:
+	return _rules().get("crowding", {})
+
+
+## Every increase of a dungeon's neglect goes through here (the hourly timer, ecology's crowd_to_neglect, ...).
+## With crowding: amount times the region's factor from today's count. Without: amount, untouched.
+func neglect_gain(d: Dictionary, amount: float) -> float:
+	if amount <= 0.0 or not crowding_on():
+		return amount
+	var region := w.map.region_of(d.place)
+	var st: Dictionary = s.get("dungeon_crowding", {})
+	var f: Dictionary = st.get("factor", {})
+	return amount * (float(f[region]) if f.has(region) else float(region_crowd(region).factor))
+
+
+## How crowded a region is now: { open, crowd, factor }. open: its open dungeons. crowd: how many over
+## crowding.free (count "pool": the region's pool use share over free, in dungeons; see docs/12). factor: what every
+## neglect gain there is multiplied by, max(min, 1 / (1 + per * crowd)); 1 without crowding.
+func region_crowd(region: String) -> Dictionary:
+	var open := 0
+	var held := 0
+	for d: Dictionary in s.dungeons.values():
+		if d.state != "gone" and w.map.region_of(d.place) == region:
+			held += 1
+			if d.state == "open":
+				open += 1
+	return _crowd_of(region, open, held)
+
+
+func _crowd_of(region: String, open: int, held: int) -> Dictionary:
+	if not crowding_on():
+		return { "open": open, "crowd": 0.0, "factor": 1.0 }
+	var c := _crowding()
+	var crowd := 0.0
+	if str(c.get("count", "open")) == "pool":
+		# Pool share over free, turned into dungeons: n held * (1 - free * size / used). With equal costs this is
+		# exactly "dungeons held over the number that fills free of the pool".
+		var size := pool_size(region)
+		var used := pool_used(region) if held > 0 else 0.0
+		var free_pts := float(c.get("free", 0.5)) * size
+		if not is_inf(size) and size > 0.0 and used > free_pts:
+			crowd = float(held) * (1.0 - free_pts / used)
+	else:
+		crowd = maxf(0.0, float(open) - float(c.get("free", 1)))
+	var factor := maxf(float(c.get("min", 0.25)), 1.0 / (1.0 + float(c.get("per", 0.25)) * crowd))
+	return { "open": open, "crowd": crowd, "factor": factor }
+
+
+## Once a day: recount every region with a dungeon (or flagged cluttered), keep today's factors, tell new clutter.
+func _crowding_day() -> void:
+	var open := {}
+	var held := {}
+	var at := {}
+	for d: Dictionary in s.dungeons.values():
+		if d.state == "gone":
+			continue
+		var r := w.map.region_of(d.place)
+		if not at.has(r) or str(d.place) < str(at[r]):
+			at[r] = d.place   # the event's place (so its region field is the region)
+		held[r] = int(held.get(r, 0)) + 1
+		open[r] = int(open.get(r, 0)) + (1 if d.state == "open" else 0)
+	var st: Dictionary = s.dungeon_crowding
+	var was: Array = st.cluttered
+	var regions := held.keys()
+	for r: String in was:
+		if not regions.has(r):
+			regions.append(r)
+	regions.sort()
+	var factor := {}
+	var cluttered := []
+	for r: String in regions:
+		var rc := _crowd_of(r, int(open.get(r, 0)), int(held.get(r, 0)))
+		factor[r] = rc.factor
+		if float(rc.crowd) > 0.0:
+			cluttered.append(r)
+			if not was.has(r):
+				w.event("dungeons_cluttered", str(at.get(r, "")), "the dungeons of %s crowd each other and drink the mana thin" % r,
+					{ "region": r, "open": rc.open, "crowd": rc.crowd })
+	st.factor = factor
+	st.cluttered = cluttered
 
 
 # --- Region rank pool (DG-6) -----------------------------------------------------------
@@ -556,7 +654,7 @@ func hourly() -> void:
 
 
 func _neglect(d: Dictionary, knob: float) -> void:
-	d.neglect = float(d.neglect) + _by_rank("speed", d.rank, 1.0) * knob / (_break_days(d) * 24.0)
+	d.neglect = float(d.neglect) + neglect_gain(d, _by_rank("speed", d.rank, 1.0) * knob / (_break_days(d) * 24.0))
 	if float(d.neglect) < _leak_at():
 		return
 	if not d.warned:
@@ -717,6 +815,8 @@ func group_lost(g: Dictionary) -> void:
 
 
 func daily() -> void:
+	if crowding_on():
+		_crowding_day()
 	var eco_on := ecology_on()
 	for d: Dictionary in s.dungeons.values():
 		if d.state != "open":
