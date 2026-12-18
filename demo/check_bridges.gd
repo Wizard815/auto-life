@@ -20,7 +20,7 @@ func _init() -> void:
 	var player := w.agents.add_agent({ "id": "player_1", "name": "PLACEHOLDER player", "role": "adventurer", "faction": "free", "home": town })
 	player.fame = 40.0
 	var npc := w.agents.add_agent({ "id": "npc_1", "name": "PLACEHOLDER townsperson", "role": "commoner", "faction": "free", "home": town })
-	npc.money = 1000.0
+	npc.money = w.to_units(1000.0)   # stored in units (docs/19)
 	var brain := LifeBrain.new()
 	root.add_child(brain)
 	brain.setup(w, "npc_1", LifeTrees.townsperson(), "player_1")

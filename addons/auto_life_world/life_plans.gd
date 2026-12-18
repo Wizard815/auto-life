@@ -135,9 +135,9 @@ func _plan_day(f: String, p: Dictionary) -> void:
 		if not s.plans[f].waiting.has(st.id):
 			s.plans[f].waiting[st.id] = true
 			w.event(prefix + "_waits", st.place, "%s wants %s but is not strong enough yet (%d of %d men)" % [f, st.place, int(pool), int(men)], { "faction": f, "step": st.id })
-	var cost := float(p.get("recruit_cost", 0.0))
-	if cost > 0.0 and float(s.factions[f].money) >= cost:
-		s.factions[f].money = float(s.factions[f].money) - cost
+	var cost := w.to_units(float(p.get("recruit_cost", 0.0)))
+	if cost > 0 and int(s.factions[f].money) >= cost:
+		w.add_money(s.factions[f], "money", -cost)
 		s.factions[f].pool = float(s.factions[f].pool) + 1.0
 
 

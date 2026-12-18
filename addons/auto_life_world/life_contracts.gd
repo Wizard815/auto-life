@@ -118,7 +118,7 @@ func _step(key: String, t: Dictionary) -> void:
 		"posted", "lord":
 			var c: Dictionary = s.contracts[t.contract]
 			if c.state == "open":
-				var cap := float(st.get("treasury", 0.0)) * rules("max_treasury_share", 0.7)
+				var cap := w.coins(st.get("treasury", 0)) * rules("max_treasury_share", 0.7)
 				c.reward = minf(maxf(cap, float(c.reward)), float(c.reward) * (1.0 + rules("raise_per_day", 0.06)) + float(t.losses) * rules("per_loss", 10.0))
 				t.losses = 0
 			if t.state == "posted" and c.state == "open" and w.day() - int(c.posted_day) >= int(rules("escalate_days", 8)) \
@@ -129,7 +129,7 @@ func _step(key: String, t: Dictionary) -> void:
 func _post(key: String, t: Dictionary) -> void:
 	var st: Dictionary = s.settlements[t.town]
 	var cid := "c%d" % w.new_id()
-	var reward := minf(float(st.treasury) * rules("max_treasury_share", 0.7), rules("base_reward", 100.0) + float(t.guess) * rules("reward_per_strength", 6.0))
+	var reward := minf(w.coins(st.treasury) * rules("max_treasury_share", 0.7), rules("base_reward", 100.0) + float(t.guess) * rules("reward_per_strength", 6.0))
 	s.contracts[cid] = { "id": cid, "town": t.town, "target": t.lair, "faction": t.faction, "kind": "clear_lair",
 		"reward": reward, "needs": float(t.guess) * rules("margin", 1.3), "posted_day": w.day(), "state": "open",
 		"taker": "", "taken_day": -1, "player": false, "threat": key, "bounty_from": [] }
@@ -184,15 +184,16 @@ func best_for(agent: Dictionary) -> Dictionary:
 	return best
 
 
-## A merchant with a grudge puts money on contracts against that faction.
-func add_bounty(agent: Dictionary, faction: String, amount: float) -> bool:
+## A merchant with a grudge puts money on contracts against that faction. amount: units, from the agent's money
+## (the reward, in coins, grows by as much).
+func add_bounty(agent: Dictionary, faction: String, amount: int) -> bool:
 	for cid: String in s.contracts:
 		var c: Dictionary = s.contracts[cid]
 		if c.faction == faction and c.state == "open" and w.map.days(agent.at, c.town) <= 6.0 and not c.bounty_from.has(agent.id):
-			c.reward = float(c.reward) + amount
+			c.reward = float(c.reward) + w.coins(amount)
 			c.bounty_from.append(agent.id)
-			agent.money = float(agent.money) - amount
-			w.event("bounty", c.town, "%s adds %d to the job against %s" % [agent.id, int(amount), c.target], { "agent": agent.id, "contract": cid })
+			w.add_money(agent, "money", -amount)
+			w.event("bounty", c.town, "%s adds %d to the job against %s" % [agent.id, int(w.coins(amount)), c.target], { "agent": agent.id, "contract": cid })
 			return true
 	return false
 
@@ -252,14 +253,14 @@ func lair_gone(place: String, by: String) -> void:
 				c.state = "void"
 			continue
 		var st: Dictionary = s.settlements[c.town]
-		var amount := minf(float(c.reward), float(st.treasury) + float(c.reward) * 0.3)
-		st.treasury = float(st.treasury) - amount
-		c.paid = amount
+		var amount := mini(w.to_units(float(c.reward)), int(st.treasury) + w.to_units(float(c.reward) * 0.3))
+		w.add_money(st, "treasury", -amount)
+		c.paid = amount   # units
 		if s.agents.has(paid_to):
-			w.agents.paid(paid_to, amount, c)
-		w.event("contract_done", c.town, "%s is paid %d for clearing %s" % [paid_to, int(amount), place], { "contract": c.id, "actor": paid_to, "major": true })
+			w.agents.paid(paid_to, amount, c)   # the treasury pays the agent: the same units
+		w.event("contract_done", c.town, "%s is paid %d for clearing %s" % [paid_to, int(w.coins(amount)), place], { "contract": c.id, "actor": paid_to, "major": true })
 		w.add_reputation(paid_to, s.settlements[c.town].owner, rules("reputation_per_job", 5.0))
-		w.contract_paid.emit(c.id, paid_to, amount)
+		w.contract_paid.emit(c.id, paid_to, w.coins(amount))   # in coins, as before
 	# Forget threats from this lair, so a new band moving in later is noticed afresh.
 	for key: String in s.threats.keys():
 		if s.threats[key].lair == place:

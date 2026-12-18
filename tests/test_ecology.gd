@@ -342,7 +342,7 @@ func _no_species() -> void:
 	var data := _vale([{ "id": "d", "place": "deepcut", "type": "mana", "rank": "C", "break_days": 4, "monsters": { "faction": "beasts", "size": 3 } }])
 	data.erase("species")
 	var w := LifeWorld.new(data)
-	w.advance_days(10)
+	w.advance_days(20)   # long enough that the hourly leak roll comes up on any dice stream
 	check(not w.dungeons.ecology_on() and w.s.dungeons.values().all(func(d): return not d.has("eco")), "no species: no ecosystem state")
 	check(w.dungeons.ecology("d") == {} and w.dungeons.hunt("d", 1, "small_a", 1, "p") == {}, "no species: ecology() and hunt() give nothing")
 	check(not w.events_of("dungeon_leak").is_empty(), "no species: the random leak as before")

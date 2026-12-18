@@ -104,10 +104,9 @@ func ask(a: Dictionary, kind: String, faction: String) -> bool:
 		seat = towns[0] if not towns.is_empty() else ""
 	if float(kd.get("needs", 0.0)) > 0.0 and w.renown.renown_at(a.id, seat) >= float(kd.needs):
 		return grant(a, kind, faction, "renown")
-	var cost := float(kd.get("cost", 0.0))
-	if cost > 0.0 and float(a.money) >= cost * 2.0:
-		a.money = float(a.money) - cost
-		s.factions[faction].money = float(s.factions[faction].get("money", 0.0)) + cost
+	var cost := w.to_units(float(kd.get("cost", 0.0)))
+	if cost > 0 and int(a.money) >= cost * 2:
+		w.pay(a, "money", s.factions[faction], "money", cost)
 		return grant(a, kind, faction, "paid")
 	# Greedy and dishonest: a forgery.
 	var fg: Dictionary = _cfg().get("forge", {})
@@ -160,15 +159,17 @@ func at_stop(g: Dictionary) -> bool:
 		return _arrest(g, a, owner, c)
 	if w.rng.randf() >= float(c.get("stop", 0.6)):
 		return false
-	var fine := float(a.money) * float(c.get("fine", 0.1))
-	a.money = float(a.money) - fine
-	st_money(owner, fine)
+	var fine := LifeWorld.share_units(int(a.money), float(c.get("fine", 0.1)))
+	if s.factions.has(owner):
+		w.pay(a, "money", s.factions[owner], "money", fine)
+	else:
+		w.add_money(a, "money", -fine)
 	var roll := w.rng.randf()
 	if roll < float(c.get("arrest", 0.1)):
 		return _arrest(g, a, owner, c)
 	var turned := roll < float(c.get("arrest", 0.1)) + float(c.get("turn_back", 0.4))
 	w.event("stopped", g.at, "%s is stopped at %s for want of a seal%s" % [a.get("name", a.id), g.at, ", and turned back" if turned else ""],
-		{ "agent": a.id, "faction": owner, "fine": fine, "turned": turned })
+		{ "agent": a.id, "faction": owner, "fine": w.coins(fine), "turned": turned })
 	w.agents.remember(a, "stopped at %s without a seal" % g.at)
 	# Next time: ask for one.
 	ask(a, _cfg().get("service_seal", "pass") if _kind("pass").is_empty() else "pass", owner)
@@ -178,9 +179,10 @@ func at_stop(g: Dictionary) -> bool:
 	return false
 
 
-func st_money(faction: String, amount: float) -> void:
+## Adds units (whole units, docs/19) to a faction's money.
+func st_money(faction: String, units: int) -> void:
 	if s.factions.has(faction):
-		s.factions[faction].money = float(s.factions[faction].get("money", 0.0)) + amount
+		w.add_money(s.factions[faction], "money", units)
 
 
 func _arrest(g: Dictionary, a: Dictionary, owner: String, c: Dictionary) -> bool:

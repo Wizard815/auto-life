@@ -41,7 +41,7 @@ const ORDER := ["history", "weather", "economy", "sites", "factions", "dungeons"
 
 var data: Dictionary
 var map: LifeMap
-var rng := RandomNumberGenerator.new()
+var rng := LifeRng.new()
 var economy: LifeEconomy
 var sites: LifeSites
 var factions: LifeFactions
@@ -76,6 +76,10 @@ var draws: LifeDraws
 var species_lore: LifeSpeciesLore
 ## Per-culture names from samples (data "names.cultures"; not a module, off without the data).
 var culture_names: LifeNames
+## Money (docs/19-dice-and-money.md): every stored balance (agents' money, factions' money, treasuries, lairs' money,
+## what a contract or caravan paid) is a whole number of units; data and the coins() readers speak coins.
+## units = coins * money_scale (data "money": { "scale": 100 }), rounded half to even when money moves or is stored.
+var money_scale := 100
 ## The whole changing state. Save = duplicate of this (+ rng). Keys are strings so it survives JSON.
 var s: Dictionary = {}
 ## Modules an add-on put in (add_module): name -> LifeModule. They run after the built-in ones, in the order added.
@@ -89,7 +93,8 @@ func _init(world_data: Dictionary) -> void:
 	data = world_data
 	map = LifeMap.new(data)
 	rng.seed = int(data.get("seed", 1))
-	s = { "hour": 0, "next_id": 1, "next_event": 1, "events": [], "groups": [], "watchers": {}, "closed_links": [] }
+	money_scale = maxi(1, int(data.get("money", {}).get("scale", 100)))
+	s = { "hour": 0, "next_id": 1, "next_event": 1, "events": [], "groups": [], "watchers": {}, "closed_links": [], "money_units": true }
 	economy = LifeEconomy.new(self)
 	sites = LifeSites.new(self)
 	factions = LifeFactions.new(self)
@@ -642,6 +647,82 @@ func archived(place := "", since_day := 0, reach_days := 0.0) -> Array:
 	return out
 
 
+# --- Money (docs/19-dice-and-money.md) ---------------------------------------------
+
+## Coins (as data writes them, may have a fraction) to whole units: coins * scale, rounded half to even.
+static func units_of(coins_in: float, scale: int) -> int:
+	var v := coins_in * float(scale)
+	var f := floorf(v)
+	var n := int(f)
+	var frac := v - f
+	if frac > 0.5 or (frac == 0.5 and n % 2 != 0):
+		n += 1
+	return n
+
+
+## Coins to whole units with this world's scale.
+func to_units(coins_in: float) -> int:
+	return units_of(coins_in, money_scale)
+
+
+## Units (a stored balance) to coins, for reading and showing: units / scale.
+func coins(units: Variant) -> float:
+	return float(units) / float(money_scale)
+
+
+## A share of an amount of units (a fine of 10%...), rounded half to even.
+static func share_units(units: int, share: float) -> int:
+	return units_of(float(units) * share, 1)
+
+
+## Moves exactly `units` from one holder's field to another's (agent "money", faction "money", settlement
+## "treasury"...). Nothing is made or lost. Returns units.
+func pay(from: Dictionary, from_key: String, to: Dictionary, to_key: String, units: int) -> int:
+	from[from_key] = int(from.get(from_key, 0)) - units
+	to[to_key] = int(to.get(to_key, 0)) + units
+	return units
+
+
+## Money made or spent outside the world's holders (taxes, trade with a market, visitors, a fire): adds units
+## (negative: takes them).
+func add_money(holder: Dictionary, key: String, units: int) -> void:
+	holder[key] = int(holder.get(key, 0)) + units
+
+
+## Readers in coins (what games and the kit show): an agent's money, a town's treasury, a faction's money.
+func money_of(agent_id: String) -> float:
+	return coins(s.agents.get(agent_id, {}).get("money", 0))
+
+
+func treasury_of(place: String) -> float:
+	return coins(s.settlements.get(place, {}).get("treasury", 0))
+
+
+func faction_money(f: String) -> float:
+	return coins(s.factions.get(f, {}).get("money", 0))
+
+
+# Every stored balance as an int. convert: an old save (coins as floats, before money_units) is turned into units
+# once; otherwise only made int again (a JSON load reads every number as a float).
+func _money_ints(convert: bool) -> void:
+	var fix := func(d: Dictionary, k: String) -> void:
+		if d.has(k):
+			d[k] = to_units(float(d[k])) if convert else int(d[k])
+	for id: String in s.get("agents", {}):
+		fix.call(s.agents[id], "money")
+	for id: String in s.get("factions", {}):
+		fix.call(s.factions[id], "money")
+	for id: String in s.get("settlements", {}):
+		fix.call(s.settlements[id], "treasury")
+	for id: String in s.get("lairs", {}):
+		fix.call(s.lairs[id], "money")
+	for id: String in s.get("contracts", {}):
+		fix.call(s.contracts[id], "paid")
+	for g: Dictionary in s.get("groups", []):
+		fix.call(g, "paid")
+	s.money_units = true
+
+
 # --- Save -----------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
@@ -650,6 +731,8 @@ func to_dict() -> Dictionary:
 	out.link_passes = map.passes.duplicate(true)
 	out.rng_seed = str(rng.seed)
 	out.rng_state = str(rng.state)
+	out.rng_stream = str(rng.stream)
+	out.rng_kind = "pcg32"
 	return out
 
 
@@ -664,13 +747,23 @@ func from_bytes(bytes: PackedByteArray) -> void:
 	from_dict(bytes_to_var(bytes))
 
 
+## Puts a save's dice back (docs/19-dice-and-money.md). A save from before LifeRng (no "rng_kind": it held Godot's
+## RandomNumberGenerator) gets set_seed(its old rng_state), default stream: it loads and runs, on a new sequence.
+static func load_rng(r: LifeRng, state: Dictionary) -> void:
+	if str(state.get("rng_kind", "")) == "pcg32":
+		r.set_seed(int(str(state.rng_seed)), int(str(state.get("rng_stream", LifeRng.DEFAULT_STREAM))))
+		r.state = int(str(state.rng_state))
+	else:
+		r.set_seed(int(str(state.get("rng_state", state.get("rng_seed", 1)))))
+
+
 func from_dict(state: Dictionary) -> void:
 	s = state.duplicate(true)
+	_money_ints(not s.get("money_units", false))   # an old save's float coins become units, once
 	for m: LifeModule in _modules():
 		m.s = s
 		m.loaded()
-	rng.seed = int(str(s.rng_seed))
-	rng.state = int(str(s.rng_state))
+	load_rng(rng, s)
 	map.closed.clear()
 	for key: String in s.get("closed_links", []):
 		map.closed[key] = true

@@ -30,12 +30,12 @@ func setup() -> void:
 	s.factions = {}
 	for id: String in data.get("factions", {}):
 		var fd: Dictionary = data.factions[id]
-		s.factions[id] = { "pool": float(fd.get("pool", 0)), "money": float(fd.get("money", 0)), "alive": fd.get("alive", true) }
+		s.factions[id] = { "pool": float(fd.get("pool", 0)), "money": w.to_units(float(fd.get("money", 0))), "alive": fd.get("alive", true) }
 	s.settlements = {}
 	for id: String in data.get("settlements", {}):
 		var sd: Dictionary = data.settlements[id]
 		s.settlements[id] = { "owner": sd.get("owner", ""), "guards": float(sd.get("guards", 10)),
-			"treasury": float(sd.get("treasury", 200)), "taken_day": -999, "unrest": 0.0, "founder": sd.get("owner", "") }
+			"treasury": w.to_units(float(sd.get("treasury", 200))), "taken_day": -999, "unrest": 0.0, "founder": sd.get("owner", "") }
 		# A town that starts the world already wrecked ("start_ruined": days left to rebuild).
 		if sd.has("start_ruined"):
 			s.settlements[id].ruined_from = 0
@@ -483,7 +483,7 @@ func _lairs_daily() -> void:
 ## A lair left alone gets better armed over time, and a smart one turns raids into money and magic.
 func _lair_uses(place: String, l: Dictionary, fd: Dictionary) -> void:
 	l.gear = l.get("gear", {})
-	l.money = float(l.get("money", 0.0))
+	l.money = int(l.get("money", 0))
 	for c: Dictionary in fd.get("crafts", []):
 		var n := float(c.get("per_day", 1.0))
 		for g: String in c.get("in", {}):
@@ -509,12 +509,13 @@ func _lair_uses(place: String, l: Dictionary, fd: Dictionary) -> void:
 				continue
 			l.stock[g] = keep
 			w.economy.add_stock(market, g, extra)
-			l.money = float(l.money) + extra * w.economy.price(market, g) * float(fence.get("cut", 0.5))
+			w.add_money(l, "money", w.to_units(extra * w.economy.price(market, g) * float(fence.get("cut", 0.5))))
 			w.event("fenced", market, "stolen %s turns up for sale in %s" % [g, market], { "faction": l.faction, "lair": place, "good": g })
 			break
 	for b: Dictionary in fd.get("buys", []):
-		if float(l.money) >= float(b.cost) and float(l.gear.get(b.item, 0.0)) < float(b.get("max", 99)):
-			l.money = float(l.money) - float(b.cost)
+		var cost := w.to_units(float(b.cost))
+		if int(l.money) >= cost and float(l.gear.get(b.item, 0.0)) < float(b.get("max", 99)):
+			w.add_money(l, "money", -cost)
 			l.gear[b.item] = float(l.gear.get(b.item, 0.0)) + 1.0
 			w.event("lair_bought", place, "the %s at %s get %s" % [l.faction, place, b.item], { "faction": l.faction, "item": b.item })
 
@@ -756,11 +757,11 @@ func _kingdoms_daily() -> void:
 		var sd: Dictionary = data.settlements[p]
 		var cap := float(sd.get("guard_cap", 40))
 		st.guards = minf(cap, float(st.guards) + float(sd.get("guard_growth", 0.5)))
-		st.treasury = float(st.treasury) + float(sd.get("tax", 5)) * (1.0 - float(st.unrest) * 0.5)
+		w.add_money(st, "treasury", w.to_units(float(sd.get("tax", 5)) * (1.0 - float(st.unrest) * 0.5)))
 		st.unrest = maxf(0.0, float(st.unrest) - 0.01)
 		if st.owner != "" and s.factions.has(st.owner):
 			s.factions[st.owner].pool = float(s.factions[st.owner].pool) + float(fdata(st.owner).get("recruit_per_town", 1.0)) * float(sd.get("size", 1.0)) * w.laws.value(st.owner, "recruit", 1.0)
-			s.factions[st.owner].money = float(s.factions[st.owner].money) + float(sd.get("tax", 5)) * 0.5 * w.laws.value(st.owner, "tax", 1.0)
+			w.add_money(s.factions[st.owner], "money", w.to_units(float(sd.get("tax", 5)) * 0.5 * w.laws.value(st.owner, "tax", 1.0)))
 	_overextension()
 	for f: String in s.factions:
 		if kind(f) == "kingdom" and s.factions[f].alive:

@@ -59,7 +59,7 @@ func fill() -> void:
 	bb.set_var(&"state", a.state)
 	bb.set_var(&"faction", a.get("faction", ""))
 	bb.set_var(&"role", a.get("role", ""))
-	bb.set_var(&"money", float(a.get("money", 0.0)))
+	bb.set_var(&"money", w.coins(a.get("money", 0)))   # coins (the record keeps units, docs/19)
 	bb.set_var(&"fame", float(a.get("fame", 0.0)))
 	var m := w.agents.motives(agent_id)
 	var top := ""

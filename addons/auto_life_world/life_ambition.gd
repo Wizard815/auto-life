@@ -416,7 +416,7 @@ func found(a: Dictionary, town: String) -> String:
 	fd.house = house
 	s.founded[id] = fd
 	var fol := followers(a)
-	s.factions[id] = { "pool": 0.0, "money": 0.0, "alive": true }
+	s.factions[id] = { "pool": 0.0, "money": 0, "alive": true }
 	s.factions[id].pool = _retinue(a, f, fol.size())
 	for b: Dictionary in fol:
 		_leave(b, id)

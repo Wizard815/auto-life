@@ -68,6 +68,7 @@ func _init() -> void:
 	_recast_and_kin()
 	_draws()
 	_lair_home_range()
+	_chance_happenings()
 	_weather()
 	_terrain()
 	_feats()
@@ -83,7 +84,11 @@ func _init() -> void:
 
 
 func _story() -> void:
-	var w := vale()
+	# Seed 1: a run where an NPC takes the contract and is the one who clears the lair (on some dice the town's own
+	# guards or a lord's army get there first, and the contract is void; that is fine, but not this story).
+	var vd := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	vd.seed = 1
+	var w := LifeWorld.new(vd)
 	w.advance_days(4)
 	var iron_before := w.economy.price("ironford", "iron")
 	var tools_before := w.economy.price("ironford", "tools")
@@ -219,8 +224,9 @@ func _ported() -> void:
 	check(is_equal_approx(w.reputation_of("player_1", "crown"), 5.0), "reputation per actor")
 	w.set_hostile("crown", "goblins", false)
 	check(not w.factions.hostile("crown", "goblins"), "hostility can change at runtime")
-	w.hand_over("millbrook", "rebels", 6.0, "player_1")
-	check(w.factions.owner_of("millbrook") == "rebels" and w.history.town_history("millbrook").back().contains("hand_over"), "a player hands a town over (it goes in the town's history)")
+	var to := "crown" if w.factions.owner_of("millbrook") == "rebels" else "rebels"   # whoever doesn't hold it now
+	w.hand_over("millbrook", to, 6.0, "player_1")
+	check(w.factions.owner_of("millbrook") == to and w.history.town_history("millbrook").back().contains("hand_over"), "a player hands a town over (it goes in the town's history)")
 	w.watch("p1", "ironford", 1.5)
 	check(w.groups_seen_by("p1").all(func(g): return w.days_from("ironford", g) <= 1.5), "watchers see groups within their radius")
 
@@ -695,10 +701,10 @@ func _people() -> void:
 	# Inheritance: a parent dies, the child gets the money.
 	if not kid.is_empty():
 		var mother := w.agents.agent(kid.parents[1])
-		mother.money = 500.0
-		var before := float(kid.money)
+		mother.money = w.to_units(500.0)   # stored money is in units (docs/19)
+		var before := int(kid.money)
 		w.agents.kill(mother.id, "test")
-		check(float(kid.money) >= before + 500.0 or float(w.agents.agent(kid.parents[0]).money) >= 500.0, "the heir inherits")
+		check(int(kid.money) >= before + w.to_units(500.0) or int(w.agents.agent(kid.parents[0]).money) >= w.to_units(500.0), "the heir inherits")
 	# Items: a town that makes weapons forges a great blade; its owner is stronger and it has a history.
 	check(not w.s.items.is_empty(), "notable items are made (%d)" % w.s.items.size())
 	var it: Dictionary = w.s.items.values()[0] if not w.s.items.is_empty() else {}
@@ -721,7 +727,8 @@ func _people() -> void:
 	var b := people_vale({ "factions": { "rebels": { "laws": ["ban_magic"] } } })
 	b.advance_days(60)
 	check(b.people.happiness("stonegate", "priest") < b.people.happiness("kingsreach", "priest") - 0.2, "a magic ban makes its people unhappy")
-	check(b.s.agents.values().all(func(a): return a.get("class", "") != "priest" or a.state == "dead" or b.s.settlements[a.at].owner != "rebels"), "named priests leave the banning lord's towns")
+	check(b.s.agents.values().all(func(a): return a.get("class", "") != "priest" or a.state == "dead" or a.role == "child" or b.s.settlements[a.at].owner != "rebels"),
+		"named priests leave the banning lord's towns (a child stays with the parent who stays)")
 	# A big masterless class in a lawless town marches out as a band and makes a lair.
 	var g := people_vale({ "people": { "classes": { "sellsword": { "band": { "at": 20 } } } }, "factions": { "crown": { "laws": [] } } })
 	g.s.people.ironford.crime = 0.9
@@ -1108,11 +1115,11 @@ func _heard() -> void:
 func _seals() -> void:
 	var w := LifeWorld.new(_seal_vale())
 	var t := w.agents.agent("trader_1")
-	t.money = 100.0
+	t.money = w.to_units(100.0)
 	var g := w.factions.send("free", "traveller", "kingsreach", "stonegate", 1.0, "travel", { "agent": "trader_1" })
 	t.state = "away"
 	w.advance_days(5)
-	check(w.events_of("stopped").size() >= 1 and float(t.money) < 100.0, "no seal: stopped at the checkpoint and fined")
+	check(w.events_of("stopped").size() >= 1 and w.money_of(t.id) < 100.0, "no seal: stopped at the checkpoint and fined")
 	check(not w.s.groups.has(g) or g.returning, "and turned back")
 	check(w.seals.has_right(t, "pass", "rebels") or w.events_of("seal_granted").size() >= 0, "they ask for one after")
 	var t2 := w.agents.agent("trader_4")
@@ -1124,8 +1131,8 @@ func _seals() -> void:
 	check(not w.events_of("stopped").any(func(e): return e.agent == "trader_4"), "with a seal from its lord, they pass")
 	# Earning one: by paying, by renown, by service; losing it by going over.
 	var rich := w.agents.agent("trader_0")
-	rich.money = 400.0
-	check(w.seals.ask(rich, "trade", "rebels") and float(rich.money) == 250.0, "a merchant buys a trade seal")
+	rich.money = w.to_units(400.0)
+	check(w.seals.ask(rich, "trade", "rebels") and rich.money == w.to_units(250.0) and w.money_of("trader_0") == 250.0, "a merchant buys a trade seal")
 	check(w.seals.trade_factor(rich, "stonegate") > 1.0 and w.seals.trade_factor(rich, "kingsreach") == 1.0, "it gives better prices in that lord's towns only")
 	var soldier := _man(w, "sealed", { "loyalty": 0.0 }, 20.0)
 	w.renown._appoint("crown")
@@ -1140,7 +1147,7 @@ func _seals() -> void:
 	# Forged seals: caught at the checkpoint, held.
 	var w2 := LifeWorld.new(_seal_vale({ "seals": { "forge": { "chance": 1.0, "caught": 1.0 } } }))
 	var crook := w2.agents.agent("trader_2")
-	crook.money = 0.0
+	crook.money = 0
 	crook.traits.greed = 1.0
 	crook.traits.honor = 0.0
 	check(w2.seals.ask(crook, "pass", "rebels") and crook.seals.any(func(x): return x.forged), "a greedy, dishonest, broke merchant forges one")
@@ -1405,7 +1412,7 @@ func _gossip_drift() -> void:
 	# Tales: a great event people care about is sung after a month or so; a small one is not.
 	var d4 := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
 	d4["gossip"] = { "seen_days": 0.0, "cool": 0.05, "forget_at": 0.1,
-		"tales": { "min_days": 30, "care": 6.0, "chance": 1.0, "heat": 0.5, "kinds": { "town_taken": "PLACEHOLDER lament" },
+		"tales": { "min_days": 30, "care": 6.0, "chance": 1.0, "heat": 0.5, "keep": 100, "kinds": { "town_taken": "PLACEHOLDER lament" },
 			"text": "PLACEHOLDER a %s is sung at %s" } }
 	var w4 := LifeWorld.new(d4)
 	var born := []
@@ -2685,3 +2692,21 @@ func _engine_is_generic() -> void:
 		for word: String in words:
 			var re := RegEx.create_from_string("\\b" + word + "\\b")
 			check(re.search(text) == null, "%s has no game word '%s'" % [f, word])
+
+
+## Chance happenings: one roll a day picks at most one town, each town still at its own rate.
+func _chance_happenings() -> void:
+	var d := LifeWorld.load_json("res://tests/data/fantasy_vale.json")
+	d["happenings"] = [{ "id": "small", "per_year": 18.25, "text": "PLACEHOLDER small at %s", "effects": {} },
+		{ "id": "big", "per_year": 9.125, "by_size": true, "text": "PLACEHOLDER big at %s", "effects": {} }]
+	var hw := LifeWorld.new(d)
+	hw.advance_days(1000)
+	var n: int = hw.s.settlements.size()
+	var small := hw.events_of("happening").filter(func(e): return e.what == "small").size()
+	var by_town := {}
+	for e: Dictionary in hw.events_of("happening"):
+		if e.what == "small":
+			by_town[e.place] = true
+	var want := 0.05 * n * 1000.0
+	check(absf(small - want) < want * 0.2 and by_town.size() == n, "a per-town chance happens at its rate (%d, about %d) in every town" % [small, int(want)])
+

@@ -91,6 +91,7 @@ func add_agent(d: Dictionary) -> Dictionary:
 	for t: String in ["greed", "bravery", "loyalty", "honor", "ambition"]:
 		if not a.traits.has(t):
 			a.traits[t] = snappedf(w.rng.randf_range(0.2, 0.8), 0.01)
+	a.money = w.to_units(float(a.money))   # given in coins (as data), kept in units
 	w.personality.give(a)   # named traits from data "personality" (nothing without it)
 	s.agents[a.id] = a
 	note(a)
@@ -157,7 +158,7 @@ func motives(id: String) -> Dictionary:
 	var revenge := 0.0
 	for f: String in a.grudges:
 		revenge = maxf(revenge, float(a.grudges[f]))
-	return { "wealth": float(t.greed) * (1.0 - clampf(float(a.money) / 2000.0, 0.0, 1.0)),
+	return { "wealth": float(t.greed) * (1.0 - clampf(w.coins(a.money) / 2000.0, 0.0, 1.0)),
 		"glory": float(t.bravery) * float(t.ambition), "safety": (1.0 - float(t.bravery)) * minf(1.0, danger),
 		"duty": float(t.loyalty) * (1.0 if a.title != "" or a.role == "lord" else 0.5), "revenge": minf(1.0, revenge * 0.3) }
 
@@ -194,7 +195,7 @@ func _merchant(a: Dictionary) -> void:
 		return
 	# Robbed merchants with money pay toward a bounty on the ones who robbed them.
 	for f: String in a.grudges:
-		if float(a.grudges[f]) >= 1.0 and float(a.money) > 300.0 and w.contracts.add_bounty(a, f, float(a.money) * 0.1):
+		if float(a.grudges[f]) >= 1.0 and w.coins(a.money) > 300.0 and w.contracts.add_bounty(a, f, LifeWorld.share_units(int(a.money), 0.1)):
 			a.grudges[f] = float(a.grudges[f]) - 1.0
 	var best := {}
 	var best_profit := float(a.get("min_profit", 20.0))
@@ -216,7 +217,7 @@ func _merchant(a: Dictionary) -> void:
 				buyers.append(near)   # a hidden place only for those who know the way
 	for g: String in sells:
 		var buy := float(prices[g])
-		var can := minf(float(sells[g]), minf(cap, float(a.money) / maxf(0.01, buy)))
+		var can := minf(float(sells[g]), minf(cap, w.coins(a.money) / maxf(0.01, buy)))
 		if can < 2.0:
 			continue
 		for near: Dictionary in buyers:
@@ -249,11 +250,12 @@ func _merchant(a: Dictionary) -> void:
 	w.economy.add_stock(here, best.good, -float(best.qty))
 	w.economy.snap_spare[here][best.good] = float(w.economy.snap_spare[here][best.good]) - float(best.qty)
 	w.economy.snap_room[best.to][best.good] = float(w.economy.snap_room[best.to][best.good]) - float(best.qty)
-	a.money = float(a.money) - float(best.qty) * float(best.buy)
+	var cost := w.to_units(float(best.qty) * float(best.buy))
+	w.add_money(a, "money", -cost)   # bought from the market (not a holder)
 	var m: Dictionary = s.markets[best.to]
 	m.incoming[best.good] = float(m.incoming.get(best.good, 0.0)) + float(best.qty)
 	var g := w.factions.send(a.get("faction", "free"), "caravan", here, best.to, float(a.get("guards", 3.0)), "trade",
-		{ "agent": a.id, "cargo": { best.good: best.qty }, "paid": float(best.qty) * float(best.buy) })
+		{ "agent": a.id, "cargo": { best.good: best.qty }, "paid": cost })
 	if not g.is_empty():
 		a.state = "away"
 
@@ -332,10 +334,10 @@ func arrived(g: Dictionary) -> void:
 			if m.is_empty():
 				continue
 			m.incoming[good] = maxf(0.0, float(m.incoming.get(good, 0.0)) - qty)
-			var got := qty * w.economy.price(g.at, good) * 0.95 * w.seals.trade_factor(a, g.at)
+			var got := w.to_units(qty * w.economy.price(g.at, good) * 0.95 * w.seals.trade_factor(a, g.at))
 			w.economy.add_stock(g.at, good, qty)
-			a.money = float(a.money) + got
-			if got - float(g.get("paid", 0.0)) > 0.0:
+			w.add_money(a, "money", got)
+			if got - int(g.get("paid", 0)) > 0:
 				a.fame = float(a.fame) + 0.1
 	elif g.job == "return" and g.get("contract", "") != "":
 		a.power = maxf(float(a.power), float(g.strength))
@@ -376,13 +378,14 @@ func group_lost(g: Dictionary, by: String) -> void:
 			a.grudges[f] = float(a.grudges.get(f, 0.0)) + 2.0
 
 
-func paid(id: String, amount: float, c: Dictionary) -> void:
+## A contract paid this agent: amount in units (already taken from the town's treasury).
+func paid(id: String, amount: int, c: Dictionary) -> void:
 	var a := agent(id)
-	a.money = float(a.money) + amount
+	w.add_money(a, "money", amount)
 	a.fame = float(a.fame) + w.rule("contract_fame", 0.5) + float(c.needs) / w.rule("contract_fame_per", 40.0)
 	a.deeds = int(a.deeds) + 1
 	a.power = float(a.power) * 1.05
-	remember(a, "cleared %s for %s, paid %d" % [c.target, c.town, int(amount)])
+	remember(a, "cleared %s for %s, paid %d" % [c.target, c.town, int(w.coins(amount))])
 	w.seals.on_service(a, w.factions.owner_of(c.town))
 
 	var lord := lord_of(w.factions.owner_of(c.town))
