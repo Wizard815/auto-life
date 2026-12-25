@@ -28,12 +28,20 @@ line for another machine. `node tools/life_dice.mjs --check` checks the dice.
 The owner's rule, 2026-12-25:
 
 - **Start from `handoff`.** Make a new branch from it and open your pull request into `handoff`, not `main`.
-- **Claude merges, local models do not.** Claude merges pull requests into `handoff`, and the next work builds on that.
-- **`main` gets only what the owner has approved.** Claude takes an approved pull request there, then brings `handoff` level
-  with `main` again. `handoff` can hold work that is not approved yet, so approving one pull request does not move the rest of
-  it: Claude carries over only that pull request's own commits. Keep each pull request to one change, so this stays easy.
+- **Local models build this project from now on.** Claude is no longer on it day to day, and joins only when the owner asks.
+- **The owner merges into `handoff`**, unless the owner has told you that you may. While one pull request waits, take the next
+  task on its own branch from `handoff`. If it needs the waiting work, branch from that work and say so in the pull request.
+- **`main` gets only what the owner has approved.** `handoff` can hold work that is not approved yet, so an approved pull
+  request goes there with its own commits only, on a pull request of its own. After that, `main` is merged back into `handoff`.
+  Do this only when the owner asks you to. Keep each pull request to one change, so it stays easy.
 - Never push straight to `handoff` or `main`, and never go around the review rule.
 - No checks run on GitHub here: run the tests and put the result in the pull request.
+
+## What to do next
+
+No task is open here. New engine work comes from the kit's list (`HANDOFF.md` in
+[auto-life-ttrpg](https://github.com/Wizard815/auto-life-ttrpg)): when the kit needs something the engine lacks, add it here in
+a generic way, then re-pin the kit.
 
 ## Old branches, not to be merged
 
