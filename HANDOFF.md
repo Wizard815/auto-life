@@ -2,7 +2,7 @@
 
 Written 2026-12-24. Read this first if you are a model or person picking the work up cold.
 
-**Nothing is waiting to be merged.** `main` (3938bbf) has all the work. Start from `main`; the `handoff` branch only adds this file.
+**Which branch to start from:** `handoff`. Pull requests go into `handoff` too, see "Branches and pull requests". `main` holds what the owner has approved. Nothing is waiting to be merged.
 
 ## What this is
 
@@ -22,6 +22,18 @@ every world comes from a data file. Two things use it: games, and the tabletop k
 
 `bash test_local.sh` runs the tests on a local copy. It expects Godot 4.7.2 in the path written at its top; edit that
 line for another machine. `node tools/life_dice.mjs --check` checks the dice.
+
+## Branches and pull requests
+
+The owner's rule, 2026-12-25:
+
+- **Start from `handoff`.** Make a new branch from it and open your pull request into `handoff`, not `main`.
+- **Claude merges, local models do not.** Claude merges pull requests into `handoff`, and the next work builds on that.
+- **`main` gets only what the owner has approved.** Claude takes an approved pull request there, then brings `handoff` level
+  with `main` again. `handoff` can hold work that is not approved yet, so approving one pull request does not move the rest of
+  it: Claude carries over only that pull request's own commits. Keep each pull request to one change, so this stays easy.
+- Never push straight to `handoff` or `main`, and never go around the review rule.
+- No checks run on GitHub here: run the tests and put the result in the pull request.
 
 ## Old branches, not to be merged
 
