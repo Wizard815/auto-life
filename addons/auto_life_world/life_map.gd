@@ -80,6 +80,13 @@ func _terrain_factor(d: Dictionary, l: Dictionary) -> float:
 	return f * (1.0 + float(l.get("climb", 0.0)) / 100.0 * float(tc.get("climb_per_100m", 0.03)))
 
 
+## A spot t (0..1) of the way from place a to place b, in the map's "at" units (straight between the two).
+func point_between(a: String, b: String, t: float) -> Vector2:
+	var pa: Array = places.get(a, {}).get("at", [0, 0])
+	var pb: Array = places.get(b, {}).get("at", pa)
+	return Vector2(pa[0], pa[1]).lerp(Vector2(pb[0], pb[1]), clampf(t, 0.0, 1.0))
+
+
 func biome_of(id: String) -> String:
 	return str(places.get(id, {}).get("biome", ""))
 

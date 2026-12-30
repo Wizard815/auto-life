@@ -389,9 +389,16 @@ func target_price(place: String, g: String) -> float:
 
 func daily() -> void:
 	_deliver()
-	var record := w.day() % int(w.rule("price_history_every", 5)) == 0
+	var rec_every := int(w.rule("price_history_every", 5))
+	var record := w.day() % rec_every == 0
 	var states_on := w.states.on()
+	var detail_on := w.detail.on
 	for id: String in s.markets:
+		# Distance detail (docs/22): a market in a region far from every watcher works every few days, that many at once.
+		var span := w.detail.span(id) if detail_on else 1
+		if span == 0:
+			continue
+		var kd := float(span)
 		var md: Dictionary = data.markets[id]
 		var m: Dictionary = s.markets[id]
 		var owner_ok := not w.factions.is_occupied(id)
@@ -400,8 +407,8 @@ func daily() -> void:
 		var prod := produce_of(id)
 		for g: String in prod:
 			var made := float(prod[g]) * season_mult(g, "produce") * (1.0 if owner_ok else 0.5) * ruin_f * w.weather.yield_of(id, g) * states_f
-			add_stock(id, g, made)
-		_workshops(id, md, m)
+			add_stock(id, g, made if span == 1 else made * kd)
+		_workshops(id, md, m, kd)
 		var st := _static(id)
 		var goods_here: Array = st.goods
 		var consume: Array[float] = st.consume
@@ -419,10 +426,14 @@ func daily() -> void:
 			var sm: float = sdem[g] if sdem.has(g) else season_mult(g, "demand")
 			var want: float = consume[i] * sm * (float(wg.get(g, 1.0)) if war else 1.0)
 			var have := float(stock_d[g])
-			short_d[g] = maxf(0.0, want - have)
-			# Far more than the town wants leaves the sim (sold off-map, hoarded, wasted), so gluts can't pile up forever.
-			stock_d[g] = minf(maxf(0.0, have - want) * (1.0 - spoil[i]), float(trow[g]) * _r_overstock)
-		_reprice(id, m, record)
+			if span == 1:
+				short_d[g] = maxf(0.0, want - have)
+				# Far more than the town wants leaves the sim (sold off-map, hoarded, wasted), so gluts can't pile up forever.
+				stock_d[g] = minf(maxf(0.0, have - want) * (1.0 - spoil[i]), float(trow[g]) * _r_overstock)
+			else:
+				short_d[g] = maxf(0.0, want * kd - have) / kd   # still a per-day shortage
+				stock_d[g] = minf(maxf(0.0, have - want * kd) * pow(1.0 - spoil[i], kd), float(trow[g]) * _r_overstock)
+		_reprice(id, m, record if span == 1 else (span >= rec_every or w.day() % rec_every < span), span)
 	_take_snapshot()
 	_flows()
 
@@ -571,9 +582,9 @@ func _deliver() -> void:
 	s.shipments = keep
 
 
-func _workshops(id: String, md: Dictionary, m: Dictionary) -> void:
+func _workshops(id: String, md: Dictionary, m: Dictionary, days := 1.0) -> void:
 	for ws: Dictionary in md.get("workshops", []):
-		var batches := float(ws.get("per_day", 1.0))
+		var batches := float(ws.get("per_day", 1.0)) * days
 		for i: String in ws.get("in", {}):
 			batches = minf(batches, float(m.stock.get(i, 0.0)) / float(ws.in[i]))
 		if batches <= 0.0:
@@ -588,9 +599,9 @@ func _workshops(id: String, md: Dictionary, m: Dictionary) -> void:
 var _flag_keys := {}
 
 
-func _reprice(id: String, m: Dictionary, record: bool) -> void:
+func _reprice(id: String, m: Dictionary, record: bool, span := 1) -> void:
 	_check_day()
-	var k := _r_smooth
+	var k := _r_smooth if span == 1 else 1.0 - pow(1.0 - _r_smooth, float(span))
 	var day := int(s.hour) / 24
 	for g: String in m.price:
 		var before := float(m.price[g])

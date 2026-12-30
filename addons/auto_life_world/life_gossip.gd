@@ -310,7 +310,14 @@ func traded(from: String, to: String, left_day: int) -> void:
 	if not s.has("gossip_trade"):
 		s.gossip_trade = {}
 	var key := from + "|" + to
-	if w.day() - int(s.gossip_trade.get(key, -999)) < int(_f("trade_every", 3)):
+	var every := int(_f("trade_every", 3))
+	# Distance detail (docs/22): carters between two far-off towns pass news on only on the far region's turn (the day
+	# its markets work), and then at most once per far_every days per road.
+	if w.detail.on and w.detail.tier(from) == "far" and w.detail.tier(to) == "far":
+		if w.detail.span(to) == 0:
+			return
+		every = maxi(every, w.detail.far_every)
+	if w.day() - int(s.gossip_trade.get(key, -999)) < every:
 		return
 	s.gossip_trade[key] = w.day()
 	carry(from, to, "", "trade", left_day)
