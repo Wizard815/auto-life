@@ -2,8 +2,12 @@ extends SceneTree
 ## A saved world must load into the same future (the rule every module keeps). Runs a world, saves at several points,
 ## loads each save into a new world and runs both on, comparing the whole state day by day.
 ##   godot --headless --path . -s tests/save_load_check.gd -- world=japan seed=666 at=60,120,200 after=60 players=0
+## search=astar runs the map as a big map (LifePaths, docs/22) whatever its size.
 ## Prints the first part of the state that differs (closed_links is a copy written only on save, so it is skipped and
 ## the map's real closed roads are compared instead), or "same".
+
+
+var search := ""
 
 
 func _init() -> void:
@@ -20,6 +24,7 @@ func _init() -> void:
 			"at": at = Array(kv[1].split(",")).map(func(x): return int(x))
 			"after": after = int(kv[1])
 			"players": players = int(kv[1])
+			"search": search = kv[1]
 	var bad := 0
 	for day: int in at:
 		var d := _load(world_name)
@@ -48,11 +53,16 @@ func _init() -> void:
 
 
 func _load(world_name: String) -> Dictionary:
+	var d := {}
 	if world_name == "japan":
-		return LifeWorld.load_world_dir("res://japan_alife")
-	if DirAccess.dir_exists_absolute("res://worlds/" + world_name):
-		return LifeWorld.load_world_dir("res://worlds/" + world_name)
-	return LifeWorld.load_json("res://data/%s.json" % world_name)
+		d = LifeWorld.load_world_dir("res://japan_alife")
+	elif DirAccess.dir_exists_absolute("res://worlds/" + world_name):
+		d = LifeWorld.load_world_dir("res://worlds/" + world_name)
+	else:
+		d = LifeWorld.load_json("res://data/%s.json" % world_name)
+	if search != "":
+		d.paths = { "search": search }
+	return d
 
 
 func _diff(a: LifeWorld, b: LifeWorld) -> String:

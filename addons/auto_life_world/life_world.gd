@@ -339,6 +339,8 @@ func hand_over(place: String, faction: String, guards: float, by := "") -> void:
 
 ## Works out every route from these places now (all places if empty), so the first days don't stall.
 func warm_routes(from_places: Array = []) -> void:
+	if map.big:
+		return   # big maps route on demand (LifePaths); there are no trees to warm
 	for id: String in (from_places if not from_places.is_empty() else map.places.keys()):
 		map._tree(id)
 
