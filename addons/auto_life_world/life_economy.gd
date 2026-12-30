@@ -421,6 +421,7 @@ func daily() -> void:
 		var war: bool = _war_cache[id]
 		var wg: Dictionary = data.get("war_goods", {})
 		var sdem: Dictionary = _sm_cache["demand"] if _sm_cache.has("demand") else {}
+		var mid := {}
 		for i in goods_here.size():
 			var g: String = goods_here[i]
 			var sm: float = sdem[g] if sdem.has(g) else season_mult(g, "demand")
@@ -433,7 +434,20 @@ func daily() -> void:
 			else:
 				short_d[g] = maxf(0.0, want * kd - have) / kd   # still a per-day shortage
 				stock_d[g] = minf(maxf(0.0, have - want * kd) * pow(1.0 - spoil[i], kd), float(trow[g]) * _r_overstock)
-		_reprice(id, m, record if span == 1 else (span >= rec_every or w.day() % rec_every < span), span)
+				mid[g] = (have + float(stock_d[g])) * 0.5
+		if span == 1:
+			_reprice(id, m, record, 1)
+		else:
+			# Priced on the stock half-way through the stretch, not on what is left after eating several days at once
+			# (which would price every far town at its emptiest).
+			var after := {}
+			for g: String in mid:
+				after[g] = stock_d[g]
+				stock_d[g] = mid[g]
+			_reprice(id, m, span >= rec_every or w.day() % rec_every < span, span)
+			for g: String in after:
+				stock_d[g] = after[g]
+			mid.clear()
 	_take_snapshot()
 	_flows()
 

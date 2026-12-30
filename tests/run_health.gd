@@ -100,6 +100,12 @@ func _run(world_name: String, use_dm: bool, sd: int, days: int) -> void:
 			if w.s.markets[p].price.has(staple):
 				worst = maxf(worst, w.economy.price(p, staple) / w.economy.base_price(staple))
 		_check(worst < 5.0, "the staple stays under 5x its normal price (worst %.1fx)" % worst)
+		var ratios := []
+		for p: String in w.s.markets:
+			if w.s.markets[p].price.has(staple):
+				ratios.append(w.economy.price(p, staple) / w.economy.base_price(staple))
+		ratios.sort()
+		print("  info  staple: median %.2fx, %d of %d markets over 3x" % [ratios[ratios.size() / 2], ratios.filter(func(r): return r > 3.0).size(), ratios.size()])
 	_check(worst_month <= 1500, "no month floods the news (worst %d events)" % worst_month)
 	_check(float(ms) / days < 1500.0, "speed: %.0f ms per game day (%d s for the run)" % [float(ms) / days, ms / 1000])
 	_summary(w)
