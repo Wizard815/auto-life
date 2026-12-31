@@ -2,6 +2,7 @@ extends SceneTree
 ## Does the world keep itself alive? Runs a world for N days on several seeds, prints a line a month and checks for
 ## collapse at the end (research 2026-12-04: test long runs on many seeds against fixed limits).
 ##   bash test_local.sh tests/run_health.gd days=1095 seeds=666,1,2 world=japan dm=yes
+## detail=7: distance detail on (docs/22), far regions every 7 days, one watcher at the first market (near_days 1).
 ## world: japan (the shared Games/Japan world, copied in by test_local.sh), a folder in worlds/ (continent), or a file in data/.
 ## Fails (exit 1) when, on any seed:
 ##   - one faction holds more than 70% of the towns
@@ -13,6 +14,7 @@ extends SceneTree
 ##   - a day takes over 1.5 s on average (too slow for a server)
 
 var failed := 0
+var detail := 0
 
 
 func _init() -> void:
@@ -27,6 +29,7 @@ func _init() -> void:
 			"seeds": seeds = Array(kv[1].split(",")).map(func(x): return int(x))
 			"world": world_name = kv[1]
 			"dm": use_dm = kv[1] != "no"
+			"detail": detail = int(kv[1])
 	for sd: int in seeds:
 		_run(world_name, use_dm, sd, days)
 	print("\nHEALTH: %s" % ("all seeds healthy" if failed == 0 else "%d problems" % failed))
@@ -48,7 +51,11 @@ func _run(world_name: String, use_dm: bool, sd: int, days: int) -> void:
 	else:
 		data = LifeWorld.load_json("res://data/%s.json" % world_name)
 	data.seed = sd
+	if detail > 0:
+		data.detail = { "far_every": detail, "near_days": 1.0 }
 	var w := LifeWorld.new(data)
+	if detail > 0:
+		w.watch("health", w.s.markets.keys()[0], 0.5)
 	var staple: String = data.get("people", {}).get("staple", "")
 	var start_pop := _pop(w)
 	var started_with := {}
@@ -93,6 +100,12 @@ func _run(world_name: String, use_dm: bool, sd: int, days: int) -> void:
 			if w.s.markets[p].price.has(staple):
 				worst = maxf(worst, w.economy.price(p, staple) / w.economy.base_price(staple))
 		_check(worst < 5.0, "the staple stays under 5x its normal price (worst %.1fx)" % worst)
+		var ratios := []
+		for p: String in w.s.markets:
+			if w.s.markets[p].price.has(staple):
+				ratios.append(w.economy.price(p, staple) / w.economy.base_price(staple))
+		ratios.sort()
+		print("  info  staple: median %.2fx, %d of %d markets over 3x" % [ratios[ratios.size() / 2], ratios.filter(func(r): return r > 3.0).size(), ratios.size()])
 	_check(worst_month <= 1500, "no month floods the news (worst %d events)" % worst_month)
 	_check(float(ms) / days < 1500.0, "speed: %.0f ms per game day (%d s for the run)" % [float(ms) / days, ms / 1000])
 	_summary(w)

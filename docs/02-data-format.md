@@ -32,6 +32,8 @@ Numbers are PROPOSED tuning, not canon.
 | `places` | `[{ id, kind, region, at: [x, y] }]`. kind: town, village, site, fort, wild (others are allowed) |
 | `links` | `[{ a, b, by, days, closed }]`. `by` is road, mountain, sea, sea_north or any kind; with no `days`, distance ÷ `speeds[by]`. `closed: true` starts shut (magic waystones); the game opens a whole kind with `map.set_kind_open("waystone", true)` or one link with `map.set_link_open(a, b, true)`. Two links between the same places (a waystone beside a sea lane) open and shut separately |
 | `speeds` | `{ kind: map units per day }` |
+| `paths` | optional: `{ "search": "auto" \| "tree" \| "astar", "tree_below": 3000, "landmarks": 12 }`. Maps of `tree_below` places or more route by A* with landmarks (docs/22-paths-at-scale.md); smaller maps keep a route tree per start. Leave it out for the default |
+| `detail` | optional: `{ "near_days": 3, "linger_days": 3, "far_every": 7, "no_watchers": "far" }`. Regions far from every watcher run every `far_every` days, that many days at once (markets, carters' gossip; docs/22). Off without it |
 | `markets` | per place: `produce`, `consume` (per day), `workshops` [{ in, out, per_day }], `stock` (start, default = target), `trades` (extra goods), `days_cover` |
 | `settlements` | per place: `owner`, `loyal_to`, `stubborn` 0..1, `leader` (agent id), `guards`, `guard_cap`, `guard_growth`, `fort`, `tax`, `size`, `treasury`, `history` (lore lines), `rebuild_days`, `start_ruined` (days left) |
 | `sites` | `[{ id, place, town, produces, workers, defense, recover_days, fall_after_raids, collapse_chance, collapse_days }]` |

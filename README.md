@@ -132,9 +132,14 @@ tests/run_demo.gd         prints the Japan demo: price table, events, chronicle,
 tests/run_vale.gd         prints the fantasy world day by day
 tests/bench.gd            time per part
 tests/fingerprint.gd      a hash of a whole run's save: speed work must keep it the same (same world, bit for bit)
+addons/auto_life_world/life_paths.gd      big-map routes: A* with landmarks, repair instead of clearing (docs/22)
+addons/auto_life_world/life_detail.gd     distance detail: far regions run every few days (docs/22)
+addons/auto_life_world_online/life_online.gd  optional node: which travellers a game shows near a player, and where
+tests/test_paths.gd, test_detail.gd       big-map routes, distance detail, online hand-off, danger
+tests/bench_paths.gd      route speed on a made-up map of N places
 tools/make_japan.py, make_vale.py   build the world files (edit these, then re-run)
 tools/make_continent.py   the random continent: land, towns, realms and 500 years of history from a seed -> worlds/continent/
-docs/                     how it works, data format, using it in a game, references, NPC assets, town prompt, 08 renown and scale (design)
+docs/                     how it works, data format, using it in a game, references, NPC assets, town prompt, 08 renown and scale (design), 22 paths and detail at scale
 ```
 
 ## Using it
@@ -163,6 +168,8 @@ bash test_local.sh tests/run_demo.gd world=japan_1866 days=900                  
 bash test_local.sh tests/run_health.gd world=continent days=1095 seeds=1300,1,2       # the random continent, 3 years
 bash tools/run_batch.sh && python3 tools/batch_report.py runs/latest                  # 10 runs with 100 simulated players, saved as tables
 bash test_local.sh tests/run_health.gd days=1095 seeds=666,1,2                          # 3 years of Japan on 3 seeds, fails on collapse
+bash test_local.sh tests/test_paths.gd && bash test_local.sh tests/test_detail.gd       # paths and detail at scale (docs/22)
+bash test_local.sh tests/bench_paths.gd places=20000 search=astar                       # route speed on a big made-up map
 ```
 
 `tests/test_auto_life_world.gd` checks:

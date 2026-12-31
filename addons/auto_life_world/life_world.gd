@@ -74,6 +74,8 @@ var reactions: LifeReactions
 var draws: LifeDraws
 ## Species knowledge per player (DG-19): a kind shows as the data's unknown text until learned; off without "species_lore".
 var species_lore: LifeSpeciesLore
+## Distance detail (docs/22): far regions run every few days; off without data "detail". Not a module.
+var detail: LifeDetail
 ## Per-culture names from samples (data "names.cultures"; not a module, off without the data).
 var culture_names: LifeNames
 ## Money (docs/19-dice-and-money.md): every stored balance (agents' money, factions' money, treasuries, lairs' money,
@@ -125,6 +127,7 @@ func _init(world_data: Dictionary) -> void:
 	draws = LifeDraws.new(self)
 	species_lore = LifeSpeciesLore.new(self)
 	culture_names = LifeNames.new(self)
+	detail = LifeDetail.new(self)
 	s.settings = default_settings(data)
 	s.reputation = {}
 	s.hostility = {}
@@ -339,6 +342,8 @@ func hand_over(place: String, faction: String, guards: float, by := "") -> void:
 
 ## Works out every route from these places now (all places if empty), so the first days don't stall.
 func warm_routes(from_places: Array = []) -> void:
+	if map.big:
+		return   # big maps route on demand (LifePaths); there are no trees to warm
 	for id: String in (from_places if not from_places.is_empty() else map.places.keys()):
 		map._tree(id)
 
@@ -488,6 +493,88 @@ func group_position(g: Dictionary) -> Dictionary:
 	return { "from": g.at, "to": g.path[0], "t": clampf(1.0 - float(g.leg_left) / maxf(float(g.get("leg_total", 1.0)), 0.01), 0.0, 1.0) }
 
 
+# --- Danger (read only, for games, GM tools and encounter tables; docs/22) ------------------------------------------
+
+const DANGER_KINDS := ["raid", "clash", "host_marches", "town_taken", "town_ruined", "beaten"]
+var _danger_key := ""
+var _danger := {}
+
+
+## 0..1: how dangerous a place is now. Each raid, clash, march, fall or beating there in the last `days` days adds
+## 0.2, and each band out fighting (monsters' and bandits', or anyone's raid, siege or attack) standing there or on
+## a road into it adds 0.15. Reads
+## the state only (no dice, nothing saved), so asking never changes the world.
+func danger_at(place: String, days := 7) -> float:
+	var key := "%d|%d|%d" % [int(s.hour), int(s.next_event), days]
+	if key != _danger_key:
+		_danger_key = key
+		_danger = _danger_table(days)
+	return minf(1.0, float(_danger.get(place, 0.0)))
+
+
+func _danger_table(days: int) -> Dictionary:
+	var out := {}
+	var since := int(s.hour) - days * 24
+	for i in range(s.events.size() - 1, -1, -1):
+		var e: Dictionary = s.events[i]
+		if int(e.get("hour", 0)) < since:
+			break
+		if DANGER_KINDS.has(e.kind) and str(e.get("place", "")) != "":
+			out[e.place] = float(out.get(e.place, 0.0)) + 0.2
+	for g: Dictionary in s.groups:
+		var wild := ["monster", "bandit"].has(factions.kind(str(g.faction))) and LifeFactions.FIGHTERS.has(g.job)
+		if not wild and not ["raid", "siege", "attack", "take"].has(g.job):
+			continue
+		out[g.at] = float(out.get(g.at, 0.0)) + 0.15
+		if not g.path.is_empty() and float(g.leg_left) > 0.0:
+			out[g.path[0]] = float(out.get(g.path[0], 0.0)) + 0.15
+	return out
+
+
+## 0..1: the worst danger on the quickest road from one place to another (both ends and every stop between).
+func road_danger(from: String, to: String, days := 7) -> float:
+	var worst := danger_at(from, days)
+	for stop: String in map.route(from, to).get("stops", []):
+		worst = maxf(worst, danger_at(stop, days))
+	return worst
+
+
+## 0..1: a region's danger: the average over its places, with the worst place counting double.
+func region_danger(region: String, days := 7) -> float:
+	var n := 0
+	var sum := 0.0
+	var worst := 0.0
+	for id: String in map.places:
+		if map.region_of(id) == region:
+			var d := danger_at(id, days)
+			sum += d
+			worst = maxf(worst, d)
+			n += 1
+	return 0.0 if n == 0 else minf(1.0, (sum + worst) / float(n + 1))
+
+
+## Puts a group at a spot on a road: at "from", "t" of the way to "to", going on to its target from there.
+func _put_on_road(g: Dictionary, from: String, to: String, t: float) -> void:
+	var who: String = g.get("route_as", g.faction)
+	if to == from or t <= 0.0 or not map.places.has(to):
+		g.at = from
+		g.leg_left = 0.0
+		var way := map.route(from, str(g.target), who)
+		g.path = [] if way.is_empty() else way.stops.slice(1)
+		if g.path.is_empty() and g.at == str(g.target):
+			factions._arrive(g)
+		return
+	if t >= 1.0:
+		_put_on_road(g, to, to, 0.0)
+		return
+	g.at = from
+	var rest := map.route(to, str(g.target), who)
+	g.path = [to] + ([] if rest.is_empty() else rest.stops.slice(1))
+	var leg := map.leg_days(from, to, who) * 24.0
+	g.leg_total = leg
+	g.leg_left = leg * (1.0 - t)
+
+
 ## Travel days from a place to where a group is now (part way along a road counts).
 func days_from(place: String, g: Dictionary) -> float:
 	var pos := group_position(g)
@@ -528,7 +615,48 @@ func groups_seen_by(watcher: String) -> Array:
 	var wt: Dictionary = s.watchers.get(watcher, {})
 	if wt.is_empty():
 		return []
-	return s.groups.filter(func(g): return days_from(wt.place, g) <= float(wt.radius))
+	return _groups_within(str(wt.place), float(wt.radius))
+
+
+## Groups within some travel days of a place (part way along a road counts), the same answer as testing days_from on
+## every group, but from one search around the place instead of one per group (docs/22).
+func _groups_within(place: String, radius: float) -> Array:
+	var near := {}
+	for e: Dictionary in map.within(place, radius):
+		near[e.id] = e.days
+	var out := []
+	for g: Dictionary in s.groups:
+		var pos := group_position(g)
+		var df: float = near.get(pos.from, INF)
+		if float(pos.t) <= 0.0:
+			if df <= radius:
+				out.append(g)
+			continue
+		var dt: float = near.get(pos.to, INF)
+		if df == INF and dt == INF:
+			continue
+		var leg := map.leg_days(pos.from, pos.to, g.get("faction", ""))
+		if minf(df + float(pos.t) * leg, dt + (1.0 - float(pos.t)) * leg) <= radius:
+			out.append(g)
+	return out
+
+
+## Shown groups this watcher should give back: farther than its radius x keep (a little past where they were shown, so
+## a group on the edge isn't shown and hidden over and over). The game calls hand_back for each.
+func groups_to_hide(watcher: String, keep := 1.25) -> Array:
+	var wt: Dictionary = s.watchers.get(watcher, {})
+	var mine: Array = s.groups.filter(func(g): return g.get("shown_by", "") == watcher)
+	if wt.is_empty():
+		return mine
+	var seen: Array = _groups_within(str(wt.place), float(wt.radius) * keep)
+	return mine.filter(func(g): return not seen.has(g))
+
+
+## Where a group is on the map, in the map's "at" units: part way along its road when travelling. The game turns this
+## into a spot in its scene (game metres, the nearest navmesh point) when it shows the group.
+func group_point(g: Dictionary) -> Vector2:
+	var pos := group_position(g)
+	return map.point_between(pos.from, pos.to, float(pos.t))
 
 
 ## The game takes this group on screen: the sim stops moving it until hand_back.
@@ -542,12 +670,16 @@ func show_group(id: int, watcher: String) -> bool:
 
 
 ## The game gives a shown group back: what is left of it (0 = wiped out) and who beat it.
-func hand_back(id: int, strength_left: float, beaten_by := "") -> void:
+## where (optional): where the game left it, { "from", "to", "t" } as group_position gives (t = how far along the road
+## from "from" to "to"), so the sim goes on from that spot and not from where it was shown.
+func hand_back(id: int, strength_left: float, beaten_by := "", where := {}) -> void:
 	var g := factions.group(id)
 	if g.is_empty():
 		return
 	g.shown_by = ""
 	g.changed = int(s.hour)
+	if not where.is_empty() and map.places.has(str(where.get("from", ""))):
+		_put_on_road(g, str(where.from), str(where.get("to", where.from)), clampf(float(where.get("t", 0.0)), 0.0, 1.0))
 	if strength_left <= 0.0:
 		factions.group_lost(g, beaten_by)
 		if beaten_by != "":
@@ -764,6 +896,7 @@ func from_dict(state: Dictionary) -> void:
 		m.s = s
 		m.loaded()
 	load_rng(rng, s)
+	detail._day = -1
 	map.closed.clear()
 	for key: String in s.get("closed_links", []):
 		map.closed[key] = true

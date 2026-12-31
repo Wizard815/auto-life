@@ -19,6 +19,8 @@
 - `groups_seen_by("player_1")` lists the travelling groups in range: caravans, raiders, armies, heroes. The `group_seen` signal fires when one comes into view.
 - `show_group(id, "player_1")` hands a group to the game: spawn its people for real. The sim stops moving it.
 - `hand_back(id, strength_left, beaten_by)` gives the group back when the player leaves or the fight ends. 0 means wiped out; a merchant's caravan is then robbed, and a hero is dead or injured.
+- `hand_back(id, strength_left, beaten_by, { from, to, t })` also says where the game left it on the road, so the sim goes on from there. `group_point(g)` is where a group is on the map, part way along its road. `groups_to_hide(watcher)` lists shown groups past the watcher's radius x 1.25.
+- Or let `LifeOnline` (addons/auto_life_world_online) decide: add one per watcher and spawn and free your scenes on its `group_shown(id, position, group)` and `group_hidden(id)` signals. It spreads spawning over frames, keeps a gap between the show and give-back radii, and snaps positions to your navmesh (docs/22-paths-at-scale.md).
 - Lairs, towns and sites are not groups, so read them directly:
   - Lairs: `s.lairs[place]`, with members, gear and hunger.
   - Towns: `s.settlements[place]`, with owner, guards, unrest and a siege flag.
