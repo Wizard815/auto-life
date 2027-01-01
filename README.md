@@ -136,6 +136,7 @@ addons/auto_life_world/life_paths.gd      big-map routes: A* with landmarks, rep
 addons/auto_life_world/life_detail.gd     distance detail: far regions run every few days (docs/22)
 addons/auto_life_world_online/life_online.gd  optional node: which travellers a game shows near a player, and where
 tests/test_paths.gd, test_detail.gd       big-map routes, distance detail, online hand-off, danger
+tests/test_review_fixes.gd               regressions from the PR #7 review (detail catch-up, hand-back, danger cache, LifeOnline)
 tests/bench_paths.gd      route speed on a made-up map of N places
 tools/make_japan.py, make_vale.py   build the world files (edit these, then re-run)
 tools/make_continent.py   the random continent: land, towns, realms and 500 years of history from a seed -> worlds/continent/
@@ -168,7 +169,7 @@ bash test_local.sh tests/run_demo.gd world=japan_1866 days=900                  
 bash test_local.sh tests/run_health.gd world=continent days=1095 seeds=1300,1,2       # the random continent, 3 years
 bash tools/run_batch.sh && python3 tools/batch_report.py runs/latest                  # 10 runs with 100 simulated players, saved as tables
 bash test_local.sh tests/run_health.gd days=1095 seeds=666,1,2                          # 3 years of Japan on 3 seeds, fails on collapse
-bash test_local.sh tests/test_paths.gd && bash test_local.sh tests/test_detail.gd       # paths and detail at scale (docs/22)
+bash test_local.sh tests/test_paths.gd && bash test_local.sh tests/test_detail.gd && bash test_local.sh tests/test_review_fixes.gd   # paths and detail at scale (docs/22)
 bash test_local.sh tests/bench_paths.gd places=20000 search=astar                       # route speed on a big made-up map
 ```
 

@@ -139,6 +139,27 @@ func loaded() -> void:
 	_use_day = -1
 	_pairs_version = -1
 	_st.clear()
+	_fill_gaps()
+
+
+## A save made before the data gained a market or a good: give the new ones their starting state, as setup() would
+## (else the daily market pass finds no stock for them). A save that fits its data is left exactly as it is.
+func _fill_gaps() -> void:
+	if not s.has("markets"):
+		return
+	for id: String in data.get("markets", {}):
+		var md: Dictionary = data.markets[id]
+		if not s.markets.has(id):
+			s.markets[id] = { "stock": {}, "price": {}, "shortage": {}, "incoming": {}, "made": {}, "history": {} }
+		var m: Dictionary = s.markets[id]
+		for k: String in ["stock", "price", "shortage", "incoming", "made", "history"]:
+			if not m.has(k):
+				m[k] = {}
+		for g: String in trades(id):
+			if not m.stock.has(g):
+				m.stock[g] = float(md.get("stock", {}).get(g, target_stock(id, g)))
+			if not m.price.has(g):
+				m.price[g] = target_price(id, g)
 
 
 ## Each market's fixed facts from the data, worked out once (the day's numbers are made from these in one pass per

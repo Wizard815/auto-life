@@ -74,13 +74,18 @@ func _today() -> void:
 		for near: Dictionary in w.map.within(str(wt.place), near_days):
 			last[w.map.region_of(near.id)] = day
 	for r: String in _regions:
+		# A region seen for the first time (world start, or detail just switched on in an old save) owes no days
+		# before today.
+		if not ran.has(r):
+			ran[r] = day - 1
 		if day - int(last.get(r, -1000000)) <= linger_days:
 			_near[r] = true
-			_span[r] = 1
+			# A far region turning near catches up the days since it last ran (1 for a region that stayed near).
+			_span[r] = clampi(day - int(ran[r]), 1, far_every)
 			ran[r] = day
 		elif (day + int(_regions[r])) % far_every == 0:
 			# Catch up every day since this region last ran (it may have gone far only yesterday).
-			_span[r] = clampi(day - int(ran.get(r, day - far_every)), 1, far_every)
+			_span[r] = clampi(day - int(ran[r]), 1, far_every)
 			ran[r] = day
 		else:
 			_span[r] = 0

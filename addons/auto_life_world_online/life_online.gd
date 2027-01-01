@@ -55,6 +55,13 @@ func check() -> Dictionary:
 	var wt: Dictionary = world.s.watchers.get(watcher, {})
 	if str(wt.get("place", "")) != place or float(wt.get("radius", -1.0)) != radius_days:
 		world.watch(watcher, place, radius_days)
+	# After a load: groups the save marks as shown by this watcher are ours again (show them, or hand them back below).
+	for g: Dictionary in world.factions.s.groups:
+		var gid := int(g.id)
+		if str(g.get("shown_by", "")) == watcher and not shown.has(gid):
+			shown[gid] = true
+			out.shown.append(gid)
+			group_shown.emit(gid, to_game(world.group_point(g)), g)
 	for g: Dictionary in world.groups_to_hide(watcher, keep):
 		var id := int(g.id)
 		out.hidden.append(id)
@@ -88,8 +95,10 @@ func check() -> Dictionary:
 ## from the closest spot on the road the group was on (from where it stood to its next stop).
 func give_back(group_id: int, strength_left: float, beaten_by := "", at := Vector3.INF) -> void:
 	var g := world.factions.group(group_id)
+	var mine := shown.has(group_id)
 	shown.erase(group_id)
-	if g.is_empty():
+	# Only a group this watcher still shows: a late give_back must not free a group someone else took since.
+	if g.is_empty() or not mine or str(g.get("shown_by", "")) != watcher:
 		return
 	var where := {}
 	if at != Vector3.INF:
