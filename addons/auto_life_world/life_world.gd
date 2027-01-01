@@ -498,6 +498,7 @@ func group_position(g: Dictionary) -> Dictionary:
 const DANGER_KINDS := ["raid", "clash", "host_marches", "town_taken", "town_ruined", "beaten"]
 var _danger_key := ""
 var _danger := {}
+var _danger_ver := 0   # bumped when groups change between hours (show, hand back, load)
 
 
 ## 0..1: how dangerous a place is now. Each raid, clash, march, fall or beating there in the last `days` days adds
@@ -505,7 +506,7 @@ var _danger := {}
 ## a road into it adds 0.15. Reads
 ## the state only (no dice, nothing saved), so asking never changes the world.
 func danger_at(place: String, days := 7) -> float:
-	var key := "%d|%d|%d" % [int(s.hour), int(s.next_event), days]
+	var key := "%d|%d|%d|%d|%d" % [int(s.hour), int(s.next_event), int(s.next_id), _danger_ver, days]
 	if key != _danger_key:
 		_danger_key = key
 		_danger = _danger_table(days)
@@ -666,6 +667,7 @@ func show_group(id: int, watcher: String) -> bool:
 		return false
 	g.shown_by = watcher
 	g.changed = int(s.hour)
+	_danger_ver += 1
 	return true
 
 
@@ -678,14 +680,22 @@ func hand_back(id: int, strength_left: float, beaten_by := "", where := {}) -> v
 		return
 	g.shown_by = ""
 	g.changed = int(s.hour)
-	if not where.is_empty() and map.places.has(str(where.get("from", ""))):
-		_put_on_road(g, str(where.from), str(where.get("to", where.from)), clampf(float(where.get("t", 0.0)), 0.0, 1.0))
+	_danger_ver += 1
+	var has_spot: bool = not where.is_empty() and map.places.has(str(where.get("from", "")))
 	if strength_left <= 0.0:
+		# Lost on screen: it is lost where it fell, and never "arrives" (no waiting, no looting) first.
+		if has_spot:
+			var to := str(where.get("to", where.from))
+			g.at = to if float(where.get("t", 0.0)) >= 0.5 and map.places.has(to) else str(where.from)
+			g.leg_left = 0.0
 		factions.group_lost(g, beaten_by)
 		if beaten_by != "":
 			event("beaten", g.at, "%s beat %s %s at %s" % [beaten_by, g.faction, g.kind, g.at], { "by": beaten_by, "faction": g.faction })
-	else:
-		g.strength = strength_left
+		return
+	# The new strength first, so a group put down at its target arrives as it is now.
+	g.strength = strength_left
+	if has_spot:
+		_put_on_road(g, str(where.from), str(where.get("to", where.from)), clampf(float(where.get("t", 0.0)), 0.0, 1.0))
 
 
 ## The game reports that a lair was wiped out on screen (by a player or anyone). Pays any contract on it.
@@ -897,6 +907,8 @@ func from_dict(state: Dictionary) -> void:
 		m.loaded()
 	load_rng(rng, s)
 	detail._day = -1
+	_danger_key = ""
+	_danger_ver += 1
 	map.closed.clear()
 	for key: String in s.get("closed_links", []):
 		map.closed[key] = true
