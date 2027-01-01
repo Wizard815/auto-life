@@ -235,5 +235,23 @@ func _init() -> void:
 	check(mism == 0, "R7 kept routes after 40 shut/open steps on a tie-heavy grid equal a fresh map (%d differ; %s)" % [mism, first_bad])
 	check(mism_w == 0, "R7 kept within answers equal a fresh map (%d differ)" % mism_w)
 
+	# --- R8: a save made before the data gained a market or a good loads and runs --------------------------------
+	print("R8")
+	var w8 := LifeWorld.new(LifeWorld.load_json("res://tests/data/fantasy_vale.json"))
+	w8.advance(48)
+	var ids8: Array = w8.s.markets.keys()
+	var m0: String = ids8[0]
+	var g0: String = w8.s.markets[m0].stock.keys()[0]
+	var old8: Dictionary = w8.s.duplicate(true)
+	old8.markets[m0].stock.erase(g0)
+	old8.markets[m0].price.erase(g0)
+	var gone: String = ids8[ids8.size() - 1]
+	old8.markets.erase(gone)
+	w8.from_dict(old8)
+	w8.advance(72)
+	check(w8.s.markets[m0].stock.has(g0) and float(w8.s.markets[m0].price.get(g0, 0.0)) > 0.0,
+		"R8 a good missing from an old save is filled in and priced (%s at %s)" % [g0, m0])
+	check(w8.s.markets.has(gone) and not w8.s.markets[gone].stock.is_empty(), "R8 a market missing from an old save is filled in (%s)" % gone)
+
 	print("test_review_fixes: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
